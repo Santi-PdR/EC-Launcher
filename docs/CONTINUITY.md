@@ -659,3 +659,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - No se relajará la validación a una simple búsqueda de la palabra «forge». Se añadió salida de diagnóstico al smoke para registrar la coordenada exacta que entrega el perfil Forge instalado y corregir el formato con evidencia.
 - Archivo modificado para diagnóstico: `tests/ECLauncher.InstallSmoke/Program.cs`.
 - La siguiente ejecución determinará el formato real antes de ajustar la comparación.
+
+
+### 2026-12-26 — Ajuste de validación Forge con evidencia del manifiesto
+- El diagnóstico del smoke run [52027547893](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52027547893) mostró la estructura real del JSON instalado por Forge 1.20.1-47.4.0: no incluye la coordenada genérica `net.minecraftforge:forge`; incluye `net.minecraftforge:fmlloader:1.20.1-47.4.0` y `fmlearlydisplay`.
+- La validación se ajustó para exigir la coordenada exacta de `net.minecraftforge:fmlloader`, con la versión de Minecraft y Forge declaradas. No se relajó a una coincidencia parcial.
+- Se retiró la salida diagnóstica temporal del smoke test. Se conservan los casos negativos de herencia incorrecta y ausencia de biblioteca Forge.
+- Archivos modificados: `MinecraftLaunchService.cs`, `Program.cs`, `docs/CONTINUITY.md`.
+- Pruebas de esta corrección: pendientes de CI.

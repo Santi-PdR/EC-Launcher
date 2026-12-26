@@ -213,7 +213,7 @@ public sealed class MinecraftLaunchService(MinecraftInstallationService installa
 
             string expectedLibraryPrefix = profile.Loader switch
             {
-                MinecraftLoader.Forge => $"net.minecraftforge:forge:{profile.MinecraftVersion}-{profile.LoaderVersion}",
+                MinecraftLoader.Forge => $"net.minecraftforge:fmlloader:{profile.MinecraftVersion}-{profile.LoaderVersion}",
                 MinecraftLoader.Fabric => $"net.fabricmc:fabric-loader:{profile.LoaderVersion}",
                 MinecraftLoader.NeoForge => $"net.neoforged:neoforge:{profile.LoaderVersion}",
                 _ => throw new LaunchBlockedException("El loader configurado no tiene una validación compatible.")
