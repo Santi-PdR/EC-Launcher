@@ -632,3 +632,21 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - El botón Jugar permanece deshabilitado. No se probó una ventana WPF visible ni un reinicio real para comprobar la selección guardada; la persistencia se validó mediante serialización y lectura del modelo de preferencias.
 - HEAD de `main` comprobado: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
 - Siguiente paso: reforzar la validación de la instalación elegida para el perfil del servidor (versión y loader realmente presentes) y mejorar el estado visible de preparación. Mantener Jugar deshabilitado hasta completar OAuth y arranque interactivo de Minecraft en Windows.
+
+
+### 2026-12-26 — Validación del contenido real del perfil instalado
+- Se revisó el punto de control del lanzamiento. Antes solo se comprobaba que existiera `versions/<perfil>/<perfil>.json`; un JSON ajeno, incompleto o correspondiente a otra versión podía superar esa comprobación.
+- `MinecraftLaunchService` ahora lee el JSON antes de preparar el proceso y verifica:
+  - Que el campo `id` coincida con el perfil configurado y que exista `mainClass`.
+  - Que el perfil tenga una lista de bibliotecas válida.
+  - Para Vanilla, que el manifiesto contenga la URL del cliente oficial.
+  - Para loaders, que exista el JSON de la versión base, que su `id` coincida, que el perfil herede exactamente de esa versión y que incluya la coordenada de biblioteca correspondiente a Forge, Fabric o NeoForge con la versión solicitada.
+  - JSON dañado y errores de lectura se convierten en bloqueos claros del lanzamiento.
+- El smoke test añade dos perfiles Forge falsos que deben ser rechazados: uno hereda de Minecraft 1.19.4 en lugar de 1.20.1 y otro no contiene la biblioteca Forge esperada.
+- Archivos modificados:
+  - `src/ECLauncher/Services/MinecraftLaunchService.cs`
+  - `tests/ECLauncher.InstallSmoke/Program.cs`
+  - `docs/CONTINUITY.md`
+- Pruebas de este cambio: pendientes de CI.
+- Límite: esta validación comprueba los metadatos del perfil; no verifica criptográficamente todos los JAR ni sustituye la instalación del loader. Fabric y NeoForge siguen sin instaladores integrados.
+- Siguiente paso: compilar y ejecutar smoke en Windows. Si la estructura real de Forge difiere de la coordenada esperada, ajustar solo con evidencia del perfil descargado, sin relajar el control a una mera existencia de archivos.
