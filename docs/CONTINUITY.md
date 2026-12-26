@@ -125,7 +125,7 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Repo: `Santi-PdR/EC-Launcher` (público).
 - Rama principal: `main`; no tocar.
 - Rama de trabajo: `work/launcher-foundation`.
-- HEAD verificado al inicio de esta etapa: `9014264d12ea5b419ce83cae7dea8829e9f0cc82`.
+- HEAD verificado al cierre de la etapa: `210a8edeef2914d8bd36a98a8bc974a213d6c474`. HEAD de `main` comprobado al cierre: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
 - HEAD verificado al iniciar la etapa de autenticación: `89009534ab7cdbbf8141d838009f5b2af8306371`; commit de autenticación `f51545510f542a99dd066465d7f43c69ed28d4b1` tuvo fallos de CI que se están corrigiendo.
 - La prueba vanilla, cancelación/reintento, instalación Forge, ejecución de `java -version` con Java 17 y construcción del comando de inicio terminaron correctamente en CI (run `52020506697`); la compilación Windows del mismo commit terminó correctamente (run `52020506695`).
 - El chequeo de Java y la prueba de cancelación/reintento ya pasaron en CI. La instalación real de Forge 1.20.1-47.4.0 pasó el smoke test de Windows (run `52019517228`).
@@ -479,3 +479,14 @@ No saltar directamente a despliegue/instalador si la base no compila.
   - `docs/CONTINUITY.md`
 - Pruebas: pendientes de CI.
 - Siguiente paso: revisar Build y smoke. Si pasan, configurar requisitos reales de versión/loader por servidor cuando el owner los confirme; después preparar la ejecución real en Windows interactivo sin abrir el acceso offline a servidores que requieran cuenta oficial.
+
+
+### 2026-12-26 — Verificación de la protección del lanzamiento
+- Build Windows run [52024112488](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52024112488): success para el commit `210a8edeef2914d8bd36a98a8bc974a213d6c474`.
+- Smoke Windows run [52024112474](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52024112474): success para el mismo commit.
+- El log del smoke confirma expresamente que una sesión offline se bloquea para Siege. También confirma que se puede preparar un comando Forge offline únicamente para un servidor de prueba creado con `RequiresMicrosoftAuthentication: false`. Se comprobó el ejecutable Java y los argumentos generados; el juego no se inició.
+- Se mantuvo `RequiresMicrosoftAuthentication = true` como valor predeterminado para los servidores. No se declaró que Ghouls o Jobs acepten offline ni se asignaron versiones/loader que el owner no haya confirmado.
+- El método directo de construcción de procesos de `MinecraftInstallationService` ahora es interno. El nuevo `MinecraftLaunchService` centraliza las verificaciones antes de preparar un proceso.
+- No se habilitó el botón Jugar y no se ha probado el login Microsoft real, la ventana WPF ni el arranque interactivo de Minecraft.
+- `main` sigue intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
+- Siguiente paso: completar un modelo de configuración por servidor (versión, loader, perfil y política de autenticación) usando únicamente datos confirmados por el owner; después conectar Jugar a `MinecraftLaunchService` y validar el arranque en Windows interactivo.
