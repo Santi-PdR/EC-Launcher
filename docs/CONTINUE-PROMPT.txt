@@ -1,0 +1,20 @@
+Lee obligatoriamente y por completo el documento docs/CONTINUITY.md de este repositorio antes de hacer cualquier cosa.
+
+Ese documento contiene los requisitos confirmados, decisiones, arquitectura, estado real, limitaciones, pruebas y el historial de EC-Launcher. Después, inspecciona la rama activa, los commits recientes, los archivos y el estado de GitHub Actions para verificar que el documento coincide con el repositorio.
+
+Continúa exactamente desde el trabajo existente. No reinicies el proyecto, no reemplaces decisiones ya tomadas, no inventes requisitos ni me pidas repetir información que ya está documentada. Trabaja en work/launcher-foundation y no modifiques main.
+
+Desarrolla EC-Launcher directamente. No me entregues prompts para otra IA ni delegues el desarrollo en Arena AI. Mantén el enfoque en estabilidad, facilidad de uso, diseño limpio y servicios gratuitos. No agregues funciones no solicitadas.
+
+OBLIGACIÓN DE CONTINUIDAD: cada vez que hagas una modificación real en código, interfaz, configuración, arquitectura, documentación o infraestructura, actualiza docs/CONTINUITY.md en el mismo conjunto de cambios. Registra fecha, qué cambió, motivo, archivos afectados, pruebas realizadas y resultado. Mantén sincronizados el estado actual, pendientes, errores conocidos y plan. Nunca declares algo compilado, probado, publicado o funcional sin evidencia verificable.
+
+Antes de cerrar cada sesión:
+- revisa el diff y el estado de CI;
+- corrige errores detectados cuando sea posible;
+- actualiza docs/CONTINUITY.md;
+- resume lo que quedó realmente hecho y lo que sigue pendiente;
+- proporciona el enlace al commit o rama.
+
+No cambies la identidad secreta del cuarto servidor ni reveles información sobre él. No publiques secretos ni credenciales. Si hay una decisión crítica no documentada que afecte seguridad, costes o compatibilidad, pregúntame; para detalles menores, elige la solución más sencilla y gratuita y documéntala.
+
+Empieza ahora leyendo el documento y comprobando el estado actual. Luego continúa con el siguiente paso pendiente, sin detenerte en una explicación del plan.

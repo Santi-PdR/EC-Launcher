@@ -1,0 +1,197 @@
+# EC-Launcher — Documento de continuidad y estado del proyecto
+
+> **Documento vivo.** Es la fuente principal para continuar el desarrollo entre conversaciones. Debe actualizarse en cada modificación real del código, configuración, arquitectura, pruebas o decisiones.
+
+Última actualización: 26 de diciembre de 2026  
+Repositorio: https://github.com/Santi-PdR/EC-Launcher  
+Rama activa: `work/launcher-foundation`  
+Rama principal: `main` (no modificar directamente)
+
+## 1. Instrucción obligatoria para continuar
+
+Antes de realizar cualquier trabajo:
+1. Leer este documento completo y revisar el estado actual de la rama.
+2. Revisar los commits recientes, archivos modificados y resultados de CI.
+3. No asumir que el estado descrito aquí sigue siendo el más reciente: comprobarlo en GitHub.
+4. Continuar desde el trabajo existente. No reiniciar el proyecto, reemplazarlo por otra arquitectura ni pedir al usuario que repita requisitos ya documentados.
+5. No modificar `main`; trabajar en `work/launcher-foundation` hasta que el usuario autorice otra cosa.
+6. Después de **cada modificación real**, actualizar este documento con qué cambió, por qué, archivos afectados, pruebas ejecutadas y resultado. Actualizar también el historial de cambios.
+7. Nunca declarar compilado, probado, publicado o funcional algo que no tenga evidencia.
+8. No agregar funciones no solicitadas. Si una decisión importante no está definida, elegir la alternativa más sencilla y gratuita cuando sea razonable; preguntar al usuario si afecta seguridad, compatibilidad, costes o comportamiento visible.
+9. Mantener las explicaciones en español sencillo.
+
+## 2. Objetivo
+
+Crear EC-Launcher, un launcher propio de Eternal Craft para Windows, que permita descubrir y ejecutar diferentes servidores de Minecraft Java, mantener sus instalaciones y modpacks actualizados, y permitir que los owners publiquen cambios desde un panel web sin necesitar acceso al GitHub del launcher.
+
+El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servicios gratuitos. No hay presupuesto autorizado para servicios de pago.
+
+## 3. Requisitos confirmados por el usuario
+
+### Plataforma y cuentas
+- Windows.
+- Minecraft Java.
+- Soportar diferentes versiones de Minecraft y loaders; confirmar la combinación necesaria por servidor antes de fijarla.
+- Inicio de sesión Microsoft y modo offline.
+- Permitir cambiar de cuenta.
+- Recordar sesión.
+- Permitir más de una instalación y elegir entre instalaciones existentes o crear una nueva.
+- El modo offline no debe presentarse como una forma de entrar en servidores que exigen autenticación oficial.
+
+### Servidores
+- Siege.
+- Ghouls.
+- Jobs.
+- Un cuarto servidor secreto: mantenerlo oculto/incógnito hasta que el owner decida anunciarlo. No filtrar nombre ni temática en archivos públicos, interfaz o metadatos.
+- Las tarjetas deben mostrar pequeña descripción, estado y cantidad de jugadores cuando exista información disponible.
+- Siege: `SiegeTercero.exaroton.me:18736`.
+- No asumir IP, versión, loader o modpack de Ghouls y Jobs hasta recibir sus datos.
+
+### Actualizaciones de modpacks
+- Al seleccionar/iniciar un servidor, comprobar si hay una actualización.
+- Preguntar al jugador antes de descargar/aplicar cambios.
+- Descargar solo archivos nuevos o modificados; eliminar archivos que el manifiesto marque como retirados.
+- Cubrir mods, configuraciones, recursos, shaders, scripts y demás archivos que el owner publique.
+- Preservar cambios personales del jugador cuando el owner no haya definido una configuración obligatoria.
+- Si el owner marca un archivo/configuración como obligatorio, informar claramente de que se reemplazará.
+- Mostrar resumen de cambios y notas de versión.
+- Mantener versiones anteriores y permitir recuperación/rollback.
+- Una actualización del modpack no debe requerir reiniciar el launcher. Actualizar la versión mostrada con una animación discreta.
+- El owner debe poder publicar los cambios con facilidad.
+
+### Panel privado del owner
+- El owner no debe necesitar entrar al GitHub del launcher.
+- Dos métodos obligatorios:
+  1. Subir una carpeta completa; comparar y detectar altas, cambios y eliminaciones.
+  2. Administrar archivos individuales desde el navegador: subir, reemplazar y eliminar.
+- Mostrar diferencias antes de publicar.
+- Publicación explícita: subir archivos no publica automáticamente.
+- Notas de actualización, publicación programada/manual y rollback.
+- Permisos por owner/servidor; cada owner administra únicamente los servidores autorizados.
+- Panel web privado, sencillo y usable desde navegador.
+- La publicación debe generar un manifiesto versionado con hashes y metadatos para que el launcher sincronice de forma incremental.
+
+### Actualizador del launcher
+- Actualizaciones propias en segundo plano.
+- Avisar y aplicar la actualización del launcher al reiniciar/cerrar cuando corresponda.
+- Mostrar changelog.
+- Rollback si una actualización falla.
+- Una actualización del propio launcher sí puede requerir reinicio.
+
+### Diseño
+- Nombre: Eternal Craft Launcher.
+- Interfaz limpia, moderna, en español, con personalización sin saturación.
+- Modo claro y oscuro.
+- Colores y fondos personalizables dentro de los recursos incluidos por el launcher.
+- Fondos/identidad por servidor.
+- Siege inspirado en Dummies vs Noobs y en los recursos reales del proyecto Siege; no copiar literalmente otros launchers.
+- Eternal Craft debe aparecer actualmente como **Eternal Craft WINTERS**, con estética navideña. Después: edición de fin de año para 29/30–31 de diciembre y luego diseño normal. Debe ser configurable por fechas.
+- El cuarto servidor no debe revelar su identidad.
+- Animaciones discretas, sin molestar ni afectar fluidez.
+
+### Instalación y ejecución
+- Detectar una carpeta `.minecraft` existente.
+- Permitir elegir una carpeta de juego distinta o crear una nueva instalación.
+- RAM inicial: 6,5 GB, modificable por el usuario.
+- Launcher minimizado al iniciar Minecraft.
+- Instalar/gestionar Java cuando haga falta; detectar instalaciones disponibles.
+- Opciones de reparación de instalaciones.
+- Evitar sobrescribir datos personales sin autorización/regla explícita.
+
+### Distribución y administración
+- GitHub Free está disponible; repositorio público por decisión del usuario.
+- No subir secretos, credenciales, tokens ni datos privados a GitHub.
+- El owner no debe tener que modificar el repositorio del launcher.
+- Landing page sencilla para compartir el launcher; Discord como canal de comunidad.
+- Los anuncios/noticias solo aparecen si el administrador los activa.
+- Sin costes: preferir GitHub Pages/Actions y servicios gratuitos. Verificar límites y riesgos antes de adoptar servicios externos. No habilitar servicios con facturación ni asumir que una capa gratuita es ilimitada.
+
+## 4. Referencias técnicas iniciales
+
+- Prism Launcher: referencia para instalaciones independientes, cuentas y gestión de instancias.
+- Modrinth App: referencia de experiencia sencilla para modpacks.
+- ATLauncher: referencia de administración de instancias.
+- AutoModpack: referencia para sincronización de archivos.
+- Tecnología inicial elegida para investigar/usar: C# + .NET 10 + WPF para aplicación Windows.
+- Evaluar CmlLib.Core para Minecraft Java, autenticación y loaders; validar compatibilidad y licencia antes de integrarlo.
+- Posible infraestructura inicial: Cloudflare Pages/Workers/R2 para panel/API/archivos. Es una propuesta, no una integración hecha. Verificar límites gratuitos y condiciones actuales antes de desplegar.
+- No almacenar credenciales de Microsoft ni secretos en el repositorio.
+
+## 5. Estado real del repositorio al 26-12-2026
+
+### Rama y seguridad
+- Repo: `Santi-PdR/EC-Launcher` (público).
+- Rama principal: `main`; no tocar.
+- Rama de trabajo: `work/launcher-foundation`.
+- Último commit comprobado antes de esta actualización: `0c1d22ce65bf764f55a79e9b530f21909069010f`.
+- No hay instalador publicado ni release.
+- No hay despliegue de panel ni backend.
+
+### Archivos existentes
+- `.gitignore`
+- `README.md`
+- `.github/workflows/build.yml`
+- `src/ECLauncher/ECLauncher.csproj`
+- `src/ECLauncher/app.manifest`
+- `src/ECLauncher/App.xaml`
+- `src/ECLauncher/App.xaml.cs`
+- `src/ECLauncher/MainWindow.xaml`
+- `src/ECLauncher/MainWindow.xaml.cs`
+- `src/ECLauncher/Models/ServerInfo.cs`
+- `src/ECLauncher/Services/MinecraftStatusService.cs`
+
+### Implementado parcialmente
+- Esqueleto WPF para Windows.
+- Interfaz inicial con tarjetas de Siege, Ghouls, Jobs y tarjeta misteriosa.
+- Consulta de estado Minecraft Java para Siege por TCP usando el protocolo de estado.
+- Flujo de GitHub Actions para compilar en Windows.
+- La tarjeta Jugar está deshabilitada: todavía no hay instalación/ejecución real.
+- No hay login, selector de cuentas, instalador de Java, gestor de instancias, sincronizador de modpacks, panel owner, API, landing ni updater.
+
+### Compilación y errores conocidos
+- Dos ejecuciones iniciales de GitHub Actions fallaron.
+- El log de la ejecución 2 (`52006685842`) confirmó que .NET 10 SDK se instala y el proyecto restaura, pero la compilación falla porque faltaba `using System.IO;` en `MinecraftStatusService.cs` (tipos `Stream` no encontrados).
+- Corrección preparada en el siguiente commit: agregar `using System.IO;`. Debe volver a ejecutarse CI y comprobar resultado.
+- No declarar compilación exitosa hasta revisar el workflow después de la corrección.
+
+## 6. Plan de trabajo por etapas
+
+1. Estabilizar el proyecto WPF y dejar CI verde.
+2. Refinar la interfaz con datos configurables de servidores y estado real.
+3. Crear modelo de perfiles/instalaciones independientes y selector de directorio.
+4. Integrar instalación y ejecución de Minecraft Java, loaders y Java runtime.
+5. Implementar cuentas Microsoft con flujo oficial; modo offline claramente limitado.
+6. Definir formato de manifiestos, hash, reglas de archivos personales/obligatorios y sincronización incremental.
+7. Implementar actualizador del launcher, recuperación y changelog.
+8. Implementar panel owner y API segura: autenticación, roles, asignación de servidores, subida por carpeta, gestión individual, comparación, publicación y rollback.
+9. Configurar almacenamiento/hosting gratuito y límites.
+10. Diseñar WINTERS, fin de año y tema normal; incorporar recursos visuales confirmados.
+11. Crear landing page y flujo de releases.
+12. Probar en Windows limpio: primera instalación, actualización, archivos personales, rollback, cuentas, ejecución y fallos de red.
+
+No saltar directamente a despliegue/instalador si la base no compila.
+
+## 7. Registro de cambios
+
+### 2026-12-26 — Base inicial
+- Se creó la rama `work/launcher-foundation` desde `main`.
+- Se añadió el proyecto WPF .NET 10.
+- Se añadió una primera interfaz de servidores.
+- Se añadió consulta del protocolo de estado de Siege.
+- Se añadió workflow de compilación de Windows.
+- CI falló por falta de `System.IO` en el servicio de estado. Corregir y volver a comprobar.
+
+### 2026-12-26 — Continuidad y corrección CI (en progreso)
+- Se añade este documento de continuidad.
+- Se añade un texto de instrucciones para futuras conversaciones.
+- Se corrige el import de `System.IO` en `MinecraftStatusService.cs`.
+- Resultado de CI pendiente de comprobación.
+
+## 8. Reglas de publicación y calidad
+- Cada cambio se hace en commits pequeños y descriptivos.
+- Tras cada cambio: revisar diff, compilar/testear cuando sea posible, comprobar CI y actualizar este documento.
+- No usar `main` como rama de trabajo.
+- No subir builds generadas, datos de usuario, tokens ni archivos privados al repositorio.
+- Las funciones de seguridad (login, subida de archivos, permisos, updater) requieren validación específica y pruebas; no implementar atajos inseguros.
+- No considerar una simple tarjeta visual como función terminada.
+- Registrar claramente qué está implementado, parcial, pendiente o bloqueado.
