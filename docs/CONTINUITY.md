@@ -123,8 +123,8 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Repo: `Santi-PdR/EC-Launcher` (público).
 - Rama principal: `main`; no tocar.
 - Rama de trabajo: `work/launcher-foundation`.
-- HEAD actual verificado al cierre: `e99e7811bb8c82a0861e6513c81b60fa5e0440fe`.
-- HEAD previo a esta etapa: `6fed596b58df5d57dfcefa1243ece3ee88a45809`.
+- HEAD verificado al iniciar esta etapa: `86c0e0d8b51c812b23d6e80582e7ed471665b246`.
+- Este cambio añade la prueba automatizada de instalación vanilla; su resultado queda pendiente de CI.
 - La referencia de `main` observada durante esta sesión era `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se ha escrito en esa rama.
 - No hay instalador publicado ni release.
 - No hay despliegue de panel ni backend.
@@ -169,8 +169,8 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 ## 6. Compilación y CI
 
 - Workflow: `.github/workflows/build.yml`, Windows latest, .NET SDK 10, compilación Release.
-- Último commit: `e99e7811bb8c82a0861e6513c81b60fa5e0440fe`.
-- CI run `52009839022`: `success` para el último commit; job `build` y paso `Build` correctos.
+- Última compilación de la aplicación antes de la prueba nueva: CI run `52009972788`, `success` para `86c0e0d8b51c812b23d6e80582e7ed471665b246`.
+- Se añade un workflow separado para descargar una versión real en una carpeta temporal; el resultado de esa prueba debe anotarse después de que CI la ejecute.
 - CI run `52009713902`: `success` para la integración de CmlLib.Core.
 - Commit anterior a la integración: `6fed596b58df5d57dfcefa1243ece3ee88a45809`.
 - GitHub Actions run `52008603429`: `success` para ese commit.
@@ -250,7 +250,19 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se hizo un ajuste posterior para impedir que la ventana se cierre accidentalmente mientras hay una instalación en curso y para restablecer el botón de cancelación al terminar.
 - Pruebas: compilación Windows correcta. No se ha ejecutado la descarga real de una versión ni se ha probado el launcher en escritorio Windows.
 - Resultado: el proyecto compila con CmlLib.Core 4.1.0; eso no prueba la descarga real, Java, loaders, autenticación ni lanzamiento.
-- Siguiente paso: preparar una prueba de instalación vanilla en una carpeta temporal/aislada y comprobar archivos, cancelación y reintento. Después abordar la detección/instalación de Java y los loaders necesarios para los servidores, antes de conectar el lanzamiento.
+- Siguiente paso: revisar el smoke test automatizado. Si la descarga e instalación real pasan, añadir pruebas de cancelación/reintento; después investigar Java y los loaders necesarios para los servidores.
+
+
+### 2026-12-26 — Prueba real automatizada de instalación vanilla
+- Motivo: la compilación existente no demostraba que CmlLib pudiera descargar los archivos reales de Minecraft. Se añadió una prueba aislada para verificarlo en un runner Windows.
+- Archivos añadidos:
+  - `tests/ECLauncher.InstallSmoke/ECLauncher.InstallSmoke.csproj`: pequeño ejecutable de prueba que reutiliza el servicio real del launcher.
+  - `tests/ECLauncher.InstallSmoke/Program.cs`: consulta la versión estable más reciente, la instala en una carpeta temporal única y comprueba el manifiesto, el JAR del cliente, las bibliotecas y el índice de recursos. Limpia la carpeta temporal al terminar.
+  - `.github/workflows/vanilla-install-smoke.yml`: ejecuta la prueba en Windows al cambiar el servicio/prueba y permite iniciarla manualmente. Límite de 25 minutos para la descarga y 35 minutos para el job.
+- No se modifica ninguna instalación de Minecraft del usuario: la prueba solo usa una carpeta temporal del runner de GitHub Actions.
+- Estado de la prueba al registrar este cambio: pendiente de ejecución en CI. No afirmar que la descarga real funciona hasta que el workflow termine correctamente.
+- La última compilación de la aplicación antes de este cambio fue CI run `52009972788`, con `success` para `86c0e0d8b51c812b23d6e80582e7ed471665b246`.
+- Siguiente paso: revisar el resultado del smoke test; si pasa, diseñar pruebas específicas de cancelación y reintento antes de integrar Java y loaders.
 
 ## 9. Reglas de publicación y calidad
 - Cada cambio se hace en commits pequeños y descriptivos.

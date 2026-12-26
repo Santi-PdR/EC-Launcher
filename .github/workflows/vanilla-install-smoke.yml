@@ -1,0 +1,30 @@
+name: Vanilla installation smoke test
+
+on:
+  push:
+    branches:
+      - work/**
+    paths:
+      - ".github/workflows/vanilla-install-smoke.yml"
+      - "src/ECLauncher/Services/MinecraftInstallationService.cs"
+      - "tests/ECLauncher.InstallSmoke/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install-vanilla:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Download and verify a real Minecraft release
+        run: dotnet run --project tests/ECLauncher.InstallSmoke/ECLauncher.InstallSmoke.csproj --configuration Release

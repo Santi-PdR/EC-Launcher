@@ -1,0 +1,89 @@
+using System.IO;
+using System.Text.Json;
+using ECLauncher.Services;
+
+var root = Path.Combine(Path.GetTempPath(), "ECLauncher-VanillaSmoke", Guid.NewGuid().ToString("N"));
+var service = new MinecraftInstallationService();
+
+try
+{
+    Console.WriteLine("Consultando las versiones estables oficiales...");
+    var versions = await service.GetReleaseVersionsAsync();
+    if (versions.Count == 0)
+        throw new InvalidOperationException("Mojang no devolvió versiones estables.");
+
+    var version = versions[0];
+    Console.WriteLine($"Versión elegida: {version.Id} ({version.ReleaseTime:O})");
+    Directory.CreateDirectory(root);
+
+    using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(25));
+    var progress = new Progress<ECLauncher.Models.MinecraftInstallProgress>(value =>
+    {
+        if (value.TotalBytes > 0)
+            Console.WriteLine($"{value.Message}: {value.CompletedBytes}/{value.TotalBytes} bytes");
+        else if (value.TotalTasks > 0)
+            Console.WriteLine($"{value.Message}: {value.CompletedTasks}/{value.TotalTasks}");
+        else
+            Console.WriteLine(value.Message);
+    });
+
+    Console.WriteLine("Descargando e instalando Minecraft en una carpeta temporal...");
+    await service.InstallVanillaVersionAsync(root, version.Id, progress, timeout.Token);
+
+    var versionDirectory = Path.Combine(root, "versions", version.Id);
+    var versionJson = Path.Combine(versionDirectory, $"{version.Id}.json");
+    var clientJar = Path.Combine(versionDirectory, $"{version.Id}.jar");
+    var librariesDirectory = Path.Combine(root, "libraries");
+    var libraryJars = Directory.Exists(librariesDirectory)
+        ? Directory.GetFiles(librariesDirectory, "*.jar", SearchOption.AllDirectories)
+        : [];
+
+    if (!File.Exists(versionJson))
+        throw new IOException($"Falta el manifiesto de versión: {versionJson}");
+    if (!File.Exists(clientJar))
+        throw new IOException($"Falta el archivo principal del juego: {clientJar}");
+    if (libraryJars.Length == 0)
+        throw new IOException("No se descargaron bibliotecas .jar.");
+
+    using var metadata = JsonDocument.Parse(await File.ReadAllTextAsync(versionJson));
+    if (!metadata.RootElement.TryGetProperty("assetIndex", out var assetIndex) ||
+        !assetIndex.TryGetProperty("id", out var assetIdElement))
+        throw new IOException("El manifiesto instalado no contiene un índice de recursos válido.");
+
+    var assetId = assetIdElement.GetString();
+    if (string.IsNullOrWhiteSpace(assetId))
+        throw new IOException("El identificador del índice de recursos está vacío.");
+
+    var assetIndexPath = Path.Combine(root, "assets", "indexes", $"{assetId}.json");
+    if (!File.Exists(assetIndexPath))
+        throw new IOException($"Falta el índice de recursos: {assetIndexPath}");
+
+    Console.WriteLine("SMOKE TEST OK");
+    Console.WriteLine($"Versión: {version.Id}");
+    Console.WriteLine($"Manifiesto: {new FileInfo(versionJson).Length} bytes");
+    Console.WriteLine($"Cliente: {new FileInfo(clientJar).Length} bytes");
+    Console.WriteLine($"Bibliotecas .jar: {libraryJars.Length}");
+    Console.WriteLine($"Índice de recursos: {assetId}");
+}
+catch (OperationCanceledException)
+{
+    Console.Error.WriteLine("La prueba se canceló o superó el límite de 25 minutos.");
+    Environment.ExitCode = 2;
+}
+catch (Exception exception)
+{
+    Console.Error.WriteLine(exception);
+    Environment.ExitCode = 1;
+}
+finally
+{
+    try
+    {
+        if (Directory.Exists(root))
+            Directory.Delete(root, recursive: true);
+    }
+    catch (Exception exception)
+    {
+        Console.Error.WriteLine($"Aviso: no se pudo limpiar la carpeta temporal: {exception.Message}");
+    }
+}
