@@ -372,5 +372,12 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Causa: el archivo no importaba `System.IO`. La restauración NuGet sí terminó correctamente, así que los paquetes de autenticación y almacenamiento se resolvieron en CI.
 - Corrección: se añadió `using System.IO;` al servicio.
 - Archivos modificados: `src/ECLauncher/Services/MicrosoftAuthenticationService.cs` y este documento.
-- Pruebas: corrección pendiente de nueva compilación Windows y smoke test. La prueba DPAPI aún no se ha ejecutado porque el build falló antes.
+- Pruebas tras la corrección: Build Windows run `52021950873` terminó con `success` para `17e5bbc07e52db504a1b0ee6b85a4b621d37cc20`. Smoke test run `52021950890` seguía `in_progress` al actualizar este registro; todavía no se afirma que la prueba DPAPI haya pasado.
 - Siguiente paso: comprobar ambas CI y atender errores adicionales; no conectar aún el servicio a la interfaz hasta tener build y smoke verdes.
+
+
+### 2026-12-26 — Resultado de compilación tras corregir System.IO
+- La compilación Release Windows del commit `17e5bbc07e52db504a1b0ee6b85a4b621d37cc20` terminó correctamente: run `52021950873`.
+- El smoke test del mismo commit (`52021950890`) seguía ejecutándose al registrar esta actualización. La etapa de descarga/instalación real de Minecraft aún no había terminado, por lo que no se declara verificada la prueba DPAPI ni la instalación Forge de este commit.
+- No se modificó código en este registro; solo se actualizó la evidencia de CI en este documento.
+- Siguiente paso: comprobar el resultado final del smoke test `52021950890`. Si pasa, continuar conectando el servicio de autenticación a una interfaz de cuenta; si falla, leer el log completo y corregir la causa antes de avanzar.
