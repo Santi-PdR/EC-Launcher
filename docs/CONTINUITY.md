@@ -124,7 +124,7 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Repo: `Santi-PdR/EC-Launcher` (público).
 - Rama principal: `main`; no tocar.
 - Rama de trabajo: `work/launcher-foundation`.
-- HEAD de código anterior a la etapa de selección persistente: `0e3633138fa83a38aee8e00b8f8861ab9dd26c34`. HEAD de `main` comprobado: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
+- HEAD de código probado actual: `49c45b247b63c007c6215f94d3c23302ee69c3d0`. HEAD de `main` comprobado: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
 - HEAD verificado al iniciar la etapa de autenticación: `89009534ab7cdbbf8141d838009f5b2af8306371`; commit de autenticación `f51545510f542a99dd066465d7f43c69ed28d4b1` tuvo fallos de CI que se están corrigiendo.
 - La prueba vanilla, cancelación/reintento, instalación Forge, ejecución de `java -version` con Java 17 y construcción del comando de inicio terminaron correctamente en CI (run `52020506697`); la compilación Windows del mismo commit terminó correctamente (run `52020506695`).
 - El chequeo de Java y la prueba de cancelación/reintento ya pasaron en CI. La instalación real de Forge 1.20.1-47.4.0 pasó el smoke test de Windows (run `52019517228`).
@@ -622,3 +622,13 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se corrigió el literal usando una cadena raw de C# para que el JSON de prueba sea válido. La nueva ejecución del smoke queda pendiente.
 - Archivo corregido: `tests/ECLauncher.InstallSmoke/Program.cs`.
 - La documentación de continuidad se actualiza junto con esta corrección.
+
+
+### 2026-12-26 — Verificación de la selección persistente
+- Build Windows run [52026718964](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52026718964): success para el commit `49c45b247b63c007c6215f94d3c23302ee69c3d0`.
+- Smoke Windows run [52026718989](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52026718989): success para el mismo commit.
+- El log confirma que las preferencias conservan `SelectedServerId = siege` y que un archivo antiguo sin ese campo sigue pudiéndose leer. También pasaron la instalación vanilla real, cancelación/reintento, Forge 1.20.1-47.4.0, Java 17, DPAPI, modo offline, comprobaciones de seguridad de lanzamiento y preparación del comando de prueba.
+- El primer smoke de esta etapa (run [52026556801](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52026556801)) falló por un literal JSON mal escapado en la propia prueba; se corrigió con una cadena raw de C# y el smoke posterior pasó.
+- El botón Jugar permanece deshabilitado. No se probó una ventana WPF visible ni un reinicio real para comprobar la selección guardada; la persistencia se validó mediante serialización y lectura del modelo de preferencias.
+- HEAD de `main` comprobado: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
+- Siguiente paso: reforzar la validación de la instalación elegida para el perfil del servidor (versión y loader realmente presentes) y mejorar el estado visible de preparación. Mantener Jugar deshabilitado hasta completar OAuth y arranque interactivo de Minecraft en Windows.
