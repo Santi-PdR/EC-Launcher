@@ -241,8 +241,10 @@ No saltar directamente a despliegue/instalador si la base no compila.
   - `InstallationsWindow.xaml` y `InstallationsWindow.xaml.cs`: lista de versiones estables, instalación, progreso, cancelación y confirmación antes de escribir en una carpeta existente.
   - `docs/CONTINUITY.md`: actualización de estado, límites y plan.
 - Seguridad y alcance: la instalación en una carpeta preexistente requiere confirmación. El proceso agrega archivos de Minecraft; no promete preservar archivos con nombres coincidentes que el instalador oficial deba actualizar. Las carpetas nuevas del launcher se pueden usar directamente. La operación cancelada puede dejar archivos descargados parcialmente.
-- Pruebas: pendiente CI Windows de este commit. No se ha ejecutado la descarga real de una versión ni se ha probado el launcher en escritorio Windows.
-- Resultado esperado si CI pasa: el proyecto compila con CmlLib.Core 4.1.0; eso no prueba la descarga real, Java, loaders, autenticación ni lanzamiento.
+- CI GitHub Actions run `52009713902` terminó con `success` para el commit `cdb71a1dacaa51fe5500a6194f05a45f7d91789a`; el job `build` y el paso `Build` finalizaron correctamente en Windows.
+- Se hizo un ajuste posterior para impedir que la ventana se cierre accidentalmente mientras hay una instalación en curso y para restablecer el botón de cancelación al terminar.
+- Pruebas: compilación Windows correcta. No se ha ejecutado la descarga real de una versión ni se ha probado el launcher en escritorio Windows.
+- Resultado: el proyecto compila con CmlLib.Core 4.1.0; eso no prueba la descarga real, Java, loaders, autenticación ni lanzamiento.
 - Siguiente paso: resolver cualquier fallo de compilación; luego ejecutar una instalación vanilla real en una carpeta temporal/aislada y comprobar los archivos generados antes de conectar Java y el proceso de lanzamiento.
 
 ## 9. Reglas de publicación y calidad

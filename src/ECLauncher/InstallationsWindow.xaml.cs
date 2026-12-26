@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.IO;
 using System.Net.Http;
 using System.Windows;
@@ -41,6 +42,7 @@ public partial class InstallationsWindow : Window
             InstallationsList.SelectedIndex = 0;
 
         Loaded += InstallationsWindow_Loaded;
+        Closing += InstallationsWindow_Closing;
     }
 
     private async void InstallationsWindow_Loaded(object sender, RoutedEventArgs e)
@@ -196,9 +198,23 @@ public partial class InstallationsWindow : Window
             _installCancellation = null;
             _isInstalling = false;
             CancelInstallButton.Visibility = Visibility.Collapsed;
+            CancelInstallButton.IsEnabled = true;
             SetInstallationControlsEnabled(true);
             UpdateInstallButtonState();
         }
+    }
+
+    private void InstallationsWindow_Closing(object? sender, CancelEventArgs e)
+    {
+        if (!_isInstalling)
+            return;
+
+        e.Cancel = true;
+        MessageBox.Show(
+            "La instalación sigue en curso. Pulsa «Cancelar» y espera a que termine la cancelación antes de cerrar.",
+            "Instalación en curso",
+            MessageBoxButton.OK,
+            MessageBoxImage.Information);
     }
 
     private void CancelInstallButton_Click(object sender, RoutedEventArgs e)
