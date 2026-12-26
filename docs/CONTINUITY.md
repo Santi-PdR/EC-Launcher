@@ -614,3 +614,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Pruebas de este cambio: pendientes de CI.
 - Límite: no se conectó el botón Jugar ni se asignaron perfiles reales. La selección persistida no contiene credenciales ni datos de cuenta.
 - Siguiente paso: comprobar compilación y smoke; si pasan, continuar con la selección/validación de instalación para el servidor elegido, manteniendo el lanzamiento bloqueado hasta disponer de configuración y prueba interactiva.
+
+
+### 2026-12-26 — Corrección de prueba de compatibilidad de preferencias
+- La compilación Windows del cambio de selección persistente pasó: run [52026556756](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52026556756).
+- El smoke run [52026556801](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52026556801) detectó un error de sintaxis en el literal JSON de la prueba de compatibilidad con preferencias antiguas. El código de la aplicación compiló; el fallo estaba en el programa de prueba.
+- Se corrigió el literal usando una cadena raw de C# para que el JSON de prueba sea válido. La nueva ejecución del smoke queda pendiente.
+- Archivo corregido: `tests/ECLauncher.InstallSmoke/Program.cs`.
+- La documentación de continuidad se actualiza junto con esta corrección.

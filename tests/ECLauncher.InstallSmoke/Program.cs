@@ -63,7 +63,7 @@ try
         throw new InvalidOperationException("No se conservó el servidor seleccionado al guardar las preferencias.");
 
     var legacySettings = JsonSerializer.Deserialize<LauncherSettings>(
-        "{\\"Installations\\":[],\\"SelectedGameDirectory\\":null}");
+        """{"Installations":[],"SelectedGameDirectory":null}""");
     if (legacySettings is null || legacySettings.SelectedServerId is not null)
         throw new InvalidOperationException("Las preferencias antiguas sin servidor seleccionado no se pudieron leer.");
 
