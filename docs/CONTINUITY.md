@@ -124,7 +124,7 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Repo: `Santi-PdR/EC-Launcher` (público).
 - Rama principal: `main`; no tocar.
 - Rama de trabajo: `work/launcher-foundation`.
-- HEAD de código actual: `fbcd519cac49f3a064be1e373ebbb2e385a58401`. HEAD de `main` comprobado: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
+- HEAD de código actual: `d2f35aed2d81382e061b49708e5d500f81cb3d47`. HEAD de `main` comprobado: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
 - HEAD verificado al iniciar la etapa de autenticación: `89009534ab7cdbbf8141d838009f5b2af8306371`; commit de autenticación `f51545510f542a99dd066465d7f43c69ed28d4b1` tuvo fallos de CI que se están corrigiendo.
 - La prueba vanilla, cancelación/reintento, instalación Forge, ejecución de `java -version` con Java 17 y construcción del comando de inicio terminaron correctamente en CI (run `52020506697`); la compilación Windows del mismo commit terminó correctamente (run `52020506695`).
 - El chequeo de Java y la prueba de cancelación/reintento ya pasaron en CI. La instalación real de Forge 1.20.1-47.4.0 pasó el smoke test de Windows (run `52019517228`).
@@ -136,7 +136,7 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - `.gitignore`, `README.md`, `.github/workflows/build.yml`.
 - `src/ECLauncher/ECLauncher.csproj`, `app.manifest`, `App.xaml`, `App.xaml.cs`.
 - `src/ECLauncher/MainWindow.xaml` y `MainWindow.xaml.cs`.
-- `src/ECLauncher/Models/ServerInfo.cs`, `MinecraftInstallation.cs`.
+- `src/ECLauncher/Models/ServerInfo.cs`, `MinecraftInstallation.cs`, `ServerLaunchProfile.cs`.
 - `src/ECLauncher/Services/InstallationDiscoveryService.cs`, `ServerCatalog.cs`, `MinecraftStatusService.cs`.
 - `docs/CONTINUITY.md` y `docs/CONTINUE-PROMPT.txt`.
 
@@ -584,3 +584,14 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Importante: el enum describe loaders posibles, pero no significa que los instaladores Fabric/NeoForge estén implementados. La prueba actual usa Forge 1.20.1-47.4.0 en un servidor ficticio. Siege, Ghouls y Jobs siguen sin perfil configurado; no se deduce el perfil de Siege a partir del mod cliente.
 - Pruebas de este cambio: pendientes de CI.
 - Siguiente paso: revisar Build y smoke; si pasan, revisar el flujo de selección de servidor y persistencia para preparar la integración posterior del botón Jugar sin asignar perfiles reales no confirmados.
+
+
+### 2026-12-26 — Verificación del perfil de juego por servidor
+- Build Windows run [52025993743](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52025993743): success para el commit `d2f35aed2d81382e061b49708e5d500f81cb3d47`.
+- Smoke Windows run [52025993765](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52025993765): success para el mismo commit.
+- El log confirma que un servidor sin perfil configurado se bloquea. También pasan las pruebas de ruta de perfil manipulada, servidor secreto, memoria fuera de límites, identidad de cuenta Microsoft, sesión offline para Siege y preparación del comando de prueba.
+- El perfil ficticio de prueba usa Minecraft 1.20.1 + Forge 47.4.0. No se asignó esa combinación a Siege real: el dato del repositorio del mod cliente no confirma el modpack/versionado del servidor.
+- El enum incluye Vanilla, Forge, Fabric y NeoForge como tipos de perfil; solo se ha probado instalación de Vanilla y Forge. Fabric/NeoForge no se consideran instaladores implementados.
+- No se conectó el botón Jugar. No hay perfiles de servidor real configurados; Ghouls y Jobs tampoco tienen hosts confirmados.
+- HEAD de `main` comprobado: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
+- Siguiente paso: revisar el flujo actual de selección de servidor e instalaciones y preparar el punto de integración de Jugar, pero mantenerlo bloqueado mientras falte el perfil real, OAuth probado y arranque de escritorio Windows.
