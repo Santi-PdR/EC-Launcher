@@ -151,8 +151,9 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 ### Compilación y errores conocidos
 - Dos ejecuciones iniciales de GitHub Actions fallaron.
 - El log de la ejecución 2 (`52006685842`) confirmó que .NET 10 SDK se instala y el proyecto restaura, pero la compilación falla porque faltaba `using System.IO;` en `MinecraftStatusService.cs` (tipos `Stream` no encontrados).
-- Corrección preparada en el siguiente commit: agregar `using System.IO;`. Debe volver a ejecutarse CI y comprobar resultado.
-- No declarar compilación exitosa hasta revisar el workflow después de la corrección.
+- `using System.IO;` ya está presente, pero no resolvió todos los errores.
+- La ejecución 3 (`52007212166`, commit `c022fc9`) falló en `MinecraftStatusService.cs` con dos errores `CS1579`: `JsonElement` no admite `foreach` directo. El log confirmó que el SDK 10.0.405 restaura correctamente el proyecto y falla únicamente al compilar esos dos recorridos de arrays JSON.
+- Corrección aplicada en esta sesión: recorrer ambos arrays `JsonElement` mediante `EnumerateArray()`. La nueva ejecución de CI queda pendiente; no declarar compilación exitosa hasta verla verde.
 
 ## 6. Plan de trabajo por etapas
 
@@ -184,8 +185,15 @@ No saltar directamente a despliegue/instalador si la base no compila.
 ### 2026-12-26 — Continuidad y corrección CI (en progreso)
 - Se añade este documento de continuidad.
 - Se añade un texto de instrucciones para futuras conversaciones.
-- Se corrige el import de `System.IO` en `MinecraftStatusService.cs`.
-- Resultado de CI pendiente de comprobación.
+- Se agrega `using System.IO;` en `MinecraftStatusService.cs`.
+- CI de commit `c022fc9` falló: `CS1579` en dos `foreach` sobre `JsonElement`.
+
+### 2026-12-26 — Corrección de recorrido JSON
+- Motivo: la ejecución 3 de GitHub Actions mostró que `JsonElement` debe recorrerse con `EnumerateArray()` y no con `foreach` directo.
+- Archivo modificado: `src/ECLauncher/Services/MinecraftStatusService.cs`.
+- Cambio: ambos recorridos de arrays (`extra` y `element`) usan `EnumerateArray()`.
+- Documento actualizado en el mismo commit.
+- Pruebas: evidencia de CI anterior consultada; nueva compilación automática pendiente tras subir el cambio.
 
 ## 8. Reglas de publicación y calidad
 - Cada cambio se hace en commits pequeños y descriptivos.

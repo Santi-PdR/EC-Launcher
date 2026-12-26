@@ -85,12 +85,12 @@ public sealed class MinecraftStatusService
             if (element.TryGetProperty("text", out var text) && text.ValueKind == JsonValueKind.String)
                 result.Append(text.GetString());
             if (element.TryGetProperty("extra", out var extra) && extra.ValueKind == JsonValueKind.Array)
-                foreach (var child in extra)
+                foreach (var child in extra.EnumerateArray())
                     result.Append(ReadTextComponent(child));
         }
         else if (element.ValueKind == JsonValueKind.Array)
         {
-            foreach (var child in element)
+            foreach (var child in element.EnumerateArray())
                 result.Append(ReadTextComponent(child));
         }
 
