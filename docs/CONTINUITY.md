@@ -124,7 +124,7 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Repo: `Santi-PdR/EC-Launcher` (público).
 - Rama principal: `main`; no tocar.
 - Rama de trabajo: `work/launcher-foundation`.
-- HEAD de código probado actual: `49c45b247b63c007c6215f94d3c23302ee69c3d0`. HEAD de `main` comprobado: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
+- HEAD de código probado actual: `370ef10d8a2215910ec013a1e3c2aad8e0b232e8`. HEAD de `main` comprobado: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
 - HEAD verificado al iniciar la etapa de autenticación: `89009534ab7cdbbf8141d838009f5b2af8306371`; commit de autenticación `f51545510f542a99dd066465d7f43c69ed28d4b1` tuvo fallos de CI que se están corrigiendo.
 - La prueba vanilla, cancelación/reintento, instalación Forge, ejecución de `java -version` con Java 17 y construcción del comando de inicio terminaron correctamente en CI (run `52020506697`); la compilación Windows del mismo commit terminó correctamente (run `52020506695`).
 - El chequeo de Java y la prueba de cancelación/reintento ya pasaron en CI. La instalación real de Forge 1.20.1-47.4.0 pasó el smoke test de Windows (run `52019517228`).
@@ -667,3 +667,15 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se retiró la salida diagnóstica temporal del smoke test. Se conservan los casos negativos de herencia incorrecta y ausencia de biblioteca Forge.
 - Archivos modificados: `MinecraftLaunchService.cs`, `Program.cs`, `docs/CONTINUITY.md`.
 - Pruebas de esta corrección: pendientes de CI.
+
+
+### 2026-12-26 — Verificación de validación de perfiles instalados
+- Build Windows run [52027759064](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52027759064): success para el commit `370ef10d8a2215910ec013a1e3c2aad8e0b232e8`.
+- Smoke Windows run [52027759090](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52027759090): success para el mismo commit.
+- La instalación real de Forge 1.20.1-47.4.0 confirmó que el manifiesto usa `net.minecraftforge:fmlloader:1.20.1-47.4.0`, no la coordenada genérica `net.minecraftforge:forge`. La validación quedó ajustada a la coordenada exacta observada.
+- El smoke confirmó que se bloquean los dos perfiles manipulados: herencia desde Minecraft 1.19.4 en vez de 1.20.1 y ausencia de la biblioteca FML esperada. También pasó el caso positivo: una sesión Microsoft de prueba vinculada a su cuenta puede preparar el comando Forge cuando el perfil es coherente.
+- El smoke terminó con `SMOKE TEST OK`; instaló Minecraft Vanilla real, instaló Forge real, validó Java 17, cancelación/reintento, DPAPI, modo offline y demás controles de seguridad. El comando de Minecraft se preparó y validó, pero no se ejecutó en el runner sin escritorio interactivo.
+- Se detectaron y corrigieron dos supuestos incorrectos durante la implementación: primero, la coordenada Forge asumida no coincidía con el manifiesto real; después, el diagnóstico confirmó el nombre exacto de FML. Los fallos intermedios están registrados en las entradas anteriores.
+- HEAD de `main` comprobado: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
+- El botón Jugar continúa deshabilitado. La validación de metadatos no verifica criptográficamente todos los JAR; Fabric/NeoForge siguen sin instaladores integrados. No se han confirmado los perfiles reales de Siege, Ghouls o Jobs.
+- Siguiente paso: comprobar cómo se valida una instalación ya existente desde la ventana de instalaciones y presentar al usuario un estado claro cuando el perfil requerido esté ausente o incompleto. Mantener el lanzamiento bloqueado hasta probar OAuth y el inicio real en Windows interactivo.
