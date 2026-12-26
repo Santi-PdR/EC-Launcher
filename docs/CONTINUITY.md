@@ -420,3 +420,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Archivos modificados en este ajuste: src/ECLauncher/MainWindow.xaml.cs y docs/CONTINUITY.md.
 - Pruebas de este ajuste: pendientes de CI.
 - Siguiente paso: verificar el build tras el ajuste y luego hacer la prueba manual en un Windows con WebView2 Runtime: login interactivo, reinicio del launcher con renovación silenciosa, cambio de cuenta y cierre de sesión. No activar Jugar hasta probar el inicio real de Minecraft.
+
+
+### 2026-12-26 — Verificación final de la etapa de cuenta
+- Para el ajuste de cierre de sesión tras una renovación silenciosa fallida, Build Windows run [52022897853](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52022897853) terminó con success.
+- Smoke Windows run [52022897824](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52022897824) terminó con success. La prueba volvió a completar instalación real vanilla, cancelación/reintento, DPAPI, instalación Forge 1.20.1-47.4.0, Java 17 y construcción de argumentos de inicio.
+- HEAD de código probado: 8c8e68556f1218afe08640244694a7f187fdb823. El siguiente commit es solo esta actualización de documentación.
+- La CI confirma compilación y pruebas automatizadas; no confirma ventana WPF visible, WebView2 Runtime instalado en un equipo limpio, login real ni inicio completo de Minecraft.
+- Siguiente paso: prueba manual de autenticación Microsoft en Windows. Después, implementar el modo offline claramente separado y definir cuándo habilitar Jugar; no iniciar servidores con sesión offline.
