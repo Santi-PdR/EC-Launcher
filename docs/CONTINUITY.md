@@ -157,10 +157,10 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - La carga de preferencias tolera que la lista de instalaciones venga nula en un JSON válido.
 
 ### Límites actuales
-- La nueva instancia no contiene Minecraft; todavía no puede iniciar un juego.
+- Las carpetas nuevas empiezan vacías; ahora pueden recibir una instalación vanilla mediante CmlLib.Core, pero todavía no pueden iniciar un juego desde EC-Launcher.
 - No hay prueba manual de la ventana WPF en un escritorio Windows.
-- No hay autenticación Microsoft/offline, selección de Java, instalación de loader, descarga de versiones ni ejecución.
-- No se ha conectado CmlLib.Core.
+- No hay autenticación Microsoft/offline, selección/instalación de Java explícita, instalación de loaders (Forge/Fabric/NeoForge), ni ejecución del juego.
+- CmlLib.Core 4.1.0 se integró para consultar versiones estables e instalar Minecraft Java vanilla en la carpeta elegida. No se ha conectado autenticación ni ejecución del juego.
 - No existe sincronizador de modpacks, panel owner, API, hosting, landing, updater ni instalador.
 - La validación de instalaciones existentes es preliminar: basta con encontrar `versions`, `libraries` o `assets`; no prueba que una instancia pueda iniciar.
 
@@ -177,7 +177,7 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 
 1. Mantener CI verde y corregir problemas de compilación.
 2. Completar el modelo de instalaciones independientes, persistencia y selección segura.
-3. Integrar instalación y ejecución de Minecraft Java, loaders y Java runtime.
+3. Completar la gestión de versiones vanilla, Java runtime y loaders; después probar la ejecución real de Minecraft.
 4. Implementar cuentas Microsoft con flujo oficial; modo offline claramente limitado.
 5. Definir formato de manifiestos, hash, reglas de archivos personales/obligatorios y sincronización incremental.
 6. Implementar actualizador del launcher, recuperación y changelog.
@@ -230,6 +230,20 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se hizo una revisión adicional del XAML y del manejo de preferencias: la etiqueta de carpeta administrada solo aparece para instancias propias y la carga tolera una lista nula.
 - La compilación confirma que XAML y C# compilan. No se ha ejecutado la ventana en un escritorio Windows ni se ha probado manualmente la persistencia.
 - Siguiente paso: comprobar manualmente la creación/selección y persistencia en Windows; después integrar el instalador/launcher de Minecraft con una biblioteca compatible, sin habilitar todavía el botón Jugar hasta probar la ejecución real.
+
+### 2026-12-26 — Catálogo e instalación vanilla de Minecraft
+- Motivo: avanzar desde las carpetas aisladas hacia una instalación real de Minecraft Java sin activar todavía el arranque del juego.
+- Se verificó CmlLib.Core 4.1.0 en NuGet: compatible con .NET 8 o superior y con licencia MIT. Su documentación pública confirma catálogo de versiones, instalación vanilla y soporte de loaders/Java como capacidades de la biblioteca; esta etapa solo usa catálogo e instalación vanilla.
+- Archivos modificados:
+  - `ECLauncher.csproj`: referencia a CmlLib.Core 4.1.0.
+  - `Services/MinecraftInstallationService.cs`: consulta versiones estables e instala la versión vanilla elegida en la carpeta seleccionada.
+  - `Models/MinecraftVersionOption.cs` y `Models/MinecraftInstallProgress.cs`: modelos de lista y progreso.
+  - `InstallationsWindow.xaml` y `InstallationsWindow.xaml.cs`: lista de versiones estables, instalación, progreso, cancelación y confirmación antes de escribir en una carpeta existente.
+  - `docs/CONTINUITY.md`: actualización de estado, límites y plan.
+- Seguridad y alcance: la instalación en una carpeta preexistente requiere confirmación. El proceso agrega archivos de Minecraft; no promete preservar archivos con nombres coincidentes que el instalador oficial deba actualizar. Las carpetas nuevas del launcher se pueden usar directamente. La operación cancelada puede dejar archivos descargados parcialmente.
+- Pruebas: pendiente CI Windows de este commit. No se ha ejecutado la descarga real de una versión ni se ha probado el launcher en escritorio Windows.
+- Resultado esperado si CI pasa: el proyecto compila con CmlLib.Core 4.1.0; eso no prueba la descarga real, Java, loaders, autenticación ni lanzamiento.
+- Siguiente paso: resolver cualquier fallo de compilación; luego ejecutar una instalación vanilla real en una carpeta temporal/aislada y comprobar los archivos generados antes de conectar Java y el proceso de lanzamiento.
 
 ## 9. Reglas de publicación y calidad
 - Cada cambio se hace en commits pequeños y descriptivos.
