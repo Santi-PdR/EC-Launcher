@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using ECLauncher.Models;
 using ECLauncher.Services;
 
@@ -79,37 +80,7 @@ try
         throw new IOException("No se descargaron bibliotecas .jar.");
 
     var javaPath = await service.GetJavaRuntimePathAsync(root, version.Id, timeout.Token);
-    var javaExecutable = string.Equals(
-        Path.GetFileName(javaPath),
-        "javaw.exe",
-        StringComparison.OrdinalIgnoreCase)
-        ? Path.Combine(Path.GetDirectoryName(javaPath)!, "java.exe")
-        : javaPath;
-
-    if (!File.Exists(javaExecutable))
-        throw new IOException($"No se encontró el ejecutable de consola de Java: {javaExecutable}");
-
-    var javaStartInfo = new ProcessStartInfo
-    {
-        FileName = javaExecutable,
-        Arguments = "-version",
-        UseShellExecute = false,
-        RedirectStandardOutput = true,
-        RedirectStandardError = true,
-        CreateNoWindow = true
-    };
-
-    using var javaProcess = Process.Start(javaStartInfo)
-        ?? throw new InvalidOperationException("No se pudo iniciar Java para comprobar su instalación.");
-    Task<string> javaOutputTask = javaProcess.StandardOutput.ReadToEndAsync();
-    Task<string> javaErrorTask = javaProcess.StandardError.ReadToEndAsync();
-    await javaProcess.WaitForExitAsync(timeout.Token);
-    string javaOutput = await javaOutputTask;
-    string javaError = await javaErrorTask;
-
-    if (javaProcess.ExitCode != 0)
-        throw new InvalidOperationException(
-            $"Java se encontró, pero no pudo ejecutarse. Código: {javaProcess.ExitCode}. {javaError} {javaOutput}");
+    await VerifyJavaAsync(javaPath, null, timeout.Token);
 
     using var metadata = JsonDocument.Parse(await File.ReadAllTextAsync(versionJson));
     if (!metadata.RootElement.TryGetProperty("assetIndex", out var assetIndex) ||
@@ -144,21 +115,20 @@ try
         throw new IOException($"No se creó el perfil Forge esperado: {forgeProfile}");
 
     var forgeJavaPath = await service.GetJavaRuntimePathAsync(root, forgeProfile, timeout.Token);
-    if (!File.Exists(forgeJavaPath))
-        throw new IOException($"No existe el Java asociado al perfil Forge: {forgeJavaPath}");
+    string forgeJavaVersion = await VerifyJavaAsync(forgeJavaPath, 17, timeout.Token);
 
     Console.WriteLine($"Perfil Forge instalado: {forgeProfile}");
     Console.WriteLine($"Java de Forge: {forgeJavaPath}");
+    Console.WriteLine($"Versión Java de Forge: {forgeJavaVersion}");
 
     Console.WriteLine("SMOKE TEST OK");
-    Console.WriteLine($"Versión: {version.Id}");
+    Console.WriteLine($"Versión vanilla: {version.Id}");
     Console.WriteLine($"Manifiesto: {new FileInfo(versionJson).Length} bytes");
     Console.WriteLine($"Cliente: {new FileInfo(clientJar).Length} bytes");
     Console.WriteLine($"Bibliotecas .jar: {libraryJars.Length}");
     Console.WriteLine($"Índice de recursos: {assetId}");
-    Console.WriteLine($"Java: {javaExecutable}");
-    Console.WriteLine($"Java -version: {(string.IsNullOrWhiteSpace(javaError) ? javaOutput : javaError).Trim()}");
     Console.WriteLine($"Forge probado: {forgeProfile}");
+    Console.WriteLine($"Java de Forge (se exige 17): {forgeJavaVersion}");
     Console.WriteLine("Cancelación y reintento en la misma carpeta: correctos");
 }
 catch (OperationCanceledException)
@@ -182,6 +152,57 @@ finally
     {
         Console.Error.WriteLine($"Aviso: no se pudo limpiar la carpeta temporal: {exception.Message}");
     }
+}
+
+static async Task<string> VerifyJavaAsync(
+    string javaPath,
+    int? expectedMajor,
+    CancellationToken cancellationToken)
+{
+    string javaExecutable = string.Equals(
+        Path.GetFileName(javaPath),
+        "javaw.exe",
+        StringComparison.OrdinalIgnoreCase)
+        ? Path.Combine(Path.GetDirectoryName(javaPath)!, "java.exe")
+        : javaPath;
+
+    if (!File.Exists(javaExecutable))
+        throw new IOException($"No se encontró el ejecutable de consola de Java: {javaExecutable}");
+
+    var startInfo = new ProcessStartInfo
+    {
+        FileName = javaExecutable,
+        Arguments = "-version",
+        UseShellExecute = false,
+        RedirectStandardOutput = true,
+        RedirectStandardError = true,
+        CreateNoWindow = true
+    };
+
+    using var process = Process.Start(startInfo)
+        ?? throw new InvalidOperationException("No se pudo iniciar Java para comprobar su instalación.");
+    Task<string> outputTask = process.StandardOutput.ReadToEndAsync();
+    Task<string> errorTask = process.StandardError.ReadToEndAsync();
+    await process.WaitForExitAsync(cancellationToken);
+    string output = await outputTask;
+    string error = await errorTask;
+    string versionText = string.IsNullOrWhiteSpace(error) ? output : error;
+
+    if (process.ExitCode != 0)
+        throw new InvalidOperationException(
+            $"Java se encontró, pero no pudo ejecutarse. Código: {process.ExitCode}. {versionText}");
+
+    if (expectedMajor.HasValue)
+    {
+        Match match = Regex.Match(versionText, @"version ""(?<major>\d+)");
+        if (!match.Success || !int.TryParse(match.Groups["major"].Value, out int major))
+            throw new InvalidOperationException($"No se pudo identificar la versión de Java: {versionText}");
+        if (major != expectedMajor.Value)
+            throw new InvalidOperationException(
+                $"Minecraft 1.20.1 con Forge requiere Java 17 en esta prueba; se encontró Java {major}.");
+    }
+
+    return versionText.Trim();
 }
 
 sealed class InlineProgress<T>(Action<T> report) : IProgress<T>
