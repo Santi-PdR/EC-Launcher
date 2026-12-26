@@ -153,7 +153,8 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - El log de la ejecución 2 (`52006685842`) confirmó que .NET 10 SDK se instala y el proyecto restaura, pero la compilación falla porque faltaba `using System.IO;` en `MinecraftStatusService.cs` (tipos `Stream` no encontrados).
 - `using System.IO;` ya está presente, pero no resolvió todos los errores.
 - La ejecución 3 (`52007212166`, commit `c022fc9`) falló en `MinecraftStatusService.cs` con dos errores `CS1579`: `JsonElement` no admite `foreach` directo. El log confirmó que el SDK 10.0.405 restaura correctamente el proyecto y falla únicamente al compilar esos dos recorridos de arrays JSON.
-- Corrección aplicada en esta sesión: recorrer ambos arrays `JsonElement` mediante `EnumerateArray()`. La nueva ejecución de CI queda pendiente; no declarar compilación exitosa hasta verla verde.
+- Corrección aplicada: recorrer ambos arrays `JsonElement` mediante `EnumerateArray()`.
+- La ejecución 4 (`52007364113`, commit `391b768`) terminó correctamente: job `build` en `windows-latest`, resultado `success`. Esto confirma que la solución compila en CI. Todavía no confirma pruebas de ejecución del launcher ni la consulta de Siege en un equipo real.
 
 ## 6. Plan de trabajo por etapas
 
@@ -194,7 +195,7 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Cambio: ambos recorridos de arrays (`extra` y `element`) usan `EnumerateArray()`.
 - Documento actualizado en el mismo commit.
 - Commit: `391b768d77f70a177a673b293bf1988d40f60086`.
-- Pruebas: se obtuvo el error exacto del log de CI anterior y se corrigieron ambos recorridos. GitHub Actions aún no muestra una ejecución para el nuevo SHA; la compilación sigue pendiente de verificación.
+- Pruebas: se obtuvo el error exacto del log de CI anterior y se corrigieron ambos recorridos. GitHub Actions run `52007364113` compiló correctamente (`success`). No se han realizado pruebas manuales de interfaz ni de conexión a Siege.
 
 ## 8. Reglas de publicación y calidad
 - Cada cambio se hace en commits pequeños y descriptivos.
@@ -204,3 +205,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Las funciones de seguridad (login, subida de archivos, permisos, updater) requieren validación específica y pruebas; no implementar atajos inseguros.
 - No considerar una simple tarjeta visual como función terminada.
 - Registrar claramente qué está implementado, parcial, pendiente o bloqueado.
+
+
+### 2026-12-26 — Verificación de compilación
+- Se consultó el resultado de GitHub Actions de la corrección JSON.
+- Resultado confirmado: `52007364113` finalizó con `success`; el paso `Build` y el job `build` terminaron correctamente.
+- Alcance de la prueba: compilación Release de `src/ECLauncher/ECLauncher.csproj` en Windows Server 2025 con .NET SDK 10.0.405.
+- No probado todavía: abrir la aplicación, consultar Siege desde una PC, instalación de Minecraft, login, updater ni panel owner.
+- Siguiente paso: comenzar la siguiente etapa funcional sobre la base que ya compila; primero organizar catálogo y datos de servidores para no mantener la información visual duplicada en XAML y code-behind.
