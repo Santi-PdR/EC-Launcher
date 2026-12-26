@@ -226,6 +226,7 @@ No saltar directamente a despliegue/instalador si la base no compila.
   - `docs/CONTINUITY.md`: actualización de estado, límites y registro.
 - Pruebas realizadas en esta sesión: revisión estática de los archivos y consistencia de rutas/handlers. No se ha ejecutado compilación local ni CI de esta modificación al momento de escribir este registro.
 - CI GitHub Actions run `52009112265` terminó con `success` para el commit `bf1145b28e9886a749aa49a1cb1b1c5233994a8b`; el job `build` y el paso `Build` finalizaron correctamente en Windows.
+- Tras los ajustes menores de robustez, CI run `52009295897` terminó con `success` para el commit `dcea10510a618452b65b40ce18b5de84166279f0`; el job `build` y el paso `Build` volvieron a finalizar correctamente.
 - Se hizo una revisión adicional del XAML y del manejo de preferencias: la etiqueta de carpeta administrada solo aparece para instancias propias y la carga tolera una lista nula.
 - La compilación confirma que XAML y C# compilan. No se ha ejecutado la ventana en un escritorio Windows ni se ha probado manualmente la persistencia.
 - Siguiente paso: comprobar manualmente la creación/selección y persistencia en Windows; después integrar el instalador/launcher de Minecraft con una biblioteca compatible, sin habilitar todavía el botón Jugar hasta probar la ejecución real.
