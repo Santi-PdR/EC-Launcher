@@ -123,9 +123,9 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Repo: `Santi-PdR/EC-Launcher` (público).
 - Rama principal: `main`; no tocar.
 - Rama de trabajo: `work/launcher-foundation`.
-- HEAD verificado al iniciar esta etapa: `344be89bf067a6b040e08684f50aaaf750bcdea3`.
+- HEAD verificado tras la prueba de cancelación/reintento: `c19bf1c77ffd05aa4833cf9764f695aa35b2c615`.
 - La prueba de instalación vanilla y la compilación Windows terminaron correctamente en CI (runs `52015441802` y `52015441677`).
-- Esta etapa amplía la verificación para comprobar que Java compatible existe y puede ejecutarse; resultado pendiente de CI.
+- El chequeo de Java ya pasó en CI. La etapa actual amplía el smoke test para comprobar cancelación durante la instalación y reintento en la misma carpeta; resultado pendiente de CI.
 - La referencia de `main` observada durante esta sesión era `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se ha escrito en esa rama.
 - No hay instalador publicado ni release.
 - No hay despliegue de panel ni backend.
@@ -162,7 +162,7 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 ### Límites actuales
 - Las carpetas nuevas empiezan vacías; ahora pueden recibir una instalación vanilla mediante CmlLib.Core, pero todavía no pueden iniciar un juego desde EC-Launcher.
 - No hay prueba manual de la ventana WPF en un escritorio Windows.
-- No hay autenticación Microsoft/offline, instalación de loaders (Forge/Fabric/NeoForge), ni ejecución del juego. La instalación vanilla ahora exige que CmlLib resuelva una ruta de Java existente; la prueba de ejecución de Java queda pendiente.
+- No hay autenticación Microsoft/offline, instalación de loaders (Forge/Fabric/NeoForge), ni ejecución del juego. La instalación vanilla ahora exige que CmlLib resuelva una ruta de Java existente; el smoke test ya comprobó que el runtime Java se ejecuta mediante `java -version` en Windows.
 - CmlLib.Core 4.1.0 se integró para consultar versiones estables e instalar Minecraft Java vanilla en la carpeta elegida. Se añadió resolución de la ruta Java compatible mediante `GetVersionAsync` + `GetJavaPath`; la descarga de Java la gestiona el extractor predeterminado de CmlLib. La ejecución del juego sigue pendiente.
 - No existe sincronizador de modpacks, panel owner, API, hosting, landing, updater ni instalador.
 - La validación de instalaciones existentes es preliminar: basta con encontrar `versions`, `libraries` o `assets`; no prueba que una instancia pueda iniciar.
@@ -303,6 +303,6 @@ No saltar directamente a despliegue/instalador si la base no compila.
   - `tests/ECLauncher.InstallSmoke/Program.cs`: solicita la cancelación al recibir el primer aviso de progreso, exige que la operación observe la cancelación y luego repite la instalación en la misma carpeta. La prueba vuelve a verificar manifiesto, JAR, bibliotecas, índice de recursos y ejecución de Java.
   - `docs/CONTINUITY.md`: registra el alcance, pruebas y límites.
 - La prueba es deliberadamente estricta: si la instalación termina antes de observar la cancelación, el smoke test falla en vez de declarar la cancelación verificada. El servicio también comprueba la cancelación antes de iniciar CmlLib, para no comenzar una operación que ya llega cancelada.
-- Resultado de CI para este cambio: pendiente. Revisión posterior: se corrigió la ubicación de la comprobación previa para que se aplique al método de instalación y no al método de consulta de Java.
+- Resultado de CI para este cambio: pendiente. La compilación del commit anterior `77f83c6` terminó correctamente; el smoke test de cancelación/reintento continúa en ejecución. Revisión posterior: se corrigió la ubicación de la comprobación previa para que se aplique al método de instalación y no al método de consulta de Java.
 - Límite: la prueba comprueba el comportamiento de cancelación/reintento de CmlLib en un runner Windows; no sustituye una prueba manual de la interfaz WPF ni garantiza que toda interrupción de red sea recuperable sin revisión.
 - Siguiente paso: esperar CI. Si pasa, investigar los loaders y combinaciones reales de Minecraft de Siege, Ghouls y Jobs; no fijar versiones ni loaders hasta disponer de datos confirmados.
