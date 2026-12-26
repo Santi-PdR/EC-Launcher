@@ -112,7 +112,7 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Modrinth App: referencia de experiencia sencilla para modpacks.
 - ATLauncher: referencia de administración de instancias.
 - AutoModpack: referencia para sincronización de archivos.
-- Tecnología inicial elegida para investigar/usar: C# + .NET 10 + WPF para aplicación Windows.
+- Tecnología inicial elegida: C# + .NET 10 + WPF para aplicación Windows.
 - Evaluar CmlLib.Core para Minecraft Java, autenticación y loaders; validar compatibilidad y licencia antes de integrarlo.
 - Posible infraestructura inicial: Cloudflare Pages/Workers/R2 para panel/API/archivos. Es una propuesta, no una integración hecha. Verificar límites gratuitos y condiciones actuales antes de desplegar.
 - No almacenar credenciales de Microsoft ni secretos en el repositorio.
@@ -123,62 +123,71 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Repo: `Santi-PdR/EC-Launcher` (público).
 - Rama principal: `main`; no tocar.
 - Rama de trabajo: `work/launcher-foundation`.
-- Último commit comprobado antes de esta etapa: `c97fdc7362628c8f6353d3455504a3675b1ea622`.
+- Antes de esta etapa, el HEAD verificado era `2b700acad5fd73025300fcc901c8e5d6c08a05f6`.
+- La referencia de `main` observada durante esta sesión era `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se ha escrito en esa rama.
 - No hay instalador publicado ni release.
 - No hay despliegue de panel ni backend.
 
-### Archivos existentes
-- `.gitignore`
-- `README.md`
-- `.github/workflows/build.yml`
-- `src/ECLauncher/ECLauncher.csproj`
-- `src/ECLauncher/app.manifest`
-- `src/ECLauncher/App.xaml`
-- `src/ECLauncher/App.xaml.cs`
-- `src/ECLauncher/MainWindow.xaml`
-- `src/ECLauncher/MainWindow.xaml.cs`
-- `src/ECLauncher/Models/ServerInfo.cs`
-- `src/ECLauncher/Models/MinecraftInstallation.cs`
-- `src/ECLauncher/Services/InstallationDiscoveryService.cs`
-- `src/ECLauncher/Services/ServerCatalog.cs`
-- `src/ECLauncher/Services/MinecraftStatusService.cs`
+### Archivos existentes relevantes
+- `.gitignore`, `README.md`, `.github/workflows/build.yml`.
+- `src/ECLauncher/ECLauncher.csproj`, `app.manifest`, `App.xaml`, `App.xaml.cs`.
+- `src/ECLauncher/MainWindow.xaml` y `MainWindow.xaml.cs`.
+- `src/ECLauncher/Models/ServerInfo.cs`, `MinecraftInstallation.cs`.
+- `src/ECLauncher/Services/InstallationDiscoveryService.cs`, `ServerCatalog.cs`, `MinecraftStatusService.cs`.
+- `docs/CONTINUITY.md` y `docs/CONTINUE-PROMPT.txt`.
 
-### Implementado parcialmente
-- Esqueleto WPF para Windows.
-- Catálogo centralizado de cuatro tarjetas: Siege, Ghouls, Jobs y tarjeta misteriosa. Solo Siege contiene host/puerto; los demás servidores no tienen datos de conexión inventados.
-- Tarjetas generadas desde los datos del catálogo mediante binding WPF, evitando mantener sus textos duplicados en XAML y code-behind.
-- Consulta de estado Minecraft Java para Siege por TCP usando el protocolo de estado.
-- Flujo de GitHub Actions para compilar en Windows.
-- La tarjeta Jugar está deshabilitada: todavía no hay instalación/ejecución real.
-- Detección inicial de `.minecraft` predeterminada y selección de una carpeta existente con validación básica.
-- No hay creación de nuevas instancias, persistencia de la selección, login, selector de cuentas, instalador de Java, gestor completo de instancias, sincronizador de modpacks, panel owner, API, landing ni updater.
+### Implementado antes de esta etapa
+- Esqueleto WPF para Windows y workflow de compilación en Windows.
+- Catálogo centralizado de cuatro tarjetas: Siege, Ghouls, Jobs y tarjeta misteriosa.
+- Solo Siege tiene host/puerto confirmados: `SiegeTercero.exaroton.me:18736`.
+- Consulta de estado Minecraft Java para Siege mediante protocolo TCP de estado.
+- Detección de `%APPDATA%\\.minecraft` y selección de carpeta existente con validación básica.
+- La detección/selección anterior no copia, elimina ni modifica archivos de Minecraft.
+- La tarjeta Jugar sigue deshabilitada. No hay autenticación, ejecución del juego ni instalación de Java.
 
-### Compilación y errores conocidos
-- Dos ejecuciones iniciales de GitHub Actions fallaron.
-- El log de la ejecución 2 (`52006685842`) confirmó que .NET 10 SDK se instala y el proyecto restaura, pero la compilación falla porque faltaba `using System.IO;` en `MinecraftStatusService.cs` (tipos `Stream` no encontrados).
-- `using System.IO;` ya está presente, pero no resolvió todos los errores.
-- La ejecución 3 (`52007212166`, commit `c022fc9`) falló en `MinecraftStatusService.cs` con dos errores `CS1579`: `JsonElement` no admite `foreach` directo. El log confirmó que el SDK 10.0.405 restaura correctamente el proyecto y falla únicamente al compilar esos dos recorridos de arrays JSON.
-- Corrección aplicada: recorrer ambos arrays `JsonElement` mediante `EnumerateArray()`.
-- La ejecución 4 (`52007364113`, commit `391b768`) terminó correctamente: job `build` en `windows-latest`, resultado `success`. Esto confirma que la solución compila en CI. Todavía no confirma pruebas de ejecución del launcher ni la consulta de Siege en un equipo real.
+### Implementado en esta etapa (pendiente de CI)
+- Persistencia local de la lista de instalaciones y de la selección activa en `%LOCALAPPDATA%\\EternalCraft\\launcher-settings.json`.
+- Ventana de administración de instalaciones: añadir una carpeta de Minecraft existente, seleccionar una guardada y crear una carpeta independiente.
+- Las nuevas carpetas se crean bajo `%LOCALAPPDATA%\\EternalCraft\\Instances\\<nombre>`, con un marcador propio del launcher.
+- Si ya existe una carpeta con ese nombre que no contiene el marcador del launcher, se rechaza la operación para no tocar archivos ajenos.
+- La creación solo prepara un directorio vacío; no descarga Minecraft ni permite todavía iniciar el juego.
+- Las carpetas originales seleccionadas no se modifican.
+- La persistencia usa escritura temporal y reemplazo del archivo de preferencias.
 
-## 6. Plan de trabajo por etapas
+### Límites actuales
+- La nueva instancia no contiene Minecraft; todavía no puede iniciar un juego.
+- No hay prueba manual de la ventana WPF en un escritorio Windows.
+- No hay autenticación Microsoft/offline, selección de Java, instalación de loader, descarga de versiones ni ejecución.
+- No se ha conectado CmlLib.Core.
+- No existe sincronizador de modpacks, panel owner, API, hosting, landing, updater ni instalador.
+- La validación de instalaciones existentes es preliminar: basta con encontrar `versions`, `libraries` o `assets`; no prueba que una instancia pueda iniciar.
 
-1. Estabilizar el proyecto WPF y dejar CI verde.
-2. Refinar la interfaz con datos configurables de servidores y estado real.
-3. Crear modelo de perfiles/instalaciones independientes y selector de directorio.
-4. Integrar instalación y ejecución de Minecraft Java, loaders y Java runtime.
-5. Implementar cuentas Microsoft con flujo oficial; modo offline claramente limitado.
-6. Definir formato de manifiestos, hash, reglas de archivos personales/obligatorios y sincronización incremental.
-7. Implementar actualizador del launcher, recuperación y changelog.
-8. Implementar panel owner y API segura: autenticación, roles, asignación de servidores, subida por carpeta, gestión individual, comparación, publicación y rollback.
-9. Configurar almacenamiento/hosting gratuito y límites.
-10. Diseñar WINTERS, fin de año y tema normal; incorporar recursos visuales confirmados.
-11. Crear landing page y flujo de releases.
-12. Probar en Windows limpio: primera instalación, actualización, archivos personales, rollback, cuentas, ejecución y fallos de red.
+## 6. Compilación y CI verificada antes de esta etapa
+
+- Workflow: `.github/workflows/build.yml`, Windows latest, .NET SDK 10, compilación Release.
+- Commit de la etapa anterior: `2b700acad5fd73025300fcc901c8e5d6c08a05f6`.
+- GitHub Actions run `52008603429`: `success` para ese commit.
+- Run `52008488446`: `success` para `b959ad5bf54c7a158e915e4ae76c63a720fb4377`.
+- Run `52008368949`: falló por imports IO ausentes; corregido en commit posterior.
+- La CI confirma compilación Release en Windows; no confirma funcionamiento visual o ejecución de Minecraft.
+
+## 7. Plan de trabajo por etapas
+
+1. Mantener CI verde y corregir problemas de compilación.
+2. Completar el modelo de instalaciones independientes, persistencia y selección segura.
+3. Integrar instalación y ejecución de Minecraft Java, loaders y Java runtime.
+4. Implementar cuentas Microsoft con flujo oficial; modo offline claramente limitado.
+5. Definir formato de manifiestos, hash, reglas de archivos personales/obligatorios y sincronización incremental.
+6. Implementar actualizador del launcher, recuperación y changelog.
+7. Implementar panel owner y API segura: autenticación, roles, asignación de servidores, subida por carpeta, gestión individual, comparación, publicación y rollback.
+8. Configurar almacenamiento/hosting gratuito y límites.
+9. Diseñar WINTERS, fin de año y tema normal; incorporar recursos visuales confirmados.
+10. Crear landing page y flujo de releases.
+11. Probar en Windows limpio: primera instalación, actualización, archivos personales, rollback, cuentas, ejecución y fallos de red.
 
 No saltar directamente a despliegue/instalador si la base no compila.
 
-## 7. Registro de cambios
+## 8. Historial de cambios
 
 ### 2026-12-26 — Base inicial
 - Se creó la rama `work/launcher-foundation` desde `main`.
@@ -186,23 +195,38 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se añadió una primera interfaz de servidores.
 - Se añadió consulta del protocolo de estado de Siege.
 - Se añadió workflow de compilación de Windows.
-- CI falló por falta de `System.IO` en el servicio de estado. Corregir y volver a comprobar.
 
-### 2026-12-26 — Continuidad y corrección CI (en progreso)
-- Se añade este documento de continuidad.
-- Se añade un texto de instrucciones para futuras conversaciones.
-- Se agrega `using System.IO;` en `MinecraftStatusService.cs`.
-- CI de commit `c022fc9` falló: `CS1579` en dos `foreach` sobre `JsonElement`.
+### 2026-12-26 — Corrección del servicio de estado
+- Se añadió `using System.IO;` y se corrigió el recorrido de arrays `JsonElement` con `EnumerateArray()`.
+- CI run `52007364113` terminó correctamente para `391b768d77f70a177a673b293bf1988d40f60086`.
 
-### 2026-12-26 — Corrección de recorrido JSON
-- Motivo: la ejecución 3 de GitHub Actions mostró que `JsonElement` debe recorrerse con `EnumerateArray()` y no con `foreach` directo.
-- Archivo modificado: `src/ECLauncher/Services/MinecraftStatusService.cs`.
-- Cambio: ambos recorridos de arrays (`extra` y `element`) usan `EnumerateArray()`.
-- Documento actualizado en el mismo commit.
-- Commit: `391b768d77f70a177a673b293bf1988d40f60086`.
-- Pruebas: se obtuvo el error exacto del log de CI anterior y se corrigieron ambos recorridos. GitHub Actions run `52007364113` compiló correctamente (`success`). No se han realizado pruebas manuales de interfaz ni de conexión a Siege.
+### 2026-12-26 — Catálogo centralizado
+- Archivos: `ServerInfo.cs`, `ServerCatalog.cs`, `MainWindow.xaml`, `MainWindow.xaml.cs`.
+- Se centralizó el catálogo y se enlazaron las tarjetas con WPF.
+- La tarjeta misteriosa no contiene nombre ni metadatos de conexión.
+- CI run `52008189822` terminó con `success` para `457eb98b3ed516bc009fa3cf9cdae65a2224691f`.
 
-## 8. Reglas de publicación y calidad
+### 2026-12-26 — Detección y selección inicial de instalación
+- Archivos: `MinecraftInstallation.cs`, `InstallationDiscoveryService.cs`, `MainWindow.xaml`, `MainWindow.xaml.cs`.
+- Se detecta `%APPDATA%\\.minecraft` y se permite seleccionar una carpeta existente.
+- CI run `52008368949` falló por imports IO; corrección en `b959ad5bf54c7a158e915e4ae76c63a720fb4377`.
+- CI run `52008488446` y run de registro `52008603429` terminaron con `success`.
+
+### 2026-12-26 — Instalaciones independientes y persistencia
+- Motivo: continuar con el paso siguiente documentado, permitiendo que el jugador guarde su selección y prepare una carpeta aislada sin modificar su `.minecraft` existente.
+- Archivos modificados:
+  - `Models/MinecraftInstallation.cs`: indica si la carpeta pertenece al launcher.
+  - `Models/LauncherSettings.cs`: modelo de preferencias locales.
+  - `Services/InstallationDiscoveryService.cs`: creación segura de carpeta independiente y marcador de propiedad.
+  - `Services/InstallationSettingsService.cs`: carga/guardado local y reemplazo atómico de preferencias.
+  - `InstallationsWindow.xaml` y `InstallationsWindow.xaml.cs`: selector, alta de carpetas existentes y creación de instancias vacías.
+  - `MainWindow.xaml` y `MainWindow.xaml.cs`: integración de la ventana y persistencia de la selección.
+  - `docs/CONTINUITY.md`: actualización de estado, límites y registro.
+- Pruebas realizadas en esta sesión: revisión estática de los archivos y consistencia de rutas/handlers. No se ha ejecutado compilación local ni CI de esta modificación al momento de escribir este registro.
+- Resultado pendiente: esperar GitHub Actions para confirmar que XAML y C# compilan.
+- Siguiente paso: corregir cualquier error de CI. Si compila, preparar pruebas automatizadas del almacenamiento/validación de instalaciones antes de integrar el arranque de Minecraft.
+
+## 9. Reglas de publicación y calidad
 - Cada cambio se hace en commits pequeños y descriptivos.
 - Tras cada cambio: revisar diff, compilar/testear cuando sea posible, comprobar CI y actualizar este documento.
 - No usar `main` como rama de trabajo.
@@ -210,65 +234,3 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Las funciones de seguridad (login, subida de archivos, permisos, updater) requieren validación específica y pruebas; no implementar atajos inseguros.
 - No considerar una simple tarjeta visual como función terminada.
 - Registrar claramente qué está implementado, parcial, pendiente o bloqueado.
-
-
-### 2026-12-26 — Verificación de compilación
-- Se consultó el resultado de GitHub Actions de la corrección JSON.
-- Resultado confirmado: `52007364113` finalizó con `success`; el paso `Build` y el job `build` terminaron correctamente.
-- Alcance de la prueba: compilación Release de `src/ECLauncher/ECLauncher.csproj` en Windows Server 2025 con .NET SDK 10.0.405.
-- No probado todavía: abrir la aplicación, consultar Siege desde una PC, instalación de Minecraft, login, updater ni panel owner.
-- Siguiente paso: comenzar la siguiente etapa funcional sobre la base que ya compila; primero organizar catálogo y datos de servidores para no mantener la información visual duplicada en XAML y code-behind.
-
-
-### 2026-12-26 — Catálogo centralizado de servidores
-- Motivo: seguir el próximo paso documentado y evitar que la información de cada servidor quede duplicada en XAML y code-behind.
-- Archivos modificados:
-  - `src/ECLauncher/Models/ServerInfo.cs`: modelo observable para mostrar estado, jugadores y selección.
-  - `src/ECLauncher/Services/ServerCatalog.cs`: catálogo centralizado con Siege, Ghouls, Jobs y tarjeta incógnita.
-  - `src/ECLauncher/MainWindow.xaml`: tarjetas creadas mediante ItemsControl y binding.
-  - `src/ECLauncher/MainWindow.xaml.cs`: carga catálogo, consulta Siege y selecciona tarjetas desde el modelo.
-  - `docs/CONTINUITY.md`: registro de esta etapa.
-- Decisión de seguridad/privacidad: la entrada incógnita no contiene nombre, dirección, puerto ni detalles identificativos. Ghouls y Jobs tampoco reciben direcciones inventadas.
-- Comportamiento: Siege conserva la consulta de estado y jugadores; Ghouls y Jobs indican que falta configuración. La tarjeta incógnita no se puede seleccionar.
-- Pruebas: revisión estática del XAML, bindings y código. GitHub Actions run `52008189822` terminó con `success` para el commit `457eb98`; la compilación Release de Windows confirmó que el proyecto compila con el catálogo y las tarjetas enlazadas. No se han realizado pruebas manuales de interfaz ni conexión real desde un PC.
-- Siguiente paso: verificar CI y, si compila, continuar con el modelo de instalaciones/perfiles y selección de directorio.
-
-
-### 2026-12-26 — CI del catálogo centralizado
-- Ejecución GitHub Actions: `52008189822`.
-- Commit compilado: `457eb98b3ed516bc009fa3cf9cdae65a2224691f`.
-- Resultado: job `build` completado con `success` en Windows.
-- Alcance: compilación Release; no es una prueba manual de la interfaz ni del protocolo de Siege.
-- Siguiente paso: modelar instalaciones independientes de Minecraft y preparar detección/selección de carpetas sin modificar archivos del usuario.
-
-
-### 2026-12-26 — Detección y selección inicial de instalación
-- Motivo: comenzar la etapa de instalaciones independientes, empezando por reconocer la carpeta estándar y permitir elegir una carpeta existente sin modificar su contenido.
-- Archivos modificados:
-  - `src/ECLauncher/Models/MinecraftInstallation.cs`: modelo de instalación detectada/seleccionada.
-  - `src/ECLauncher/Services/InstallationDiscoveryService.cs`: detecta `%APPDATA%\\.minecraft` y valida carpetas por la presencia de `versions`, `libraries` o `assets`.
-  - `src/ECLauncher/MainWindow.xaml`: botón Instalaciones conectado y etiqueta de ruta seleccionada.
-  - `src/ECLauncher/MainWindow.xaml.cs`: detección al iniciar y selector de carpeta existente mediante `OpenFolderDialog`.
-  - `docs/CONTINUITY.md`: actualización del estado y registro.
-- Seguridad: la detección/selección no copia, elimina ni modifica archivos de Minecraft. La validación es preliminar y no garantiza que la instalación pueda iniciar un juego.
-- Limitación: aún no crea una instancia nueva ni guarda la elección después de cerrar el launcher.
-- Primera CI (`52008368949`) falló por referencias no resueltas a `Directory`, `Path` e `InvalidDataException` en el nuevo servicio y code-behind. El diagnóstico está confirmado en los logs.
-- Corrección aplicada: importar explícitamente `System.IO` en ambos archivos.
-- CI run `52008488446`, para el commit `b959ad5`, terminó con `success` en Windows. La compilación confirma que el servicio de detección y el selector de carpeta compilan.
-- Siguiente paso: compilar en Windows; luego agregar creación de una carpeta de juego aislada y persistencia de instalaciones.
-
-
-### 2026-12-26 — Corrección de referencias IO en detección de instalaciones
-- Motivo: CI run `52008368949` reveló que los implicit usings del proyecto WPF no incluyen `System.IO` para estos archivos.
-- Archivos modificados: `src/ECLauncher/Services/InstallationDiscoveryService.cs` y `src/ECLauncher/MainWindow.xaml.cs`.
-- Cambio: agregar `using System.IO;` explícito en ambos.
-- Documento actualizado en el mismo commit.
-- Pruebas: error anterior confirmado en el log. La nueva CI `52008488446` terminó con `success`; compilación Release correcta. No se ha probado todavía la detección con carpetas reales ni el diálogo en escritorio.
-
-
-### 2026-12-26 — CI correcta para selección de instalación
-- GitHub Actions run: `52008488446`.
-- Commit: `b959ad5bf54c7a158e915e4ae76c63a720fb4377`.
-- Resultado: `success` en Windows.
-- Alcance: compilación Release. No equivale a prueba manual del selector ni de la validez de una instalación real.
-- Siguiente paso: persistir instalaciones seleccionadas y permitir crear una carpeta de juego separada sin tocar `.minecraft` original.

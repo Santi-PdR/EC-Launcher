@@ -1,0 +1,67 @@
+<Window x:Class="ECLauncher.InstallationsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Instalaciones de Minecraft" Width="720" Height="520"
+        MinWidth="620" MinHeight="440" WindowStartupLocation="CenterOwner"
+        Background="{StaticResource WindowBrush}" Foreground="{StaticResource TextBrush}">
+    <Grid Margin="26">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,18">
+            <TextBlock Text="Tus instalaciones" FontSize="23" FontWeight="SemiBold"/>
+            <TextBlock Text="Puedes reutilizar una carpeta de Minecraft o crear una instalación separada para Eternal Craft."
+                       Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,7,0,0"/>
+        </StackPanel>
+
+        <ListBox x:Name="InstallationsList" Grid.Row="1"
+                 Background="{StaticResource PanelBrush}" Foreground="{StaticResource TextBrush}"
+                 BorderBrush="#26394D" BorderThickness="1" Padding="8"
+                 SelectedValuePath="GameDirectory">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border Padding="10" Margin="0,2" Background="#172536" CornerRadius="7">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14"/>
+                            <TextBlock Text="{Binding GameDirectory}" Foreground="{StaticResource MutedBrush}"
+                                       FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            <TextBlock Text="{Binding IsManaged, StringFormat=Instalación creada por Eternal Craft: {0}}"
+                                       Foreground="#8CCFFF" FontSize="10" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <Grid Grid.Row="2" Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="NewInstallationName" Height="40" VerticalContentAlignment="Center"
+                     Background="#121B28" Foreground="{StaticResource TextBrush}"
+                     BorderBrush="#2B4057" Padding="10" FontSize="13"
+                     Text="Eternal Craft"/>
+            <Button Grid.Column="1" Content="Crear nueva" Margin="10,0,0,0"
+                    Click="CreateNewButton_Click"/>
+            <Button Grid.Column="2" Content="Añadir existente" Margin="10,0,0,0"
+                    Click="AddExistingButton_Click"/>
+        </Grid>
+
+        <Grid Grid.Row="3" Margin="0,18,0,0">
+            <TextBlock x:Name="FeedbackText" Foreground="#F0C879" FontSize="11"
+                       VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Cancelar" Background="Transparent" Click="CancelButton_Click"/>
+                <Button Content="Usar seleccionada" Margin="10,0,0,0"
+                        Background="#1C4665" BorderBrush="#3979A5"
+                        Click="UseSelectedButton_Click"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
