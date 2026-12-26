@@ -252,5 +252,14 @@ No saltar directamente a despliegue/instalador si la base no compila.
   - `docs/CONTINUITY.md`: actualización del estado y registro.
 - Seguridad: la detección/selección no copia, elimina ni modifica archivos de Minecraft. La validación es preliminar y no garantiza que la instalación pueda iniciar un juego.
 - Limitación: aún no crea una instancia nueva ni guarda la elección después de cerrar el launcher.
-- Pruebas: revisión estática de API .NET/WPF y del flujo de cancelación/validación. CI pendiente.
+- Primera CI (`52008368949`) falló por referencias no resueltas a `Directory`, `Path` e `InvalidDataException` en el nuevo servicio y code-behind. El diagnóstico está confirmado en los logs.
+- Corrección aplicada en esta sesión: importar explícitamente `System.IO` en ambos archivos. Nueva CI pendiente.
 - Siguiente paso: compilar en Windows; luego agregar creación de una carpeta de juego aislada y persistencia de instalaciones.
+
+
+### 2026-12-26 — Corrección de referencias IO en detección de instalaciones
+- Motivo: CI run `52008368949` reveló que los implicit usings del proyecto WPF no incluyen `System.IO` para estos archivos.
+- Archivos modificados: `src/ECLauncher/Services/InstallationDiscoveryService.cs` y `src/ECLauncher/MainWindow.xaml.cs`.
+- Cambio: agregar `using System.IO;` explícito en ambos.
+- Documento actualizado en el mismo commit.
+- Pruebas: error de compilación anterior confirmado en el log; nueva compilación CI pendiente.
