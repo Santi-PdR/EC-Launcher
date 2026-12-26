@@ -40,7 +40,7 @@ public sealed class MinecraftInstallationService
 
         var launcher = new MinecraftLauncher(new MinecraftPath(fullPath));
         var version = await launcher.GetVersionAsync(versionId, cancellationToken);
-        string? javaPath = await launcher.GetJavaPath(version);
+        string? javaPath = launcher.GetJavaPath(version);
 
         if (string.IsNullOrWhiteSpace(javaPath))
             throw new FileNotFoundException($"No se encontró una instalación de Java compatible con Minecraft {versionId}.");

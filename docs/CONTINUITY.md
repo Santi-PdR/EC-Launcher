@@ -275,8 +275,14 @@ No saltar directamente a despliegue/instalador si la base no compila.
   - `tests/ECLauncher.InstallSmoke/Program.cs`: además de comprobar los archivos de Minecraft, localiza el Java correspondiente, ejecuta `java -version` y exige código de salida cero.
   - `docs/CONTINUITY.md`: estado y registro actualizados.
 - Referencia técnica: la documentación de CmlLib indica que su `JavaFileExtractor` instala el Java proporcionado por Mojang y que `GetJavaPath` resuelve la ruta correspondiente a una versión. Enlaces: https://cmllib.github.io/CmlLib.Core-wiki/en/cmllib.core/more-apis/java/ y https://cmllib.github.io/CmlLib.Core-wiki/en/cmllib.core/getting-started/MinecraftLauncher/.
-- Prueba al registrar el cambio: pendiente de CI. La instalación vanilla anterior pasó en Windows (run `52015441802`), pero no se había verificado Java.
-- Siguiente paso: confirmar en CI que el Java instalado/resuelto puede ejecutarse; después definir e integrar loaders según los servidores reales y probar el arranque de Minecraft.
+- CI run `52018096626` detectó un error de compilación: `GetJavaPath` devuelve `string`, no una tarea. La corrección se incluye en el commit siguiente y queda pendiente de nueva compilación y smoke test.
+- Siguiente paso: verificar que la corrección compile y que Java pueda ejecutarse en CI; después definir e integrar loaders según los servidores reales y probar el arranque de Minecraft.
+
+
+### 2026-12-26 — Corrección de la firma de GetJavaPath
+- La primera CI del chequeo Java detectó que CmlLib.Core 4.1.0 devuelve `string` directamente en `GetJavaPath`; se había tratado erróneamente como una operación asíncrona.
+- Se eliminó el `await` incorrecto en `MinecraftInstallationService.cs`.
+- `docs/CONTINUITY.md` registra el error real y la corrección. Nueva CI pendiente.
 
 ## 9. Reglas de publicación y calidad
 - Cada cambio se hace en commits pequeños y descriptivos.
