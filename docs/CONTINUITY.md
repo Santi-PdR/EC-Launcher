@@ -125,7 +125,7 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Repo: `Santi-PdR/EC-Launcher` (público).
 - Rama principal: `main`; no tocar.
 - Rama de trabajo: `work/launcher-foundation`.
-- HEAD verificado al cierre de la etapa: `210a8edeef2914d8bd36a98a8bc974a213d6c474`. HEAD de `main` comprobado al cierre: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
+- HEAD de código actual: `fc87f7b2a53f1622c2ba4dc160a8eca11b286ff4`. HEAD de `main` comprobado: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó. HEAD de `main` comprobado al cierre: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
 - HEAD verificado al iniciar la etapa de autenticación: `89009534ab7cdbbf8141d838009f5b2af8306371`; commit de autenticación `f51545510f542a99dd066465d7f43c69ed28d4b1` tuvo fallos de CI que se están corrigiendo.
 - La prueba vanilla, cancelación/reintento, instalación Forge, ejecución de `java -version` con Java 17 y construcción del comando de inicio terminaron correctamente en CI (run `52020506697`); la compilación Windows del mismo commit terminó correctamente (run `52020506695`).
 - El chequeo de Java y la prueba de cancelación/reintento ya pasaron en CI. La instalación real de Forge 1.20.1-47.4.0 pasó el smoke test de Windows (run `52019517228`).
@@ -509,3 +509,14 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Pruebas de este cambio: pendientes de CI.
 - Referencias consultadas: Microsoft Learn, método `CoreWebView2Environment.GetAvailableBrowserVersionString`; página oficial de descarga WebView2; NuGet oficial Microsoft.Web.WebView2.
 - Siguiente paso: revisar build y smoke. Si pasan, todavía se requiere una prueba manual de OAuth en Windows con runtime instalado y una cuenta Microsoft autorizada.
+
+
+### 2026-12-26 — Verificación de WebView2 y acceso Microsoft
+- Build Windows run [52024532230](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52024532230): success para el commit `fc87f7b2a53f1622c2ba4dc160a8eca11b286ff4`.
+- Smoke Windows run [52024532329](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52024532329): success para el mismo commit.
+- El log del runner detectó WebView2 Runtime versión `158.0.4370.61`, demostrando que el detector funciona en ese entorno de CI. Esto no prueba el comportamiento en todos los Windows ni el OAuth real.
+- También pasaron la prueba de protección de lanzamiento (offline bloqueado para Siege), preparación del comando Forge en servidor de prueba sin autenticación oficial, DPAPI, instalación vanilla, Forge 1.20.1-47.4.0, Java 17 y cancelación/reintento.
+- Build Windows run [52024347962](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52024347962) había terminado con success para el commit anterior de protección del lanzamiento.
+- No se ha abierto la ventana WPF ni iniciado Minecraft; la prueba solo consulta WebView2, instala archivos y prepara el comando.
+- `main` sigue intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
+- Próximo paso: validar manualmente el login Microsoft en una sesión de Windows interactiva. Después, confirmar con el owner la versión, loader y requisitos reales de Siege/Ghouls/Jobs antes de conectar el botón Jugar.
