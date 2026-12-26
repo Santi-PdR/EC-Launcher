@@ -123,8 +123,9 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Repo: `Santi-PdR/EC-Launcher` (público).
 - Rama principal: `main`; no tocar.
 - Rama de trabajo: `work/launcher-foundation`.
-- HEAD verificado al iniciar esta etapa: `86c0e0d8b51c812b23d6e80582e7ed471665b246`.
-- Este cambio añade la prueba automatizada de instalación vanilla; su resultado queda pendiente de CI.
+- HEAD verificado al iniciar esta etapa: `344be89bf067a6b040e08684f50aaaf750bcdea3`.
+- La prueba de instalación vanilla y la compilación Windows terminaron correctamente en CI (runs `52015441802` y `52015441677`).
+- Esta etapa amplía la verificación para comprobar que Java compatible existe y puede ejecutarse; resultado pendiente de CI.
 - La referencia de `main` observada durante esta sesión era `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se ha escrito en esa rama.
 - No hay instalador publicado ni release.
 - No hay despliegue de panel ni backend.
@@ -161,8 +162,8 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 ### Límites actuales
 - Las carpetas nuevas empiezan vacías; ahora pueden recibir una instalación vanilla mediante CmlLib.Core, pero todavía no pueden iniciar un juego desde EC-Launcher.
 - No hay prueba manual de la ventana WPF en un escritorio Windows.
-- No hay autenticación Microsoft/offline, selección/instalación de Java explícita, instalación de loaders (Forge/Fabric/NeoForge), ni ejecución del juego.
-- CmlLib.Core 4.1.0 se integró para consultar versiones estables e instalar Minecraft Java vanilla en la carpeta elegida. No se ha conectado autenticación ni ejecución del juego.
+- No hay autenticación Microsoft/offline, instalación de loaders (Forge/Fabric/NeoForge), ni ejecución del juego. La instalación vanilla ahora exige que CmlLib resuelva una ruta de Java existente; la prueba de ejecución de Java queda pendiente.
+- CmlLib.Core 4.1.0 se integró para consultar versiones estables e instalar Minecraft Java vanilla en la carpeta elegida. Se añadió resolución de la ruta Java compatible mediante `GetVersionAsync` + `GetJavaPath`; la descarga de Java la gestiona el extractor predeterminado de CmlLib. La ejecución del juego sigue pendiente.
 - No existe sincronizador de modpacks, panel owner, API, hosting, landing, updater ni instalador.
 - La validación de instalaciones existentes es preliminar: basta con encontrar `versions`, `libraries` o `assets`; no prueba que una instancia pueda iniciar.
 
@@ -170,7 +171,9 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 
 - Workflow: `.github/workflows/build.yml`, Windows latest, .NET SDK 10, compilación Release.
 - Última compilación de la aplicación antes de la prueba nueva: CI run `52009972788`, `success` para `86c0e0d8b51c812b23d6e80582e7ed471665b246`.
-- Se añade un workflow separado para descargar una versión real en una carpeta temporal; el resultado de esa prueba debe anotarse después de que CI la ejecute.
+- CI run `52015441802`: `success` para la descarga e instalación vanilla en Windows; la prueba verificó manifiesto, JAR del cliente, bibliotecas e índice de recursos.
+- CI run `52015441677`: `success` para compilación Release de la aplicación.
+- Se amplía el smoke test para comprobar Java compatible y ejecutar `java -version`; resultado pendiente del nuevo CI.
 - CI run `52009713902`: `success` para la integración de CmlLib.Core.
 - Commit anterior a la integración: `6fed596b58df5d57dfcefa1243ece3ee88a45809`.
 - GitHub Actions run `52008603429`: `success` para ese commit.
@@ -263,6 +266,17 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Estado de la prueba al registrar este cambio: pendiente de ejecución en CI. No afirmar que la descarga real funciona hasta que el workflow termine correctamente.
 - La última compilación de la aplicación antes de este cambio fue CI run `52009972788`, con `success` para `86c0e0d8b51c812b23d6e80582e7ed471665b246`.
 - Siguiente paso: revisar el resultado del smoke test; si pasa, diseñar pruebas específicas de cancelación y reintento antes de integrar Java y loaders.
+
+
+### 2026-12-26 — Comprobación del runtime Java
+- Motivo: la instalación vanilla aprobada no verificaba que el runtime Java necesario para iniciar Minecraft estuviera disponible y ejecutable.
+- Archivos modificados:
+  - `src/ECLauncher/Services/MinecraftInstallationService.cs`: nuevo método `GetJavaRuntimePathAsync`, que obtiene la versión instalada, resuelve el Java adecuado para esa versión y exige que el ejecutable exista. La instalación vanilla ahora falla claramente si no puede resolver Java.
+  - `tests/ECLauncher.InstallSmoke/Program.cs`: además de comprobar los archivos de Minecraft, localiza el Java correspondiente, ejecuta `java -version` y exige código de salida cero.
+  - `docs/CONTINUITY.md`: estado y registro actualizados.
+- Referencia técnica: la documentación de CmlLib indica que su `JavaFileExtractor` instala el Java proporcionado por Mojang y que `GetJavaPath` resuelve la ruta correspondiente a una versión. Enlaces: https://cmllib.github.io/CmlLib.Core-wiki/en/cmllib.core/more-apis/java/ y https://cmllib.github.io/CmlLib.Core-wiki/en/cmllib.core/getting-started/MinecraftLauncher/.
+- Prueba al registrar el cambio: pendiente de CI. La instalación vanilla anterior pasó en Windows (run `52015441802`), pero no se había verificado Java.
+- Siguiente paso: confirmar en CI que el Java instalado/resuelto puede ejecutarse; después definir e integrar loaders según los servidores reales y probar el arranque de Minecraft.
 
 ## 9. Reglas de publicación y calidad
 - Cada cambio se hace en commits pequeños y descriptivos.

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using ECLauncher.Services;
@@ -45,6 +46,39 @@ try
     if (libraryJars.Length == 0)
         throw new IOException("No se descargaron bibliotecas .jar.");
 
+    var javaPath = await service.GetJavaRuntimePathAsync(root, version.Id, timeout.Token);
+    var javaExecutable = string.Equals(
+        Path.GetFileName(javaPath),
+        "javaw.exe",
+        StringComparison.OrdinalIgnoreCase)
+        ? Path.Combine(Path.GetDirectoryName(javaPath)!, "java.exe")
+        : javaPath;
+
+    if (!File.Exists(javaExecutable))
+        throw new IOException($"No se encontró el ejecutable de consola de Java: {javaExecutable}");
+
+    var javaStartInfo = new ProcessStartInfo
+    {
+        FileName = javaExecutable,
+        Arguments = "-version",
+        UseShellExecute = false,
+        RedirectStandardOutput = true,
+        RedirectStandardError = true,
+        CreateNoWindow = true
+    };
+
+    using var javaProcess = Process.Start(javaStartInfo)
+        ?? throw new InvalidOperationException("No se pudo iniciar Java para comprobar su instalación.");
+    Task<string> javaOutputTask = javaProcess.StandardOutput.ReadToEndAsync();
+    Task<string> javaErrorTask = javaProcess.StandardError.ReadToEndAsync();
+    await javaProcess.WaitForExitAsync(timeout.Token);
+    string javaOutput = await javaOutputTask;
+    string javaError = await javaErrorTask;
+
+    if (javaProcess.ExitCode != 0)
+        throw new InvalidOperationException(
+            $"Java se encontró, pero no pudo ejecutarse. Código: {javaProcess.ExitCode}. {javaError} {javaOutput}");
+
     using var metadata = JsonDocument.Parse(await File.ReadAllTextAsync(versionJson));
     if (!metadata.RootElement.TryGetProperty("assetIndex", out var assetIndex) ||
         !assetIndex.TryGetProperty("id", out var assetIdElement))
@@ -64,6 +98,8 @@ try
     Console.WriteLine($"Cliente: {new FileInfo(clientJar).Length} bytes");
     Console.WriteLine($"Bibliotecas .jar: {libraryJars.Length}");
     Console.WriteLine($"Índice de recursos: {assetId}");
+    Console.WriteLine($"Java: {javaExecutable}");
+    Console.WriteLine($"Java -version: {(string.IsNullOrWhiteSpace(javaError) ? javaOutput : javaError).Trim()}");
 }
 catch (OperationCanceledException)
 {

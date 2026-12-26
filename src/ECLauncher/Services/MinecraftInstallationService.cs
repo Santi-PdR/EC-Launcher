@@ -23,6 +23,37 @@ public sealed class MinecraftInstallationService
             .ToList();
     }
 
+    public async Task<string> GetJavaRuntimePathAsync(
+        string gameDirectory,
+        string versionId,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(gameDirectory))
+            throw new ArgumentException("La carpeta de instalación no es válida.", nameof(gameDirectory));
+
+        if (string.IsNullOrWhiteSpace(versionId))
+            throw new ArgumentException("Selecciona una versión de Minecraft.", nameof(versionId));
+
+        string fullPath = Path.GetFullPath(gameDirectory);
+        if (!Directory.Exists(fullPath))
+            throw new DirectoryNotFoundException("La carpeta de instalación ya no existe.");
+
+        var launcher = new MinecraftLauncher(new MinecraftPath(fullPath));
+        var version = await launcher.GetVersionAsync(versionId, cancellationToken);
+        string? javaPath = await launcher.GetJavaPath(version);
+
+        if (string.IsNullOrWhiteSpace(javaPath))
+            throw new FileNotFoundException($"No se encontró una instalación de Java compatible con Minecraft {versionId}.");
+
+        string fullJavaPath = Path.GetFullPath(javaPath);
+        if (!File.Exists(fullJavaPath))
+            throw new FileNotFoundException(
+                $"La ruta de Java indicada para Minecraft {versionId} no existe.",
+                fullJavaPath);
+
+        return fullJavaPath;
+    }
+
     public async Task InstallVanillaVersionAsync(
         string gameDirectory,
         string versionId,
@@ -64,5 +95,7 @@ public sealed class MinecraftInstallationService
         string installedVersionJson = Path.Combine(fullPath, "versions", versionId, $"{versionId}.json");
         if (!File.Exists(installedVersionJson))
             throw new IOException("La descarga terminó, pero no se encontró el archivo de versión esperado. La instalación debe revisarse.");
+
+        _ = await GetJavaRuntimePathAsync(fullPath, versionId, cancellationToken);
     }
 }
