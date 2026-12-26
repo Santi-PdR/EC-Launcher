@@ -10,6 +10,7 @@ on:
       - "src/ECLauncher/Services/MicrosoftAuthenticationService.cs"
       - "src/ECLauncher/Services/OfflineSessionService.cs"
       - "src/ECLauncher/Services/MinecraftLaunchService.cs"
+      - "src/ECLauncher/Services/WebView2RuntimeService.cs"
       - "src/ECLauncher/Models/ServerInfo.cs"
       - "src/ECLauncher/MainWindow.xaml"
       - "src/ECLauncher/MainWindow.xaml.cs"

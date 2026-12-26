@@ -490,3 +490,22 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - No se habilitó el botón Jugar y no se ha probado el login Microsoft real, la ventana WPF ni el arranque interactivo de Minecraft.
 - `main` sigue intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
 - Siguiente paso: completar un modelo de configuración por servidor (versión, loader, perfil y política de autenticación) usando únicamente datos confirmados por el owner; después conectar Jugar a `MinecraftLaunchService` y validar el arranque en Windows interactivo.
+
+
+### 2026-12-26 — Detección de WebView2 para el acceso Microsoft
+- Se añadió una comprobación real del runtime mediante la API oficial `CoreWebView2Environment.GetAvailableBrowserVersionString()`. Microsoft documenta que devuelve la versión instalada y lanza `WebView2RuntimeNotFoundException` cuando falta el runtime.
+- La ventana ahora muestra si WebView2 está disponible. Si falta, presenta un botón que abre la página oficial de descarga de Microsoft. El launcher no descarga ni instala componentes sin autorización.
+- El botón de inicio de sesión comprueba el runtime antes de abrir OAuth y explica qué componente falta.
+- Se añadió el paquete oficial `Microsoft.Web.WebView2` versión `1.0.4443.33` para usar la API de detección.
+- El smoke test consulta el detector y registra si el runtime está disponible en el runner, sin exigir que GitHub Actions lo tenga instalado.
+- Archivos modificados:
+  - `src/ECLauncher/ECLauncher.csproj`
+  - `src/ECLauncher/Services/WebView2RuntimeService.cs` (nuevo)
+  - `src/ECLauncher/MainWindow.xaml`
+  - `src/ECLauncher/MainWindow.xaml.cs`
+  - `tests/ECLauncher.InstallSmoke/Program.cs`
+  - `.github/workflows/vanilla-install-smoke.yml`
+  - `docs/CONTINUITY.md`
+- Pruebas de este cambio: pendientes de CI.
+- Referencias consultadas: Microsoft Learn, método `CoreWebView2Environment.GetAvailableBrowserVersionString`; página oficial de descarga WebView2; NuGet oficial Microsoft.Web.WebView2.
+- Siguiente paso: revisar build y smoke. Si pasan, todavía se requiere una prueba manual de OAuth en Windows con runtime instalado y una cuenta Microsoft autorizada.

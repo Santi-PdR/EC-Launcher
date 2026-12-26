@@ -79,6 +79,11 @@ try
 
     Console.WriteLine("Sesión offline: nombre local válido aceptado y nombres inválidos rechazados.");
 
+    var webView2Status = new WebView2RuntimeService().Check();
+    Console.WriteLine(webView2Status.IsAvailable
+        ? $"WebView2 Runtime detectado: {webView2Status.Version}"
+        : $"WebView2 Runtime no detectado en el runner: {webView2Status.Error ?? "sin detalle"}");
+
     using (var cancellation = new CancellationTokenSource())
     {
         var progressReported = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
