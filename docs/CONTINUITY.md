@@ -123,9 +123,9 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Repo: `Santi-PdR/EC-Launcher` (público).
 - Rama principal: `main`; no tocar.
 - Rama de trabajo: `work/launcher-foundation`.
-- HEAD verificado tras la prueba de cancelación/reintento: `c19bf1c77ffd05aa4833cf9764f695aa35b2c615`.
-- La prueba de instalación vanilla y la compilación Windows terminaron correctamente en CI (runs `52015441802` y `52015441677`).
-- El chequeo de Java ya pasó en CI. La etapa actual amplía el smoke test para comprobar cancelación durante la instalación y reintento en la misma carpeta; resultado pendiente de CI.
+- HEAD verificado tras la prueba de Forge: pendiente de CI; commit base `30827f576acbaca00132e43ca6c1b7c5e4582ce1`.
+- La prueba de instalación vanilla, Java y cancelación/reintento terminó correctamente en CI (run `52018829135`); la compilación Windows del mismo commit terminó correctamente (run `52018829231`).
+- El chequeo de Java y la prueba de cancelación/reintento ya pasaron en CI. Se está probando la instalación real de Forge 1.20.1-47.4.0 en el smoke test de Windows.
 - La referencia de `main` observada durante esta sesión era `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se ha escrito en esa rama.
 - No hay instalador publicado ni release.
 - No hay despliegue de panel ni backend.
@@ -162,8 +162,8 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 ### Límites actuales
 - Las carpetas nuevas empiezan vacías; ahora pueden recibir una instalación vanilla mediante CmlLib.Core, pero todavía no pueden iniciar un juego desde EC-Launcher.
 - No hay prueba manual de la ventana WPF en un escritorio Windows.
-- No hay autenticación Microsoft/offline, instalación de loaders (Forge/Fabric/NeoForge), ni ejecución del juego. La instalación vanilla ahora exige que CmlLib resuelva una ruta de Java existente; el smoke test ya comprobó que el runtime Java se ejecuta mediante `java -version` en Windows.
-- CmlLib.Core 4.1.0 se integró para consultar versiones estables e instalar Minecraft Java vanilla en la carpeta elegida. Se añadió resolución de la ruta Java compatible mediante `GetVersionAsync` + `GetJavaPath`; la descarga de Java la gestiona el extractor predeterminado de CmlLib. La ejecución del juego sigue pendiente.
+- No hay autenticación Microsoft/offline, instalación de Fabric/NeoForge ni ejecución del juego. Se añadió integración de instalación Forge y un smoke test real de Forge 1.20.1-47.4.0; su CI aún está pendiente. La instalación vanilla ya exige una ruta Java existente y el smoke test ejecuta `java -version` en Windows.
+- CmlLib.Core 4.1.0 se integró para consultar versiones estables e instalar Minecraft Java vanilla en la carpeta elegida. Se añadió resolución de la ruta Java compatible mediante `GetVersionAsync` + `GetJavaPath`; la descarga de Java la gestiona el extractor predeterminado de CmlLib. Se añadió CmlLib.Core.Installer.Forge 2.0.0 para instalar una versión Forge exacta y completar sus archivos con `InstallAsync`. La ejecución del juego sigue pendiente.
 - No existe sincronizador de modpacks, panel owner, API, hosting, landing, updater ni instalador.
 - La validación de instalaciones existentes es preliminar: basta con encontrar `versions`, `libraries` o `assets`; no prueba que una instancia pueda iniciar.
 
@@ -306,3 +306,22 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Resultado de CI para este cambio: pendiente. La compilación del commit anterior `77f83c6` terminó correctamente; el smoke test de cancelación/reintento continúa en ejecución. Revisión posterior: se corrigió la ubicación de la comprobación previa para que se aplique al método de instalación y no al método de consulta de Java.
 - Límite: la prueba comprueba el comportamiento de cancelación/reintento de CmlLib en un runner Windows; no sustituye una prueba manual de la interfaz WPF ni garantiza que toda interrupción de red sea recuperable sin revisión.
 - Siguiente paso: esperar CI. Si pasa, investigar los loaders y combinaciones reales de Minecraft de Siege, Ghouls y Jobs; no fijar versiones ni loaders hasta disponer de datos confirmados.
+
+### 2026-12-26 — Integración inicial de Forge para la base SIEGE
+- Evidencia de compatibilidad consultada directamente en el repositorio `Santi-PdR/Siege`:
+  - `README.md`: declara Minecraft Forge 1.20.1 y Java 17 para el mod cliente.
+  - `build.gradle`: fija `net.minecraftforge:forge:1.20.1-47.4.0`.
+  - `src/main/resources/META-INF/mods.toml`: dependencia de Forge `[47,)` y Minecraft `[1.20.1,1.21)`, lado CLIENT.
+- Esta evidencia identifica la base de compilación del mod SIEGE; no confirma por sí sola el loader o modpack completo del servidor Siege ni los requisitos de Ghouls/Jobs.
+- Se añadió `CmlLib.Core.Installer.Forge` 2.0.0 (MIT) junto a CmlLib.Core 4.1.0.
+- Archivos modificados:
+  - `src/ECLauncher/ECLauncher.csproj`: dependencia del instalador Forge.
+  - `src/ECLauncher/Models/ForgeVersionOption.cs`: modelo para mostrar versiones Forge sin escoger una automáticamente.
+  - `src/ECLauncher/Services/MinecraftInstallationService.cs`: consulta versiones Forge y permite instalar una versión exacta; completa después los archivos vanilla/assets/runtime con `InstallAsync` y verifica perfil y Java.
+  - `tests/ECLauncher.InstallSmoke/Program.cs`: tras probar vanilla, consulta e instala Forge 1.20.1-47.4.0 en la misma carpeta temporal y verifica perfil y Java.
+  - `.github/workflows/vanilla-install-smoke.yml`: amplía los disparadores a los archivos nuevos y al proyecto.
+  - `docs/CONTINUITY.md`: registra evidencia, alcance y limitaciones.
+- Nota de comportamiento del paquete: tras una instalación Forge exitosa, su implementación abre una página de apoyo/anuncios de Forge en el navegador; se conserva ese comportamiento del paquete y no se intenta ocultarlo.
+- Resultado de CI de esta integración: pendiente. No declarar Forge instalado hasta que el smoke test de Windows termine correctamente.
+- Límite: todavía no se conectó Forge a la interfaz ni al botón Jugar. No se ha probado el arranque completo de Minecraft.
+- Siguiente paso: revisar compilación y smoke test. Si ambos pasan, añadir selección explícita del perfil Forge para la instalación SIEGE; no aplicar Forge a Ghouls o Jobs sin datos confirmados.

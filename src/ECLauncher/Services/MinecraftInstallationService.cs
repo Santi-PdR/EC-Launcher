@@ -1,6 +1,7 @@
 using System.IO;
 using CmlLib.Core;
 using CmlLib.Core.Installers;
+using CmlLib.Core.Installer.Forge;
 using ECLauncher.Models;
 
 namespace ECLauncher.Services;
@@ -21,6 +22,91 @@ public sealed class MinecraftInstallationService
                 version.Type ?? "release",
                 version.ReleaseTime))
             .ToList();
+    }
+
+    public async Task<IReadOnlyList<ForgeVersionOption>> GetForgeVersionsAsync(
+        string minecraftVersion)
+    {
+        if (string.IsNullOrWhiteSpace(minecraftVersion))
+            throw new ArgumentException("Selecciona una versión de Minecraft.", nameof(minecraftVersion));
+
+        var installer = new ForgeInstaller(new MinecraftLauncher());
+        var versions = await installer.GetForgeVersions(minecraftVersion);
+
+        return versions
+            .OrderByDescending(version => version.IsRecommendedVersion)
+            .ThenByDescending(version => version.IsLatestVersion)
+            .Select(version => new ForgeVersionOption(
+                version.MinecraftVersionName,
+                version.ForgeVersionName,
+                version.IsRecommendedVersion,
+                version.IsLatestVersion,
+                version.Time))
+            .ToList();
+    }
+
+    public async Task<string> InstallForgeVersionAsync(
+        string gameDirectory,
+        string minecraftVersion,
+        string forgeVersion,
+        IProgress<MinecraftInstallProgress>? progress = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(gameDirectory))
+            throw new ArgumentException("La carpeta de instalación no es válida.", nameof(gameDirectory));
+        if (string.IsNullOrWhiteSpace(minecraftVersion))
+            throw new ArgumentException("Selecciona una versión de Minecraft.", nameof(minecraftVersion));
+        if (string.IsNullOrWhiteSpace(forgeVersion))
+            throw new ArgumentException("Selecciona una versión de Forge.", nameof(forgeVersion));
+
+        string fullPath = Path.GetFullPath(gameDirectory);
+        if (!Directory.Exists(fullPath))
+            throw new DirectoryNotFoundException("La carpeta de instalación ya no existe.");
+
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var launcher = new MinecraftLauncher(new MinecraftPath(fullPath));
+        var fileProgress = new Progress<InstallerProgressChangedEventArgs>(value =>
+        {
+            progress?.Report(new MinecraftInstallProgress(
+                value.Name ?? "Instalando componentes de Forge",
+                value.ProgressedTasks,
+                value.TotalTasks,
+                0,
+                0));
+        });
+        var byteProgress = new Progress<ByteProgress>(value =>
+        {
+            progress?.Report(new MinecraftInstallProgress(
+                "Descargando componentes de Forge",
+                0,
+                0,
+                value.ProgressedBytes,
+                value.TotalBytes));
+        });
+        var installer = new ForgeInstaller(launcher);
+        var options = new ForgeInstallOptions
+        {
+            FileProgress = fileProgress,
+            ByteProgress = byteProgress,
+            InstallerOutput = new Progress<string>(message =>
+                progress?.Report(new MinecraftInstallProgress(message, 0, 0, 0, 0))),
+            CancellationToken = cancellationToken,
+            SkipIfAlreadyInstalled = true
+        };
+
+        string installedProfile = await installer.Install(minecraftVersion, forgeVersion, options);
+
+        // ForgeInstaller creates the profile, but its documentation requires
+        // InstallAsync afterwards to fetch the remaining assets and runtime.
+        await launcher.InstallAsync(installedProfile, fileProgress, byteProgress, cancellationToken);
+
+        string profileJson = Path.Combine(fullPath, "versions", installedProfile, $"{installedProfile}.json");
+        if (!File.Exists(profileJson))
+            throw new IOException($"Forge terminó sin crear el perfil esperado: {installedProfile}");
+
+        _ = await GetJavaRuntimePathAsync(fullPath, installedProfile, cancellationToken);
+        return installedProfile;
     }
 
     public async Task<string> GetJavaRuntimePathAsync(
@@ -82,7 +168,7 @@ public sealed class MinecraftInstallationService
                 0,
                 0));
         });
-        var byteProgress = new Progress<ByteProgress>(value =>
+        var byteProgressVanilla = new Progress<ByteProgress>(value =>
         {
             progress?.Report(new MinecraftInstallProgress(
                 "Descargando archivos",
@@ -92,7 +178,7 @@ public sealed class MinecraftInstallationService
                 value.TotalBytes));
         });
 
-        await launcher.InstallAsync(versionId, taskProgress, byteProgress, cancellationToken);
+        await launcher.InstallAsync(versionId, taskProgress, byteProgressVanilla, cancellationToken);
 
         string installedVersionJson = Path.Combine(fullPath, "versions", versionId, $"{versionId}.json");
         if (!File.Exists(installedVersionJson))

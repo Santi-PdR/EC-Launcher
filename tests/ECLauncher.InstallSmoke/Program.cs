@@ -124,6 +124,32 @@ try
     if (!File.Exists(assetIndexPath))
         throw new IOException($"Falta el índice de recursos: {assetIndexPath}");
 
+    Console.WriteLine("Consultando Forge para Minecraft 1.20.1...");
+    const string forgeMinecraftVersion = "1.20.1";
+    const string forgeVersion = "47.4.0";
+    var forgeVersions = await service.GetForgeVersionsAsync(forgeMinecraftVersion);
+    if (!forgeVersions.Any(item => item.ForgeVersionId == forgeVersion))
+        throw new InvalidOperationException($"Forge {forgeVersion} no aparece en el catálogo oficial para Minecraft {forgeMinecraftVersion}.");
+
+    Console.WriteLine($"Instalando Forge {forgeVersion} para Minecraft {forgeMinecraftVersion}...");
+    var forgeProfile = await service.InstallForgeVersionAsync(
+        root,
+        forgeMinecraftVersion,
+        forgeVersion,
+        progress,
+        timeout.Token);
+
+    var forgeProfileJson = Path.Combine(root, "versions", forgeProfile, $"{forgeProfile}.json");
+    if (!File.Exists(forgeProfileJson))
+        throw new IOException($"No se creó el perfil Forge esperado: {forgeProfile}");
+
+    var forgeJavaPath = await service.GetJavaRuntimePathAsync(root, forgeProfile, timeout.Token);
+    if (!File.Exists(forgeJavaPath))
+        throw new IOException($"No existe el Java asociado al perfil Forge: {forgeJavaPath}");
+
+    Console.WriteLine($"Perfil Forge instalado: {forgeProfile}");
+    Console.WriteLine($"Java de Forge: {forgeJavaPath}");
+
     Console.WriteLine("SMOKE TEST OK");
     Console.WriteLine($"Versión: {version.Id}");
     Console.WriteLine($"Manifiesto: {new FileInfo(versionJson).Length} bytes");
@@ -132,6 +158,7 @@ try
     Console.WriteLine($"Índice de recursos: {assetId}");
     Console.WriteLine($"Java: {javaExecutable}");
     Console.WriteLine($"Java -version: {(string.IsNullOrWhiteSpace(javaError) ? javaOutput : javaError).Trim()}");
+    Console.WriteLine($"Forge probado: {forgeProfile}");
     Console.WriteLine("Cancelación y reintento en la misma carpeta: correctos");
 }
 catch (OperationCanceledException)
