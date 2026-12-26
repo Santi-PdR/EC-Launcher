@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Windows;
 using ECLauncher.Models;
 using ECLauncher.Services;
@@ -7,40 +8,41 @@ namespace ECLauncher;
 public partial class MainWindow : Window
 {
     private readonly MinecraftStatusService _statusService = new();
-    private readonly ServerInfo _siege = new(
-        "siege",
-        "Siege",
-        "Supervivencia táctica · Dummies vs Noobs",
-        "SiegeTercero.exaroton.me",
-        18736);
+
+    public ObservableCollection<ServerInfo> Servers { get; } =
+        new(ServerCatalog.CreateDefault());
 
     public MainWindow()
     {
         InitializeComponent();
+        DataContext = this;
         Loaded += MainWindow_Loaded;
     }
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
-        var status = await _statusService.QueryAsync(_siege.Host, _siege.Port);
-        SiegeStatusText.Text = status.IsOnline ? "● En línea" : "● Sin respuesta";
-        SiegeStatusText.Foreground = status.IsOnline
-            ? System.Windows.Media.Brushes.LightGreen
-            : System.Windows.Media.Brushes.Salmon;
-        SiegePlayersText.Text = status.IsOnline && status.OnlinePlayers.HasValue && status.MaxPlayers.HasValue
-            ? $"Jugadores: {status.OnlinePlayers}/{status.MaxPlayers}"
-            : "Jugadores: no disponibles";
+        var siege = Servers.First(server => server.Id == "siege");
+        if (siege.Host is null)
+            return;
+
+        var status = await _statusService.QueryAsync(siege.Host, siege.Port);
+        siege.SetStatus(status.IsOnline, status.OnlinePlayers, status.MaxPlayers);
     }
 
-    private void SelectSiege_Click(object sender, RoutedEventArgs e) =>
-        SelectedServerText.Text = "Siege seleccionado · SiegeTercero.exaroton.me:18736";
+    private void SelectServer_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: ServerInfo server } || !server.CanSelect)
+            return;
 
-    private void SelectGhouls_Click(object sender, RoutedEventArgs e) =>
-        SelectedServerText.Text = "Ghouls seleccionado · configuración pendiente";
-
-    private void SelectJobs_Click(object sender, RoutedEventArgs e) =>
-        SelectedServerText.Text = "Jobs seleccionado · configuración pendiente";
+        SelectedServerText.Text = server.Host is null
+            ? $"{server.Name} seleccionado · Dirección todavía no configurada"
+            : $"{server.Name} seleccionado · {server.Host}:{server.Port}";
+    }
 
     private void SettingsButton_Click(object sender, RoutedEventArgs e) =>
-        MessageBox.Show("Los ajustes se habilitarán cuando conectemos las instalaciones y preferencias.", "Ajustes", MessageBoxButton.OK, MessageBoxImage.Information);
+        MessageBox.Show(
+            "Los ajustes se habilitarán cuando conectemos las instalaciones y preferencias.",
+            "Ajustes",
+            MessageBoxButton.OK,
+            MessageBoxImage.Information);
 }

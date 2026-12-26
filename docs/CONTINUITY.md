@@ -123,7 +123,7 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Repo: `Santi-PdR/EC-Launcher` (público).
 - Rama principal: `main`; no tocar.
 - Rama de trabajo: `work/launcher-foundation`.
-- Último commit comprobado: `391b768d77f70a177a673b293bf1988d40f60086`.
+- Último commit comprobado antes de esta etapa: `d4aaecc84d64927e47196f3856ce1e3513865872`.
 - No hay instalador publicado ni release.
 - No hay despliegue de panel ni backend.
 
@@ -138,11 +138,13 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - `src/ECLauncher/MainWindow.xaml`
 - `src/ECLauncher/MainWindow.xaml.cs`
 - `src/ECLauncher/Models/ServerInfo.cs`
+- `src/ECLauncher/Services/ServerCatalog.cs`
 - `src/ECLauncher/Services/MinecraftStatusService.cs`
 
 ### Implementado parcialmente
 - Esqueleto WPF para Windows.
-- Interfaz inicial con tarjetas de Siege, Ghouls, Jobs y tarjeta misteriosa.
+- Catálogo centralizado de cuatro tarjetas: Siege, Ghouls, Jobs y tarjeta misteriosa. Solo Siege contiene host/puerto; los demás servidores no tienen datos de conexión inventados.
+- Tarjetas generadas desde los datos del catálogo mediante binding WPF, evitando mantener sus textos duplicados en XAML y code-behind.
 - Consulta de estado Minecraft Java para Siege por TCP usando el protocolo de estado.
 - Flujo de GitHub Actions para compilar en Windows.
 - La tarjeta Jugar está deshabilitada: todavía no hay instalación/ejecución real.
@@ -213,3 +215,17 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Alcance de la prueba: compilación Release de `src/ECLauncher/ECLauncher.csproj` en Windows Server 2025 con .NET SDK 10.0.405.
 - No probado todavía: abrir la aplicación, consultar Siege desde una PC, instalación de Minecraft, login, updater ni panel owner.
 - Siguiente paso: comenzar la siguiente etapa funcional sobre la base que ya compila; primero organizar catálogo y datos de servidores para no mantener la información visual duplicada en XAML y code-behind.
+
+
+### 2026-12-26 — Catálogo centralizado de servidores
+- Motivo: seguir el próximo paso documentado y evitar que la información de cada servidor quede duplicada en XAML y code-behind.
+- Archivos modificados:
+  - `src/ECLauncher/Models/ServerInfo.cs`: modelo observable para mostrar estado, jugadores y selección.
+  - `src/ECLauncher/Services/ServerCatalog.cs`: catálogo centralizado con Siege, Ghouls, Jobs y tarjeta incógnita.
+  - `src/ECLauncher/MainWindow.xaml`: tarjetas creadas mediante ItemsControl y binding.
+  - `src/ECLauncher/MainWindow.xaml.cs`: carga catálogo, consulta Siege y selecciona tarjetas desde el modelo.
+  - `docs/CONTINUITY.md`: registro de esta etapa.
+- Decisión de seguridad/privacidad: la entrada incógnita no contiene nombre, dirección, puerto ni detalles identificativos. Ghouls y Jobs tampoco reciben direcciones inventadas.
+- Comportamiento: Siege conserva la consulta de estado y jugadores; Ghouls y Jobs indican que falta configuración. La tarjeta incógnita no se puede seleccionar.
+- Pruebas: revisión estática del XAML, bindings y código. Compilación CI de esta modificación pendiente; no declarar el cambio probado hasta obtener resultado.
+- Siguiente paso: verificar CI y, si compila, continuar con el modelo de instalaciones/perfiles y selección de directorio.
