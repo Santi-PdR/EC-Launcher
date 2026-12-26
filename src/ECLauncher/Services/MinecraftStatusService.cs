@@ -1,4 +1,3 @@
-using System.Buffers.Binary;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
@@ -9,10 +8,7 @@ public sealed record MinecraftServerStatus(bool IsOnline, int? OnlinePlayers, in
 
 public sealed class MinecraftStatusService
 {
-    public async Task<MinecraftServerStatus> QueryAsync(
-        string host,
-        ushort port,
-        CancellationToken cancellationToken = default)
+    public async Task<MinecraftServerStatus> QueryAsync(string host, ushort port, CancellationToken cancellationToken = default)
     {
         try
         {
@@ -22,29 +18,28 @@ public sealed class MinecraftStatusService
             await client.ConnectAsync(host, port, timeout.Token);
 
             await using NetworkStream stream = client.GetStream();
-            using var payload = new MemoryStream();
-            WriteVarInt(payload, 0x00); // Handshake packet
-            WriteVarInt(payload, -1);   // Status protocol version
-            WriteString(payload, host);
-            payload.WriteByte((byte)(port >> 8));
-            payload.WriteByte((byte)(port & 0xFF));
-            WriteVarInt(payload, 1); // Status state
-            await WritePacketAsync(stream, payload.ToArray(), timeout.Token);
+            using var handshake = new MemoryStream();
+            WriteVarInt(handshake, 0);
+            WriteVarInt(handshake, -1);
+            WriteString(handshake, host);
+            handshake.WriteByte((byte)(port >> 8));
+            handshake.WriteByte((byte)(port & 0xFF));
+            WriteVarInt(handshake, 1);
+            await WritePacketAsync(stream, handshake.ToArray(), timeout.Token);
 
             using var request = new MemoryStream();
-            WriteVarInt(request, 0x00);
+            WriteVarInt(request, 0);
             await WritePacketAsync(stream, request.ToArray(), timeout.Token);
 
             int packetLength = await ReadVarIntAsync(stream, timeout.Token);
             if (packetLength is <= 0 or > 1_000_000)
                 return new(false, null, null, null);
 
-            int packetId = await ReadVarIntAsync(stream, timeout.Token);
-            if (packetId != 0)
+            if (await ReadVarIntAsync(stream, timeout.Token) != 0)
                 return new(false, null, null, null);
 
             int jsonLength = await ReadVarIntAsync(stream, timeout.Token);
-            if (jsonLength is <= 0 or > 1_000_000)
+            if (jsonLength is <= 0 or > 1_000_000 || jsonLength > packetLength)
                 return new(false, null, null, null);
 
             byte[] jsonBytes = new byte[jsonLength];
@@ -62,9 +57,9 @@ public sealed class MinecraftStatusService
                     max = maxValue;
             }
 
-            string? motd = null;
-            if (root.TryGetProperty("description", out JsonElement description))
-                motd = ReadTextComponent(description);
+            string? motd = root.TryGetProperty("description", out JsonElement description)
+                ? ReadTextComponent(description)
+                : null;
 
             return new(true, online, max, motd);
         }
@@ -115,7 +110,7 @@ public sealed class MinecraftStatusService
         int position = 0;
         while (position < 35)
         {
-            byte current = new byte[1][];
+            byte[] current = new byte[1];
             await stream.ReadExactlyAsync(current, token);
             result |= (current[0] & 0x7F) << position;
             if ((current[0] & 0x80) == 0)
