@@ -159,6 +159,8 @@ public sealed class MinecraftLaunchService(MinecraftInstallationService installa
         {
             using JsonDocument profileDocument = JsonDocument.Parse(File.ReadAllText(profileJsonPath));
             JsonElement profileRoot = profileDocument.RootElement;
+            if (profileRoot.ValueKind != JsonValueKind.Object)
+                throw new LaunchBlockedException("El archivo del perfil no contiene un objeto JSON válido.");
 
             string? profileId = ReadString(profileRoot, "id");
             string? mainClass = ReadString(profileRoot, "mainClass");
@@ -177,7 +179,9 @@ public sealed class MinecraftLaunchService(MinecraftInstallationService installa
             if (profile.Loader == MinecraftLoader.Vanilla)
             {
                 if (!profileRoot.TryGetProperty("downloads", out JsonElement downloads) ||
+                    downloads.ValueKind != JsonValueKind.Object ||
                     !downloads.TryGetProperty("client", out JsonElement client) ||
+                    client.ValueKind != JsonValueKind.Object ||
                     string.IsNullOrWhiteSpace(ReadString(client, "url")))
                 {
                     throw new LaunchBlockedException("El perfil Vanilla no contiene la descarga del cliente oficial.");

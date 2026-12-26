@@ -679,3 +679,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - HEAD de `main` comprobado: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
 - El botón Jugar continúa deshabilitado. La validación de metadatos no verifica criptográficamente todos los JAR; Fabric/NeoForge siguen sin instaladores integrados. No se han confirmado los perfiles reales de Siege, Ghouls o Jobs.
 - Siguiente paso: comprobar cómo se valida una instalación ya existente desde la ventana de instalaciones y presentar al usuario un estado claro cuando el perfil requerido esté ausente o incompleto. Mantener el lanzamiento bloqueado hasta probar OAuth y el inicio real en Windows interactivo.
+
+
+### 2026-12-26 — Manejo seguro de perfiles JSON mal formados
+- Revisión posterior a la validación de perfiles detectó que un JSON sintácticamente válido pero con raíz de tipo array, o con campos `downloads/client` de tipo incorrecto, podía provocar una excepción de lectura de propiedades en vez de un bloqueo controlado.
+- `MinecraftLaunchService` ahora exige que la raíz del manifiesto sea un objeto y comprueba el tipo de `downloads` y `client` antes de leer la URL.
+- El smoke test añade un perfil con raíz JSON `[]` y espera un rechazo controlado.
+- Archivos modificados: `MinecraftLaunchService.cs`, `Program.cs`, `docs/CONTINUITY.md`.
+- Pruebas: pendientes de CI.

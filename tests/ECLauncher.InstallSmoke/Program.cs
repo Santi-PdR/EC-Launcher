@@ -330,6 +330,19 @@ try
                 new { name = "net.minecraftforge:forge:1.20.1-47.4.0" }
             }
         }));
+    await File.WriteAllTextAsync(
+        Path.Combine(invalidProfileDirectory, $"{invalidProfileId}.json"),
+        "[]");
+    await AssertLaunchBlockedAsync(
+        "perfil con una raíz JSON que no es un objeto",
+        new MinecraftLaunchRequest(
+            new ServerInfo("invalid-json-root", "Prueba", "Perfil inválido", "127.0.0.1",
+                requiresMicrosoftAuthentication: false,
+                launchProfile: new ServerLaunchProfile("1.20.1", MinecraftLoader.Forge, "47.4.0", invalidProfileId)),
+            smokeInstallation,
+            MSession.CreateOfflineSession("ECLauncherSmoke"),
+            LaunchSessionKind.OfflineLocal, null, 4096));
+
     await AssertLaunchBlockedAsync(
         "perfil Forge que hereda de otra versión de Minecraft",
         new MinecraftLaunchRequest(
