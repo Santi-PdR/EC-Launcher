@@ -67,7 +67,7 @@ public partial class MainWindow : Window
             }
             catch (Exception)
             {
-                _authenticatedAccount = null;
+                _authenticatedAccount = savedAccount;
                 _authenticatedSession = null;
                 AccountStatusText.Text = "La sesión necesita reconectarse";
                 MicrosoftAccountButton.Content = "Conectar de nuevo";

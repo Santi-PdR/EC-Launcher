@@ -411,3 +411,12 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Archivos modificados: .github/workflows/vanilla-install-smoke.yml y docs/CONTINUITY.md.
 - Resultado del smoke disparado por esta corrección: pendiente.
 - Siguiente paso: revisar el smoke completo; si pasa, mantener la limitación de que la autenticación real requiere prueba manual con WebView2 y cuenta Microsoft autorizada.
+
+
+### 2026-12-26 — CI verde para la conexión de cuenta
+- Build Windows run [52022659077](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52022659077): success para el commit 4e26b60b4b50b818c8db831c625fa310099900bc.
+- Smoke Windows run [52022659113](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52022659113): success. Repite instalación vanilla real, cancelación/reintento, comprobación DPAPI, Forge 1.20.1-47.4.0, Java 17 y generación de argumentos de inicio. El smoke compila la interfaz y el servicio, pero no abre la ventana ni hace login real.
+- Revisión adicional de la interfaz: si la renovación silenciosa falla al abrir, se conserva la referencia a la cuenta guardada para que el botón de cerrar sesión siga funcionando, en lugar de dejar un botón activo sin cuenta asociada.
+- Archivos modificados en este ajuste: src/ECLauncher/MainWindow.xaml.cs y docs/CONTINUITY.md.
+- Pruebas de este ajuste: pendientes de CI.
+- Siguiente paso: verificar el build tras el ajuste y luego hacer la prueba manual en un Windows con WebView2 Runtime: login interactivo, reinicio del launcher con renovación silenciosa, cambio de cuenta y cierre de sesión. No activar Jugar hasta probar el inicio real de Minecraft.
