@@ -123,8 +123,8 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Repo: `Santi-PdR/EC-Launcher` (público).
 - Rama principal: `main`; no tocar.
 - Rama de trabajo: `work/launcher-foundation`.
-- HEAD verificado: `f220fa74bae0ae2d14e2f142c3c2e7c261f21330`.
-- La prueba vanilla, cancelación/reintento, instalación Forge y ejecución de `java -version` con Java 17 terminó correctamente en CI (run `52019817965`); la compilación Windows del mismo commit terminó correctamente (run `52019817953`).
+- HEAD verificado al iniciar esta etapa: `89009534ab7cdbbf8141d838009f5b2af8306371` (`Prepare and verify Forge launch process`).
+- La prueba vanilla, cancelación/reintento, instalación Forge, ejecución de `java -version` con Java 17 y construcción del comando de inicio terminaron correctamente en CI (run `52020506697`); la compilación Windows del mismo commit terminó correctamente (run `52020506695`).
 - El chequeo de Java y la prueba de cancelación/reintento ya pasaron en CI. La instalación real de Forge 1.20.1-47.4.0 pasó el smoke test de Windows (run `52019517228`).
 - La referencia de `main` observada durante esta sesión era `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se ha escrito en esa rama.
 - No hay instalador publicado ni release.
@@ -160,9 +160,9 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - La carga de preferencias tolera que la lista de instalaciones venga nula en un JSON válido.
 
 ### Límites actuales
-- Las carpetas nuevas empiezan vacías; ahora pueden recibir una instalación vanilla mediante CmlLib.Core, pero todavía no pueden iniciar un juego desde EC-Launcher.
+- Las carpetas nuevas empiezan vacías; pueden recibir instalaciones vanilla o Forge mediante CmlLib.Core. El servicio puede construir el proceso de inicio con sesión y RAM configurables, pero EC-Launcher todavía no inicia el juego desde la interfaz.
 - No hay prueba manual de la ventana WPF en un escritorio Windows.
-- No hay autenticación Microsoft/offline, instalación de Fabric/NeoForge ni ejecución del juego. Forge 1.20.1-47.4.0 se instala mediante el servicio y está integrado en la ventana de instalaciones. El smoke test ejecuta `java -version` para el runtime Forge y exige Java 17. El servicio ahora puede construir el proceso de inicio con una sesión suministrada y memoria configurable; el smoke test valida que el comando Forge se construya con Java y argumentos, pero deliberadamente no inicia Minecraft en el runner sin escritorio gráfico interactivo. El arranque real en un escritorio Windows sigue pendiente.
+- Se integró el flujo de autenticación Microsoft/Xbox/Minecraft Java de CmlLib.Core.Auth.Microsoft 3.5.2. Las cuentas se guardan mediante XboxAuthNet.Game.WindowsSecurity 1.1.0 en `%LOCALAPPDATA%\\EternalCraft\\accounts.bin`, cifradas con DPAPI para el usuario actual de Windows. El servicio ofrece inicio interactivo, renovación silenciosa, listado y cierre de sesión; todavía no está conectado a la interfaz ni se ha probado el inicio interactivo con una cuenta real. El modo offline separado y su conexión explícita a Jugar siguen pendientes. No hay instalación de Fabric/NeoForge ni ejecución real del juego. Forge 1.20.1-47.4.0 se instala mediante el servicio y está integrado en la ventana de instalaciones. El smoke test ejecuta `java -version` para el runtime Forge y exige Java 17. El servicio ahora puede construir el proceso de inicio con una sesión suministrada y memoria configurable; el smoke test valida que el comando Forge se construya con Java y argumentos, pero deliberadamente no inicia Minecraft en el runner sin escritorio gráfico interactivo. El arranque real en un escritorio Windows sigue pendiente.
 - CmlLib.Core 4.1.0 se integró para consultar versiones estables e instalar Minecraft Java vanilla en la carpeta elegida. Se añadió resolución de la ruta Java compatible mediante `GetVersionAsync` + `GetJavaPath`; la descarga de Java la gestiona el extractor predeterminado de CmlLib. CmlLib.Core.Installer.Forge 2.0.0 instala una versión Forge exacta y completa sus archivos con `InstallAsync`. La ventana permite elegir Vanilla o Forge y seleccionar una versión de Forge compatible con la versión de Minecraft elegida. `BuildGameProcessAsync` prepara un proceso con sesión explícita, Java resuelto y RAM configurable (por defecto 6656 MB); no lo inicia automáticamente.
 - No existe sincronizador de modpacks, panel owner, API, hosting, landing, updater ni instalador.
 - La validación de instalaciones existentes es preliminar: basta con encontrar `versions`, `libraries` o `assets`; no prueba que una instancia pueda iniciar.
@@ -186,7 +186,7 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 1. Mantener CI verde y corregir problemas de compilación.
 2. Completar el modelo de instalaciones independientes, persistencia y selección segura.
 3. Completar la gestión de versiones vanilla, Java runtime y loaders; después probar la ejecución real de Minecraft.
-4. Implementar cuentas Microsoft con flujo oficial; modo offline claramente limitado.
+4. Conectar el servicio Microsoft ya integrado a la interfaz; probar inicio interactivo y renovación silenciosa con una cuenta real en Windows, comprobar WebView2 y añadir modo offline claramente separado.
 5. Definir formato de manifiestos, hash, reglas de archivos personales/obligatorios y sincronización incremental.
 6. Implementar actualizador del launcher, recuperación y changelog.
 7. Implementar panel owner y API segura: autenticación, roles, asignación de servidores, subida por carpeta, gestión individual, comparación, publicación y rollback.
@@ -349,3 +349,20 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Evidencia del commit anterior `f220fa74bae0ae2d14e2f142c3c2e7c261f21330`: build run `52019817953` = success; smoke run `52019817965` = success. El smoke anterior incluyó Java 17 Forge.
 - Pruebas de este cambio: pendientes de CI. La prueba de proceso solo construye y valida los argumentos; no inicia Minecraft porque el runner no ofrece un escritorio gráfico interactivo fiable. No afirmar que el juego arranca hasta probarlo en Windows de escritorio.
 - Siguiente paso: revisar CI. Si pasa, añadir autenticación Microsoft oficial y persistencia segura de sesión antes de conectar el botón «Jugar»; mantener el modo offline claramente separado y explicar que no permite entrar en servidores con autenticación oficial.
+
+### 2026-12-26 — Integración inicial de autenticación Microsoft y almacenamiento cifrado
+- Motivo: avanzar hacia el inicio de sesión oficial antes de habilitar «Jugar», manteniendo las credenciales fuera de las carpetas de Minecraft y evitando guardar tokens en JSON de texto plano.
+- Referencias revisadas:
+  - CmlLib.Core.Auth.Microsoft 3.5.2: flujo Microsoft OAuth → Xbox → Minecraft Java, login interactivo, renovación silenciosa, varias cuentas y cierre de sesión. NuGet: https://www.nuget.org/packages/CmlLib.Core.Auth.Microsoft/3.5.2
+  - XboxAuthNet.Game.WindowsSecurity 1.1.0: almacenamiento JSON protegido con Windows DPAPI CurrentUser. NuGet: https://www.nuget.org/packages/XboxAuthNet.Game.WindowsSecurity/1.1.0
+  - Documentación CmlLib sobre JELoginHandler, cuentas y almacenamiento: https://cmllib.github.io/CmlLib.Core-wiki/en/auth.microsoft/cmllib.core.auth.microsoft/jeloginhandler/
+- Archivos modificados:
+  - `src/ECLauncher/ECLauncher.csproj`: añade CmlLib.Core.Auth.Microsoft 3.5.2 y XboxAuthNet.Game.WindowsSecurity 1.1.0.
+  - `src/ECLauncher/Services/MicrosoftAuthenticationService.cs`: crea un gestor de cuentas con almacenamiento protegido en `%LOCALAPPDATA%\\EternalCraft\\accounts.bin`; expone login interactivo, renovación silenciosa, listado de cuentas y cierre de sesión. No solicita ni almacena contraseñas.
+  - `tests/ECLauncher.InstallSmoke/Program.cs`: comprueba que el servicio se construye sin cuentas preexistentes, que DPAPI cifra y recupera un valor de prueba y que un archivo dañado se limpia para permitir volver a iniciar sesión.
+  - `.github/workflows/vanilla-install-smoke.yml`: incluye el servicio de autenticación en los disparadores de la prueba.
+  - `docs/CONTINUITY.md`: actualiza HEAD, CI, estado, límites, plan e historial.
+- Seguridad y alcance: DPAPI CurrentUser protege el archivo para la cuenta de Windows que lo creó. No es una protección contra malware que ya se ejecute como el mismo usuario. Los tokens no se guardan en texto plano ni dentro de `.minecraft`. No se ha implementado migración desde el archivo predeterminado de CmlLib porque EC-Launcher aún no había creado sesiones con ese formato.
+- Pruebas: build Windows y smoke test del commit anterior `89009534ab7cdbbf8141d838009f5b2af8306371` pasaron (build `52020506695`, smoke `52020506697`). La nueva prueba DPAPI y la compilación del nuevo servicio quedan pendientes de CI. No se ha iniciado sesión con una cuenta real ni probado el flujo WebView2; el botón Jugar sigue deshabilitado.
+- Pendientes: verificar compatibilidad de paquetes y compilación; comprobar DPAPI en Windows CI; conectar el servicio a la interfaz; comprobar WebView2 Runtime; probar login y renovación silenciosa con cuenta de prueba autorizada; evaluar el modo offline como sesión local separada sin saltarse la autenticación de servidores oficiales.
+- Siguiente paso: esperar CI de esta integración y corregir cualquier fallo antes de conectar el login a la interfaz.

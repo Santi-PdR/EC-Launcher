@@ -7,6 +7,7 @@ on:
     paths:
       - ".github/workflows/vanilla-install-smoke.yml"
       - "src/ECLauncher/Services/MinecraftInstallationService.cs"
+      - "src/ECLauncher/Services/MicrosoftAuthenticationService.cs"
       - "src/ECLauncher/Models/ForgeVersionOption.cs"
       - "src/ECLauncher/ECLauncher.csproj"
       - "tests/ECLauncher.InstallSmoke/**"

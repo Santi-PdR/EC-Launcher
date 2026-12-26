@@ -2,6 +2,10 @@ using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Text;
+using System.Text.Json.Nodes;
+using ECLauncher.Services;
+using XboxAuthNet.Game.WindowsSecurity;
 using CmlLib.Core.Auth;
 using ECLauncher.Models;
 using ECLauncher.Services;
@@ -19,6 +23,36 @@ try
     var version = versions[0];
     Console.WriteLine($"Versión elegida: {version.Id} ({version.ReleaseTime:O})");
     Directory.CreateDirectory(root);
+
+    Console.WriteLine("Comprobando almacenamiento cifrado de cuentas Microsoft...");
+    var authService = new MicrosoftAuthenticationService();
+    if (authService.GetAccounts().Count != 0)
+        throw new InvalidOperationException("El entorno de CI no debería contener cuentas guardadas.");
+
+    string storageDirectory = Path.Combine(root, "secure-storage");
+    Directory.CreateDirectory(storageDirectory);
+    string protectedPath = Path.Combine(storageDirectory, "accounts.bin");
+    const string tokenMarker = "EC_LAUNCHER_DPAPI_SMOKE_TOKEN_2026";
+    var protectedStorage = new ProtectedJsonFileStorage(protectedPath);
+    protectedStorage.Write(new JsonObject { ["accessToken"] = tokenMarker }, null);
+
+    if (!File.Exists(protectedPath))
+        throw new IOException("El almacenamiento protegido no creó el archivo esperado.");
+    string encryptedText = Encoding.UTF8.GetString(await File.ReadAllBytesAsync(protectedPath));
+    if (encryptedText.Contains(tokenMarker, StringComparison.Ordinal))
+        throw new InvalidOperationException("El token de prueba aparece en texto legible dentro del archivo cifrado.");
+
+    string? restoredToken = protectedStorage.ReadAsJsonNode()?["accessToken"]?.GetValue<string>();
+    if (restoredToken != tokenMarker)
+        throw new InvalidOperationException("El almacenamiento DPAPI no recuperó el dato de prueba.");
+
+    string corruptPath = Path.Combine(storageDirectory, "corrupt.bin");
+    await File.WriteAllBytesAsync(corruptPath, [1, 2, 3, 4, 5]);
+    var corruptStorage = new ProtectedJsonFileStorage(corruptPath);
+    if (corruptStorage.ReadAsJsonNode() is not null || File.Exists(corruptPath))
+        throw new InvalidOperationException("Un archivo de cuenta ilegible no se limpió para permitir volver a iniciar sesión.");
+
+    Console.WriteLine("Almacenamiento DPAPI: cifrado, lectura y recuperación de archivo dañado correctos.");
 
     using (var cancellation = new CancellationTokenSource())
     {
@@ -151,6 +185,7 @@ try
     Console.WriteLine($"Java de Forge (se exige 17): {forgeJavaVersion}");
     Console.WriteLine("Comando de inicio Forge: generado y validado, no ejecutado");
     Console.WriteLine("Cancelación y reintento en la misma carpeta: correctos");
+    Console.WriteLine("Almacenamiento cifrado de cuentas Microsoft: correcto");
 }
 catch (OperationCanceledException)
 {
