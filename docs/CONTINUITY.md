@@ -302,7 +302,7 @@ No saltar directamente a despliegue/instalador si la base no compila.
   - `MinecraftInstallationService.cs`: comprueba el token de cancelación antes de iniciar el instalador, evitando empezar a escribir si la operación ya fue cancelada.
   - `tests/ECLauncher.InstallSmoke/Program.cs`: solicita la cancelación al recibir el primer aviso de progreso, exige que la operación observe la cancelación y luego repite la instalación en la misma carpeta. La prueba vuelve a verificar manifiesto, JAR, bibliotecas, índice de recursos y ejecución de Java.
   - `docs/CONTINUITY.md`: registra el alcance, pruebas y límites.
-- La prueba es deliberadamente estricta: si la instalación termina antes de observar la cancelación, el smoke test falla en vez de declarar la cancelación verificada.
-- Resultado de CI para este cambio: pendiente.
+- La prueba es deliberadamente estricta: si la instalación termina antes de observar la cancelación, el smoke test falla en vez de declarar la cancelación verificada. El servicio también comprueba la cancelación antes de iniciar CmlLib, para no comenzar una operación que ya llega cancelada.
+- Resultado de CI para este cambio: pendiente. Revisión posterior: se corrigió la ubicación de la comprobación previa para que se aplique al método de instalación y no al método de consulta de Java.
 - Límite: la prueba comprueba el comportamiento de cancelación/reintento de CmlLib en un runner Windows; no sustituye una prueba manual de la interfaz WPF ni garantiza que toda interrupción de red sea recuperable sin revisión.
 - Siguiente paso: esperar CI. Si pasa, investigar los loaders y combinaciones reales de Minecraft de Siege, Ghouls y Jobs; no fijar versiones ni loaders hasta disponer de datos confirmados.
