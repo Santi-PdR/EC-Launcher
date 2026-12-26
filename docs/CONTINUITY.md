@@ -253,7 +253,8 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Seguridad: la detección/selección no copia, elimina ni modifica archivos de Minecraft. La validación es preliminar y no garantiza que la instalación pueda iniciar un juego.
 - Limitación: aún no crea una instancia nueva ni guarda la elección después de cerrar el launcher.
 - Primera CI (`52008368949`) falló por referencias no resueltas a `Directory`, `Path` e `InvalidDataException` en el nuevo servicio y code-behind. El diagnóstico está confirmado en los logs.
-- Corrección aplicada en esta sesión: importar explícitamente `System.IO` en ambos archivos. Nueva CI pendiente.
+- Corrección aplicada: importar explícitamente `System.IO` en ambos archivos.
+- CI run `52008488446`, para el commit `b959ad5`, terminó con `success` en Windows. La compilación confirma que el servicio de detección y el selector de carpeta compilan.
 - Siguiente paso: compilar en Windows; luego agregar creación de una carpeta de juego aislada y persistencia de instalaciones.
 
 
@@ -262,4 +263,12 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Archivos modificados: `src/ECLauncher/Services/InstallationDiscoveryService.cs` y `src/ECLauncher/MainWindow.xaml.cs`.
 - Cambio: agregar `using System.IO;` explícito en ambos.
 - Documento actualizado en el mismo commit.
-- Pruebas: error de compilación anterior confirmado en el log; nueva compilación CI pendiente.
+- Pruebas: error anterior confirmado en el log. La nueva CI `52008488446` terminó con `success`; compilación Release correcta. No se ha probado todavía la detección con carpetas reales ni el diálogo en escritorio.
+
+
+### 2026-12-26 — CI correcta para selección de instalación
+- GitHub Actions run: `52008488446`.
+- Commit: `b959ad5bf54c7a158e915e4ae76c63a720fb4377`.
+- Resultado: `success` en Windows.
+- Alcance: compilación Release. No equivale a prueba manual del selector ni de la validez de una instalación real.
+- Siguiente paso: persistir instalaciones seleccionadas y permitir crear una carpeta de juego separada sin tocar `.minecraft` original.
