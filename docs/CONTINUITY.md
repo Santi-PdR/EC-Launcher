@@ -124,7 +124,7 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Repo: `Santi-PdR/EC-Launcher` (público).
 - Rama principal: `main`; no tocar.
 - Rama de trabajo: `work/launcher-foundation`.
-- HEAD de código actual: `e88a6bb39e13d6266cb280fa47cf5a26b94d35e0`. HEAD de `main` comprobado: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
+- HEAD de código actual: `fbcd519cac49f3a064be1e373ebbb2e385a58401`. HEAD de `main` comprobado: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
 - HEAD verificado al iniciar la etapa de autenticación: `89009534ab7cdbbf8141d838009f5b2af8306371`; commit de autenticación `f51545510f542a99dd066465d7f43c69ed28d4b1` tuvo fallos de CI que se están corrigiendo.
 - La prueba vanilla, cancelación/reintento, instalación Forge, ejecución de `java -version` con Java 17 y construcción del comando de inicio terminaron correctamente en CI (run `52020506697`); la compilación Windows del mismo commit terminó correctamente (run `52020506695`).
 - El chequeo de Java y la prueba de cancelación/reintento ya pasaron en CI. La instalación real de Forge 1.20.1-47.4.0 pasó el smoke test de Windows (run `52019517228`).
@@ -558,3 +558,13 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Pruebas de este cambio: pendientes de CI.
 - Límite: la prueba usa datos ficticios para validar la asociación entre objetos; no prueba OAuth real, validez del token ante Microsoft/Mojang ni conexión a Siege.
 - Siguiente paso: comprobar Build y smoke. Si pasan, seguir con el modelo de perfiles de servidor, manteniendo versión/loader sin configurar hasta que haya datos confirmados por owner.
+
+
+### 2026-12-26 — Resultado de la vinculación de cuenta Microsoft
+- Build Windows run [52025531600](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52025531600): success para el commit `fbcd519cac49f3a064be1e373ebbb2e385a58401`.
+- Smoke Windows run [52025531638](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52025531638): success para el mismo commit.
+- El log demuestra que el servicio rechaza una sesión con token distinto al de la cuenta seleccionada y permite preparar el proceso cuando la sesión se deriva de esa cuenta. Se probaron datos ficticios en memoria, no una cuenta Microsoft real.
+- También volvieron a pasar los cinco bloqueos negativos de la etapa anterior, instalación vanilla, cancelación/reintento, Forge 1.20.1-47.4.0, Java 17, DPAPI y generación de argumentos del proceso.
+- El juego no se inició en CI; no se ha validado OAuth real ni una conexión al servidor.
+- HEAD de `main` comprobado: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
+- Siguiente paso: diseñar el modelo de configuración por servidor con campos explícitos para versión Minecraft, loader/perfil, host/puerto y política de autenticación. Los valores desconocidos deben permanecer vacíos/bloqueados hasta que el owner los confirme; no habilitar Jugar con una configuración incompleta.
