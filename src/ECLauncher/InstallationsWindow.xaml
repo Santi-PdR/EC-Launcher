@@ -29,8 +29,19 @@
                             <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14"/>
                             <TextBlock Text="{Binding GameDirectory}" Foreground="{StaticResource MutedBrush}"
                                        FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                            <TextBlock Text="{Binding IsManaged, StringFormat=Instalación creada por Eternal Craft: {0}}"
-                                       Foreground="#8CCFFF" FontSize="10" Margin="0,4,0,0"/>
+                            <TextBlock Text="Carpeta creada por Eternal Craft" Foreground="#8CCFFF"
+                                       FontSize="10" Margin="0,4,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsManaged}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
                         </StackPanel>
                     </Border>
                 </DataTemplate>

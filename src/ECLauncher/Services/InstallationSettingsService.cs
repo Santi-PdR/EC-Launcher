@@ -28,6 +28,7 @@ public sealed class InstallationSettingsService
             if (settings is null)
                 return new LauncherSettings();
 
+            settings.Installations ??= [];
             settings.Installations = settings.Installations
                 .Where(IsStillAvailable)
                 .GroupBy(installation => installation.GameDirectory, StringComparer.OrdinalIgnoreCase)

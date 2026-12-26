@@ -153,6 +153,8 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - La creación solo prepara un directorio vacío; no descarga Minecraft ni permite todavía iniciar el juego.
 - Las carpetas originales seleccionadas no se modifican.
 - La persistencia usa escritura temporal y reemplazo del archivo de preferencias.
+- La ventana distingue visualmente las carpetas creadas por el launcher; las instalaciones existentes no reciben esa etiqueta.
+- La carga de preferencias tolera que la lista de instalaciones venga nula en un JSON válido.
 
 ### Límites actuales
 - La nueva instancia no contiene Minecraft; todavía no puede iniciar un juego.
@@ -223,8 +225,10 @@ No saltar directamente a despliegue/instalador si la base no compila.
   - `MainWindow.xaml` y `MainWindow.xaml.cs`: integración de la ventana y persistencia de la selección.
   - `docs/CONTINUITY.md`: actualización de estado, límites y registro.
 - Pruebas realizadas en esta sesión: revisión estática de los archivos y consistencia de rutas/handlers. No se ha ejecutado compilación local ni CI de esta modificación al momento de escribir este registro.
-- Resultado pendiente: esperar GitHub Actions para confirmar que XAML y C# compilan.
-- Siguiente paso: corregir cualquier error de CI. Si compila, preparar pruebas automatizadas del almacenamiento/validación de instalaciones antes de integrar el arranque de Minecraft.
+- CI GitHub Actions run `52009112265` terminó con `success` para el commit `bf1145b28e9886a749aa49a1cb1b1c5233994a8b`; el job `build` y el paso `Build` finalizaron correctamente en Windows.
+- Se hizo una revisión adicional del XAML y del manejo de preferencias: la etiqueta de carpeta administrada solo aparece para instancias propias y la carga tolera una lista nula.
+- La compilación confirma que XAML y C# compilan. No se ha ejecutado la ventana en un escritorio Windows ni se ha probado manualmente la persistencia.
+- Siguiente paso: comprobar manualmente la creación/selección y persistencia en Windows; después integrar el instalador/launcher de Minecraft con una biblioteca compatible, sin habilitar todavía el botón Jugar hasta probar la ejecución real.
 
 ## 9. Reglas de publicación y calidad
 - Cada cambio se hace en commits pequeños y descriptivos.
