@@ -173,7 +173,7 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Última compilación de la aplicación antes de la prueba nueva: CI run `52009972788`, `success` para `86c0e0d8b51c812b23d6e80582e7ed471665b246`.
 - CI run `52015441802`: `success` para la descarga e instalación vanilla en Windows; la prueba verificó manifiesto, JAR del cliente, bibliotecas e índice de recursos.
 - CI run `52015441677`: `success` para compilación Release de la aplicación.
-- Se amplía el smoke test para comprobar Java compatible y ejecutar `java -version`; resultado pendiente del nuevo CI.
+- CI run `52018191767` terminó con `success`: instaló una versión estable real, comprobó los archivos principales y ejecutó `java -version` con el runtime resuelto.
 - CI run `52009713902`: `success` para la integración de CmlLib.Core.
 - Commit anterior a la integración: `6fed596b58df5d57dfcefa1243ece3ee88a45809`.
 - GitHub Actions run `52008603429`: `success` para ese commit.
@@ -282,7 +282,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 ### 2026-12-26 — Corrección de la firma de GetJavaPath
 - La primera CI del chequeo Java detectó que CmlLib.Core 4.1.0 devuelve `string` directamente en `GetJavaPath`; se había tratado erróneamente como una operación asíncrona.
 - Se eliminó el `await` incorrecto en `MinecraftInstallationService.cs`.
-- `docs/CONTINUITY.md` registra el error real y la corrección. Nueva CI pendiente.
+- CI run `52018191739` terminó con `success` para la compilación Release de Windows.
+- CI run `52018191767` terminó con `success`: instaló una versión estable real, verificó manifiesto/JAR/bibliotecas/índice de recursos, resolvió Java y ejecutó `java -version`.
+- Java queda comprobado en el runner Windows; esto no demuestra todavía el arranque completo del juego.
 
 ## 9. Reglas de publicación y calidad
 - Cada cambio se hace en commits pequeños y descriptivos.
@@ -292,3 +294,15 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Las funciones de seguridad (login, subida de archivos, permisos, updater) requieren validación específica y pruebas; no implementar atajos inseguros.
 - No considerar una simple tarjeta visual como función terminada.
 - Registrar claramente qué está implementado, parcial, pendiente o bloqueado.
+
+
+### 2026-12-26 — Prueba de cancelación y reintento de instalación
+- Motivo: comprobar que una instalación vanilla puede cancelarse durante el trabajo y reanudarse mediante un nuevo intento en la misma carpeta, aprovechando los archivos parciales que CmlLib haya dejado.
+- Archivos modificados:
+  - `MinecraftInstallationService.cs`: comprueba el token de cancelación antes de iniciar el instalador, evitando empezar a escribir si la operación ya fue cancelada.
+  - `tests/ECLauncher.InstallSmoke/Program.cs`: solicita la cancelación al recibir el primer aviso de progreso, exige que la operación observe la cancelación y luego repite la instalación en la misma carpeta. La prueba vuelve a verificar manifiesto, JAR, bibliotecas, índice de recursos y ejecución de Java.
+  - `docs/CONTINUITY.md`: registra el alcance, pruebas y límites.
+- La prueba es deliberadamente estricta: si la instalación termina antes de observar la cancelación, el smoke test falla en vez de declarar la cancelación verificada.
+- Resultado de CI para este cambio: pendiente.
+- Límite: la prueba comprueba el comportamiento de cancelación/reintento de CmlLib en un runner Windows; no sustituye una prueba manual de la interfaz WPF ni garantiza que toda interrupción de red sea recuperable sin revisión.
+- Siguiente paso: esperar CI. Si pasa, investigar los loaders y combinaciones reales de Minecraft de Siege, Ghouls y Jobs; no fijar versiones ni loaders hasta disponer de datos confirmados.

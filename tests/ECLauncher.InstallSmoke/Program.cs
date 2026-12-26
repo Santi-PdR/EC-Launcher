@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
+using ECLauncher.Models;
 using ECLauncher.Services;
 
 var root = Path.Combine(Path.GetTempPath(), "ECLauncher-VanillaSmoke", Guid.NewGuid().ToString("N"));
@@ -17,8 +18,40 @@ try
     Console.WriteLine($"Versión elegida: {version.Id} ({version.ReleaseTime:O})");
     Directory.CreateDirectory(root);
 
+    using (var cancellation = new CancellationTokenSource())
+    {
+        var progressReported = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var cancelOnFirstProgress = new InlineProgress<MinecraftInstallProgress>(_ =>
+        {
+            if (progressReported.TrySetResult())
+                cancellation.Cancel();
+        });
+
+        Console.WriteLine("Comprobando cancelación durante la instalación...");
+        bool cancellationObserved = false;
+        try
+        {
+            await service.InstallVanillaVersionAsync(
+                root,
+                version.Id,
+                cancelOnFirstProgress,
+                cancellation.Token);
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
+            cancellationObserved = true;
+        }
+
+        if (!progressReported.Task.IsCompleted)
+            throw new InvalidOperationException("La instalación no informó progreso; no se pudo probar la cancelación durante el trabajo.");
+        if (!cancellationObserved)
+            throw new InvalidOperationException("La instalación terminó sin observar la cancelación solicitada durante el progreso.");
+
+        Console.WriteLine("Cancelación observada. Reintentando en la misma carpeta...");
+    }
+
     using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(25));
-    var progress = new Progress<ECLauncher.Models.MinecraftInstallProgress>(value =>
+    var progress = new InlineProgress<MinecraftInstallProgress>(value =>
     {
         if (value.TotalBytes > 0)
             Console.WriteLine($"{value.Message}: {value.CompletedBytes}/{value.TotalBytes} bytes");
@@ -28,7 +61,6 @@ try
             Console.WriteLine(value.Message);
     });
 
-    Console.WriteLine("Descargando e instalando Minecraft en una carpeta temporal...");
     await service.InstallVanillaVersionAsync(root, version.Id, progress, timeout.Token);
 
     var versionDirectory = Path.Combine(root, "versions", version.Id);
@@ -100,6 +132,7 @@ try
     Console.WriteLine($"Índice de recursos: {assetId}");
     Console.WriteLine($"Java: {javaExecutable}");
     Console.WriteLine($"Java -version: {(string.IsNullOrWhiteSpace(javaError) ? javaOutput : javaError).Trim()}");
+    Console.WriteLine("Cancelación y reintento en la misma carpeta: correctos");
 }
 catch (OperationCanceledException)
 {
@@ -122,4 +155,9 @@ finally
     {
         Console.Error.WriteLine($"Aviso: no se pudo limpiar la carpeta temporal: {exception.Message}");
     }
+}
+
+sealed class InlineProgress<T>(Action<T> report) : IProgress<T>
+{
+    public void Report(T value) => report(value);
 }

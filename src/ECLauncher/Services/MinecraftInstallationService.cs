@@ -38,6 +38,8 @@ public sealed class MinecraftInstallationService
         if (!Directory.Exists(fullPath))
             throw new DirectoryNotFoundException("La carpeta de instalación ya no existe.");
 
+        cancellationToken.ThrowIfCancellationRequested();
+
         var launcher = new MinecraftLauncher(new MinecraftPath(fullPath));
         var version = await launcher.GetVersionAsync(versionId, cancellationToken);
         string? javaPath = launcher.GetJavaPath(version);
