@@ -520,3 +520,19 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - No se ha abierto la ventana WPF ni iniciado Minecraft; la prueba solo consulta WebView2, instala archivos y prepara el comando.
 - `main` sigue intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
 - Próximo paso: validar manualmente el login Microsoft en una sesión de Windows interactiva. Después, confirmar con el owner la versión, loader y requisitos reales de Siege/Ghouls/Jobs antes de conectar el botón Jugar.
+
+
+### 2026-12-26 — Refuerzo de validaciones del lanzamiento
+- Motivo: revisar los límites del nuevo servicio de lanzamiento antes de conectar la interfaz. Se detectó que el identificador de perfil llegaba directamente a una ruta de archivos y que un valor numérico desconocido del tipo de sesión no se rechazaba explícitamente.
+- `MinecraftLaunchService` ahora:
+  - Rechaza valores de `LaunchSessionKind` que no pertenezcan al enum.
+  - Valida que el identificador de versión use únicamente letras ASCII, números, punto, guion y guion bajo, con máximo 128 caracteres.
+  - Calcula y comprueba que la carpeta del perfil quede dentro de `versions` antes de comprobar el JSON y delegar en CmlLib.
+- El smoke test añade casos negativos que deben bloquearse: tipo de sesión desconocido, sesión marcada Microsoft sin cuenta asociada, ruta de versión con recorrido `../`, servidor secreto y memoria por debajo del límite. Conserva el caso positivo que genera argumentos para un servidor de prueba expresamente configurado sin autenticación oficial.
+- Archivos modificados:
+  - `src/ECLauncher/Services/MinecraftLaunchService.cs`
+  - `tests/ECLauncher.InstallSmoke/Program.cs`
+  - `docs/CONTINUITY.md`
+- Pruebas de este cambio: pendientes de CI.
+- No se habilita Jugar. El inicio real, OAuth real y la correspondencia entre la sesión Microsoft y la cuenta seleccionada aún necesitan validación en Windows interactivo.
+- Siguiente paso: revisar Build y smoke; si pasan, revisar cómo vincular sin ambigüedad la sesión Microsoft autenticada con el perfil elegido antes de conectar el lanzamiento de la interfaz.

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.Text.RegularExpressions;
 using CmlLib.Core.Auth;
 using CmlLib.Core.Auth.Microsoft.Sessions;
 using ECLauncher.Models;
@@ -29,6 +30,9 @@ public sealed class LaunchBlockedException(string message) : InvalidOperationExc
 /// </summary>
 public sealed class MinecraftLaunchService(MinecraftInstallationService installationService)
 {
+    private static readonly Regex SafeVersionId = new(
+        @"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+        RegexOptions.CultureInvariant | RegexOptions.Compiled);
     public async Task<Process> PrepareGameProcessAsync(
         MinecraftLaunchRequest request,
         CancellationToken cancellationToken = default)
@@ -40,6 +44,9 @@ public sealed class MinecraftLaunchService(MinecraftInstallationService installa
 
         if (!request.Server.CanSelect || request.Server.IsSecret)
             throw new LaunchBlockedException("Este servidor todavía no se puede seleccionar.");
+
+        if (!Enum.IsDefined(request.SessionKind))
+            throw new LaunchBlockedException("El tipo de sesión no es válido.");
 
         if (string.IsNullOrWhiteSpace(request.Server.Host))
             throw new LaunchBlockedException("Este servidor todavía no tiene una dirección configurada.");
@@ -61,11 +68,21 @@ public sealed class MinecraftLaunchService(MinecraftInstallationService installa
         if (string.IsNullOrWhiteSpace(request.VersionId))
             throw new LaunchBlockedException("Todavía no se configuró una versión de Minecraft para este servidor.");
 
+        if (!SafeVersionId.IsMatch(request.VersionId))
+            throw new LaunchBlockedException("El identificador de la versión de Minecraft no tiene un formato válido.");
+
         if (request.MaximumRamMb < 1024 || request.MaximumRamMb > 65536)
             throw new LaunchBlockedException("La memoria asignada debe estar entre 1024 MB y 65536 MB.");
 
         string fullDirectory = Path.GetFullPath(request.Installation.GameDirectory);
-        string profileJson = Path.Combine(fullDirectory, "versions", request.VersionId, $"{request.VersionId}.json");
+        string versionsDirectory = Path.GetFullPath(Path.Combine(fullDirectory, "versions"));
+        string profileDirectory = Path.GetFullPath(Path.Combine(versionsDirectory, request.VersionId));
+        string expectedPrefix = versionsDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+            + Path.DirectorySeparatorChar;
+        if (!profileDirectory.StartsWith(expectedPrefix, StringComparison.OrdinalIgnoreCase))
+            throw new LaunchBlockedException("La ruta del perfil queda fuera de la carpeta de versiones.");
+
+        string profileJson = Path.Combine(profileDirectory, $"{request.VersionId}.json");
         if (!File.Exists(profileJson))
             throw new LaunchBlockedException($"La versión {request.VersionId} no está instalada en la carpeta seleccionada.");
 
