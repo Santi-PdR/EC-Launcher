@@ -54,6 +54,30 @@ try
 
     Console.WriteLine("Almacenamiento DPAPI: cifrado, lectura y recuperación de archivo dañado correctos.");
 
+    Console.WriteLine("Comprobando creación de sesión offline local...");
+    var offlineSessionService = new OfflineSessionService();
+    var offlineSession = offlineSessionService.CreateSession("ECLauncherSmoke");
+    if (!string.Equals(offlineSession.Username, "ECLauncherSmoke", StringComparison.Ordinal))
+        throw new InvalidOperationException("La sesión offline no conserva el nombre local elegido.");
+
+    foreach (string invalidName in new[] { "ab", "nombre con espacios", "nombre-invalido", "usuario_demasiado_largo_17", "" })
+    {
+        bool rejected = false;
+        try
+        {
+            _ = offlineSessionService.CreateSession(invalidName);
+        }
+        catch (ArgumentException)
+        {
+            rejected = true;
+        }
+
+        if (!rejected)
+            throw new InvalidOperationException($"El nombre offline inválido no fue rechazado: '{invalidName}'.");
+    }
+
+    Console.WriteLine("Sesión offline: nombre local válido aceptado y nombres inválidos rechazados.");
+
     using (var cancellation = new CancellationTokenSource())
     {
         var progressReported = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

@@ -13,11 +13,13 @@ public partial class MainWindow : Window
     private readonly MinecraftStatusService _statusService = new();
     private readonly InstallationDiscoveryService _installationService = new();
     private readonly MicrosoftAuthenticationService _authenticationService = new();
+    private readonly OfflineSessionService _offlineSessionService = new();
     private readonly InstallationSettingsService _settingsService;
     private MinecraftInstallation? _selectedInstallation;
     private JEGameAccount? _authenticatedAccount;
     private MSession? _authenticatedSession;
     private bool _authenticationInProgress;
+    private bool _isOfflineSession;
 
     public ObservableCollection<ServerInfo> Servers { get; } =
         new(ServerCatalog.CreateDefault());
@@ -63,12 +65,14 @@ public partial class MainWindow : Window
             {
                 _authenticatedSession = await _authenticationService.AuthenticateSilentlyAsync(savedAccount);
                 _authenticatedAccount = savedAccount;
+                _isOfflineSession = false;
                 UpdateAccountLabel();
             }
             catch (Exception)
             {
                 _authenticatedAccount = savedAccount;
                 _authenticatedSession = null;
+                _isOfflineSession = false;
                 AccountStatusText.Text = "La sesión necesita reconectarse";
                 MicrosoftAccountButton.Content = "Conectar de nuevo";
                 SignOutButton.IsEnabled = true;
@@ -93,15 +97,22 @@ public partial class MainWindow : Window
         {
             _authenticatedSession = await _authenticationService.AuthenticateInteractivelyAsync();
             _authenticatedAccount = _authenticationService.GetMostRecentAccount();
+            _isOfflineSession = false;
             UpdateAccountLabel();
         }
         catch (OperationCanceledException)
         {
-            AccountStatusText.Text = "Inicio de sesión cancelado";
+            if (_authenticatedSession is null)
+                AccountStatusText.Text = "Inicio de sesión cancelado";
+            else
+                UpdateAccountLabel();
         }
         catch (Exception exception)
         {
-            AccountStatusText.Text = "No se pudo conectar";
+            if (_authenticatedSession is null)
+                AccountStatusText.Text = "No se pudo conectar";
+            else
+                UpdateAccountLabel();
             MessageBox.Show(
                 "No se pudo completar el inicio de sesión Microsoft. Comprueba la conexión y que la cuenta tenga acceso a Minecraft Java. Este flujo necesita Microsoft Edge WebView2 Runtime instalado.\n\nDetalle: " + exception.Message,
                 "Error de inicio de sesión",
@@ -116,7 +127,19 @@ public partial class MainWindow : Window
 
     private async void SignOutButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_authenticationInProgress || _authenticatedAccount is null)
+        if (_authenticationInProgress)
+            return;
+
+        if (_isOfflineSession)
+        {
+            _authenticatedSession = null;
+            _authenticatedAccount = null;
+            _isOfflineSession = false;
+            UpdateAccountLabel();
+            return;
+        }
+
+        if (_authenticatedAccount is null)
             return;
 
         SetAuthenticationBusy(true);
@@ -125,6 +148,7 @@ public partial class MainWindow : Window
             await _authenticationService.SignOutAsync(_authenticatedAccount);
             _authenticatedAccount = null;
             _authenticatedSession = null;
+            _isOfflineSession = false;
             UpdateAccountLabel();
         }
         catch (Exception exception)
@@ -141,28 +165,61 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OfflineSessionButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_authenticationInProgress)
+            return;
+
+        try
+        {
+            _authenticatedSession = _offlineSessionService.CreateSession(OfflineUsernameTextBox.Text);
+            _authenticatedAccount = null;
+            _isOfflineSession = true;
+            UpdateAccountLabel();
+        }
+        catch (ArgumentException exception)
+        {
+            MessageBox.Show(
+                exception.Message,
+                "Nombre offline no válido",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            OfflineUsernameTextBox.Focus();
+            OfflineUsernameTextBox.SelectAll();
+        }
+    }
+
     private void SetAuthenticationBusy(bool busy)
     {
         _authenticationInProgress = busy;
         MicrosoftAccountButton.IsEnabled = !busy;
-        SignOutButton.IsEnabled = !busy && _authenticatedAccount is not null;
+        SignOutButton.IsEnabled = !busy && (_authenticatedAccount is not null || _isOfflineSession);
         MicrosoftAccountButton.Content = busy
             ? "Conectando…"
-            : _authenticatedSession is null ? "Conectar cuenta" : "Cambiar cuenta";
+            : _authenticatedSession is null || _isOfflineSession ? "Conectar Microsoft" : "Cambiar cuenta";
     }
 
     private void UpdateAccountLabel()
     {
-        if (_authenticatedSession is not null)
+        if (_isOfflineSession && _authenticatedSession is not null)
+        {
+            AccountStatusText.Text = $"Offline (local) · {_authenticatedSession.Username}";
+            MicrosoftAccountButton.Content = "Conectar Microsoft";
+            SignOutButton.Content = "Salir";
+            SignOutButton.IsEnabled = true;
+        }
+        else if (_authenticatedSession is not null && _authenticatedAccount is not null)
         {
             AccountStatusText.Text = _authenticatedSession.Username;
             MicrosoftAccountButton.Content = "Cambiar cuenta";
+            SignOutButton.Content = "Salir";
             SignOutButton.IsEnabled = true;
         }
         else
         {
-            AccountStatusText.Text = "Sin iniciar sesión";
-            MicrosoftAccountButton.Content = "Conectar cuenta";
+            AccountStatusText.Text = _authenticatedAccount is null ? "Sin iniciar sesión" : "La sesión necesita reconectarse";
+            MicrosoftAccountButton.Content = _authenticatedAccount is null ? "Conectar cuenta" : "Conectar de nuevo";
+            SignOutButton.Content = "Salir";
             SignOutButton.IsEnabled = _authenticatedAccount is not null;
         }
     }
