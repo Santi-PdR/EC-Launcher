@@ -123,7 +123,7 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Repo: `Santi-PdR/EC-Launcher` (público).
 - Rama principal: `main`; no tocar.
 - Rama de trabajo: `work/launcher-foundation`.
-- HEAD actual tras implementar el modo offline local: `3f6b7eae5dd10aebb5fe26b74aafe75dbb1edecb` (pendiente de registrar el resultado CI en este documento).
+- HEAD actual: `3c3db300f1093c9c6a27ea722778a0bef1d1564d` (actualización documental posterior al código offline probado en `3f6b7eae5dd10aebb5fe26b74aafe75dbb1edecb`).
 - HEAD verificado al iniciar la etapa de autenticación: `89009534ab7cdbbf8141d838009f5b2af8306371`; commit de autenticación `f51545510f542a99dd066465d7f43c69ed28d4b1` tuvo fallos de CI que se están corrigiendo.
 - La prueba vanilla, cancelación/reintento, instalación Forge, ejecución de `java -version` con Java 17 y construcción del comando de inicio terminaron correctamente en CI (run `52020506697`); la compilación Windows del mismo commit terminó correctamente (run `52020506695`).
 - El chequeo de Java y la prueba de cancelación/reintento ya pasaron en CI. La instalación real de Forge 1.20.1-47.4.0 pasó el smoke test de Windows (run `52019517228`).
@@ -456,3 +456,6 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La prueba no abre la ventana WPF, no hace login Microsoft real ni inicia Minecraft; esas comprobaciones siguen pendientes en un escritorio Windows interactivo.
 - No se modificó `main`; su HEAD permanece en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
 - Próximo paso: mantener deshabilitado Jugar y preparar la validación de Windows interactivo. Antes de conectar lanzamiento a servidores, confirmar versión/loader/modpack real de cada servidor y exigir sesión Microsoft cuando corresponda.
+
+
+- La actualización documental de este resultado se compiló correctamente en Build Windows run [52023639250](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52023639250), success. No se ejecutó smoke adicional porque no hubo cambios de código desde el smoke exitoso 52023317088.
