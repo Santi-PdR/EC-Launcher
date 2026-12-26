@@ -9,6 +9,7 @@ public sealed class ServerInfo : INotifyPropertyChanged
     private string _statusText;
     private string _playersText = "Jugadores: —";
     private Brush _statusBrush = Brushes.Gray;
+    private bool _isSelected;
 
     public ServerInfo(string id, string name, string description, string? host = null, ushort port = 25565, bool isSecret = false, bool requiresMicrosoftAuthentication = true, ServerLaunchProfile? launchProfile = null)
     {
@@ -32,7 +33,26 @@ public sealed class ServerInfo : INotifyPropertyChanged
     public bool RequiresMicrosoftAuthentication { get; }
     public ServerLaunchProfile? LaunchProfile { get; }
     public bool CanSelect => !IsSecret;
-    public string SelectButtonText => IsSecret ? "Próximamente" : $"Seleccionar {Name}";
+    public bool IsSelected
+    {
+        get => _isSelected;
+        private set
+        {
+            if (_isSelected == value)
+                return;
+            _isSelected = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(SelectButtonText));
+        }
+    }
+    public string SelectButtonText => IsSecret ? "Próximamente" : IsSelected ? "Seleccionado" : $"Seleccionar {Name}";
+
+    public void SetSelected(bool selected)
+    {
+        if (IsSecret && selected)
+            return;
+        IsSelected = selected;
+    }
 
     public string StatusText
     {

@@ -86,7 +86,19 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Background="{StaticResource PanelBrush}" BorderBrush="#26394D" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,10,10">
+                            <Border Background="{StaticResource PanelBrush}" CornerRadius="12" Padding="18" Margin="0,0,10,10">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="BorderBrush" Value="#26394D"/>
+                                        <Setter Property="BorderThickness" Value="1"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="BorderBrush" Value="#7CBCEB"/>
+                                                <Setter Property="BorderThickness" Value="2"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
                                 <StackPanel>
                                     <TextBlock Text="{Binding Name}" FontSize="19" FontWeight="Bold"/>
                                     <TextBlock Text="{Binding Description}" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,5,0,14" TextWrapping="Wrap"/>
@@ -105,6 +117,7 @@
                     <StackPanel>
                         <TextBlock x:Name="SelectedServerText" Text="Ningún servidor seleccionado" FontWeight="SemiBold" FontSize="13"/>
                         <TextBlock x:Name="InstallationPathText" Text="Todavía no has seleccionado una instalación de Minecraft." Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="SelectedServerDetailsText" Text="Selecciona un servidor para ver sus requisitos." Foreground="{StaticResource MutedBrush}" FontSize="10" Margin="0,4,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
                     <Button Content="Jugar" Width="130" HorizontalAlignment="Right" IsEnabled="False" ToolTip="El inicio del juego todavía no está conectado."/>
                 </Grid>

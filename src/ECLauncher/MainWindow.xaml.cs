@@ -19,6 +19,7 @@ public partial class MainWindow : Window
     private WebView2RuntimeStatus _webView2Status = new(false, null, null);
     private readonly InstallationSettingsService _settingsService;
     private MinecraftInstallation? _selectedInstallation;
+    private ServerInfo? _selectedServer;
     private JEGameAccount? _authenticatedAccount;
     private MSession? _authenticatedSession;
     private bool _authenticationInProgress;
@@ -53,7 +54,12 @@ public partial class MainWindow : Window
             }
         }
 
+        _selectedServer = Servers.FirstOrDefault(server =>
+            server.CanSelect && string.Equals(server.Id, savedSettings.SelectedServerId, StringComparison.Ordinal));
+        _selectedServer?.SetSelected(true);
+
         UpdateInstallationLabel();
+        UpdateSelectedServerLabel();
         UpdateAccountLabel();
         UpdateWebView2Status();
         Loaded += MainWindow_Loaded;
@@ -280,9 +286,11 @@ public partial class MainWindow : Window
         if (sender is not FrameworkElement { DataContext: ServerInfo server } || !server.CanSelect)
             return;
 
-        SelectedServerText.Text = server.Host is null
-            ? $"{server.Name} seleccionado · Dirección todavía no configurada"
-            : $"{server.Name} seleccionado · {server.Host}:{server.Port}";
+        _selectedServer?.SetSelected(false);
+        _selectedServer = server;
+        _selectedServer.SetSelected(true);
+        UpdateSelectedServerLabel();
+        SaveSettings();
     }
 
     private void InstallationsButton_Click(object sender, RoutedEventArgs e)
@@ -307,14 +315,45 @@ public partial class MainWindow : Window
         _selectedInstallation = dialog.SelectedInstallation;
         UpdateInstallationLabel();
 
+        SaveSettings();
+    }
+
+    private void UpdateSelectedServerLabel()
+    {
+        if (_selectedServer is null)
+        {
+            SelectedServerText.Text = "Ningún servidor seleccionado";
+            SelectedServerDetailsText.Text = "Selecciona un servidor para consultar sus requisitos.";
+            return;
+        }
+
+        SelectedServerText.Text = $"{_selectedServer.Name} seleccionado";
+        if (string.IsNullOrWhiteSpace(_selectedServer.Host))
+        {
+            SelectedServerDetailsText.Text = "La dirección de este servidor todavía no está configurada.";
+        }
+        else if (_selectedServer.LaunchProfile is null)
+        {
+            SelectedServerDetailsText.Text =
+                $"Dirección: {_selectedServer.Host}:{_selectedServer.Port} · Versión y loader pendientes de confirmar.";
+        }
+        else
+        {
+            SelectedServerDetailsText.Text =
+                $"Dirección: {_selectedServer.Host}:{_selectedServer.Port} · Perfil configurado; inicio todavía no habilitado.";
+        }
+    }
+
+    private void SaveSettings()
+    {
         try
         {
-            _settingsService.Save(Installations, _selectedInstallation);
+            _settingsService.Save(Installations, _selectedInstallation, _selectedServer?.Id);
         }
         catch (IOException)
         {
             MessageBox.Show(
-                "La instalación se seleccionó, pero no se pudieron guardar los cambios. Se perderá la selección al cerrar el launcher.",
+                "La selección se aplicó, pero no se pudieron guardar las preferencias.",
                 "No se pudo guardar",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
@@ -322,7 +361,7 @@ public partial class MainWindow : Window
         catch (UnauthorizedAccessException)
         {
             MessageBox.Show(
-                "La instalación se seleccionó, pero Windows no permitió guardar las preferencias.",
+                "Windows no permitió guardar las preferencias. La selección solo se conservará durante esta sesión.",
                 "No se pudo guardar",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);

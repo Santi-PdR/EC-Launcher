@@ -124,7 +124,7 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Repo: `Santi-PdR/EC-Launcher` (público).
 - Rama principal: `main`; no tocar.
 - Rama de trabajo: `work/launcher-foundation`.
-- HEAD de código actual: `d2f35aed2d81382e061b49708e5d500f81cb3d47`. HEAD de `main` comprobado: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
+- HEAD de código anterior a la etapa de selección persistente: `0e3633138fa83a38aee8e00b8f8861ab9dd26c34`. HEAD de `main` comprobado: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
 - HEAD verificado al iniciar la etapa de autenticación: `89009534ab7cdbbf8141d838009f5b2af8306371`; commit de autenticación `f51545510f542a99dd066465d7f43c69ed28d4b1` tuvo fallos de CI que se están corrigiendo.
 - La prueba vanilla, cancelación/reintento, instalación Forge, ejecución de `java -version` con Java 17 y construcción del comando de inicio terminaron correctamente en CI (run `52020506697`); la compilación Windows del mismo commit terminó correctamente (run `52020506695`).
 - El chequeo de Java y la prueba de cancelación/reintento ya pasaron en CI. La instalación real de Forge 1.20.1-47.4.0 pasó el smoke test de Windows (run `52019517228`).
@@ -595,3 +595,22 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - No se conectó el botón Jugar. No hay perfiles de servidor real configurados; Ghouls y Jobs tampoco tienen hosts confirmados.
 - HEAD de `main` comprobado: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
 - Siguiente paso: revisar el flujo actual de selección de servidor e instalaciones y preparar el punto de integración de Jugar, pero mantenerlo bloqueado mientras falte el perfil real, OAuth probado y arranque de escritorio Windows.
+
+
+### 2026-12-26 — Selección persistente de servidor
+- Se revisó la integración actual de tarjetas, instalación y preferencias. Antes, pulsar «Seleccionar» solo cambiaba un texto temporal: no había estado de servidor seleccionado ni se conservaba al cerrar.
+- `ServerInfo` ahora expone `IsSelected` y actualiza el texto del botón. La tarjeta seleccionada se distingue con un borde resaltado; la tarjeta secreta no puede seleccionarse.
+- `LauncherSettings` añade `SelectedServerId`. `InstallationSettingsService` lo guarda junto a la instalación activa y lo valida al cargarlo: solo acepta IDs presentes en el catálogo y seleccionables. Los archivos de preferencias antiguos siguen siendo compatibles y dejan el servidor sin seleccionar.
+- `MainWindow` restaura la selección al abrir, actualiza el panel inferior al cambiar de servidor y guarda la selección junto con las instalaciones. El panel informa si falta la dirección o la versión/loader; el botón Jugar continúa deshabilitado.
+- El smoke test añade una comprobación de serialización/lectura de preferencias nuevas y compatibilidad con preferencias antiguas.
+- Archivos modificados:
+  - `src/ECLauncher/MainWindow.xaml`
+  - `src/ECLauncher/MainWindow.xaml.cs`
+  - `src/ECLauncher/Models/ServerInfo.cs`
+  - `src/ECLauncher/Models/LauncherSettings.cs`
+  - `src/ECLauncher/Services/InstallationSettingsService.cs`
+  - `tests/ECLauncher.InstallSmoke/Program.cs`
+  - `docs/CONTINUITY.md`
+- Pruebas de este cambio: pendientes de CI.
+- Límite: no se conectó el botón Jugar ni se asignaron perfiles reales. La selección persistida no contiene credenciales ni datos de cuenta.
+- Siguiente paso: comprobar compilación y smoke; si pasan, continuar con la selección/validación de instalación para el servidor elegido, manteniendo el lanzamiento bloqueado hasta disponer de configuración y prueba interactiva.

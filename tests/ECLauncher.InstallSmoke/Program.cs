@@ -55,6 +55,20 @@ try
 
     Console.WriteLine("Almacenamiento DPAPI: cifrado, lectura y recuperación de archivo dañado correctos.");
 
+    Console.WriteLine("Comprobando persistencia de servidor seleccionado...");
+    var selectedServerSettings = new LauncherSettings { SelectedServerId = "siege" };
+    string selectedServerJson = JsonSerializer.Serialize(selectedServerSettings);
+    var restoredServerSettings = JsonSerializer.Deserialize<LauncherSettings>(selectedServerJson);
+    if (!string.Equals(restoredServerSettings?.SelectedServerId, "siege", StringComparison.Ordinal))
+        throw new InvalidOperationException("No se conservó el servidor seleccionado al guardar las preferencias.");
+
+    var legacySettings = JsonSerializer.Deserialize<LauncherSettings>(
+        "{\\"Installations\\":[],\\"SelectedGameDirectory\\":null}");
+    if (legacySettings is null || legacySettings.SelectedServerId is not null)
+        throw new InvalidOperationException("Las preferencias antiguas sin servidor seleccionado no se pudieron leer.");
+
+    Console.WriteLine("Preferencias: servidor seleccionado persistido y formato anterior compatible.");
+
     Console.WriteLine("Comprobando creación de sesión offline local...");
     var offlineSessionService = new OfflineSessionService();
     var offlineSession = offlineSessionService.CreateSession("ECLauncherSmoke");

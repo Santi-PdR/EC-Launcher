@@ -42,6 +42,13 @@ public sealed class InstallationSettingsService
                 settings.SelectedGameDirectory = null;
             }
 
+            if (settings.SelectedServerId is not null &&
+                !ServerCatalog.CreateDefault().Any(server =>
+                    server.CanSelect && string.Equals(server.Id, settings.SelectedServerId, StringComparison.Ordinal)))
+            {
+                settings.SelectedServerId = null;
+            }
+
             return settings;
         }
         catch (JsonException)
@@ -58,7 +65,10 @@ public sealed class InstallationSettingsService
         }
     }
 
-    public void Save(IEnumerable<MinecraftInstallation> installations, MinecraftInstallation? selectedInstallation)
+    public void Save(
+        IEnumerable<MinecraftInstallation> installations,
+        MinecraftInstallation? selectedInstallation,
+        string? selectedServerId = null)
     {
         string directory = Path.GetDirectoryName(_settingsPath)!;
         Directory.CreateDirectory(directory);
@@ -66,7 +76,12 @@ public sealed class InstallationSettingsService
         var settings = new LauncherSettings
         {
             Installations = installations.ToList(),
-            SelectedGameDirectory = selectedInstallation?.GameDirectory
+            SelectedGameDirectory = selectedInstallation?.GameDirectory,
+            SelectedServerId = selectedServerId is not null &&
+                ServerCatalog.CreateDefault().Any(server =>
+                    server.CanSelect && string.Equals(server.Id, selectedServerId, StringComparison.Ordinal))
+                    ? selectedServerId
+                    : null
         };
 
         string temporaryPath = _settingsPath + ".tmp";
