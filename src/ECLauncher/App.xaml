@@ -1,0 +1,34 @@
+<Application x:Class="ECLauncher.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <SolidColorBrush x:Key="WindowBrush" Color="#0B1018"/>
+        <SolidColorBrush x:Key="PanelBrush" Color="#121B28"/>
+        <SolidColorBrush x:Key="PanelSoftBrush" Color="#182536"/>
+        <SolidColorBrush x:Key="TextBrush" Color="#F3F6FA"/>
+        <SolidColorBrush x:Key="MutedBrush" Color="#9AA9BA"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#55B8FF"/>
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="Background" Value="{StaticResource PanelSoftBrush}"/>
+            <Setter Property="BorderBrush" Value="#2B4057"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Application.Resources>
+</Application>
