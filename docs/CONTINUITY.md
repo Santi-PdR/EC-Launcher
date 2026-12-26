@@ -113,7 +113,7 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - ATLauncher: referencia de administración de instancias.
 - AutoModpack: referencia para sincronización de archivos.
 - Tecnología inicial elegida: C# + .NET 10 + WPF para aplicación Windows.
-- Evaluar CmlLib.Core para Minecraft Java, autenticación y loaders; validar compatibilidad y licencia antes de integrarlo.
+- CmlLib.Core 4.1.0 (MIT) está integrado para catálogo de versiones e instalación vanilla. Su integración para Java runtime, loaders y autenticación se hará por etapas y se validará por separado.
 - Posible infraestructura inicial: Cloudflare Pages/Workers/R2 para panel/API/archivos. Es una propuesta, no una integración hecha. Verificar límites gratuitos y condiciones actuales antes de desplegar.
 - No almacenar credenciales de Microsoft ni secretos en el repositorio.
 
@@ -123,7 +123,8 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Repo: `Santi-PdR/EC-Launcher` (público).
 - Rama principal: `main`; no tocar.
 - Rama de trabajo: `work/launcher-foundation`.
-- Antes de esta etapa, el HEAD verificado era `2b700acad5fd73025300fcc901c8e5d6c08a05f6`.
+- HEAD actual verificado al cierre: `e99e7811bb8c82a0861e6513c81b60fa5e0440fe`.
+- HEAD previo a esta etapa: `6fed596b58df5d57dfcefa1243ece3ee88a45809`.
 - La referencia de `main` observada durante esta sesión era `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se ha escrito en esa rama.
 - No hay instalador publicado ni release.
 - No hay despliegue de panel ni backend.
@@ -145,13 +146,14 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - La detección/selección anterior no copia, elimina ni modifica archivos de Minecraft.
 - La tarjeta Jugar sigue deshabilitada. No hay autenticación, ejecución del juego ni instalación de Java.
 
-### Implementado en esta etapa (pendiente de CI)
+### Instalaciones y versiones vanilla implementadas
 - Persistencia local de la lista de instalaciones y de la selección activa en `%LOCALAPPDATA%\\EternalCraft\\launcher-settings.json`.
 - Ventana de administración de instalaciones: añadir una carpeta de Minecraft existente, seleccionar una guardada y crear una carpeta independiente.
 - Las nuevas carpetas se crean bajo `%LOCALAPPDATA%\\EternalCraft\\Instances\\<nombre>`, con un marcador propio del launcher.
 - Si ya existe una carpeta con ese nombre que no contiene el marcador del launcher, se rechaza la operación para no tocar archivos ajenos.
-- La creación solo prepara un directorio vacío; no descarga Minecraft ni permite todavía iniciar el juego.
-- Las carpetas originales seleccionadas no se modifican.
+- Las carpetas nuevas comienzan vacías y ahora pueden recibir una versión estable vanilla desde la ventana de instalaciones.
+- La instalación en carpetas preexistentes exige confirmación; puede agregar o actualizar archivos de Minecraft en esa ubicación.
+- La interfaz muestra el avance de tareas/descarga y permite cancelar. Una cancelación puede dejar archivos parciales que se revisarán al reintentar.
 - La persistencia usa escritura temporal y reemplazo del archivo de preferencias.
 - La ventana distingue visualmente las carpetas creadas por el launcher; las instalaciones existentes no reciben esa etiqueta.
 - La carga de preferencias tolera que la lista de instalaciones venga nula en un JSON válido.
@@ -164,10 +166,13 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - No existe sincronizador de modpacks, panel owner, API, hosting, landing, updater ni instalador.
 - La validación de instalaciones existentes es preliminar: basta con encontrar `versions`, `libraries` o `assets`; no prueba que una instancia pueda iniciar.
 
-## 6. Compilación y CI verificada antes de esta etapa
+## 6. Compilación y CI
 
 - Workflow: `.github/workflows/build.yml`, Windows latest, .NET SDK 10, compilación Release.
-- Commit de la etapa anterior: `2b700acad5fd73025300fcc901c8e5d6c08a05f6`.
+- Último commit: `e99e7811bb8c82a0861e6513c81b60fa5e0440fe`.
+- CI run `52009839022`: `success` para el último commit; job `build` y paso `Build` correctos.
+- CI run `52009713902`: `success` para la integración de CmlLib.Core.
+- Commit anterior a la integración: `6fed596b58df5d57dfcefa1243ece3ee88a45809`.
 - GitHub Actions run `52008603429`: `success` para ese commit.
 - Run `52008488446`: `success` para `b959ad5bf54c7a158e915e4ae76c63a720fb4377`.
 - Run `52008368949`: falló por imports IO ausentes; corregido en commit posterior.
@@ -245,7 +250,7 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se hizo un ajuste posterior para impedir que la ventana se cierre accidentalmente mientras hay una instalación en curso y para restablecer el botón de cancelación al terminar.
 - Pruebas: compilación Windows correcta. No se ha ejecutado la descarga real de una versión ni se ha probado el launcher en escritorio Windows.
 - Resultado: el proyecto compila con CmlLib.Core 4.1.0; eso no prueba la descarga real, Java, loaders, autenticación ni lanzamiento.
-- Siguiente paso: resolver cualquier fallo de compilación; luego ejecutar una instalación vanilla real en una carpeta temporal/aislada y comprobar los archivos generados antes de conectar Java y el proceso de lanzamiento.
+- Siguiente paso: preparar una prueba de instalación vanilla en una carpeta temporal/aislada y comprobar archivos, cancelación y reintento. Después abordar la detección/instalación de Java y los loaders necesarios para los servidores, antes de conectar el lanzamiento.
 
 ## 9. Reglas de publicación y calidad
 - Cada cambio se hace en commits pequeños y descriptivos.
