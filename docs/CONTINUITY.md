@@ -123,7 +123,7 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Repo: `Santi-PdR/EC-Launcher` (público).
 - Rama principal: `main`; no tocar.
 - Rama de trabajo: `work/launcher-foundation`.
-- HEAD verificado al iniciar esta etapa: `89009534ab7cdbbf8141d838009f5b2af8306371` (`Prepare and verify Forge launch process`).
+- HEAD verificado al iniciar la etapa de autenticación: `89009534ab7cdbbf8141d838009f5b2af8306371`; commit de autenticación `f51545510f542a99dd066465d7f43c69ed28d4b1` tuvo fallos de CI que se están corrigiendo.
 - La prueba vanilla, cancelación/reintento, instalación Forge, ejecución de `java -version` con Java 17 y construcción del comando de inicio terminaron correctamente en CI (run `52020506697`); la compilación Windows del mismo commit terminó correctamente (run `52020506695`).
 - El chequeo de Java y la prueba de cancelación/reintento ya pasaron en CI. La instalación real de Forge 1.20.1-47.4.0 pasó el smoke test de Windows (run `52019517228`).
 - La referencia de `main` observada durante esta sesión era `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se ha escrito en esa rama.
@@ -363,6 +363,14 @@ No saltar directamente a despliegue/instalador si la base no compila.
   - `.github/workflows/vanilla-install-smoke.yml`: incluye el servicio de autenticación en los disparadores de la prueba.
   - `docs/CONTINUITY.md`: actualiza HEAD, CI, estado, límites, plan e historial.
 - Seguridad y alcance: DPAPI CurrentUser protege el archivo para la cuenta de Windows que lo creó. No es una protección contra malware que ya se ejecute como el mismo usuario. Los tokens no se guardan en texto plano ni dentro de `.minecraft`. No se ha implementado migración desde el archivo predeterminado de CmlLib porque EC-Launcher aún no había creado sesiones con ese formato.
-- Pruebas: build Windows y smoke test del commit anterior `89009534ab7cdbbf8141d838009f5b2af8306371` pasaron (build `52020506695`, smoke `52020506697`). La nueva prueba DPAPI y la compilación del nuevo servicio quedan pendientes de CI. No se ha iniciado sesión con una cuenta real ni probado el flujo WebView2; el botón Jugar sigue deshabilitado.
+- Pruebas iniciales del commit `f51545510f542a99dd066465d7f43c69ed28d4b1`: build `52021413970` y smoke `52021414040` fallaron por tres errores CS0103 (`Path`/`Directory` no estaban en ámbito) en `MicrosoftAuthenticationService.cs`. La causa fue la ausencia de `using System.IO;`, ahora corregida en el commit siguiente. No hubo errores reportados de resolución de paquetes. La prueba DPAPI no llegó a ejecutarse porque la compilación del proyecto referenciado falló. No se ha iniciado sesión con una cuenta real ni probado el flujo WebView2; el botón Jugar sigue deshabilitado.
 - Pendientes: verificar compatibilidad de paquetes y compilación; comprobar DPAPI en Windows CI; conectar el servicio a la interfaz; comprobar WebView2 Runtime; probar login y renovación silenciosa con cuenta de prueba autorizada; evaluar el modo offline como sesión local separada sin saltarse la autenticación de servidores oficiales.
 - Siguiente paso: esperar CI de esta integración y corregir cualquier fallo antes de conectar el login a la interfaz.
+
+### 2026-12-26 — Corrección de compilación del servicio Microsoft
+- Resultado de CI del commit `f51545510f542a99dd066465d7f43c69ed28d4b1`: Build Windows run `52021413970` y smoke run `52021414040` fallaron. Ambos reportaron tres errores CS0103: `Path` y `Directory` no existían en el contexto de `MicrosoftAuthenticationService.cs`.
+- Causa: el archivo no importaba `System.IO`. La restauración NuGet sí terminó correctamente, así que los paquetes de autenticación y almacenamiento se resolvieron en CI.
+- Corrección: se añadió `using System.IO;` al servicio.
+- Archivos modificados: `src/ECLauncher/Services/MicrosoftAuthenticationService.cs` y este documento.
+- Pruebas: corrección pendiente de nueva compilación Windows y smoke test. La prueba DPAPI aún no se ha ejecutado porque el build falló antes.
+- Siguiente paso: comprobar ambas CI y atender errores adicionales; no conectar aún el servicio a la interfaz hasta tener build y smoke verdes.
