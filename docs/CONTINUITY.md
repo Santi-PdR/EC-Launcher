@@ -123,7 +123,7 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Repo: `Santi-PdR/EC-Launcher` (público).
 - Rama principal: `main`; no tocar.
 - Rama de trabajo: `work/launcher-foundation`.
-- Último commit comprobado antes de esta actualización: `0c1d22ce65bf764f55a79e9b530f21909069010f`.
+- Último commit comprobado: `391b768d77f70a177a673b293bf1988d40f60086`.
 - No hay instalador publicado ni release.
 - No hay despliegue de panel ni backend.
 
@@ -193,7 +193,8 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Archivo modificado: `src/ECLauncher/Services/MinecraftStatusService.cs`.
 - Cambio: ambos recorridos de arrays (`extra` y `element`) usan `EnumerateArray()`.
 - Documento actualizado en el mismo commit.
-- Pruebas: evidencia de CI anterior consultada; nueva compilación automática pendiente tras subir el cambio.
+- Commit: `391b768d77f70a177a673b293bf1988d40f60086`.
+- Pruebas: se obtuvo el error exacto del log de CI anterior y se corrigieron ambos recorridos. GitHub Actions aún no muestra una ejecución para el nuevo SHA; la compilación sigue pendiente de verificación.
 
 ## 8. Reglas de publicación y calidad
 - Cada cambio se hace en commits pequeños y descriptivos.
