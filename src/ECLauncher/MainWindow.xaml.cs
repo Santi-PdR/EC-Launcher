@@ -4,7 +4,7 @@ using System.Windows;
 using CmlLib.Core.Auth;
 using ECLauncher.Models;
 using ECLauncher.Services;
-using XboxAuthNet.Game.Accounts;
+using CmlLib.Core.Auth.Microsoft.Sessions;
 
 namespace ECLauncher;
 

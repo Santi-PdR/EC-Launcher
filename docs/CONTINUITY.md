@@ -394,5 +394,12 @@ No saltar directamente a despliegue/instalador si la base no compila.
   - MainWindow.xaml.cs: intenta renovar silenciosamente la cuenta guardada al abrir; conecta el flujo interactivo y el cierre de sesión a la interfaz. No activa Jugar.
   - docs/CONTINUITY.md: registra el estado y límites actuales.
 - Requisitos y límites: el login interactivo de CmlLib usa WebView2 y requiere WebView2 Runtime instalado. La interfaz muestra el error si el flujo no puede completarse, pero todavía no comprueba/instala automáticamente el runtime. No se han probado credenciales reales ni se han pedido al usuario.
-- Pruebas de este cambio: pendientes de CI; no declarar la integración compilada hasta que el workflow Build Windows termine.
+- CI inicial de este cambio: Build Windows run 52022398941 y smoke run 52022398905 fallaron porque MainWindow.xaml.cs importó el namespace incorrecto para JEGameAccount. El error se aisló en una única referencia de tipo; el flujo de autenticación del servicio no produjo errores adicionales en esa compilación. Se corrige el import a CmlLib.Core.Auth.Microsoft.Sessions y se vuelven a ejecutar ambos workflows.
 - Siguiente paso: corregir errores de CI si aparecen; después realizar prueba manual en Windows con una cuenta autorizada, verificar WebView2 y probar renovación silenciosa/cambio/cierre de sesión. Mantener Jugar deshabilitado hasta comprobar una sesión válida y el arranque real.
+
+### 2026-12-26 — Corrección del namespace JEGameAccount
+- Los workflows [Build Windows 52022398941](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52022398941) y [smoke 52022398905](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52022398905) fallaron durante la compilación con CS0246 en MainWindow.xaml.cs: el tipo JEGameAccount no pertenece al namespace XboxAuthNet.Game.Accounts usado por la ventana.
+- La clase se importa desde CmlLib.Core.Auth.Microsoft.Sessions, que ya estaba referenciado por el servicio de autenticación. Se corrigió únicamente ese using.
+- Archivos modificados: src/ECLauncher/MainWindow.xaml.cs y docs/CONTINUITY.md.
+- Resultado de la corrección: pendiente de CI. No declarar el login integrado como compilado hasta que Build y smoke terminen correctamente.
+- Próximo paso: revisar ambos workflows; resolver cualquier error de API de autenticación que aparezca y luego validar el flujo en un Windows real.
