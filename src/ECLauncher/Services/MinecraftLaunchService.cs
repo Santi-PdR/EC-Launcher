@@ -16,7 +16,6 @@ public enum LaunchSessionKind
 public sealed record MinecraftLaunchRequest(
     ServerInfo Server,
     MinecraftInstallation Installation,
-    string VersionId,
     MSession Session,
     LaunchSessionKind SessionKind,
     JEGameAccount? MicrosoftAccount,
@@ -84,32 +83,53 @@ public sealed class MinecraftLaunchService(MinecraftInstallationService installa
             !Directory.Exists(request.Installation.GameDirectory))
             throw new LaunchBlockedException("La carpeta de Minecraft seleccionada no existe.");
 
-        if (string.IsNullOrWhiteSpace(request.VersionId))
-            throw new LaunchBlockedException("Todavía no se configuró una versión de Minecraft para este servidor.");
+        ServerLaunchProfile? profile = request.Server.LaunchProfile;
+        if (profile is null)
+            throw new LaunchBlockedException("Este servidor todavía no tiene una versión y un loader configurados.");
 
-        if (!SafeVersionId.IsMatch(request.VersionId))
-            throw new LaunchBlockedException("El identificador de la versión de Minecraft no tiene un formato válido.");
+        if (!Enum.IsDefined(profile.Loader))
+            throw new LaunchBlockedException("El loader configurado para este servidor no es válido.");
+
+        if (string.IsNullOrWhiteSpace(profile.MinecraftVersion) ||
+            !SafeVersionId.IsMatch(profile.MinecraftVersion))
+            throw new LaunchBlockedException("La versión de Minecraft configurada no tiene un formato válido.");
+
+        if (profile.Loader == MinecraftLoader.Vanilla)
+        {
+            if (!string.IsNullOrWhiteSpace(profile.LoaderVersion) ||
+                !string.Equals(profile.InstalledProfileId, profile.MinecraftVersion, StringComparison.Ordinal))
+                throw new LaunchBlockedException("El perfil Vanilla de este servidor no coincide con su versión de Minecraft.");
+        }
+        else if (string.IsNullOrWhiteSpace(profile.LoaderVersion) ||
+                 !SafeVersionId.IsMatch(profile.LoaderVersion))
+        {
+            throw new LaunchBlockedException("La versión del loader no está configurada o no tiene un formato válido.");
+        }
+
+        if (string.IsNullOrWhiteSpace(profile.InstalledProfileId) ||
+            !SafeVersionId.IsMatch(profile.InstalledProfileId))
+            throw new LaunchBlockedException("El identificador del perfil instalado no tiene un formato válido.");
 
         if (request.MaximumRamMb < 1024 || request.MaximumRamMb > 65536)
             throw new LaunchBlockedException("La memoria asignada debe estar entre 1024 MB y 65536 MB.");
 
         string fullDirectory = Path.GetFullPath(request.Installation.GameDirectory);
         string versionsDirectory = Path.GetFullPath(Path.Combine(fullDirectory, "versions"));
-        string profileDirectory = Path.GetFullPath(Path.Combine(versionsDirectory, request.VersionId));
+        string profileDirectory = Path.GetFullPath(Path.Combine(versionsDirectory, profile.InstalledProfileId));
         string expectedPrefix = versionsDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
             + Path.DirectorySeparatorChar;
         if (!profileDirectory.StartsWith(expectedPrefix, StringComparison.OrdinalIgnoreCase))
             throw new LaunchBlockedException("La ruta del perfil queda fuera de la carpeta de versiones.");
 
-        string profileJson = Path.Combine(profileDirectory, $"{request.VersionId}.json");
+        string profileJson = Path.Combine(profileDirectory, $"{profile.InstalledProfileId}.json");
         if (!File.Exists(profileJson))
-            throw new LaunchBlockedException($"La versión {request.VersionId} no está instalada en la carpeta seleccionada.");
+            throw new LaunchBlockedException($"El perfil {profile.InstalledProfileId} no está instalado en la carpeta seleccionada.");
 
         try
         {
             return await installationService.BuildGameProcessAsync(
                 fullDirectory,
-                request.VersionId,
+                profile.InstalledProfileId,
                 request.Session,
                 request.MaximumRamMb,
                 cancellationToken);

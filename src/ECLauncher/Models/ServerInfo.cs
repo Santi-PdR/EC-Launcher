@@ -10,7 +10,7 @@ public sealed class ServerInfo : INotifyPropertyChanged
     private string _playersText = "Jugadores: —";
     private Brush _statusBrush = Brushes.Gray;
 
-    public ServerInfo(string id, string name, string description, string? host = null, ushort port = 25565, bool isSecret = false, bool requiresMicrosoftAuthentication = true)
+    public ServerInfo(string id, string name, string description, string? host = null, ushort port = 25565, bool isSecret = false, bool requiresMicrosoftAuthentication = true, ServerLaunchProfile? launchProfile = null)
     {
         Id = id;
         Name = name;
@@ -19,6 +19,7 @@ public sealed class ServerInfo : INotifyPropertyChanged
         Port = port;
         IsSecret = isSecret;
         RequiresMicrosoftAuthentication = requiresMicrosoftAuthentication;
+        LaunchProfile = launchProfile;
         _statusText = isSecret ? "Próximamente" : host is null ? "Configuración pendiente" : "Estado sin comprobar";
     }
 
@@ -29,6 +30,7 @@ public sealed class ServerInfo : INotifyPropertyChanged
     public ushort Port { get; }
     public bool IsSecret { get; }
     public bool RequiresMicrosoftAuthentication { get; }
+    public ServerLaunchProfile? LaunchProfile { get; }
     public bool CanSelect => !IsSecret;
     public string SelectButtonText => IsSecret ? "Próximamente" : $"Seleccionar {Name}";
 

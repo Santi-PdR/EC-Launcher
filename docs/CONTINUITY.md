@@ -568,3 +568,19 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - El juego no se inició en CI; no se ha validado OAuth real ni una conexión al servidor.
 - HEAD de `main` comprobado: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
 - Siguiente paso: diseñar el modelo de configuración por servidor con campos explícitos para versión Minecraft, loader/perfil, host/puerto y política de autenticación. Los valores desconocidos deben permanecer vacíos/bloqueados hasta que el owner los confirme; no habilitar Jugar con una configuración incompleta.
+
+
+### 2026-12-26 — Perfil de juego asociado a cada servidor
+- Se añadió `ServerLaunchProfile` y el enum `MinecraftLoader` (Vanilla, Forge, Fabric y NeoForge) para describir la versión de Minecraft, versión del loader y perfil instalado exacto que necesita cada servidor.
+- `ServerInfo` puede llevar un perfil de lanzamiento opcional. Si no hay perfil, `MinecraftLaunchService` bloquea el inicio. Los cuatro servidores del catálogo siguen sin perfil configurado porque todavía no se han confirmado los requisitos completos del owner.
+- `MinecraftLaunchRequest` ya no acepta un identificador de versión independiente: obtiene el perfil desde el servidor seleccionado. El servicio valida versión, loader, versión de loader, coherencia de Vanilla, identificador de perfil y ubicación del archivo JSON antes de preparar el proceso.
+- El smoke test configura perfiles ficticios solo para servidores temporales de prueba. Añade la comprobación de que un servidor sin perfil no puede iniciarse y mantiene las pruebas de asociación Microsoft/offline y los controles de seguridad anteriores.
+- Archivos modificados:
+  - `src/ECLauncher/Models/ServerLaunchProfile.cs` (nuevo)
+  - `src/ECLauncher/Models/ServerInfo.cs`
+  - `src/ECLauncher/Services/MinecraftLaunchService.cs`
+  - `tests/ECLauncher.InstallSmoke/Program.cs`
+  - `docs/CONTINUITY.md`
+- Importante: el enum describe loaders posibles, pero no significa que los instaladores Fabric/NeoForge estén implementados. La prueba actual usa Forge 1.20.1-47.4.0 en un servidor ficticio. Siege, Ghouls y Jobs siguen sin perfil configurado; no se deduce el perfil de Siege a partir del mod cliente.
+- Pruebas de este cambio: pendientes de CI.
+- Siguiente paso: revisar Build y smoke; si pasan, revisar el flujo de selección de servidor y persistencia para preparar la integración posterior del botón Jugar sin asignar perfiles reales no confirmados.

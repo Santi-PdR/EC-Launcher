@@ -6,12 +6,10 @@ using System.Text;
 using System.Text.Json.Nodes;
 using ECLauncher.Services;
 using XboxAuthNet.Game.WindowsSecurity;
-using CmlLib.Core.Auth.Microsoft.Sessions;
 using CmlLib.Core.Auth;
 using CmlLib.Core.Auth.Microsoft.Sessions;
 using XboxAuthNet.Game.SessionStorages;
 using ECLauncher.Models;
-using ECLauncher.Services;
 
 var root = Path.Combine(Path.GetTempPath(), "ECLauncher-VanillaSmoke", Guid.NewGuid().ToString("N"));
 var service = new MinecraftInstallationService();
@@ -191,27 +189,18 @@ try
     Console.WriteLine("Comprobando el bloqueo de sesiones offline en servidores con autenticación oficial...");
     var launchService = new MinecraftLaunchService(service);
     var siegeServer = ServerCatalog.CreateDefault().Single(server => server.Id == "siege");
-    bool offlineBlocked = false;
-    try
-    {
-        _ = await launchService.PrepareGameProcessAsync(new MinecraftLaunchRequest(
-            siegeServer,
-            new MinecraftInstallation("Smoke", root, false, true),
-            forgeProfile,
-            MSession.CreateOfflineSession("ECLauncherSmoke"),
-            LaunchSessionKind.OfflineLocal,
-            null,
-            4096), timeout.Token);
-    }
-    catch (LaunchBlockedException)
-    {
-        offlineBlocked = true;
-    }
+    var smokeInstallation = new MinecraftInstallation("Smoke", root, false, true);
+    var smokeProfile = new ServerLaunchProfile("1.20.1", MinecraftLoader.Forge, "47.4.0", forgeProfile);
 
-    if (!offlineBlocked)
-        throw new InvalidOperationException("El launcher permitió preparar un inicio offline para Siege, que requiere autenticación Microsoft.");
-
-    Console.WriteLine("Seguridad de inicio: sesión offline bloqueada para Siege.");
+    ServerInfo CreateConfiguredServer(string id, bool requiresMicrosoftAuthentication = false) =>
+        new(
+            id,
+            "Servidor de prueba",
+            "Perfil temporal de CI.",
+            "127.0.0.1",
+            25565,
+            requiresMicrosoftAuthentication: requiresMicrosoftAuthentication,
+            launchProfile: smokeProfile);
 
     async Task AssertLaunchBlockedAsync(string label, MinecraftLaunchRequest request)
     {
@@ -230,11 +219,17 @@ try
         Console.WriteLine($"Bloqueo de seguridad correcto: {label}.");
     }
 
-    var smokeInstallation = new MinecraftInstallation("Smoke", root, false, true);
+    await AssertLaunchBlockedAsync(
+        "sesión offline para Siege",
+        new MinecraftLaunchRequest(
+            siegeServer, smokeInstallation,
+            MSession.CreateOfflineSession("ECLauncherSmoke"),
+            LaunchSessionKind.OfflineLocal, null, 4096));
+
     await AssertLaunchBlockedAsync(
         "sesión Microsoft sin cuenta Microsoft asociada",
         new MinecraftLaunchRequest(
-            siegeServer, smokeInstallation, forgeProfile,
+            siegeServer, smokeInstallation,
             MSession.CreateOfflineSession("ECLauncherSmoke"),
             LaunchSessionKind.Microsoft, null, 4096));
 
@@ -249,11 +244,12 @@ try
     var matchingAccount = CreateTestMicrosoftAccount(
         "ECLauncherSmoke", "0123456789abcdef0123456789abcdef", "smoke-access-token");
     var matchingSession = matchingAccount.ToLauncherSession();
+    var microsoftTestServer = CreateConfiguredServer("microsoft-test", requiresMicrosoftAuthentication: true);
 
     await AssertLaunchBlockedAsync(
         "sesión Microsoft cuyo token no coincide con la cuenta elegida",
         new MinecraftLaunchRequest(
-            siegeServer, smokeInstallation, forgeProfile,
+            microsoftTestServer, smokeInstallation,
             new MSession
             {
                 Username = matchingSession.Username,
@@ -267,7 +263,7 @@ try
     Console.WriteLine("Comprobando que una sesión derivada de la cuenta Microsoft seleccionada puede preparar el inicio...");
     using (var microsoftProcess = await launchService.PrepareGameProcessAsync(
         new MinecraftLaunchRequest(
-            siegeServer, smokeInstallation, forgeProfile,
+            microsoftTestServer, smokeInstallation,
             matchingSession, LaunchSessionKind.Microsoft, matchingAccount, 4096),
         timeout.Token))
     {
@@ -281,18 +277,26 @@ try
     await AssertLaunchBlockedAsync(
         "tipo de sesión desconocido",
         new MinecraftLaunchRequest(
-            new ServerInfo("offline-test", "Prueba", "Servidor local", "127.0.0.1",
-                requiresMicrosoftAuthentication: false),
-            smokeInstallation, forgeProfile,
+            CreateConfiguredServer("offline-test"), smokeInstallation,
             MSession.CreateOfflineSession("ECLauncherSmoke"),
             (LaunchSessionKind)99, null, 4096));
 
     await AssertLaunchBlockedAsync(
-        "identificador de versión con recorrido de carpetas",
+        "identificador de perfil con recorrido de carpetas",
         new MinecraftLaunchRequest(
             new ServerInfo("offline-test", "Prueba", "Servidor local", "127.0.0.1",
+                requiresMicrosoftAuthentication: false,
+                launchProfile: new ServerLaunchProfile("1.20.1", MinecraftLoader.Forge, "47.4.0", "../outside")),
+            smokeInstallation,
+            MSession.CreateOfflineSession("ECLauncherSmoke"),
+            LaunchSessionKind.OfflineLocal, null, 4096));
+
+    await AssertLaunchBlockedAsync(
+        "servidor sin perfil de Minecraft configurado",
+        new MinecraftLaunchRequest(
+            new ServerInfo("unconfigured", "Sin configurar", "Sin versión ni loader", "127.0.0.1",
                 requiresMicrosoftAuthentication: false),
-            smokeInstallation, "../outside",
+            smokeInstallation,
             MSession.CreateOfflineSession("ECLauncherSmoke"),
             LaunchSessionKind.OfflineLocal, null, 4096));
 
@@ -300,31 +304,22 @@ try
         "servidor secreto",
         new MinecraftLaunchRequest(
             ServerCatalog.CreateDefault().Single(server => server.Id == "mystery"),
-            smokeInstallation, forgeProfile,
+            smokeInstallation,
             MSession.CreateOfflineSession("ECLauncherSmoke"),
             LaunchSessionKind.OfflineLocal, null, 4096));
 
     await AssertLaunchBlockedAsync(
         "memoria fuera de límites",
         new MinecraftLaunchRequest(
-            new ServerInfo("offline-test", "Prueba", "Servidor local", "127.0.0.1",
-                requiresMicrosoftAuthentication: false),
-            smokeInstallation, forgeProfile,
+            CreateConfiguredServer("offline-test"), smokeInstallation,
             MSession.CreateOfflineSession("ECLauncherSmoke"),
             LaunchSessionKind.OfflineLocal, null, 512));
 
     Console.WriteLine("Preparando un comando de inicio de prueba en un servidor explícitamente configurado sin autenticación oficial...");
-    var localTestServer = new ServerInfo(
-        "local-smoke",
-        "Servidor de prueba local",
-        "Solo para validar el proceso en CI.",
-        "127.0.0.1",
-        25565,
-        requiresMicrosoftAuthentication: false);
+    var localTestServer = CreateConfiguredServer("local-smoke");
     using (var launchProcess = await launchService.PrepareGameProcessAsync(new MinecraftLaunchRequest(
         localTestServer,
-        new MinecraftInstallation("Smoke", root, false, true),
-        forgeProfile,
+        smokeInstallation,
         MSession.CreateOfflineSession("ECLauncherSmoke"),
         LaunchSessionKind.OfflineLocal,
         null,
