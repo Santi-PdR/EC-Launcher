@@ -687,3 +687,13 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - El smoke test añade un perfil con raíz JSON `[]` y espera un rechazo controlado.
 - Archivos modificados: `MinecraftLaunchService.cs`, `Program.cs`, `docs/CONTINUITY.md`.
 - Pruebas: pendientes de CI.
+
+
+### 2026-12-26 — Verificación del manejo de JSON mal formado
+- Build Windows run [52028102654](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52028102654): success para el commit `a7aec61d49f7d0b1b90d19038a3e4fa5841b5cb1`.
+- Smoke Windows run [52028102647](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52028102647): success para el mismo commit.
+- El smoke confirmó que el perfil con raíz JSON array se bloquea de forma controlada. También volvieron a pasar los perfiles Forge inválidos (herencia de versión incorrecta y biblioteca ausente), el perfil Forge real 1.20.1-47.4.0, la preparación de proceso con cuenta Microsoft ficticia vinculada, la instalación Vanilla, Java 17 y las comprobaciones anteriores.
+- El proceso de Minecraft no se ejecutó; solo se generó y validó el comando.
+- HEAD de `main` comprobado: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
+- HEAD de trabajo probado: `a7aec61d49f7d0b1b90d19038a3e4fa5841b5cb1`.
+- Próximo paso: revisar la validación básica de carpetas existentes y el panel de instalación para distinguir claramente «carpeta reconocida» de «perfil listo para el servidor seleccionado». No conectar todavía Jugar ni inventar perfiles de servidor.
