@@ -394,7 +394,7 @@ No saltar directamente a despliegue/instalador si la base no compila.
   - MainWindow.xaml.cs: intenta renovar silenciosamente la cuenta guardada al abrir; conecta el flujo interactivo y el cierre de sesión a la interfaz. No activa Jugar.
   - docs/CONTINUITY.md: registra el estado y límites actuales.
 - Requisitos y límites: el login interactivo de CmlLib usa WebView2 y requiere WebView2 Runtime instalado. La interfaz muestra el error si el flujo no puede completarse, pero todavía no comprueba/instala automáticamente el runtime. No se han probado credenciales reales ni se han pedido al usuario.
-- CI inicial de este cambio: Build Windows run 52022398941 y smoke run 52022398905 fallaron porque MainWindow.xaml.cs importó el namespace incorrecto para JEGameAccount. El error se aisló en una única referencia de tipo; el flujo de autenticación del servicio no produjo errores adicionales en esa compilación. Se corrige el import a CmlLib.Core.Auth.Microsoft.Sessions y se vuelven a ejecutar ambos workflows.
+- CI inicial de este cambio: Build Windows run 52022398941 y smoke run 52022398905 fallaron porque MainWindow.xaml.cs importó el namespace incorrecto para JEGameAccount. El error se aisló en una única referencia de tipo; el flujo de autenticación del servicio no produjo errores adicionales en esa compilación. Se corrigió el import a CmlLib.Core.Auth.Microsoft.Sessions. La compilación Windows posterior run 52022520456 terminó con success. El smoke no se disparó con esa corrección porque el filtro de rutas no incluía MainWindow.xaml/.cs; se amplía el filtro para que futuras modificaciones de la interfaz también ejecuten el smoke, y se fuerza así una nueva prueba completa.
 - Siguiente paso: corregir errores de CI si aparecen; después realizar prueba manual en Windows con una cuenta autorizada, verificar WebView2 y probar renovación silenciosa/cambio/cierre de sesión. Mantener Jugar deshabilitado hasta comprobar una sesión válida y el arranque real.
 
 ### 2026-12-26 — Corrección del namespace JEGameAccount
@@ -403,3 +403,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Archivos modificados: src/ECLauncher/MainWindow.xaml.cs y docs/CONTINUITY.md.
 - Resultado de la corrección: pendiente de CI. No declarar el login integrado como compilado hasta que Build y smoke terminen correctamente.
 - Próximo paso: revisar ambos workflows; resolver cualquier error de API de autenticación que aparezca y luego validar el flujo en un Windows real.
+
+
+### 2026-12-26 — Cobertura de CI para la integración de cuenta
+- La compilación Windows del commit 9850552faa088e03117c86f36bdfad14a529748f terminó con success: [run 52022520456](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52022520456). Esto confirma que XAML y C# de la nueva interfaz compilan con el flujo de autenticación Full.
+- El smoke test no se inició tras ese commit porque su filtro de rutas no contemplaba los archivos de la ventana, aunque el proyecto referenciado se compila dentro del smoke. Se corrigió .github/workflows/vanilla-install-smoke.yml para incluir MainWindow.xaml y MainWindow.xaml.cs entre los disparadores.
+- Archivos modificados: .github/workflows/vanilla-install-smoke.yml y docs/CONTINUITY.md.
+- Resultado del smoke disparado por esta corrección: pendiente.
+- Siguiente paso: revisar el smoke completo; si pasa, mantener la limitación de que la autenticación real requiere prueba manual con WebView2 y cuenta Microsoft autorizada.
