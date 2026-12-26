@@ -197,6 +197,16 @@ try
     string forgeJavaVersion = await VerifyJavaAsync(forgeJavaPath, 17, timeout.Token);
 
     Console.WriteLine($"Perfil Forge instalado: {forgeProfile}");
+    using (var forgeMetadata = JsonDocument.Parse(await File.ReadAllTextAsync(forgeProfileJson)))
+    {
+        string[] forgeLibraries = forgeMetadata.RootElement.GetProperty("libraries")
+            .EnumerateArray()
+            .Select(library => library.TryGetProperty("name", out var name) ? name.GetString() : null)
+            .Where(name => name is not null && name.Contains("forge", StringComparison.OrdinalIgnoreCase))
+            .Cast<string>()
+            .ToArray();
+        Console.WriteLine($"Coordenadas Forge presentes en el perfil: {string.Join(" | ", forgeLibraries)}");
+    }
     Console.WriteLine($"Java de Forge: {forgeJavaPath}");
     Console.WriteLine($"Versión Java de Forge: {forgeJavaVersion}");
 

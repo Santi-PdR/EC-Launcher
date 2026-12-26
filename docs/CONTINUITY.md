@@ -650,3 +650,12 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Pruebas de este cambio: pendientes de CI.
 - Límite: esta validación comprueba los metadatos del perfil; no verifica criptográficamente todos los JAR ni sustituye la instalación del loader. Fabric y NeoForge siguen sin instaladores integrados.
 - Siguiente paso: compilar y ejecutar smoke en Windows. Si la estructura real de Forge difiere de la coordenada esperada, ajustar solo con evidencia del perfil descargado, sin relajar el control a una mera existencia de archivos.
+
+
+### 2026-12-26 — Diagnóstico de la coordenada Forge en el manifiesto real
+- Build Windows run [52027187496](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52027187496): success para el commit `39d9e2b3b1b47dcaa0c6afed4b3d2f1544b05c3d`.
+- Smoke run [52027187484](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52027187484): failure durante el caso positivo de preparación del proceso con Forge 1.20.1-47.4.0. La comprobación nueva rechazó la coordenada de biblioteca porque el nombre real generado por el instalador no coincidió con la forma exacta asumida.
+- Los casos de instalación real, Java 17, identidad Microsoft y bloqueos anteriores habían pasado hasta ese punto. Las pruebas negativas de metadatos se añadieron, pero aún no se alcanzaron.
+- No se relajará la validación a una simple búsqueda de la palabra «forge». Se añadió salida de diagnóstico al smoke para registrar la coordenada exacta que entrega el perfil Forge instalado y corregir el formato con evidencia.
+- Archivo modificado para diagnóstico: `tests/ECLauncher.InstallSmoke/Program.cs`.
+- La siguiente ejecución determinará el formato real antes de ajustar la comparación.
