@@ -16,7 +16,7 @@
                     <TextBlock Text="ETERNAL CRAFT" FontSize="17" FontWeight="Bold"/>
                     <TextBlock Text="LAUNCHER" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="1,4,0,30"/>
                     <Button Content="  Servidores" HorizontalContentAlignment="Left" Background="#1A2B3E" BorderBrush="#31516E" Margin="0,0,0,8"/>
-                    <Button Content="  Instalaciones" HorizontalContentAlignment="Left" Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,8"/>
+                    <Button Content="  Instalaciones" HorizontalContentAlignment="Left" Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,8" Click="InstallationsButton_Click"/>
                     <Button Content="  Ajustes" HorizontalContentAlignment="Left" Background="Transparent" BorderBrush="Transparent"/>
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Bottom">
@@ -80,7 +80,7 @@
                 <Grid>
                     <StackPanel>
                         <TextBlock x:Name="SelectedServerText" Text="Ningún servidor seleccionado" FontWeight="SemiBold" FontSize="13"/>
-                        <TextBlock Text="La instalación y las actualizaciones se configurarán en los siguientes pasos." Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,4,0,0"/>
+                        <TextBlock x:Name="InstallationPathText" Text="Todavía no has seleccionado una instalación de Minecraft." Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
                     <Button Content="Jugar" Width="130" HorizontalAlignment="Right" IsEnabled="False" ToolTip="La instalación de Minecraft todavía no está conectada."/>
                 </Grid>

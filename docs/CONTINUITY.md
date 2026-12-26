@@ -123,7 +123,7 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Repo: `Santi-PdR/EC-Launcher` (público).
 - Rama principal: `main`; no tocar.
 - Rama de trabajo: `work/launcher-foundation`.
-- Último commit comprobado antes de esta etapa: `d4aaecc84d64927e47196f3856ce1e3513865872`.
+- Último commit comprobado antes de esta etapa: `c97fdc7362628c8f6353d3455504a3675b1ea622`.
 - No hay instalador publicado ni release.
 - No hay despliegue de panel ni backend.
 
@@ -138,6 +138,8 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - `src/ECLauncher/MainWindow.xaml`
 - `src/ECLauncher/MainWindow.xaml.cs`
 - `src/ECLauncher/Models/ServerInfo.cs`
+- `src/ECLauncher/Models/MinecraftInstallation.cs`
+- `src/ECLauncher/Services/InstallationDiscoveryService.cs`
 - `src/ECLauncher/Services/ServerCatalog.cs`
 - `src/ECLauncher/Services/MinecraftStatusService.cs`
 
@@ -148,7 +150,8 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Consulta de estado Minecraft Java para Siege por TCP usando el protocolo de estado.
 - Flujo de GitHub Actions para compilar en Windows.
 - La tarjeta Jugar está deshabilitada: todavía no hay instalación/ejecución real.
-- No hay login, selector de cuentas, instalador de Java, gestor de instancias, sincronizador de modpacks, panel owner, API, landing ni updater.
+- Detección inicial de `.minecraft` predeterminada y selección de una carpeta existente con validación básica.
+- No hay creación de nuevas instancias, persistencia de la selección, login, selector de cuentas, instalador de Java, gestor completo de instancias, sincronizador de modpacks, panel owner, API, landing ni updater.
 
 ### Compilación y errores conocidos
 - Dos ejecuciones iniciales de GitHub Actions fallaron.
@@ -237,3 +240,17 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Resultado: job `build` completado con `success` en Windows.
 - Alcance: compilación Release; no es una prueba manual de la interfaz ni del protocolo de Siege.
 - Siguiente paso: modelar instalaciones independientes de Minecraft y preparar detección/selección de carpetas sin modificar archivos del usuario.
+
+
+### 2026-12-26 — Detección y selección inicial de instalación
+- Motivo: comenzar la etapa de instalaciones independientes, empezando por reconocer la carpeta estándar y permitir elegir una carpeta existente sin modificar su contenido.
+- Archivos modificados:
+  - `src/ECLauncher/Models/MinecraftInstallation.cs`: modelo de instalación detectada/seleccionada.
+  - `src/ECLauncher/Services/InstallationDiscoveryService.cs`: detecta `%APPDATA%\\.minecraft` y valida carpetas por la presencia de `versions`, `libraries` o `assets`.
+  - `src/ECLauncher/MainWindow.xaml`: botón Instalaciones conectado y etiqueta de ruta seleccionada.
+  - `src/ECLauncher/MainWindow.xaml.cs`: detección al iniciar y selector de carpeta existente mediante `OpenFolderDialog`.
+  - `docs/CONTINUITY.md`: actualización del estado y registro.
+- Seguridad: la detección/selección no copia, elimina ni modifica archivos de Minecraft. La validación es preliminar y no garantiza que la instalación pueda iniciar un juego.
+- Limitación: aún no crea una instancia nueva ni guarda la elección después de cerrar el launcher.
+- Pruebas: revisión estática de API .NET/WPF y del flujo de cancelación/validación. CI pendiente.
+- Siguiente paso: compilar en Windows; luego agregar creación de una carpeta de juego aislada y persistencia de instalaciones.
