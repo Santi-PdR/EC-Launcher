@@ -227,5 +227,13 @@ No saltar directamente a despliegue/instalador si la base no compila.
   - `docs/CONTINUITY.md`: registro de esta etapa.
 - Decisión de seguridad/privacidad: la entrada incógnita no contiene nombre, dirección, puerto ni detalles identificativos. Ghouls y Jobs tampoco reciben direcciones inventadas.
 - Comportamiento: Siege conserva la consulta de estado y jugadores; Ghouls y Jobs indican que falta configuración. La tarjeta incógnita no se puede seleccionar.
-- Pruebas: revisión estática del XAML, bindings y código. Compilación CI de esta modificación pendiente; no declarar el cambio probado hasta obtener resultado.
+- Pruebas: revisión estática del XAML, bindings y código. GitHub Actions run `52008189822` terminó con `success` para el commit `457eb98`; la compilación Release de Windows confirmó que el proyecto compila con el catálogo y las tarjetas enlazadas. No se han realizado pruebas manuales de interfaz ni conexión real desde un PC.
 - Siguiente paso: verificar CI y, si compila, continuar con el modelo de instalaciones/perfiles y selección de directorio.
+
+
+### 2026-12-26 — CI del catálogo centralizado
+- Ejecución GitHub Actions: `52008189822`.
+- Commit compilado: `457eb98b3ed516bc009fa3cf9cdae65a2224691f`.
+- Resultado: job `build` completado con `success` en Windows.
+- Alcance: compilación Release; no es una prueba manual de la interfaz ni del protocolo de Siege.
+- Siguiente paso: modelar instalaciones independientes de Minecraft y preparar detección/selección de carpetas sin modificar archivos del usuario.
