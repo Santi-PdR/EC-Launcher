@@ -9,6 +9,8 @@ on:
       - "src/ECLauncher/Services/MinecraftInstallationService.cs"
       - "src/ECLauncher/Services/MicrosoftAuthenticationService.cs"
       - "src/ECLauncher/Services/OfflineSessionService.cs"
+      - "src/ECLauncher/Services/MinecraftLaunchService.cs"
+      - "src/ECLauncher/Models/ServerInfo.cs"
       - "src/ECLauncher/MainWindow.xaml"
       - "src/ECLauncher/MainWindow.xaml.cs"
       - "src/ECLauncher/Models/ForgeVersionOption.cs"

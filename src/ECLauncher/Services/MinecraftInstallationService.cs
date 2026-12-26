@@ -140,7 +140,7 @@ public sealed class MinecraftInstallationService
         return fullJavaPath;
     }
 
-    public async Task<Process> BuildGameProcessAsync(
+    internal async Task<Process> BuildGameProcessAsync(
         string gameDirectory,
         string versionId,
         MSession session,

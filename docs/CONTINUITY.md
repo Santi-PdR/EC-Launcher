@@ -44,6 +44,8 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Jobs.
 - Un cuarto servidor secreto: mantenerlo oculto/incógnito hasta que el owner decida anunciarlo. No filtrar nombre ni temática en archivos públicos, interfaz o metadatos.
 - Las tarjetas deben mostrar pequeña descripción, estado y cantidad de jugadores cuando exista información disponible.
+- Por seguridad, el lanzamiento exige autenticación Microsoft de forma predeterminada. Solo una configuración explícita del owner podrá marcar un servidor como compatible con sesión offline.
+- Por seguridad, el lanzamiento exige autenticación Microsoft de forma predeterminada. Solo una configuración explícita del owner podrá marcar un servidor como compatible con sesión offline.
 - Siege: `SiegeTercero.exaroton.me:18736`.
 - No asumir IP, versión, loader o modpack de Ghouls y Jobs hasta recibir sus datos.
 
@@ -123,7 +125,7 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Repo: `Santi-PdR/EC-Launcher` (público).
 - Rama principal: `main`; no tocar.
 - Rama de trabajo: `work/launcher-foundation`.
-- HEAD actual: `3c3db300f1093c9c6a27ea722778a0bef1d1564d` (actualización documental posterior al código offline probado en `3f6b7eae5dd10aebb5fe26b74aafe75dbb1edecb`).
+- HEAD verificado al inicio de esta etapa: `9014264d12ea5b419ce83cae7dea8829e9f0cc82`.
 - HEAD verificado al iniciar la etapa de autenticación: `89009534ab7cdbbf8141d838009f5b2af8306371`; commit de autenticación `f51545510f542a99dd066465d7f43c69ed28d4b1` tuvo fallos de CI que se están corrigiendo.
 - La prueba vanilla, cancelación/reintento, instalación Forge, ejecución de `java -version` con Java 17 y construcción del comando de inicio terminaron correctamente en CI (run `52020506697`); la compilación Windows del mismo commit terminó correctamente (run `52020506695`).
 - El chequeo de Java y la prueba de cancelación/reintento ya pasaron en CI. La instalación real de Forge 1.20.1-47.4.0 pasó el smoke test de Windows (run `52019517228`).
@@ -459,3 +461,21 @@ No saltar directamente a despliegue/instalador si la base no compila.
 
 
 - La actualización documental de este resultado se compiló correctamente en Build Windows run [52023639250](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52023639250), success. No se ejecutó smoke adicional porque no hubo cambios de código desde el smoke exitoso 52023317088.
+
+
+### 2026-12-26 — Protección del camino de lanzamiento
+- Motivo: el siguiente paso de ejecución debe impedir que una sesión local offline se use accidentalmente para servidores que requieren autenticación Microsoft.
+- Se añadió `RequiresMicrosoftAuthentication` a `ServerInfo`, con valor predeterminado `true`. Los servidores no se consideran compatibles con offline salvo que una configuración explícita y autorizada lo indique. No se inventó ninguna configuración para Siege, Ghouls o Jobs.
+- Se añadió `MinecraftLaunchService` como camino controlado para preparar un proceso de Minecraft. Comprueba que el servidor sea seleccionable y tenga host, que la sesión y su tipo sean coherentes, que exista una cuenta Microsoft cuando el servidor lo requiera, que la instalación exista, que el perfil esté instalado y que la RAM esté dentro de los límites.
+- La construcción directa del proceso en `MinecraftInstallationService` pasó a ser interna para que el código de interfaz use el servicio de lanzamiento con sus verificaciones.
+- El servicio todavía prepara el proceso, no lo ejecuta. La interfaz Jugar sigue deshabilitada; no se habilita hasta completar configuración de versión/modpack por servidor y probar el inicio real.
+- El smoke test comprueba que Siege rechaza una sesión offline y que un servidor de prueba configurado expresamente sin autenticación oficial permite preparar un comando Forge offline. El test no se conecta al servidor ni inicia Minecraft.
+- Archivos modificados:
+  - `src/ECLauncher/Models/ServerInfo.cs`
+  - `src/ECLauncher/Services/MinecraftInstallationService.cs`
+  - `src/ECLauncher/Services/MinecraftLaunchService.cs` (nuevo)
+  - `tests/ECLauncher.InstallSmoke/Program.cs`
+  - `.github/workflows/vanilla-install-smoke.yml`
+  - `docs/CONTINUITY.md`
+- Pruebas: pendientes de CI.
+- Siguiente paso: revisar Build y smoke. Si pasan, configurar requisitos reales de versión/loader por servidor cuando el owner los confirme; después preparar la ejecución real en Windows interactivo sin abrir el acceso offline a servidores que requieran cuenta oficial.

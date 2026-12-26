@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using ECLauncher.Services;
 using XboxAuthNet.Game.WindowsSecurity;
+using CmlLib.Core.Auth.Microsoft.Sessions;
 using CmlLib.Core.Auth;
 using ECLauncher.Models;
 using ECLauncher.Services;
@@ -180,19 +181,53 @@ try
     Console.WriteLine($"Java de Forge: {forgeJavaPath}");
     Console.WriteLine($"Versión Java de Forge: {forgeJavaVersion}");
 
-    Console.WriteLine("Preparando el comando de inicio Forge con sesión offline de prueba...");
-    using (var launchProcess = await service.BuildGameProcessAsync(
-        root,
+    Console.WriteLine("Comprobando el bloqueo de sesiones offline en servidores con autenticación oficial...");
+    var launchService = new MinecraftLaunchService(service);
+    var siegeServer = ServerCatalog.CreateDefault().Single(server => server.Id == "siege");
+    bool offlineBlocked = false;
+    try
+    {
+        _ = await launchService.PrepareGameProcessAsync(new MinecraftLaunchRequest(
+            siegeServer,
+            new MinecraftInstallation("Smoke", root, false, true),
+            forgeProfile,
+            MSession.CreateOfflineSession("ECLauncherSmoke"),
+            LaunchSessionKind.OfflineLocal,
+            null,
+            4096), timeout.Token);
+    }
+    catch (LaunchBlockedException)
+    {
+        offlineBlocked = true;
+    }
+
+    if (!offlineBlocked)
+        throw new InvalidOperationException("El launcher permitió preparar un inicio offline para Siege, que requiere autenticación Microsoft.");
+
+    Console.WriteLine("Seguridad de inicio: sesión offline bloqueada para Siege.");
+
+    Console.WriteLine("Preparando un comando de inicio de prueba en un servidor explícitamente configurado sin autenticación oficial...");
+    var localTestServer = new ServerInfo(
+        "local-smoke",
+        "Servidor de prueba local",
+        "Solo para validar el proceso en CI.",
+        "127.0.0.1",
+        25565,
+        requiresMicrosoftAuthentication: false);
+    using (var launchProcess = await launchService.PrepareGameProcessAsync(new MinecraftLaunchRequest(
+        localTestServer,
+        new MinecraftInstallation("Smoke", root, false, true),
         forgeProfile,
         MSession.CreateOfflineSession("ECLauncherSmoke"),
-        maximumRamMb: 4096,
-        timeout.Token))
+        LaunchSessionKind.OfflineLocal,
+        null,
+        4096), timeout.Token))
     {
         if (string.IsNullOrWhiteSpace(launchProcess.StartInfo.FileName) ||
             !File.Exists(launchProcess.StartInfo.FileName))
-            throw new IOException("CmlLib no generó un comando de inicio con un ejecutable Java existente.");
+            throw new IOException("El servicio de lanzamiento no generó un comando con un ejecutable Java existente.");
         if (string.IsNullOrWhiteSpace(launchProcess.StartInfo.Arguments))
-            throw new IOException("CmlLib generó un comando de inicio sin argumentos de Minecraft.");
+            throw new IOException("El servicio de lanzamiento generó un comando sin argumentos de Minecraft.");
 
         Console.WriteLine($"Ejecutable preparado: {launchProcess.StartInfo.FileName}");
         Console.WriteLine($"Argumentos preparados: {launchProcess.StartInfo.Arguments.Length} caracteres");
