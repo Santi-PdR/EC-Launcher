@@ -8,6 +8,8 @@ using ECLauncher.Services;
 using XboxAuthNet.Game.WindowsSecurity;
 using CmlLib.Core.Auth.Microsoft.Sessions;
 using CmlLib.Core.Auth;
+using CmlLib.Core.Auth.Microsoft.Sessions;
+using XboxAuthNet.Game.SessionStorages;
 using ECLauncher.Models;
 using ECLauncher.Services;
 
@@ -235,6 +237,46 @@ try
             siegeServer, smokeInstallation, forgeProfile,
             MSession.CreateOfflineSession("ECLauncherSmoke"),
             LaunchSessionKind.Microsoft, null, 4096));
+
+    JEGameAccount CreateTestMicrosoftAccount(string username, string uuid, string accessToken)
+    {
+        var storage = new InMemorySessionStorage();
+        JEProfileSource.Default.Set(storage, new JEProfile { Username = username, UUID = uuid });
+        JETokenSource.Default.Set(storage, new JEToken { AccessToken = accessToken });
+        return new JEGameAccount(storage);
+    }
+
+    var matchingAccount = CreateTestMicrosoftAccount(
+        "ECLauncherSmoke", "0123456789abcdef0123456789abcdef", "smoke-access-token");
+    var matchingSession = matchingAccount.ToLauncherSession();
+
+    await AssertLaunchBlockedAsync(
+        "sesión Microsoft cuyo token no coincide con la cuenta elegida",
+        new MinecraftLaunchRequest(
+            siegeServer, smokeInstallation, forgeProfile,
+            new MSession
+            {
+                Username = matchingSession.Username,
+                UUID = matchingSession.UUID,
+                AccessToken = "different-smoke-token",
+                UserType = matchingSession.UserType,
+                Xuid = matchingSession.Xuid
+            },
+            LaunchSessionKind.Microsoft, matchingAccount, 4096));
+
+    Console.WriteLine("Comprobando que una sesión derivada de la cuenta Microsoft seleccionada puede preparar el inicio...");
+    using (var microsoftProcess = await launchService.PrepareGameProcessAsync(
+        new MinecraftLaunchRequest(
+            siegeServer, smokeInstallation, forgeProfile,
+            matchingSession, LaunchSessionKind.Microsoft, matchingAccount, 4096),
+        timeout.Token))
+    {
+        if (string.IsNullOrWhiteSpace(microsoftProcess.StartInfo.FileName) ||
+            !File.Exists(microsoftProcess.StartInfo.FileName) ||
+            string.IsNullOrWhiteSpace(microsoftProcess.StartInfo.Arguments))
+            throw new IOException("La sesión Microsoft coincidente no generó un comando de inicio válido.");
+    }
+    Console.WriteLine("Correspondencia de sesión Microsoft y cuenta seleccionada: correcta.");
 
     await AssertLaunchBlockedAsync(
         "tipo de sesión desconocido",

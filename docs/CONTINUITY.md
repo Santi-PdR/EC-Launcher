@@ -545,3 +545,16 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se mantiene pendiente la validación de que la sesión Microsoft corresponda realmente a la cuenta seleccionada, además de OAuth real y arranque interactivo de Minecraft.
 - HEAD de `main` comprobado: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
 - Siguiente paso: investigar cómo expone CmlLib la identidad de la sesión/cuenta para poder comprobar su correspondencia sin inferirla; después diseñar la configuración de perfiles por servidor sin inventar versiones ni loaders que el owner no haya confirmado.
+
+
+### 2026-12-26 — Vinculación de la sesión al perfil Microsoft seleccionado
+- Investigación de la versión exacta instalada `CmlLib.Core.Auth.Microsoft 3.5.2`: `JEGameAccount.ToLauncherSession()` construye una sesión Minecraft desde el perfil y token almacenados en esa cuenta; `JEGameAccount.Profile` expone nombre y UUID. Se verificó el código fuente del tag oficial v3.5.2, no solo la rama más reciente.
+- `MinecraftLaunchService` ahora compara la sesión recibida con la sesión derivada de la cuenta seleccionada: nombre, UUID, access token, tipo de usuario y XUID. También exige que el perfil, UUID y token de la cuenta estén completos. Si no coinciden, bloquea el inicio.
+- El smoke test crea cuentas/sesiones de prueba en memoria (sin usar credenciales reales) y comprueba que un token de otra sesión se rechaza y que una sesión derivada de la cuenta correspondiente sí puede preparar el proceso.
+- Archivos modificados:
+  - `src/ECLauncher/Services/MinecraftLaunchService.cs`
+  - `tests/ECLauncher.InstallSmoke/Program.cs`
+  - `docs/CONTINUITY.md`
+- Pruebas de este cambio: pendientes de CI.
+- Límite: la prueba usa datos ficticios para validar la asociación entre objetos; no prueba OAuth real, validez del token ante Microsoft/Mojang ni conexión a Siege.
+- Siguiente paso: comprobar Build y smoke. Si pasan, seguir con el modelo de perfiles de servidor, manteniendo versión/loader sin configurar hasta que haya datos confirmados por owner.

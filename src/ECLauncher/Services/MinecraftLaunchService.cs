@@ -54,8 +54,27 @@ public sealed class MinecraftLaunchService(MinecraftInstallationService installa
         if (request.SessionKind == LaunchSessionKind.OfflineLocal && request.MicrosoftAccount is not null)
             throw new LaunchBlockedException("La sesión local y la cuenta Microsoft no coinciden. Vuelve a conectar tu cuenta.");
 
-        if (request.SessionKind == LaunchSessionKind.Microsoft && request.MicrosoftAccount is null)
-            throw new LaunchBlockedException("No hay una cuenta Microsoft válida asociada a esta sesión.");
+        if (request.SessionKind == LaunchSessionKind.Microsoft)
+        {
+            if (request.MicrosoftAccount is null)
+                throw new LaunchBlockedException("No hay una cuenta Microsoft válida asociada a esta sesión.");
+
+            MSession accountSession = request.MicrosoftAccount.ToLauncherSession();
+            bool hasCompleteAccountSession =
+                !string.IsNullOrWhiteSpace(accountSession.Username) &&
+                !string.IsNullOrWhiteSpace(accountSession.UUID) &&
+                !string.IsNullOrWhiteSpace(accountSession.AccessToken);
+
+            bool sessionMatchesAccount =
+                string.Equals(request.Session.Username, accountSession.Username, StringComparison.Ordinal) &&
+                string.Equals(request.Session.UUID, accountSession.UUID, StringComparison.Ordinal) &&
+                string.Equals(request.Session.AccessToken, accountSession.AccessToken, StringComparison.Ordinal) &&
+                string.Equals(request.Session.UserType, accountSession.UserType, StringComparison.Ordinal) &&
+                string.Equals(request.Session.Xuid, accountSession.Xuid, StringComparison.Ordinal);
+
+            if (!hasCompleteAccountSession || !sessionMatchesAccount)
+                throw new LaunchBlockedException("La sesión de Minecraft no corresponde a la cuenta Microsoft seleccionada. Vuelve a iniciar sesión.");
+        }
 
         if (request.Server.RequiresMicrosoftAuthentication &&
             request.SessionKind != LaunchSessionKind.Microsoft)
