@@ -1,7 +1,10 @@
+using System.Diagnostics;
 using System.IO;
 using CmlLib.Core;
+using CmlLib.Core.Auth;
 using CmlLib.Core.Installers;
 using CmlLib.Core.Installer.Forge;
+using CmlLib.Core.ProcessBuilder;
 using ECLauncher.Models;
 
 namespace ECLauncher.Services;
@@ -96,9 +99,6 @@ public sealed class MinecraftInstallationService
         };
 
         string installedProfile = await installer.Install(minecraftVersion, forgeVersion, options);
-
-        // ForgeInstaller creates the profile, but its documentation requires
-        // InstallAsync afterwards to fetch the remaining assets and runtime.
         await launcher.InstallAsync(installedProfile, fileProgress, byteProgress, cancellationToken);
 
         string profileJson = Path.Combine(fullPath, "versions", installedProfile, $"{installedProfile}.json");
@@ -138,6 +138,42 @@ public sealed class MinecraftInstallationService
                 fullJavaPath);
 
         return fullJavaPath;
+    }
+
+    public async Task<Process> BuildGameProcessAsync(
+        string gameDirectory,
+        string versionId,
+        MSession session,
+        int maximumRamMb = 6656,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(gameDirectory))
+            throw new ArgumentException("La carpeta de instalación no es válida.", nameof(gameDirectory));
+        if (string.IsNullOrWhiteSpace(versionId))
+            throw new ArgumentException("Selecciona una versión instalada.", nameof(versionId));
+        ArgumentNullException.ThrowIfNull(session);
+        if (maximumRamMb < 1024 || maximumRamMb > 65536)
+            throw new ArgumentOutOfRangeException(
+                nameof(maximumRamMb),
+                "La memoria asignada debe estar entre 1024 MB y 65536 MB.");
+
+        string fullPath = Path.GetFullPath(gameDirectory);
+        if (!Directory.Exists(fullPath))
+            throw new DirectoryNotFoundException("La carpeta de instalación ya no existe.");
+
+        cancellationToken.ThrowIfCancellationRequested();
+
+        string javaPath = await GetJavaRuntimePathAsync(fullPath, versionId, cancellationToken);
+        var launcher = new MinecraftLauncher(new MinecraftPath(fullPath));
+        return await launcher.BuildProcessAsync(
+            versionId,
+            new MLaunchOption
+            {
+                Session = session,
+                JavaPath = javaPath,
+                MaximumRamMb = maximumRamMb
+            },
+            cancellationToken);
     }
 
     public async Task InstallVanillaVersionAsync(

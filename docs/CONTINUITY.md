@@ -123,8 +123,8 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Repo: `Santi-PdR/EC-Launcher` (público).
 - Rama principal: `main`; no tocar.
 - Rama de trabajo: `work/launcher-foundation`.
-- HEAD verificado tras la prueba de Forge: `9b0393a766030dddaf82729f61c562e3c2079235`.
-- La prueba de instalación vanilla, Java y cancelación/reintento terminó correctamente en CI (run `52018829135`); la compilación Windows del mismo commit terminó correctamente (run `52018829231`).
+- HEAD verificado: `f220fa74bae0ae2d14e2f142c3c2e7c261f21330`.
+- La prueba vanilla, cancelación/reintento, instalación Forge y ejecución de `java -version` con Java 17 terminó correctamente en CI (run `52019817965`); la compilación Windows del mismo commit terminó correctamente (run `52019817953`).
 - El chequeo de Java y la prueba de cancelación/reintento ya pasaron en CI. La instalación real de Forge 1.20.1-47.4.0 pasó el smoke test de Windows (run `52019517228`).
 - La referencia de `main` observada durante esta sesión era `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se ha escrito en esa rama.
 - No hay instalador publicado ni release.
@@ -162,8 +162,8 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 ### Límites actuales
 - Las carpetas nuevas empiezan vacías; ahora pueden recibir una instalación vanilla mediante CmlLib.Core, pero todavía no pueden iniciar un juego desde EC-Launcher.
 - No hay prueba manual de la ventana WPF en un escritorio Windows.
-- No hay autenticación Microsoft/offline, instalación de Fabric/NeoForge ni ejecución del juego. Forge 1.20.1-47.4.0 ya se instala mediante el servicio y está integrado en la ventana de instalaciones; el smoke test automatizado confirmó la creación del perfil y la ruta Java, pero el arranque completo del juego sigue pendiente. La instalación vanilla ya exige una ruta Java existente y el smoke test ejecuta `java -version` en Windows.
-- CmlLib.Core 4.1.0 se integró para consultar versiones estables e instalar Minecraft Java vanilla en la carpeta elegida. Se añadió resolución de la ruta Java compatible mediante `GetVersionAsync` + `GetJavaPath`; la descarga de Java la gestiona el extractor predeterminado de CmlLib. CmlLib.Core.Installer.Forge 2.0.0 instala una versión Forge exacta y completa sus archivos con `InstallAsync`. La ventana permite elegir Vanilla o Forge y seleccionar una versión de Forge compatible con la versión de Minecraft elegida. La ejecución del juego sigue pendiente.
+- No hay autenticación Microsoft/offline, instalación de Fabric/NeoForge ni ejecución del juego. Forge 1.20.1-47.4.0 se instala mediante el servicio y está integrado en la ventana de instalaciones. El smoke test ejecuta `java -version` para el runtime Forge y exige Java 17. El servicio ahora puede construir el proceso de inicio con una sesión suministrada y memoria configurable; el smoke test valida que el comando Forge se construya con Java y argumentos, pero deliberadamente no inicia Minecraft en el runner sin escritorio gráfico interactivo. El arranque real en un escritorio Windows sigue pendiente.
+- CmlLib.Core 4.1.0 se integró para consultar versiones estables e instalar Minecraft Java vanilla en la carpeta elegida. Se añadió resolución de la ruta Java compatible mediante `GetVersionAsync` + `GetJavaPath`; la descarga de Java la gestiona el extractor predeterminado de CmlLib. CmlLib.Core.Installer.Forge 2.0.0 instala una versión Forge exacta y completa sus archivos con `InstallAsync`. La ventana permite elegir Vanilla o Forge y seleccionar una versión de Forge compatible con la versión de Minecraft elegida. `BuildGameProcessAsync` prepara un proceso con sesión explícita, Java resuelto y RAM configurable (por defecto 6656 MB); no lo inicia automáticamente.
 - No existe sincronizador de modpacks, panel owner, API, hosting, landing, updater ni instalador.
 - La validación de instalaciones existentes es preliminar: basta con encontrar `versions`, `libraries` o `assets`; no prueba que una instancia pueda iniciar.
 
@@ -337,3 +337,15 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Evidencia previa: compilación Windows run `52019517213` y smoke test run `52019517228` terminaron con `success`. El log de smoke test muestra perfil `1.20.1-forge-47.4.0`, archivos Forge descargados y ruta de Java asociada.
 - Pruebas de esta modificación: pendientes de CI. No se declara todavía que el selector de la interfaz compile ni que Java 17 de Forge haya pasado la nueva comprobación.
 - Siguiente paso: revisar la compilación y el smoke test nuevos; corregir cualquier fallo antes de continuar con el arranque real del juego.
+
+
+### 2026-12-26 — Preparación verificable del proceso de inicio
+- Motivo: después de confirmar instalación Forge y Java 17, avanzar hacia el lanzamiento sin activar todavía el botón «Jugar» ni confundir la construcción del comando con el arranque real.
+- Referencia API: la guía de CmlLib.Core documenta `BuildProcessAsync(versionId, MLaunchOption)` y el uso de `MSession`, `MaximumRamMb` y `JavaPath`: https://cmllib.github.io/CmlLib.Core-wiki/en/cmllib.core/getting-started/MinecraftLauncher/ y https://cmllib.github.io/CmlLib.Core-wiki/en/cmllib.core/getting-started/MLaunchOption/.
+- Archivos modificados:
+  - `src/ECLauncher/Services/MinecraftInstallationService.cs`: nuevo `BuildGameProcessAsync`, que valida instalación, perfil, sesión y rango de RAM; resuelve el Java del perfil y construye el proceso con CmlLib sin iniciarlo.
+  - `tests/ECLauncher.InstallSmoke/Program.cs`: después de instalar Forge y comprobar Java 17, construye el comando de inicio con sesión offline de prueba y valida que el ejecutable Java exista y que haya argumentos.
+  - `docs/CONTINUITY.md`: se corrige el estado que había quedado desactualizado, se registran los resultados CI del commit anterior y este nuevo paso.
+- Evidencia del commit anterior `f220fa74bae0ae2d14e2f142c3c2e7c261f21330`: build run `52019817953` = success; smoke run `52019817965` = success. El smoke anterior incluyó Java 17 Forge.
+- Pruebas de este cambio: pendientes de CI. La prueba de proceso solo construye y valida los argumentos; no inicia Minecraft porque el runner no ofrece un escritorio gráfico interactivo fiable. No afirmar que el juego arranca hasta probarlo en Windows de escritorio.
+- Siguiente paso: revisar CI. Si pasa, añadir autenticación Microsoft oficial y persistencia segura de sesión antes de conectar el botón «Jugar»; mantener el modo offline claramente separado y explicar que no permite entrar en servidores con autenticación oficial.

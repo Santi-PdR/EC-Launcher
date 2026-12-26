@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using CmlLib.Core.Auth;
 using ECLauncher.Models;
 using ECLauncher.Services;
 
@@ -121,6 +122,25 @@ try
     Console.WriteLine($"Java de Forge: {forgeJavaPath}");
     Console.WriteLine($"Versión Java de Forge: {forgeJavaVersion}");
 
+    Console.WriteLine("Preparando el comando de inicio Forge con sesión offline de prueba...");
+    using (var launchProcess = await service.BuildGameProcessAsync(
+        root,
+        forgeProfile,
+        MSession.CreateOfflineSession("ECLauncherSmoke"),
+        maximumRamMb: 4096,
+        timeout.Token))
+    {
+        if (string.IsNullOrWhiteSpace(launchProcess.StartInfo.FileName) ||
+            !File.Exists(launchProcess.StartInfo.FileName))
+            throw new IOException("CmlLib no generó un comando de inicio con un ejecutable Java existente.");
+        if (string.IsNullOrWhiteSpace(launchProcess.StartInfo.Arguments))
+            throw new IOException("CmlLib generó un comando de inicio sin argumentos de Minecraft.");
+
+        Console.WriteLine($"Ejecutable preparado: {launchProcess.StartInfo.FileName}");
+        Console.WriteLine($"Argumentos preparados: {launchProcess.StartInfo.Arguments.Length} caracteres");
+        Console.WriteLine("No se inicia el juego en CI: el runner no ofrece una sesión gráfica interactiva fiable.");
+    }
+
     Console.WriteLine("SMOKE TEST OK");
     Console.WriteLine($"Versión vanilla: {version.Id}");
     Console.WriteLine($"Manifiesto: {new FileInfo(versionJson).Length} bytes");
@@ -129,6 +149,7 @@ try
     Console.WriteLine($"Índice de recursos: {assetId}");
     Console.WriteLine($"Forge probado: {forgeProfile}");
     Console.WriteLine($"Java de Forge (se exige 17): {forgeJavaVersion}");
+    Console.WriteLine("Comando de inicio Forge: generado y validado, no ejecutado");
     Console.WriteLine("Cancelación y reintento en la misma carpeta: correctos");
 }
 catch (OperationCanceledException)
