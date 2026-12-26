@@ -2,6 +2,7 @@ using System.IO;
 using CmlLib.Core.Auth;
 using CmlLib.Core.Auth.Microsoft;
 using CmlLib.Core.Auth.Microsoft.Sessions;
+using XboxAuthNet.Game;
 using XboxAuthNet.Game.Accounts;
 using XboxAuthNet.Game.WindowsSecurity;
 
@@ -39,18 +40,32 @@ public sealed class MicrosoftAuthenticationService
             .OfType<JEGameAccount>()
             .ToList();
 
-    public Task<MSession> AuthenticateAsync(CancellationToken cancellationToken = default) =>
-        _loginHandler.Authenticate(cancellationToken);
+    public JEGameAccount? GetMostRecentAccount() =>
+        GetAccounts()
+            .OrderByDescending(account => account.LastAccess)
+            .FirstOrDefault();
 
-    public Task<MSession> AuthenticateInteractivelyAsync(CancellationToken cancellationToken = default) =>
-        _loginHandler.AuthenticateInteractively(cancellationToken);
+    public async Task<MSession> AuthenticateInteractivelyAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var authenticator = _loginHandler.CreateAuthenticatorWithNewAccount(cancellationToken);
+        authenticator.AddMicrosoftOAuthForJE(oauth => oauth.Interactive());
+        authenticator.AddXboxAuthForJE(xbox => xbox.Full());
+        authenticator.AddJEAuthenticator();
+        return await authenticator.ExecuteForLauncherAsync();
+    }
 
-    public Task<MSession> AuthenticateSilentlyAsync(
+    public async Task<MSession> AuthenticateSilentlyAsync(
         JEGameAccount account,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(account);
-        return _loginHandler.AuthenticateSilently(account, cancellationToken);
+
+        var authenticator = _loginHandler.CreateAuthenticator(account, cancellationToken);
+        authenticator.AddMicrosoftOAuthForJE(oauth => oauth.Silent());
+        authenticator.AddXboxAuthForJE(xbox => xbox.Full());
+        authenticator.AddJEAuthenticator();
+        return await authenticator.ExecuteForLauncherAsync();
     }
 
     public Task SignOutAsync(

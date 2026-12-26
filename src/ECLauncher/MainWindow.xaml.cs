@@ -1,8 +1,10 @@
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows;
+using CmlLib.Core.Auth;
 using ECLauncher.Models;
 using ECLauncher.Services;
+using XboxAuthNet.Game.Accounts;
 
 namespace ECLauncher;
 
@@ -10,11 +12,17 @@ public partial class MainWindow : Window
 {
     private readonly MinecraftStatusService _statusService = new();
     private readonly InstallationDiscoveryService _installationService = new();
+    private readonly MicrosoftAuthenticationService _authenticationService = new();
     private readonly InstallationSettingsService _settingsService;
     private MinecraftInstallation? _selectedInstallation;
+    private JEGameAccount? _authenticatedAccount;
+    private MSession? _authenticatedSession;
+    private bool _authenticationInProgress;
 
     public ObservableCollection<ServerInfo> Servers { get; } =
         new(ServerCatalog.CreateDefault());
+
+    public ObservableCollection<MinecraftInstallation> Installations { get; } = [];
 
     public MainWindow()
     {
@@ -41,19 +49,122 @@ public partial class MainWindow : Window
         }
 
         UpdateInstallationLabel();
+        UpdateAccountLabel();
         Loaded += MainWindow_Loaded;
     }
 
-    public ObservableCollection<MinecraftInstallation> Installations { get; } = [];
-
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
+        JEGameAccount? savedAccount = _authenticationService.GetMostRecentAccount();
+        if (savedAccount is not null)
+        {
+            AccountStatusText.Text = "Comprobando sesión guardada…";
+            try
+            {
+                _authenticatedSession = await _authenticationService.AuthenticateSilentlyAsync(savedAccount);
+                _authenticatedAccount = savedAccount;
+                UpdateAccountLabel();
+            }
+            catch (Exception)
+            {
+                _authenticatedAccount = null;
+                _authenticatedSession = null;
+                AccountStatusText.Text = "La sesión necesita reconectarse";
+                MicrosoftAccountButton.Content = "Conectar de nuevo";
+                SignOutButton.IsEnabled = true;
+            }
+        }
+
         var siege = Servers.First(server => server.Id == "siege");
         if (siege.Host is null)
             return;
 
         var status = await _statusService.QueryAsync(siege.Host, siege.Port);
         siege.SetStatus(status.IsOnline, status.OnlinePlayers, status.MaxPlayers);
+    }
+
+    private async void MicrosoftAccountButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_authenticationInProgress)
+            return;
+
+        SetAuthenticationBusy(true);
+        try
+        {
+            _authenticatedSession = await _authenticationService.AuthenticateInteractivelyAsync();
+            _authenticatedAccount = _authenticationService.GetMostRecentAccount();
+            UpdateAccountLabel();
+        }
+        catch (OperationCanceledException)
+        {
+            AccountStatusText.Text = "Inicio de sesión cancelado";
+        }
+        catch (Exception exception)
+        {
+            AccountStatusText.Text = "No se pudo conectar";
+            MessageBox.Show(
+                "No se pudo completar el inicio de sesión Microsoft. Comprueba la conexión y que la cuenta tenga acceso a Minecraft Java. Este flujo necesita Microsoft Edge WebView2 Runtime instalado.\n\nDetalle: " + exception.Message,
+                "Error de inicio de sesión",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+        finally
+        {
+            SetAuthenticationBusy(false);
+        }
+    }
+
+    private async void SignOutButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_authenticationInProgress || _authenticatedAccount is null)
+            return;
+
+        SetAuthenticationBusy(true);
+        try
+        {
+            await _authenticationService.SignOutAsync(_authenticatedAccount);
+            _authenticatedAccount = null;
+            _authenticatedSession = null;
+            UpdateAccountLabel();
+        }
+        catch (Exception exception)
+        {
+            MessageBox.Show(
+                "No se pudo cerrar la sesión guardada.\n\nDetalle: " + exception.Message,
+                "Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+        finally
+        {
+            SetAuthenticationBusy(false);
+        }
+    }
+
+    private void SetAuthenticationBusy(bool busy)
+    {
+        _authenticationInProgress = busy;
+        MicrosoftAccountButton.IsEnabled = !busy;
+        SignOutButton.IsEnabled = !busy && _authenticatedAccount is not null;
+        MicrosoftAccountButton.Content = busy
+            ? "Conectando…"
+            : _authenticatedSession is null ? "Conectar cuenta" : "Cambiar cuenta";
+    }
+
+    private void UpdateAccountLabel()
+    {
+        if (_authenticatedSession is not null)
+        {
+            AccountStatusText.Text = _authenticatedSession.Username;
+            MicrosoftAccountButton.Content = "Cambiar cuenta";
+            SignOutButton.IsEnabled = true;
+        }
+        else
+        {
+            AccountStatusText.Text = "Sin iniciar sesión";
+            MicrosoftAccountButton.Content = "Conectar cuenta";
+            SignOutButton.IsEnabled = _authenticatedAccount is not null;
+        }
     }
 
     private void SelectServer_Click(object sender, RoutedEventArgs e)
