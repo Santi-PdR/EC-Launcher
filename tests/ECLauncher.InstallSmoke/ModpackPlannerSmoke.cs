@@ -1,3 +1,4 @@
+using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using ECLauncher.Models;
@@ -99,11 +100,118 @@ internal static class ModpackPlannerSmoke
 
             Console.WriteLine("Planificador de modpacks: altas, cambios, obligatorios, preservación y eliminaciones comprobados.");
             Console.WriteLine("Seguridad del manifiesto: rutas relativas, HTTPS y servidor de destino comprobados.");
+            await AssertTransactionalApplyAndRollbackAsync(root);
         }
         finally
         {
             if (Directory.Exists(root))
                 Directory.Delete(root, recursive: true);
+        }
+    }
+
+    private static async Task AssertTransactionalApplyAndRollbackAsync(string temporaryRoot)
+    {
+        string root = Path.Combine(temporaryRoot, "modpack-transaction");
+        Directory.CreateDirectory(root);
+        await WriteAsync(root, "mods/managed.jar", "managed-old");
+        await WriteAsync(root, "config/removed.json", "removed-file");
+        await WriteAsync(root, "config/personal.json", "player-custom");
+
+        ModpackFileEntry oldManaged = Entry("mods/managed.jar", Hash("managed-old"), "managed-old");
+        ModpackFileEntry newManaged = Entry("mods/managed.jar", Hash("managed-new"), "managed-new");
+        ModpackFileEntry removed = Entry("config/removed.json", Hash("removed-file"), "removed-file");
+        ModpackFileEntry previousPersonal = Entry("config/personal.json", Hash("baseline"), "baseline");
+        ModpackFileEntry publishedPersonal = Entry("config/personal.json", Hash("owner-default"), "owner-default");
+        ModpackFileEntry added = Entry("mods/added.jar", Hash("added-file"), "added-file");
+
+        var previous = new ModpackManifest(
+            1, "siege", "2.0.0", DateTimeOffset.UtcNow.AddDays(-1), null,
+            [oldManaged, removed, previousPersonal]);
+        var published = new ModpackManifest(
+            1, "siege", "2.1.0", DateTimeOffset.UtcNow, "Prueba transaccional",
+            [newManaged, publishedPersonal, added]);
+
+        var responses = new Dictionary<string, byte[]>(StringComparer.Ordinal)
+        {
+            [newManaged.DownloadUrl] = Encoding.UTF8.GetBytes("managed-new"),
+            [added.DownloadUrl] = Encoding.UTF8.GetBytes("added-file")
+        };
+        using var client = new HttpClient(new MemoryDownloadHandler(responses));
+        var planner = new ModpackUpdatePlanner();
+        ModpackUpdatePlan plan = await planner.BuildPlanAsync(root, previous, published);
+        var sync = new ModpackSyncService(client);
+        ModpackSyncResult result = await sync.ApplyPlanAsync(root, previous, published, plan);
+
+        Assert(result.DownloadedFiles == 2 && result.RemovedFiles == 1,
+            "La aplicación debe informar las descargas y eliminaciones realizadas.");
+        Assert(await File.ReadAllTextAsync(Path.Combine(root, "mods/managed.jar")) == "managed-new",
+            "La descarga verificada debe reemplazar el archivo administrado.");
+        Assert(await File.ReadAllTextAsync(Path.Combine(root, "mods/added.jar")) == "added-file",
+            "La descarga nueva debe aparecer en la instalación.");
+        Assert(!File.Exists(Path.Combine(root, "config/removed.json")),
+            "Un archivo retirado debe moverse a la copia de recuperación.");
+        Assert(await File.ReadAllTextAsync(Path.Combine(root, "config/personal.json")) == "player-custom",
+            "La actualización debe conservar los cambios personales.");
+        Assert(File.Exists(Path.Combine(root, ".ec-launcher", "installed-manifest.json")),
+            "La publicación aplicada debe guardarse como manifiesto instalado.");
+
+        await sync.RollbackAsync(root, result.BackupId);
+        Assert(await File.ReadAllTextAsync(Path.Combine(root, "mods/managed.jar")) == "managed-old",
+            "La recuperación debe restaurar el archivo administrado anterior.");
+        Assert(!File.Exists(Path.Combine(root, "mods/added.jar")),
+            "La recuperación debe retirar los archivos añadidos por la actualización.");
+        Assert(await File.ReadAllTextAsync(Path.Combine(root, "config/removed.json")) == "removed-file",
+            "La recuperación debe devolver los archivos retirados.");
+        Assert(await File.ReadAllTextAsync(Path.Combine(root, "config/personal.json")) == "player-custom",
+            "La recuperación no debe alterar los archivos personales conservados.");
+        Assert(!File.Exists(Path.Combine(root, ".ec-launcher", "installed-manifest.json")),
+            "La recuperación debe restaurar la ausencia del manifiesto anterior.");
+
+        string badRoot = Path.Combine(temporaryRoot, "modpack-bad-download");
+        Directory.CreateDirectory(badRoot);
+        await WriteAsync(badRoot, "mods/managed.jar", "must-stay");
+        ModpackFileEntry badOld = Entry("mods/managed.jar", Hash("must-stay"), "must-stay");
+        ModpackFileEntry badNew = Entry("mods/managed.jar", Hash("expected"), "expected");
+        var badPrevious = new ModpackManifest(1, "siege", "3.0.0", DateTimeOffset.UtcNow.AddDays(-1), null, [badOld]);
+        var badPublished = new ModpackManifest(1, "siege", "3.1.0", DateTimeOffset.UtcNow, null, [badNew]);
+        using var badClient = new HttpClient(new MemoryDownloadHandler(new Dictionary<string, byte[]>(StringComparer.Ordinal)
+        {
+            [badNew.DownloadUrl] = Encoding.UTF8.GetBytes("tampered")
+        }));
+        ModpackUpdatePlan badPlan = await planner.BuildPlanAsync(badRoot, badPrevious, badPublished);
+        bool hashMismatchRejected = false;
+        try
+        {
+            await new ModpackSyncService(badClient).ApplyPlanAsync(badRoot, badPrevious, badPublished, badPlan);
+        }
+        catch (InvalidDataException)
+        {
+            hashMismatchRejected = true;
+        }
+        Assert(hashMismatchRejected, "Una descarga con hash incorrecto debe rechazarse.");
+        Assert(await File.ReadAllTextAsync(Path.Combine(badRoot, "mods/managed.jar")) == "must-stay",
+            "Una descarga inválida no debe modificar los archivos locales.");
+
+        Console.WriteLine("Sincronización transaccional: descarga HTTPS verificada, cambios aplicados y rollback comprobados.");
+        Console.WriteLine("Integridad: una descarga con SHA-256 incorrecto se rechaza sin tocar la instalación.");
+    }
+
+    private sealed class MemoryDownloadHandler(Dictionary<string, byte[]> responses) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            if (request.RequestUri is not null &&
+                responses.TryGetValue(request.RequestUri.AbsoluteUri, out byte[]? content))
+            {
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new ByteArrayContent(content)
+                });
+            }
+
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
         }
     }
 

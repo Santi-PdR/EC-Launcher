@@ -1303,3 +1303,14 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se amplían los filtros del WPF UI smoke para que los cambios en la ventana de personalización también ejecuten su prueba, sin depender de que se modifique MainWindow o el archivo de test.
 - Archivos modificados: `.github/workflows/vanilla-install-smoke.yml`, `.github/workflows/ui-smoke.yml` y este documento.
 - Build y smoke de la rama actual: en ejecución; el siguiente push volverá a ejecutar los workflows con los nuevos filtros.
+
+
+### 2026-12-27 — Descarga verificada, aplicación transaccional y rollback de modpacks
+- Se añade una capa de aplicación explícita: vuelve a calcular el plan justo antes de modificar archivos y rechaza la operación si la instalación cambió después de que el jugador revisara el resumen.
+- Las descargas usan HTTPS, comprueban redirecciones, tamaño exacto y SHA-256 antes de tocar los archivos existentes. Todos los archivos nuevos/modificados se preparan primero en staging.
+- Los archivos que se reemplazan o retiran se mueven a una copia de recuperación; no se destruyen al aplicar una actualización. El manifiesto instalado queda guardado dentro de `.ec-launcher`, ruta reservada que el manifiesto del owner no puede sobrescribir.
+- Se añade rollback por identificador de transacción, incluyendo restauración de archivos reemplazados/retirados y del manifiesto anterior. Si falla una descarga o aplicación, el servicio intenta revertir los cambios.
+- Se amplía el smoke local con un servidor HTTP simulado: descarga verificada, alta, reemplazo, eliminación reversible, conservación de archivos personales, rollback y rechazo de contenido con hash incorrecto.
+- Esto sigue siendo una capa de servicio probada; todavía no está conectada a una interfaz de jugador ni a una API de publicación del owner.
+- Archivos modificados: `src/ECLauncher/Services/ModpackSyncService.cs`, `src/ECLauncher/Services/ModpackManifestValidator.cs`, `tests/ECLauncher.InstallSmoke/ModpackPlannerSmoke.cs` y este documento.
+- Build, smoke de instalación y paquete: pendientes de CI para esta etapa.

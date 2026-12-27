@@ -65,6 +65,8 @@ public static class ModpackManifestValidator
             throw new InvalidDataException("El manifiesto contiene una ruta relativa no válida.");
 
         string[] segments = relativePath.Split('/');
+        if (segments[0].Equals(".ec-launcher", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("La ruta está reservada para los datos internos del launcher.");
         if (segments.Any(segment => segment.Length == 0 || segment is "." or ".." ||
                                      segment.EndsWith(' ') || segment.EndsWith('.')))
             throw new InvalidDataException($"La ruta contiene un segmento no permitido: {relativePath}.");
