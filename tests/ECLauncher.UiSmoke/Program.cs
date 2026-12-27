@@ -13,6 +13,7 @@ internal static class Program
     {
         var application = new App();
         application.InitializeComponent();
+        AssertMicrosoftInteractiveLoginCancellation();
 
         string unavailableJavaPath = Path.Combine(Path.GetTempPath(), "ECLauncher-UiSmoke-missing-java.exe");
         string settingsDirectory = Path.Combine(
@@ -237,6 +238,29 @@ internal static class Program
             if (Directory.Exists(settingsDirectory))
                 Directory.Delete(settingsDirectory, recursive: true);
         }
+    }
+
+
+    private static void AssertMicrosoftInteractiveLoginCancellation()
+    {
+        var authenticationService = new MicrosoftAuthenticationService();
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        try
+        {
+            authenticationService.AuthenticateInteractivelyAsync(cancellation.Token)
+                .GetAwaiter()
+                .GetResult();
+        }
+        catch (OperationCanceledException)
+        {
+            Console.WriteLine("La autenticación Microsoft respeta la cancelación antes de abrir el navegador.");
+            return;
+        }
+
+        throw new InvalidOperationException(
+            "La autenticación Microsoft debía respetar una cancelación previa sin abrir el navegador.");
     }
 
     private static T GetPrivateField<T>(object instance, string fieldName)

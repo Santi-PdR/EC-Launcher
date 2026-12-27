@@ -1028,3 +1028,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se verificó de nuevo que `work/launcher-foundation` apunta a `e81d657e82daa7c2175beb94ab53924d117dc94c` y que `main` permanece en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
 - Esta evidencia solo cubre compilación e inspección de interfaz. No valida OAuth Microsoft/Xbox/Minecraft real ni el inicio del juego. Jugar sigue deshabilitado.
 - Próximo paso: continuar revisión aislada del servicio de autenticación y añadir comprobaciones automatizadas que no requieran credenciales, sin tocar cuentas reales ni declarar el login interactivo aprobado.
+
+
+### 2026-12-27 — Prueba de cancelación previa del inicio Microsoft
+- Se amplía `tests/ECLauncher.UiSmoke/Program.cs` con una comprobación del servicio `MicrosoftAuthenticationService`: si el token de cancelación ya está cancelado antes de iniciar el flujo interactivo, la operación debe finalizar con `OperationCanceledException` antes de abrir el navegador.
+- La prueba no introduce credenciales, no abre navegador, no consulta Microsoft/Xbox/Minecraft, no modifica cuentas guardadas y no requiere configuración de la aplicación Microsoft.
+- Motivo: comprobar de forma automática que una cancelación temprana no deja el flujo de inicio de sesión arrancado. Esto no sustituye una prueba OAuth real.
+- Build Windows y WPF UI smoke: pendientes para este cambio.
+- Próximo paso: revisar CI y confirmar que la nueva comprobación se ejecuta sin afectar el resto del smoke.
