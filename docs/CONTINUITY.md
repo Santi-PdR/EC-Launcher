@@ -202,7 +202,7 @@ No saltar directamente a despliegue/instalador si la base no compila.
 ## Estado actualizado — 27 de diciembre de 2026
 
 - Rama de trabajo: `work/launcher-foundation`; no modificar `main`.
-- HEAD actual de la rama: `e7d5320cdcf8be013a08a2e90c7dc1af3c3ca16f` (actualización documental). Último commit con código: `ac2a439b5734a73036a69501374b5092b93513d0`. `main` sigue en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
+- Último commit con código: `ac2a439b5734a73036a69501374b5092b93513d0`. Los commits posteriores de esta etapa solo actualizan este documento. `main` sigue en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0`.
 - HEAD previo a esta etapa: `3fb986623b1b4811a31f799bba9ea63b00e8d42d`. La validación Java del commit `222e2430b3f671e3d4d9e6e047f7370e4568954a` pasó Build y smoke Windows (runs `52032922974` y `52032922997`); el commit `3fb9866` solo registró esa evidencia y su Build también pasó (`52033242184`).
 - Esta etapa añade detección y selección de Java externo, guardado en preferencias y conexión con el servicio que prepara el proceso. La selección solo se acepta después de ejecutar `java -version`; el runtime elegido se vuelve a validar contra la versión principal requerida por el perfil Minecraft antes de preparar el proceso.
 - La detección consulta `JAVA_HOME`, carpetas de `PATH` y carpetas habituales de instalación de Java en Windows. También se puede elegir `java.exe` manualmente. Si no se elige Java externo, se mantiene la selección automática de CmlLib. La ruta automática también se normaliza a `java.exe` cuando CmlLib devuelve `javaw.exe`, y la interfaz avisa si una ruta guardada dejó de existir.
