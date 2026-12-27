@@ -902,3 +902,14 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La versión permite probar UI, modo offline local, catálogo/selección de servidores, instalaciones, versiones/loader y selección de Java. Jugar sigue deshabilitado; no hay perfiles reales de servidor configurados, OAuth real aún no probado y Minecraft no se inicia.
 - Se entrega como artefacto temporal de Actions, no como release final. El enlace estable para descargarlo es la ejecución de Actions indicada arriba; abrir **Artifacts** y descargar `EternalCraftLauncher-test-win-x64`.
 - El usuario indicó que probará el launcher en su PC en esta actualización. Próximo paso: esperar su prueba, reproducir errores, corregir y volver a generar el paquete. No tocar `main`.
+
+
+### 2026-12-27 — Prueba del traspaso de selección desde Instalaciones a MainWindow
+- Se separa el bloque de aplicación de resultados del diálogo en `MainWindow.ApplyInstallationSelection`. El manejador de Instalaciones lo llama solo cuando el diálogo devuelve aceptación y existe una instalación seleccionada; cancelar el diálogo sigue sin aplicar ni guardar cambios.
+- El método incorpora las carpetas nuevas sin duplicar rutas, recupera la instancia seleccionada desde la colección principal, normaliza el valor Java vacío a `null`, actualiza las etiquetas y guarda las preferencias.
+- El constructor de `MainWindow` acepta una ruta de preferencias opcional exclusivamente para pruebas aisladas. Sin argumento sigue usando la ruta normal del usuario.
+- Se amplía `ECLauncher.UiSmoke` para crear una carpeta Minecraft temporal reconocible, aplicar la selección mediante el mismo método que utiliza el manejador real y volver a leer el archivo temporal de preferencias. Comprueba que MainWindow incorpora y guarda la instalación elegida y la ruta Java externa.
+- Archivos modificados: `src/ECLauncher/MainWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs` y `docs/CONTINUITY.md`.
+- La prueba no abre el diálogo modal ni simula clics físicos; prueba el método compartido que ejecuta el manejador después de aceptar. No inicia OAuth, no ejecuta Java ni Minecraft y no toca las preferencias reales del usuario.
+- CI de esta modificación: pendiente. No considerar aprobada hasta que Build Windows y Windows WPF UI smoke terminen en success.
+- Siguiente paso: revisar los resultados de CI y, si pasan, generar una nueva versión ZIP de prueba para que el usuario pueda instalarla y probarla en su PC. Mantener Jugar deshabilitado y no modificar `main`.

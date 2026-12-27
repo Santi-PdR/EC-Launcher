@@ -145,6 +145,40 @@ internal static class Program
             InvokePrivate(window, "UpdateInstallButtonState");
             AssertButtonState(install, true, "regreso a Vanilla");
 
+            string gameDirectory = Path.Combine(settingsDirectory, "managed-instance");
+            Directory.CreateDirectory(Path.Combine(gameDirectory, "versions"));
+            var selectedInstallation = new MinecraftInstallation(
+                "Instalación de prueba", gameDirectory, IsDefault: false, IsManaged: false);
+            var mainWindow = new MainWindow(settingsFile);
+            try
+            {
+                InvokePrivate(
+                    mainWindow,
+                    "ApplyInstallationSelection",
+                    new[] { selectedInstallation },
+                    selectedInstallation,
+                    unavailableJavaPath);
+
+                LauncherSettings mainWindowSettings = settingsStore.Load();
+                if (!string.Equals(
+                        mainWindowSettings.SelectedGameDirectory,
+                        Path.GetFullPath(gameDirectory),
+                        StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("MainWindow no guardó la instalación elegida desde el diálogo.");
+                if (!string.Equals(
+                        mainWindowSettings.SelectedJavaPath,
+                        Path.GetFullPath(unavailableJavaPath),
+                        StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("MainWindow no guardó la ruta Java recibida desde el diálogo.");
+                if (!mainWindow.Installations.Any(item => string.Equals(
+                        item.GameDirectory, gameDirectory, StringComparison.OrdinalIgnoreCase)))
+                    throw new InvalidOperationException("MainWindow no incorporó la instalación recibida desde el diálogo.");
+            }
+            finally
+            {
+                mainWindow.Close();
+            }
+
             Console.WriteLine("WPF UI SMOKE OK");
             Console.WriteLine($"Loaders presentes: {string.Join(", ", loaderIds)}");
             Console.WriteLine("Instancia WPF y controles Java disponibles.");
@@ -195,12 +229,12 @@ internal static class Program
             throw new InvalidOperationException($"Estado incorrecto de Instalar para: {scenario}.");
     }
 
-    private static void InvokePrivate(object instance, string methodName)
+    private static void InvokePrivate(object instance, string methodName, params object?[] arguments)
     {
         MethodInfo method = instance.GetType().GetMethod(
             methodName, BindingFlags.Instance | BindingFlags.NonPublic)
             ?? throw new MissingMethodException(instance.GetType().Name, methodName);
-        method.Invoke(instance, null);
+        method.Invoke(instance, arguments);
     }
 
     private static void InvokePrivateEvent(object instance, string methodName)

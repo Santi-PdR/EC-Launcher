@@ -32,12 +32,12 @@ public partial class MainWindow : Window
 
     public ObservableCollection<MinecraftInstallation> Installations { get; } = [];
 
-    public MainWindow()
+    public MainWindow(string? settingsPathOverride = null)
     {
         InitializeComponent();
         DataContext = this;
 
-        _settingsService = new InstallationSettingsService(_installationService);
+        _settingsService = new InstallationSettingsService(_installationService, settingsPathOverride);
         _readinessService = new InstallationReadinessService(_installationService);
         LauncherSettings savedSettings = _settingsService.Load();
         _selectedJavaPath = savedSettings.SelectedJavaPath;
@@ -309,7 +309,15 @@ public partial class MainWindow : Window
         if (dialog.ShowDialog() != true || dialog.SelectedInstallation is null)
             return;
 
-        foreach (MinecraftInstallation installation in dialog.Installations)
+        ApplyInstallationSelection(dialog.Installations, dialog.SelectedInstallation, dialog.SelectedJavaPath);
+    }
+
+    private void ApplyInstallationSelection(
+        IEnumerable<MinecraftInstallation> dialogInstallations,
+        MinecraftInstallation selectedInstallation,
+        string? selectedJavaPath)
+    {
+        foreach (MinecraftInstallation installation in dialogInstallations)
         {
             if (!Installations.Any(item => string.Equals(
                     item.GameDirectory, installation.GameDirectory, StringComparison.OrdinalIgnoreCase)))
@@ -318,11 +326,11 @@ public partial class MainWindow : Window
             }
         }
 
-        _selectedInstallation = dialog.SelectedInstallation;
-        _selectedJavaPath = dialog.SelectedJavaPath;
+        _selectedInstallation = Installations.FirstOrDefault(item => string.Equals(
+            item.GameDirectory, selectedInstallation.GameDirectory, StringComparison.OrdinalIgnoreCase));
+        _selectedJavaPath = string.IsNullOrWhiteSpace(selectedJavaPath) ? null : selectedJavaPath;
         UpdateInstallationLabel();
         UpdateInstallationReadinessLabel();
-
         SaveSettings();
     }
 
