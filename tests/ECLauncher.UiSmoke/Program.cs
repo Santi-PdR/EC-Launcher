@@ -16,6 +16,7 @@ internal static class Program
         var application = new App();
         application.InitializeComponent();
         AssertMicrosoftInteractiveLoginCancellation();
+        AssertSavedAccountCacheFailureRecovery();
         AssertButtonInteractionStyle(application);
         AssertAppearanceWindow();
         AssertSeasonalBranding();
@@ -321,6 +322,27 @@ internal static class Program
         }
     }
 
+
+    private static void AssertSavedAccountCacheFailureRecovery()
+    {
+        bool failureWasReported = false;
+        JEGameAccount? result = InvokeSavedAccountReader(
+            () => throw new IOException("Simulated damaged account cache."),
+            () => failureWasReported = true);
+
+        if (result is not null || !failureWasReported)
+            throw new InvalidOperationException("Una caché de cuenta dañada debe notificarse sin bloquear el inicio del launcher.");
+    }
+
+    private static JEGameAccount? InvokeSavedAccountReader(
+        Func<JEGameAccount?> readAccount,
+        Action onFailure)
+    {
+        MethodInfo method = typeof(MainWindow).GetMethod(
+            "ReadSavedAccountSafely", BindingFlags.Static | BindingFlags.NonPublic)
+            ?? throw new MissingMethodException(nameof(MainWindow), "ReadSavedAccountSafely");
+        return (JEGameAccount?)method.Invoke(null, [readAccount, onFailure]);
+    }
 
     private static void AssertSeasonalBranding()
     {

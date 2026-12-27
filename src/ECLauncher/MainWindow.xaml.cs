@@ -79,7 +79,13 @@ public partial class MainWindow : Window
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
-        JEGameAccount? savedAccount = _authenticationService.GetMostRecentAccount();
+        JEGameAccount? savedAccount = ReadSavedAccountSafely(
+            () => _authenticationService.GetMostRecentAccount(),
+            () =>
+            {
+                AccountStatusText.Text = "No se pudo leer la sesión guardada";
+                MicrosoftAccountButton.Content = "Conectar de nuevo";
+            });
         if (savedAccount is not null)
         {
             AccountStatusText.Text = "Comprobando sesión guardada…";
@@ -114,6 +120,22 @@ public partial class MainWindow : Window
         {
             // A status lookup must never prevent the launcher window from finishing startup.
             siege.SetStatus(false);
+        }
+    }
+
+    private static JEGameAccount? ReadSavedAccountSafely(
+        Func<JEGameAccount?> readAccount,
+        Action onReadFailure)
+    {
+        try
+        {
+            return readAccount();
+        }
+        catch (Exception)
+        {
+            // A damaged or inaccessible account cache must not prevent the launcher from opening.
+            onReadFailure();
+            return null;
         }
     }
 

@@ -1207,3 +1207,12 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La CI ya comprobó el código de aplicación que incluye Guardar/Cancelar: Build [52068099925](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52068099925) y WPF UI smoke [52068099992](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52068099992) success. El smoke vanilla [52067804350](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067804350) también terminó success. El paquete anterior [52068030163](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52068030163) success; el nuevo empaquetado se dispara al cambiar este README.
 - El commit documental más reciente antes de este cambio era `998d55692777c6d2896858945ab789a258578358`; `main` permanece intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
 - Siguiente paso: confirmar Build y nuevo paquete Windows del HEAD actualizado; revisar que el ZIP incluya `LEEME.md` con esta lista. Luego hacer una última auditoría de inicio, archivos de preferencias y seguridad antes de la prueba manual.
+
+### 2026-12-27 — Recuperación ante una caché de cuenta ilegible
+- Se detectó un posible cierre durante el inicio: `MainWindow_Loaded` consultaba la cuenta guardada antes de entrar en el bloque que captura errores. Si el archivo protegido de cuentas estaba dañado, era inaccesible o la librería devolvía una excepción, el evento asíncrono podía fallar antes de terminar la carga de la ventana.
+- Se encapsula esa lectura en `ReadSavedAccountSafely`. Si falla, se informa «No se pudo leer la sesión guardada» y se permite que la ventana continúe abriendo; el usuario podrá intentar reconectar. No se borra automáticamente el archivo ni se toca la sesión de Windows.
+- WPF UI smoke incorpora una prueba controlada que simula una excepción al leer la caché y exige que se notifique el error y se devuelva un estado sin cuenta, en vez de propagarlo.
+- Archivos modificados: `src/ECLauncher/MainWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs` y este documento.
+- Build, WPF UI smoke y paquete: pendientes de CI.
+- La lista de prueba manual para mañana está en `README.md` y se incluirá en `LEEME.md` dentro del ZIP.
+- Siguiente paso: ejecutar CI completa, comprobar el nuevo paquete y revisar el log de pruebas antes de entregarlo.
