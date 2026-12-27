@@ -1,3 +1,4 @@
+using System.IO;
 using System.Text.RegularExpressions;
 using ECLauncher.Models;
 
@@ -52,17 +53,21 @@ public static class ModpackManifestValidator
 
     public static void ValidateRelativePath(string? path)
     {
-        if (string.IsNullOrWhiteSpace(path) || path.Length > 240 ||
-            !string.Equals(path, path.Trim(), StringComparison.Ordinal) ||
-            path.StartsWith('/') || path.Contains('\\') || Path.IsPathRooted(path) ||
-            path.Any(char.IsControl) || path.Contains(':') ||
-            path.IndexOfAny(['<', '>', '"', '|', '?', '*']) >= 0)
+        if (string.IsNullOrWhiteSpace(path))
             throw new InvalidDataException("El manifiesto contiene una ruta relativa no válida.");
 
-        string[] segments = path.Split('/');
+        string relativePath = path;
+        if (relativePath.Length > 240 ||
+            !string.Equals(relativePath, relativePath.Trim(), StringComparison.Ordinal) ||
+            relativePath.StartsWith('/') || relativePath.Contains('\\') || Path.IsPathRooted(relativePath) ||
+            relativePath.Any(char.IsControl) || relativePath.Contains(':') ||
+            relativePath.IndexOfAny(['<', '>', '"', '|', '?', '*']) >= 0)
+            throw new InvalidDataException("El manifiesto contiene una ruta relativa no válida.");
+
+        string[] segments = relativePath.Split('/');
         if (segments.Any(segment => segment.Length == 0 || segment is "." or ".." ||
                                      segment.EndsWith(' ') || segment.EndsWith('.')))
-            throw new InvalidDataException($"La ruta contiene un segmento no permitido: {path}.");
+            throw new InvalidDataException($"La ruta contiene un segmento no permitido: {relativePath}.");
 
         foreach (string segment in segments)
         {
@@ -72,7 +77,7 @@ public static class ModpackManifestValidator
                 deviceName.Equals("AUX", StringComparison.OrdinalIgnoreCase) ||
                 deviceName.Equals("NUL", StringComparison.OrdinalIgnoreCase) ||
                 Regex.IsMatch(deviceName, @"^(COM|LPT)[1-9]$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
-                throw new InvalidDataException($"La ruta utiliza un nombre reservado de Windows: {path}.");
+                throw new InvalidDataException($"La ruta utiliza un nombre reservado de Windows: {relativePath}.");
         }
     }
 }

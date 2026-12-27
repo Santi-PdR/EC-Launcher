@@ -1288,3 +1288,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Archivos modificados: `src/ECLauncher/Models/ModpackManifest.cs`, `src/ECLauncher/Services/ModpackManifestValidator.cs`, `src/ECLauncher/Services/ModpackUpdatePlanner.cs`, `tests/ECLauncher.InstallSmoke/ModpackPlannerSmoke.cs`, `tests/ECLauncher.InstallSmoke/Program.cs` y este documento.
 - Build Windows, smoke de instalación y paquete: pendientes de CI.
 - No se modificó `main`; continuar en `work/launcher-foundation`.
+
+
+### 2026-12-27 — Corrección de compilación del validador de manifiestos
+- La primera ejecución del smoke de instalación del planificador falló antes de ejecutar las pruebas porque `ModpackManifestValidator.cs` no importaba `System.IO`; también se reforzó el análisis de nulabilidad de la ruta relativa.
+- Se agrega el import explícito y se separa la comprobación de null del resto de validaciones para que el compilador pueda verificar la ruta sin advertencias de referencia nula.
+- Evidencia del fallo: Vanilla installation smoke [52070566783](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52070566783), error CS0246/CS0103 en `ModpackManifestValidator.cs`. El fallo ocurrió durante compilación; todavía no llegó a ejecutar el planificador.
+- Archivos modificados: `src/ECLauncher/Services/ModpackManifestValidator.cs` y este documento.
+- La corrección vuelve a someterse a Build Windows, Vanilla installation smoke y paquete. No declarar el planificador aprobado hasta que el smoke muestre sus comprobaciones y termine en success.
