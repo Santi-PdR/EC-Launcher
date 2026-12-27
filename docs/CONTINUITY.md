@@ -1216,3 +1216,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Build, WPF UI smoke y paquete: pendientes de CI.
 - La lista de prueba manual para mañana está en `README.md` y se incluirá en `LEEME.md` dentro del ZIP.
 - Siguiente paso: ejecutar CI completa, comprobar el nuevo paquete y revisar el log de pruebas antes de entregarlo.
+
+### 2026-12-27 — Ajuste de importación para la nueva prueba de caché
+- La prueba de recuperación de caché tipa explícitamente `JEGameAccount`; se añade el namespace de sesiones Microsoft al archivo de smoke para que compile sin depender de imports indirectos.
+- No cambia la aplicación ni el comportamiento de autenticación.
+- Archivo modificado: `tests/ECLauncher.UiSmoke/Program.cs` y este documento.
+- La CI del commit anterior puede fallar en compilación del smoke por este import; el nuevo commit vuelve a ejecutar la validación completa.
