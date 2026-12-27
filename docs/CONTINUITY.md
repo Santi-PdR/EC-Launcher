@@ -1328,3 +1328,13 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se añade `ModpackSyncService.cs` a los filtros del workflow de instalación para que los cambios de descarga, aplicación y rollback ejecuten las pruebas locales del planificador.
 - Archivos modificados: `.github/workflows/vanilla-install-smoke.yml` y este documento.
 - Build y paquete de la corrección de `HttpClient`: en ejecución. El smoke transaccional se ejecutará en este nuevo push.
+
+
+### 2026-12-27 — Escaneo de carpeta del owner para publicar modpacks
+- Se añade un planificador de publicación que inspecciona recursivamente una carpeta elegida por el owner, calcula SHA-256 y compara su contenido con el manifiesto publicado anterior.
+- Clasifica archivos como nuevos, modificados, retirados o sin cambios. No sube ni modifica la carpeta original.
+- Omite la carpeta interna `.ec-launcher` y rechaza enlaces/reparse points, rutas no válidas y archivos mayores de 2 GB.
+- Se amplía el smoke con una carpeta simulada para comprobar detección de cambios y exclusión de los datos internos.
+- Esta es la base de la carga completa desde el futuro panel web. La carga HTTP al almacenamiento y la administración individual desde el navegador siguen pendientes de integrar con un backend gratuito.
+- Archivos modificados: `src/ECLauncher/Services/ModpackPublicationPlanner.cs`, `tests/ECLauncher.InstallSmoke/ModpackPlannerSmoke.cs`, `.github/workflows/vanilla-install-smoke.yml` y este documento.
+- CI pendiente.

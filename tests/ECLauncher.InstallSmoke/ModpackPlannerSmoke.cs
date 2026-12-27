@@ -101,12 +101,49 @@ internal static class ModpackPlannerSmoke
             Console.WriteLine("Planificador de modpacks: altas, cambios, obligatorios, preservación y eliminaciones comprobados.");
             Console.WriteLine("Seguridad del manifiesto: rutas relativas, HTTPS y servidor de destino comprobados.");
             await AssertTransactionalApplyAndRollbackAsync(root);
+            await AssertPublicationPlanAsync(root);
         }
         finally
         {
             if (Directory.Exists(root))
                 Directory.Delete(root, recursive: true);
         }
+    }
+
+    private static async Task AssertPublicationPlanAsync(string temporaryRoot)
+    {
+        string source = Path.Combine(temporaryRoot, "owner-source");
+        Directory.CreateDirectory(source);
+        await WriteAsync(source, "mods/keep.jar", "keep");
+        await WriteAsync(source, "mods/update.jar", "new-update");
+        await WriteAsync(source, "config/added.json", "added");
+        await WriteAsync(source, ".ec-launcher/installed-manifest.json", "internal");
+
+        var previous = new ModpackManifest(
+            1, "siege", "4.0.0", DateTimeOffset.UtcNow.AddDays(-1), null,
+            [
+                Entry("mods/keep.jar", Hash("keep"), "keep"),
+                Entry("mods/update.jar", Hash("old-update"), "old-update"),
+                Entry("config/removed.json", Hash("removed"), "removed")
+            ]);
+
+        ModpackPublicationPlan plan = await new ModpackPublicationPlanner().BuildPlanAsync(
+            source, "siege", "4.1.0", previous);
+        var changes = plan.Changes.ToDictionary(change => change.Path, StringComparer.OrdinalIgnoreCase);
+        Assert(plan.CurrentFiles.Count == 3,
+            "El escaneo del owner debe incluir los archivos del modpack y excluir los datos internos del launcher.");
+        Assert(changes["mods/keep.jar"].Kind == ModpackSourceChangeKind.Unchanged,
+            "El panel debe detectar archivos que no cambiaron.");
+        Assert(changes["mods/update.jar"].Kind == ModpackSourceChangeKind.Modified,
+            "El panel debe detectar archivos modificados.");
+        Assert(changes["config/added.json"].Kind == ModpackSourceChangeKind.Added,
+            "El panel debe detectar archivos nuevos.");
+        Assert(changes["config/removed.json"].Kind == ModpackSourceChangeKind.Removed,
+            "El panel debe detectar archivos retirados de la carpeta de origen.");
+        Assert(!plan.CurrentFiles.Any(file => file.Path.StartsWith(".ec-launcher/", StringComparison.OrdinalIgnoreCase)),
+            "Los archivos internos del launcher nunca deben publicarse desde la carpeta del modpack.");
+
+        Console.WriteLine("Publicación del owner: carpeta completa escaneada; altas, cambios, retiradas e ignorado interno comprobados.");
     }
 
     private static async Task AssertTransactionalApplyAndRollbackAsync(string temporaryRoot)
