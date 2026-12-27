@@ -1354,3 +1354,14 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se añade smoke para comprobar que modificar un archivo y retirar otro no altera los demás ni publica archivos locales que el owner no seleccionó.
 - Archivos modificados: `src/ECLauncher/Services/ModpackPublicationPlanner.cs`, `tests/ECLauncher.InstallSmoke/ModpackPlannerSmoke.cs` y este documento.
 - CI pendiente.
+
+
+### 2026-12-27 — Construcción y publicación diferencial del manifiesto
+- Se añade una capa de publicación independiente del proveedor de almacenamiento: `IModpackFileStorage` para guardar archivos y `IModpackManifestStore` para publicar el manifiesto.
+- El servicio reutiliza URLs de archivos sin cambios y solo sube archivos nuevos o modificados. Vuelve a comprobar tamaño y SHA-256 de cada archivo antes de subirlo.
+- El manifiesto se publica únicamente cuando todas las subidas han terminado. Si falla el almacenamiento o guardar el manifiesto, intenta borrar los objetos recién subidos para no dejar una versión parcial publicada.
+- Permite que el owner cambie la política de conflicto de archivos concretos (`PreserveLocalChanges` o `ReplaceRequired`).
+- Se amplía el smoke con almacenamiento y repositorio de manifiestos simulados: subidas diferenciales, reutilización de URL, política por archivo y limpieza si falla la publicación.
+- Aún no hay un proveedor real conectado ni un panel web. La elección de backend debe mantenerse en un nivel gratuito y sin costes previos.
+- Archivos modificados: `src/ECLauncher/Services/IModpackPublicationStore.cs`, `src/ECLauncher/Services/ModpackPublicationService.cs`, `tests/ECLauncher.InstallSmoke/ModpackPlannerSmoke.cs` y este documento.
+- CI pendiente.

@@ -158,6 +158,48 @@ internal static class ModpackPlannerSmoke
         Assert(!individualPlan.PublishedFiles.Any(file => file.Path == "config/added.json"),
             "El modo individual no debe publicar otros archivos locales que el owner no seleccionó.");
         Console.WriteLine("Publicación individual: solo cambia el archivo elegido y el resto del manifiesto se conserva.");
+        var publisher = new ModpackPublicationService();
+        var storage = new MemoryFileStorage();
+        var manifestStore = new MemoryManifestStore();
+        ModpackManifest publishedManifest = await publisher.PublishAsync(
+            plan, previous, "Publicación de prueba", storage, manifestStore,
+            new Dictionary<string, ModpackFileConflictPolicy>
+            {
+                ["mods/update.jar"] = ModpackFileConflictPolicy.ReplaceRequired
+            });
+        Assert(storage.Files.Count == 2 && publishedManifest.Files.Count == 3 &&
+               manifestStore.Published?.Version == publishedManifest.Version,
+            "La publicación debe subir solo los archivos nuevos/modificados y guardar el manifiesto al final.");
+        Assert(publishedManifest.Files.Single(file => file.Path == "mods/keep.jar").DownloadUrl ==
+               previous.Files.Single(file => file.Path == "mods/keep.jar").DownloadUrl,
+            "Los archivos sin cambios deben reutilizar su URL y no volver a subirse.");
+        Assert(publishedManifest.Files.Single(file => file.Path == "mods/update.jar").ConflictPolicy ==
+               ModpackFileConflictPolicy.ReplaceRequired &&
+               publishedManifest.Files.All(file => file.Path != "config/removed.json"),
+            "La publicación debe respetar políticas y excluir archivos retirados.");
+
+        var individualStorage = new MemoryFileStorage();
+        ModpackManifest individualManifest = await publisher.PublishAsync(
+            individualPlan, previous, "Cambio individual", individualStorage, new MemoryManifestStore());
+        Assert(individualStorage.Files.Count == 1 && individualManifest.Files.Count == 2 &&
+               individualManifest.Files.All(file => file.Path != "config/removed.json"),
+            "Una publicación individual debe subir solo el archivo seleccionado y conservar el resto.");
+
+        var cleanupStorage = new MemoryFileStorage();
+        bool publishFailureObserved = false;
+        try
+        {
+            await publisher.PublishAsync(
+                plan, previous, "Debe revertirse", cleanupStorage,
+                new MemoryManifestStore { FailOnPublish = true });
+        }
+        catch (InvalidOperationException)
+        {
+            publishFailureObserved = true;
+        }
+        Assert(publishFailureObserved && cleanupStorage.Files.Count == 0,
+            "Si falla guardar el manifiesto, los archivos recién subidos deben retirarse del almacenamiento.");
+        Console.WriteLine("Publicación: subidas diferenciales, reutilización, políticas y limpieza ante fallo comprobados.");
     }
 
     private static async Task AssertTransactionalApplyAndRollbackAsync(string temporaryRoot)
@@ -268,6 +310,51 @@ internal static class ModpackPlannerSmoke
             }
 
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+        }
+    }
+
+    private sealed class MemoryFileStorage : IModpackFileStorage
+    {
+        public Dictionary<string, byte[]> Files { get; } = new(StringComparer.Ordinal);
+
+        public async Task<ModpackStoredObject> UploadAsync(
+            string serverId,
+            string version,
+            string relativePath,
+            Stream content,
+            long size,
+            string sha256,
+            CancellationToken cancellationToken)
+        {
+            using var memory = new MemoryStream();
+            await content.CopyToAsync(memory, cancellationToken);
+            string actualHash = Convert.ToHexString(SHA256.HashData(memory.ToArray()));
+            if (memory.Length != size || !string.Equals(actualHash, sha256, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("El almacenamiento simulado recibió contenido distinto del esperado.");
+
+            string key = $"{serverId}/{version}/{relativePath}";
+            Files[key] = memory.ToArray();
+            return new ModpackStoredObject(key, $"https://storage.example/{Uri.EscapeDataString(key)}");
+        }
+
+        public Task DeleteAsync(string storageKey, CancellationToken cancellationToken)
+        {
+            Files.Remove(storageKey);
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class MemoryManifestStore : IModpackManifestStore
+    {
+        public ModpackManifest? Published { get; private set; }
+        public bool FailOnPublish { get; init; }
+
+        public Task PublishAsync(ModpackManifest manifest, CancellationToken cancellationToken)
+        {
+            if (FailOnPublish)
+                throw new InvalidOperationException("Fallo simulado al publicar el manifiesto.");
+            Published = manifest;
+            return Task.CompletedTask;
         }
     }
 
