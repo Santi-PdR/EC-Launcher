@@ -126,10 +126,9 @@ public sealed class MinecraftLaunchService(MinecraftInstallationService installa
         if (!File.Exists(profileJson))
             throw new LaunchBlockedException($"El perfil {profile.InstalledProfileId} no está instalado en la carpeta seleccionada.");
 
-        ValidateInstalledProfile(
-            profileJson,
-            fullDirectory,
-            profile);
+        string? profileError = MinecraftProfileValidator.GetError(profileJson, fullDirectory, profile);
+        if (profileError is not null)
+            throw new LaunchBlockedException(profileError);
 
         try
         {

@@ -208,9 +208,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La ventana de instalaciones muestra el estado del servidor elegido y lo actualiza al cambiar de carpeta o terminar una instalación. El panel principal muestra el estado de la instalación activa y lo actualiza al cambiar de servidor o instalación.
 - Archivos modificados: `InstallationReadiness.cs`, `InstallationReadinessService.cs`, `MinecraftProfileValidator.cs`, `MinecraftLaunchService.cs`, ambas ventanas XAML y code-behind, `tests/ECLauncher.InstallSmoke/Program.cs` y este documento.
 - El smoke test comprueba el perfil Vanilla real instalado, el perfil Forge real, el servidor sin perfil configurado, la herencia incorrecta y el JSON raíz inválido. Durante la revisión se corrigió un orden en la prueba antigua que sobrescribía el perfil con `[]` antes de comprobar la herencia; ahora cada caso se prueba con su propio contenido.
-- Resultado de CI de esta modificación: pendiente.
+- Primer resultado de CI: Build run [52030102772](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52030102772) y smoke run [52030102770](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52030102770) fallaron por una llamada antigua a `ValidateInstalledProfile` que no se había sustituido al extraer el validador compartido. La causa está identificada y corregida en el commit siguiente; se volverán a ejecutar ambas pruebas.
 - Límite: «preparado» solo confirma que el perfil exacto y sus metadatos coinciden. No verifica criptográficamente todos los JAR ni garantiza que Java pueda ejecutar el juego. El botón Jugar sigue deshabilitado.
-- Siguiente paso: revisar Build y smoke Windows; corregir cualquier fallo antes de continuar con detección/gestión de Java y pruebas interactivas en Windows. No inventar perfiles reales de Siege, Ghouls o Jobs.
+- Corrección aplicada: `MinecraftLaunchService` ahora llama explícitamente a `MinecraftProfileValidator.GetError` y convierte el resultado en bloqueo de lanzamiento. Build y smoke de la corrección: pendientes. Después continuar con detección/gestión de Java y pruebas interactivas en Windows. No inventar perfiles reales de Siege, Ghouls o Jobs.
 
 ### 2026-12-26 — Base inicial
 - Se creó la rama `work/launcher-foundation` desde `main`.
