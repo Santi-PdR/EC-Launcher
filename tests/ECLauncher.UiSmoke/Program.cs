@@ -1,5 +1,5 @@
 using System.IO;
-using CmlLib.Core.Auth.Microsoft.Sessions;
+using CmlLib.Core.Auth.Microsoft;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;

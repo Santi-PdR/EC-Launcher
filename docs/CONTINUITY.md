@@ -1222,3 +1222,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - No cambia la aplicación ni el comportamiento de autenticación.
 - Archivo modificado: `tests/ECLauncher.UiSmoke/Program.cs` y este documento.
 - La CI del commit anterior puede fallar en compilación del smoke por este import; el nuevo commit vuelve a ejecutar la validación completa.
+
+### 2026-12-27 — Namespace correcto de JEGameAccount en la prueba
+- El WPF smoke del commit `495d73d` falló al compilar porque `JEGameAccount` no pertenece al namespace `CmlLib.Core.Auth.Microsoft.Sessions`. Se corrige el import al namespace `CmlLib.Core.Auth.Microsoft`, que es el que usa el servicio de autenticación para ese tipo.
+- La aplicación principal compiló correctamente; el fallo estaba limitado al nuevo archivo de pruebas.
+- Evidencia: WPF UI smoke [52068562255](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52068562255) falló con CS0246 en las líneas 337–338 de `Program.cs`. El commit actual vuelve a ejecutar Build y UI smoke.
+- Archivos modificados: `tests/ECLauncher.UiSmoke/Program.cs` y este documento.
