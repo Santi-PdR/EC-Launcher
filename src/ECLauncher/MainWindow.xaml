@@ -14,7 +14,7 @@
             <DockPanel Margin="20">
                 <StackPanel DockPanel.Dock="Top">
                     <TextBlock Text="ETERNAL CRAFT" FontSize="17" FontWeight="Bold"/>
-                    <TextBlock Text="WINTERS · LAUNCHER" FontSize="10" Foreground="{DynamicResource MutedBrush}" Margin="1,4,0,30"/>
+                    <TextBlock x:Name="BrandEditionText" Text="WINTERS · LAUNCHER" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource EditionBrush}" Margin="1,4,0,30"/>
                     <Button Content="  Servidores" HorizontalContentAlignment="Left" Background="{DynamicResource SelectedBrush}" BorderBrush="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
                     <Button Content="  Instalaciones" HorizontalContentAlignment="Left" Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,8" Click="InstallationsButton_Click"/>
                     <Button Content="  Personalizar" HorizontalContentAlignment="Left" Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,8" Click="AppearanceButton_Click"/>
@@ -39,7 +39,7 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel>
                     <TextBlock Text="Tu próximo mundo empieza aquí." FontSize="25" FontWeight="SemiBold"/>
-                    <TextBlock Text="Elige un servidor y prepárate para entrar." Foreground="{DynamicResource MutedBrush}" FontSize="13" Margin="0,7,0,0"/>
+                    <TextBlock x:Name="WelcomeSubtitleText" Text="Elige un servidor y prepárate para entrar." Foreground="{DynamicResource MutedBrush}" FontSize="13" Margin="0,7,0,0"/>
                 </StackPanel>
                 <Border Grid.Column="1" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="18,0,0,0">
                     <StackPanel MinWidth="225">

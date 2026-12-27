@@ -19,6 +19,7 @@
         <SolidColorBrush x:Key="ButtonPressedBrush" Color="#20364C"/>
         <SolidColorBrush x:Key="WarningBrush" Color="#F0C879"/>
         <SolidColorBrush x:Key="AccentBrush" Color="#55B8FF"/>
+        <SolidColorBrush x:Key="EditionBrush" Color="#8CCFFF"/>
         <Style TargetType="Button">
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
             <Setter Property="Background" Value="{DynamicResource PanelSoftBrush}"/>

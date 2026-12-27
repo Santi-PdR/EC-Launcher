@@ -1148,3 +1148,15 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La prueba cubre carga/recuperación y limpieza de rutas de fondo; no es una prueba manual de escritorio ni una ejecución de Minecraft.
 - Rama de trabajo: `work/launcher-foundation` en `aa2c0ab`; `main` sigue intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
 - Siguiente paso: revisar de forma aislada que «Cancelar» descarte tema, acento y fondo, mientras «Guardar cambios» aplique y persista todo junto. Después seguir con el pulido visual y el plan de edición de fin de año del 29 al 31 de diciembre.
+
+### 2026-12-27 — Identidad estacional automática
+- Se añade `SeasonalBrandingService`, que resuelve la identidad por fecha local sin guardar una preferencia manual ni depender de servicios externos:
+  - Del 1 al 28 de diciembre: `WINTERS · LAUNCHER`, acento de identidad hielo.
+  - Del 29 al 31 de diciembre: `FIN DE AÑO · [año]`, acento de identidad ámbar y subtítulo especial.
+  - Desde el 1 de enero: identidad normal `LAUNCHER`, usando de nuevo el color de acento elegido por el usuario.
+- La interfaz principal muestra la edición y cambia el subtítulo según el periodo. El color estacional solo afecta a la etiqueta de edición; no reemplaza el color de acento que el jugador eligió para los controles.
+- Se amplía WPF UI smoke para comprobar las fechas límite 28, 29 y 31 de diciembre y 1 de enero, además de comprobar que la etiqueta/subtítulo de la ventana coinciden con la fecha local del runner.
+- Archivos modificados/nuevos: `src/ECLauncher/Services/SeasonalBrandingService.cs` (nuevo), `src/ECLauncher/App.xaml`, `src/ECLauncher/MainWindow.xaml`, `src/ECLauncher/MainWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs` y este documento.
+- Build y WPF UI smoke: pendientes de CI.
+- No se modificó `main`; la rama de trabajo sigue siendo `work/launcher-foundation`.
+- Siguiente paso: validar las fechas estacionales en CI y continuar con la revisión de guardado/cancelación de la personalización.

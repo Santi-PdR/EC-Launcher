@@ -47,6 +47,7 @@ public partial class MainWindow : Window
         _accentColor = savedSettings.AccentColor;
         _serverBackgroundPaths = new Dictionary<string, string>(savedSettings.ServerBackgroundPaths, StringComparer.OrdinalIgnoreCase);
         ApplyTheme();
+        UpdateEditionBranding();
 
         foreach (MinecraftInstallation installation in savedSettings.Installations)
             Installations.Add(installation);
@@ -424,7 +425,8 @@ public partial class MainWindow : Window
             ["HeroTextBrush"] = light ? "#31475B" : "#B5C8D9",
             ["ButtonPressedBrush"] = light ? "#C6DDED" : "#20364C",
             ["WarningBrush"] = light ? "#986A1B" : "#F0C879",
-            ["AccentBrush"] = _accentColor
+            ["AccentBrush"] = _accentColor,
+            ["EditionBrush"] = SeasonalBrandingService.GetBrandColor(DateOnly.FromDateTime(DateTime.Now), _accentColor)
         };
         foreach ((string key, string value) in colors)
         {
@@ -432,6 +434,13 @@ public partial class MainWindow : Window
             brush.Freeze();
             Application.Current.Resources[key] = brush;
         }
+    }
+
+    private void UpdateEditionBranding()
+    {
+        DateOnly today = DateOnly.FromDateTime(DateTime.Now);
+        BrandEditionText.Text = SeasonalBrandingService.GetBrandLabel(today);
+        WelcomeSubtitleText.Text = SeasonalBrandingService.GetWelcomeSubtitle(today);
     }
 
     private void UpdateServerHero()

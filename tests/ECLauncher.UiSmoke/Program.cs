@@ -18,6 +18,7 @@ internal static class Program
         AssertMicrosoftInteractiveLoginCancellation();
         AssertButtonInteractionStyle(application);
         AssertAppearanceWindow();
+        AssertSeasonalBranding();
 
         string unavailableJavaPath = Path.Combine(Path.GetTempPath(), "ECLauncher-UiSmoke-missing-java.exe");
         string settingsDirectory = Path.Combine(
@@ -171,6 +172,13 @@ internal static class Program
                     fallbackHeroImage.Source is not BitmapSource { IsFrozen: true })
                     throw new InvalidOperationException("Un fondo personalizado dañado impidió recuperar el fondo Siege incluido.");
 
+                TextBlock editionLabel = Require<TextBlock>(mainWindow, "BrandEditionText");
+                TextBlock welcomeSubtitle = Require<TextBlock>(mainWindow, "WelcomeSubtitleText");
+                DateOnly localToday = DateOnly.FromDateTime(DateTime.Now);
+                if (editionLabel.Text != SeasonalBrandingService.GetBrandLabel(localToday) ||
+                    welcomeSubtitle.Text != SeasonalBrandingService.GetWelcomeSubtitle(localToday))
+                    throw new InvalidOperationException("La identidad estacional no se aplicó a la interfaz principal.");
+
                 Button microsoftAccountButton = Require<Button>(mainWindow, "MicrosoftAccountButton");
                 Button signOutButton = Require<Button>(mainWindow, "SignOutButton");
                 TextBlock accountStatus = Require<TextBlock>(mainWindow, "AccountStatusText");
@@ -273,6 +281,29 @@ internal static class Program
         }
     }
 
+
+    private static void AssertSeasonalBranding()
+    {
+        var winterDate = new DateOnly(2026, 12, 28);
+        var yearEndDate = new DateOnly(2026, 12, 29);
+        var lastDayOfYear = new DateOnly(2026, 12, 31);
+        var newYearDate = new DateOnly(2027, 1, 1);
+
+        if (SeasonalBrandingService.GetEdition(winterDate) != LauncherEdition.Winters ||
+            SeasonalBrandingService.GetBrandLabel(winterDate) != "WINTERS · LAUNCHER")
+            throw new InvalidOperationException("La edición WINTERS no respeta el calendario configurado.");
+        if (SeasonalBrandingService.GetEdition(yearEndDate) != LauncherEdition.EndOfYear ||
+            SeasonalBrandingService.GetBrandLabel(yearEndDate) != "FIN DE AÑO · 2026" ||
+            SeasonalBrandingService.GetWelcomeSubtitle(yearEndDate) != "Cerramos el año con nuevas aventuras." ||
+            SeasonalBrandingService.GetBrandColor(yearEndDate, "#55B8FF") != "#D7A85A")
+            throw new InvalidOperationException("La edición de fin de año no se activa con su identidad ámbar.");
+        if (SeasonalBrandingService.GetEdition(lastDayOfYear) != LauncherEdition.EndOfYear)
+            throw new InvalidOperationException("La edición de fin de año debe mantenerse hasta el 31 de diciembre.");
+        if (SeasonalBrandingService.GetEdition(newYearDate) != LauncherEdition.Standard ||
+            SeasonalBrandingService.GetBrandLabel(newYearDate) != "LAUNCHER" ||
+            SeasonalBrandingService.GetBrandColor(newYearDate, "#55B8FF") != "#55B8FF")
+            throw new InvalidOperationException("La identidad normal no se restauró el 1 de enero.");
+    }
 
     private static void AssertAppearanceWindow()
     {
