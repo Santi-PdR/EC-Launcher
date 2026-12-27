@@ -1277,3 +1277,14 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Archivos modificados: `src/ECLauncher/Resources/ServerBackgrounds/Dvn/*.png`, `src/ECLauncher/AppearanceWindow.xaml`, `src/ECLauncher/AppearanceWindow.xaml.cs`, `src/ECLauncher/MainWindow.xaml.cs`, `src/ECLauncher/ECLauncher.csproj`, `tests/ECLauncher.UiSmoke/Program.cs`, `README.md` y este documento.
 - Build Windows, WPF UI smoke y paquete de prueba: pendientes de CI para esta modificación. No declarar los fondos aprobados hasta ver los resultados.
 - No se modificó `main`; la rama de trabajo sigue siendo `work/launcher-foundation`.
+
+
+### 2026-12-27 — Primera base del sincronizador incremental de modpacks
+- Se define un manifiesto versionado (schema 1) con servidor, versión, fecha, notas y archivos con tamaño, SHA-256, URL HTTPS y política de conflicto.
+- Se implementa validación estricta de identificadores, rutas relativas, nombres reservados de Windows, rutas duplicadas, hashes, tamaños, políticas y URLs. Se rechazan rutas que puedan salir de la instalación y enlaces/reparse points en las rutas locales.
+- Se añade un planificador que compara manifiesto anterior, manifiesto publicado y archivos locales. Distingue descargas nuevas/cambios, reemplazos obligatorios, archivos personales que se conservan, archivos retirados que pueden eliminarse y archivos que ya coinciden.
+- Esta etapa solo genera una vista previa segura. Todavía no descarga, reemplaza ni elimina archivos; la aplicación transaccional, el staging y el rollback siguen pendientes.
+- Se agrega smoke local para cambios, altas, archivos obligatorios, archivos modificados por el jugador, eliminaciones y rechazos de rutas inseguras/HTTP/servidor incorrecto.
+- Archivos modificados: `src/ECLauncher/Models/ModpackManifest.cs`, `src/ECLauncher/Services/ModpackManifestValidator.cs`, `src/ECLauncher/Services/ModpackUpdatePlanner.cs`, `tests/ECLauncher.InstallSmoke/ModpackPlannerSmoke.cs`, `tests/ECLauncher.InstallSmoke/Program.cs` y este documento.
+- Build Windows, smoke de instalación y paquete: pendientes de CI.
+- No se modificó `main`; continuar en `work/launcher-foundation`.

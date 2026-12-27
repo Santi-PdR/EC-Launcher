@@ -24,6 +24,7 @@ try
     var version = versions[0];
     Console.WriteLine($"Versión elegida: {version.Id} ({version.ReleaseTime:O})");
     Directory.CreateDirectory(root);
+    await ModpackPlannerSmoke.RunAsync(root);
 
     Console.WriteLine("Comprobando almacenamiento cifrado de cuentas Microsoft...");
     var authService = new MicrosoftAuthenticationService();
