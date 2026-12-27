@@ -1235,3 +1235,21 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Evidencia: WPF UI smoke [52068684402](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52068684402) falló por CS0246 al compilar el test. Build Windows [52068684328](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52068684328) pasó.
 - Archivos modificados: `src/ECLauncher/MainWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs` y este documento.
 - Siguiente paso: ejecutar Build y WPF UI smoke otra vez; no dar por aprobada la recuperación de caché hasta ver `WPF UI SMOKE OK`.
+
+### 2026-12-27 — Paquete de prueba actualizado y CI completa aprobada
+- HEAD de código probado: `81fbda2077636332f7605b6cd2286099e9b30cc2`.
+- Build Windows [52068794432](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52068794432): success.
+- WPF UI smoke [52068794372](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52068794372): success; el log contiene `WPF UI SMOKE OK`. Además de las comprobaciones previas de ventanas, selectores, persistencia, loaders y apariencia, ejecuta la prueba de recuperación ante un error al leer la caché de cuenta guardada.
+- Vanilla installation smoke [52068794360](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52068794360): success. Descargó y verificó una versión real de Minecraft, sus recursos y archivos; las pruebas de Forge/Fabric/NeoForge, Java, cancelación/reintento y reglas de sesión offline ya forman parte de este smoke. No inicia el juego.
+- Paquete Windows [52068794321](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52068794321): success para el mismo commit. Artefacto `EternalCraftLauncher-test-win-x64`, ID `17959642684`, 77,121,546 bytes (aprox. 77.1 MB), expira el 10 de enero de 2027. Contiene la aplicación Windows x64 autocontenida y `LEEME.md` con la lista de prueba manual.
+- Fallos intermedios documentados: el primer intento de la prueba de caché falló porque el smoke hacía referencia a `JEGameAccount` sin un namespace accesible. Se desacopló la prueba del tipo interno de MSAL mediante un helper genérico. El smoke final pasó. No fue un fallo de compilación de la aplicación; Build Windows pasó en los commits intermedios.
+- Para mañana, probar primero la interfaz y las instalaciones en una carpeta nueva `EC-Prueba`; no usar la carpeta Minecraft habitual. El README enumera las comprobaciones y los límites.
+- Límites que siguen vigentes: «Jugar» deshabilitado; no se ha probado OAuth Microsoft con una cuenta real ni se ha iniciado Minecraft en escritorio interactivo. Ghouls y Jobs siguen sin host/perfil confirmado. No se debe anunciar esta compilación como versión final.
+- Rama de trabajo: `work/launcher-foundation` en `81fbda2077636332f7605b6cd2286099e9b30cc2` al iniciar esta actualización documental; `main` sigue en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`, sin modificaciones.
+- Próximas prioridades tras la prueba manual:
+  1. Corregir cualquier fallo reproducido en el equipo del usuario.
+  2. Validar el login Microsoft real y después el inicio real de Minecraft en escritorio Windows.
+  3. Conectar los ajustes de ejecución solicitados: RAM inicial de 6656 MB, edición por el usuario y minimizar el launcher al abrir el juego. No mostrar controles hasta que afecten al proceso real.
+  4. Diseñar el sincronizador con manifiesto SHA-256, rutas relativas seguras, descarga diferencial, política explícita por archivo (`preserve`, `replace-required`, `remove`), previsualización, staging, verificación y rollback. Packwiz y Modrinth quedan como referencias de formato, no dependencias impuestas.
+  5. Construir el panel owner con subida de carpeta y administración individual, permisos por servidor y publicación explícita.
+  6. Añadir updater/rollback del launcher y, más adelante, landing page.
