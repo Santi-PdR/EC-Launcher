@@ -1184,3 +1184,12 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - No cambia el comportamiento de la aplicación; solo se mantiene coherente la prueba de restauración con el nuevo escenario de guardado.
 - Archivos modificados: `tests/ECLauncher.UiSmoke/Program.cs` y este documento.
 - La CI del commit anterior sigue en curso; este ajuste requiere una nueva ejecución para validar el escenario completo.
+
+### 2026-12-27 — Guardado/cancelación de personalización: WPF smoke aprobado
+- Build Windows del commit `a7d187982223a03164c47e7f823ec661bc2fe8dc` [52068099925](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52068099925): success.
+- WPF UI smoke del mismo commit [52068099992](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52068099992): success; el log termina en `WPF UI SMOKE OK`. La prueba cambia tema, acento y fondo en un diálogo temporal; simula cancelar y verifica que no se guarde nada; después simula aceptar y comprueba que se guarden juntas las tres preferencias, que los recursos cambien en tiempo real y que el tema/acento se restauren al reabrir MainWindow.
+- Se registró y corrigió un fallo intermedio: el smoke del commit anterior `a862f97` [52068030150](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52068030150) falló porque una aserción posterior esperaba los valores claros/ámbar originales, aunque la prueba acababa de guardar oscuro/rojo. El commit `a7d1879` actualiza la expectativa; el smoke posterior pasó.
+- Build Windows [52068030166](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52068030166) y paquete [52068030163](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52068030163) success para `a862f97`, cuyo código de aplicación es idéntico al de `a7d1879`; este último solo ajustó pruebas y documentación. El artefacto de prueba se generó correctamente.
+- Vanilla installation smoke del commit `d6366f3` [52067804350](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067804350): `success` (la descarga y verificación de Minecraft terminó correctamente). Este smoke no inicia el juego.
+- Rama activa `work/launcher-foundation`; `main` no se modifica.
+- Siguiente paso: revisar si quedan detalles de interfaz en la ventana de personalización y continuar con el pulido visual de Siege y la transición de edición de fin de año.
