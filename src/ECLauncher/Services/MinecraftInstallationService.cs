@@ -5,6 +5,7 @@ using CmlLib.Core;
 using CmlLib.Core.Auth;
 using CmlLib.Core.Installers;
 using CmlLib.Core.Installer.Forge;
+using CmlLib.Core.ModLoaders.FabricMC;
 using CmlLib.Core.ProcessBuilder;
 using ECLauncher.Models;
 
@@ -105,6 +106,89 @@ public sealed class MinecraftInstallationService
         string profileJson = Path.Combine(fullPath, "versions", installedProfile, $"{installedProfile}.json");
         if (!File.Exists(profileJson))
             throw new IOException($"Forge terminó sin crear el perfil esperado: {installedProfile}");
+
+        _ = await GetJavaRuntimePathAsync(fullPath, installedProfile, cancellationToken);
+        return installedProfile;
+    }
+
+    public async Task<IReadOnlyList<FabricVersionOption>> GetFabricVersionsAsync(
+        string minecraftVersion,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(minecraftVersion))
+            throw new ArgumentException("Selecciona una versión de Minecraft.", nameof(minecraftVersion));
+
+        using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        using var cancellationRegistration = cancellationToken.Register(httpClient.CancelPendingRequests);
+        var installer = new FabricInstaller(httpClient);
+        IReadOnlyCollection<FabricLoader> versions = await installer.GetLoaders(minecraftVersion);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        return versions
+            .Where(version => !string.IsNullOrWhiteSpace(version.Version))
+            .OrderByDescending(version => version.Stable)
+            .ThenByDescending(version => version.Build)
+            .Select(version => new FabricVersionOption(version.Version!, version.Build, version.Stable))
+            .ToList();
+    }
+
+    public async Task<string> InstallFabricVersionAsync(
+        string gameDirectory,
+        string minecraftVersion,
+        string fabricLoaderVersion,
+        IProgress<MinecraftInstallProgress>? progress = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(gameDirectory))
+            throw new ArgumentException("La carpeta de instalación no es válida.", nameof(gameDirectory));
+        if (string.IsNullOrWhiteSpace(minecraftVersion))
+            throw new ArgumentException("Selecciona una versión de Minecraft.", nameof(minecraftVersion));
+        if (string.IsNullOrWhiteSpace(fabricLoaderVersion))
+            throw new ArgumentException("Selecciona una versión de Fabric.", nameof(fabricLoaderVersion));
+
+        string fullPath = Path.GetFullPath(gameDirectory);
+        if (!Directory.Exists(fullPath))
+            throw new DirectoryNotFoundException("La carpeta de instalación ya no existe.");
+
+        cancellationToken.ThrowIfCancellationRequested();
+        progress?.Report(new MinecraftInstallProgress("Preparando perfil Fabric", 0, 0, 0, 0));
+
+        string installedProfile;
+        using (var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) })
+        using (cancellationToken.Register(httpClient.CancelPendingRequests))
+        {
+            var fabricInstaller = new FabricInstaller(httpClient);
+            installedProfile = await fabricInstaller.Install(
+                minecraftVersion, fabricLoaderVersion, new MinecraftPath(fullPath));
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var launcher = new MinecraftLauncher(new MinecraftPath(fullPath));
+        var fileProgress = new Progress<InstallerProgressChangedEventArgs>(value =>
+        {
+            progress?.Report(new MinecraftInstallProgress(
+                value.Name ?? "Instalando componentes de Fabric",
+                value.ProgressedTasks,
+                value.TotalTasks,
+                0,
+                0));
+        });
+        var byteProgress = new Progress<ByteProgress>(value =>
+        {
+            progress?.Report(new MinecraftInstallProgress(
+                "Descargando componentes de Fabric",
+                0,
+                0,
+                value.ProgressedBytes,
+                value.TotalBytes));
+        });
+
+        await launcher.InstallAsync(installedProfile, fileProgress, byteProgress, cancellationToken);
+
+        string profileJson = Path.Combine(fullPath, "versions", installedProfile, $"{installedProfile}.json");
+        if (!File.Exists(profileJson))
+            throw new IOException($"Fabric terminó sin crear el perfil esperado: {installedProfile}");
 
         _ = await GetJavaRuntimePathAsync(fullPath, installedProfile, cancellationToken);
         return installedProfile;

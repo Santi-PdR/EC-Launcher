@@ -270,6 +270,31 @@ try
     Console.WriteLine($"Java de Forge: {forgeJavaPath}");
     Console.WriteLine($"Versión Java de Forge: {forgeJava.VersionText}");
 
+    Console.WriteLine("Consultando versiones Fabric para Minecraft 1.20.1...");
+    IReadOnlyList<FabricVersionOption> fabricVersions = await service.GetFabricVersionsAsync("1.20.1", timeout.Token);
+    FabricVersionOption fabricVersion = fabricVersions.FirstOrDefault(item => item.IsStable)
+        ?? fabricVersions.FirstOrDefault()
+        ?? throw new InvalidOperationException("Fabric no devolvió versiones compatibles con Minecraft 1.20.1.");
+    Console.WriteLine($"Instalando Fabric {fabricVersion.LoaderVersion} para Minecraft 1.20.1...");
+    string fabricProfile = await service.InstallFabricVersionAsync(
+        root, "1.20.1", fabricVersion.LoaderVersion, progress, timeout.Token);
+    string fabricProfileJson = Path.Combine(root, "versions", fabricProfile, $"{fabricProfile}.json");
+    if (!File.Exists(fabricProfileJson))
+        throw new IOException($"No se creó el perfil Fabric esperado: {fabricProfile}");
+
+    var fabricJavaPath = await service.GetJavaRuntimePathAsync(root, fabricProfile, timeout.Token);
+    JavaRuntimeInfo fabricJava = await new JavaRuntimeService().ValidateAsync(fabricJavaPath, 17, timeout.Token);
+    var fabricServer = new ServerInfo("fabric-smoke", "Fabric de prueba", "Perfil de prueba", "127.0.0.1",
+        requiresMicrosoftAuthentication: false,
+        launchProfile: new ServerLaunchProfile("1.20.1", MinecraftLoader.Fabric, fabricVersion.LoaderVersion, fabricProfile));
+    var fabricReadiness = readinessService.Check(
+        new MinecraftInstallation("Smoke", root, false, true), fabricServer);
+    if (!fabricReadiness.IsReadyForSelectedServer)
+        throw new InvalidOperationException($"El perfil Fabric real no se reconoció como preparado: {fabricReadiness.Message}");
+
+    Console.WriteLine($"Perfil Fabric instalado: {fabricProfile}");
+    Console.WriteLine($"Java de Fabric: {fabricJavaPath} (versión {fabricJava.MajorVersion})");
+
     Console.WriteLine("Comprobando el bloqueo de sesiones offline en servidores con autenticación oficial...");
     var launchService = new MinecraftLaunchService(service);
     var siegeServer = ServerCatalog.CreateDefault().Single(server => server.Id == "siege");
@@ -350,6 +375,20 @@ try
                 Xuid = matchingSession.Xuid
             },
             LaunchSessionKind.Microsoft, matchingAccount, 4096));
+
+    Console.WriteLine("Comprobando que el perfil Fabric real puede preparar el proceso...");
+    using (var fabricProcess = await launchService.PrepareGameProcessAsync(
+        new MinecraftLaunchRequest(
+            fabricServer, smokeInstallation,
+            MSession.CreateOfflineSession("ECLauncherSmoke"), LaunchSessionKind.OfflineLocal, null, 4096,
+            PreferredJavaPath: fabricJavaPath),
+        timeout.Token))
+    {
+        if (!string.Equals(fabricProcess.StartInfo.FileName, fabricJavaPath, StringComparison.OrdinalIgnoreCase) ||
+            string.IsNullOrWhiteSpace(fabricProcess.StartInfo.Arguments))
+            throw new IOException("El proceso Fabric no utilizó el Java validado o no generó argumentos.");
+    }
+    Console.WriteLine("Perfil Fabric validado y proceso preparado correctamente.");
 
     Console.WriteLine("Comprobando que una sesión derivada de la cuenta Microsoft seleccionada puede preparar el inicio...");
     using (var microsoftProcess = await launchService.PrepareGameProcessAsync(
@@ -513,7 +552,9 @@ try
     Console.WriteLine($"Índice de recursos: {assetId}");
     Console.WriteLine($"Forge probado: {forgeProfile}");
     Console.WriteLine($"Java de Forge (se exige 17): {forgeJava.MajorVersion}");
-    Console.WriteLine("Comando de inicio Forge: generado y validado, no ejecutado");
+    Console.WriteLine($"Fabric probado: {fabricProfile} (loader {fabricVersion.LoaderVersion})");
+    Console.WriteLine($"Java de Fabric (se exige 17): {fabricJava.MajorVersion}");
+    Console.WriteLine("Comandos de inicio Forge y Fabric: generados y validados, no ejecutados");
     Console.WriteLine("Cancelación y reintento en la misma carpeta: correctos");
     Console.WriteLine("Almacenamiento cifrado de cuentas Microsoft: correcto");
 }

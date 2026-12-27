@@ -187,7 +187,7 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 
 1. Mantener CI verde y corregir problemas de compilación.
 2. Completar el modelo de instalaciones independientes, persistencia y selección segura.
-3. La instalación Vanilla y Forge, la validación de runtime y la detección/selección de Java externo ya tienen smoke tests Windows. Siguen pendientes los instaladores Fabric/NeoForge y la prueba de inicio real de Minecraft en un escritorio Windows interactivo; comprobar también la selección manual y su persistencia en la interfaz.
+3. La instalación Vanilla, Forge y Fabric ya tienen smoke tests Windows. Sigue pendiente el instalador NeoForge y la prueba de inicio real de Minecraft en un escritorio Windows interactivo; comprobar también la selección manual de Java y su persistencia en la interfaz.
 4. Validar el login Microsoft conectado a la interfaz en Windows real; comprobar WebView2 Runtime, inicio interactivo, renovación silenciosa y cambio/cierre de cuenta. El modo offline local ya está implementado y tiene pruebas automatizadas; mantener Jugar deshabilitado hasta integrar controles de sesión y probar el arranque real.
 5. Definir formato de manifiestos, hash, reglas de archivos personales/obligatorios y sincronización incremental.
 6. Implementar actualizador del launcher, recuperación y changelog.
@@ -206,8 +206,23 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - HEAD previo a esta etapa: `3fb986623b1b4811a31f799bba9ea63b00e8d42d`. La validación Java del commit `222e2430b3f671e3d4d9e6e047f7370e4568954a` pasó Build y smoke Windows (runs `52032922974` y `52032922997`); el commit `3fb9866` solo registró esa evidencia y su Build también pasó (`52033242184`).
 - Esta etapa añade detección y selección de Java externo, guardado en preferencias y conexión con el servicio que prepara el proceso. La selección solo se acepta después de ejecutar `java -version`; el runtime elegido se vuelve a validar contra la versión principal requerida por el perfil Minecraft antes de preparar el proceso.
 - La detección consulta `JAVA_HOME`, carpetas de `PATH` y carpetas habituales de instalación de Java en Windows. También se puede elegir `java.exe` manualmente. Si no se elige Java externo, se mantiene la selección automática de CmlLib. La ruta automática también se normaliza a `java.exe` cuando CmlLib devuelve `javaw.exe`, y la interfaz avisa si una ruta guardada dejó de existir.
-- El botón Jugar permanece deshabilitado. No hay perfiles reales de Siege, Ghouls o Jobs confirmados y no se ha probado un arranque real de Minecraft en escritorio interactivo.
+- Se añadió el instalador Fabric para Minecraft 1.20.1 y su prueba real está pendiente de CI; hasta entonces no se considera verificado. El botón Jugar permanece deshabilitado. No hay perfiles reales de Siege, Ghouls o Jobs confirmados y no se ha probado un arranque real de Minecraft en escritorio interactivo.
 - CI final de esta etapa: Build Windows run [52035863689](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52035863689) y smoke Windows run [52035863687](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52035863687): ambos success para el último commit de código `ac2a439b5734a73036a69501374b5092b93513d0`. El log del smoke termina en `SMOKE TEST OK`; confirma detección del Java Vanilla 25, detección y selección del Java 17 de Forge, bloqueo controlado al intentar usar Java 25 con Forge 17 y preparación del proceso Forge con el ejecutable externo correcto. El juego no se inició.
+
+### 2026-12-27 — Instalador de Fabric (implementación; CI pendiente)
+- Se incorpora Fabric al selector de cargadores de la ventana de instalaciones, con consulta de versiones para la versión de Minecraft elegida y selección preferente de builds estables.
+- `MinecraftInstallationService` usa la API `FabricInstaller` incluida en CmlLib.Core 4.1.0 para crear el perfil Fabric y después instala sus bibliotecas/archivos con `MinecraftLauncher.InstallAsync`. El `HttpClient` dedicado tiene timeout y cancela solicitudes pendientes si se cancela la operación; la descarga de dependencias sí recibe el token de cancelación.
+- El smoke Windows instala Fabric real para Minecraft 1.20.1, comprueba el perfil JSON, Java 17, el estado de preparación y la generación del proceso con el runtime validado. No inicia el juego.
+- Archivos modificados:
+  - `src/ECLauncher/Models/FabricVersionOption.cs` (nuevo)
+  - `src/ECLauncher/Services/MinecraftInstallationService.cs`
+  - `src/ECLauncher/InstallationsWindow.xaml`
+  - `src/ECLauncher/InstallationsWindow.xaml.cs`
+  - `tests/ECLauncher.InstallSmoke/Program.cs`
+  - `docs/CONTINUITY.md`
+- Pruebas de Build y smoke: pendientes. No declarar Fabric funcional hasta que la instalación real y el caso de preparación terminen correctamente en CI.
+- Límite: `FabricInstaller.Install` no expone `CancellationToken` en su API pública; la cancelación se aplica a las solicitudes HTTP pendientes mediante `HttpClient.CancelPendingRequests` y se vuelve a comprobar antes de descargar las dependencias. No se ha probado inicio real de Minecraft ni la ventana WPF visible.
+- Siguiente paso: revisar Build y smoke, leer logs completos si falla y corregir con evidencia. Después abordar NeoForge o la prueba interactiva de Windows.
 
 ## 8. Historial de cambios
 ### 2026-12-27 — Detección y selección de Java externo

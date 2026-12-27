@@ -20,12 +20,13 @@ public partial class InstallationsWindow : Window
     private readonly ServerInfo? _selectedServer;
     private CancellationTokenSource? _installCancellation;
     private bool _isInstalling;
-    private bool _isLoadingForgeVersions;
-    private int _forgeRequestId;
+    private bool _isLoadingLoaderVersions;
+    private int _loaderRequestId;
 
     public ObservableCollection<MinecraftInstallation> Installations { get; } = [];
     public ObservableCollection<MinecraftVersionOption> AvailableVersions { get; } = [];
     public ObservableCollection<ForgeVersionOption> AvailableForgeVersions { get; } = [];
+    public ObservableCollection<FabricVersionOption> AvailableFabricVersions { get; } = [];
     public ObservableCollection<JavaRuntimeCandidate> AvailableJavaRuntimes { get; } = [];
 
     public MinecraftInstallation? SelectedInstallation { get; private set; }
@@ -46,6 +47,7 @@ public partial class InstallationsWindow : Window
         VersionComboBox.ItemsSource = AvailableVersions;
         JavaRuntimeComboBox.ItemsSource = AvailableJavaRuntimes;
         ForgeVersionComboBox.ItemsSource = AvailableForgeVersions;
+        FabricVersionComboBox.ItemsSource = AvailableFabricVersions;
 
         foreach (MinecraftInstallation installation in installations)
             Installations.Add(installation);
@@ -169,6 +171,9 @@ public partial class InstallationsWindow : Window
     private bool IsForgeSelected =>
         LoaderComboBox.SelectedItem is ComboBoxItem { Tag: "forge" };
 
+    private bool IsFabricSelected =>
+        LoaderComboBox.SelectedItem is ComboBoxItem { Tag: "fabric" };
+
     private async Task LoadVersionsAsync()
     {
         if (_isInstalling)
@@ -245,19 +250,27 @@ public partial class InstallationsWindow : Window
         UpdateLoaderPresentation();
         if (IsForgeSelected)
             await LoadForgeVersionsAsync();
+        else if (IsFabricSelected)
+            await LoadFabricVersionsAsync();
         else
         {
+            _loaderRequestId++;
+            _isLoadingLoaderVersions = false;
             AvailableForgeVersions.Clear();
+            AvailableFabricVersions.Clear();
             UpdateInstallButtonState();
         }
     }
 
     private async void VersionComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (!IsLoaded || !IsForgeSelected)
+        if (!IsLoaded)
             return;
 
-        await LoadForgeVersionsAsync();
+        if (IsForgeSelected)
+            await LoadForgeVersionsAsync();
+        else if (IsFabricSelected)
+            await LoadFabricVersionsAsync();
     }
 
     private async Task LoadForgeVersionsAsync()
@@ -265,8 +278,8 @@ public partial class InstallationsWindow : Window
         if (_isInstalling || VersionComboBox.SelectedItem is not MinecraftVersionOption minecraftVersion)
             return;
 
-        int requestId = ++_forgeRequestId;
-        _isLoadingForgeVersions = true;
+        int requestId = ++_loaderRequestId;
+        _isLoadingLoaderVersions = true;
         ForgeVersionComboBox.IsEnabled = false;
         InstallVersionButton.IsEnabled = false;
         AvailableForgeVersions.Clear();
@@ -277,7 +290,7 @@ public partial class InstallationsWindow : Window
             IReadOnlyList<ForgeVersionOption> versions =
                 await _minecraftService.GetForgeVersionsAsync(minecraftVersion.Id);
 
-            if (requestId != _forgeRequestId || !IsForgeSelected ||
+            if (requestId != _loaderRequestId || !IsForgeSelected ||
                 VersionComboBox.SelectedItem is not MinecraftVersionOption selected ||
                 selected.Id != minecraftVersion.Id)
                 return;
@@ -300,24 +313,86 @@ public partial class InstallationsWindow : Window
         }
         catch (HttpRequestException)
         {
-            if (requestId == _forgeRequestId)
+            if (requestId == _loaderRequestId)
                 InstallStatusText.Text = "No se pudo consultar Forge. Comprueba tu conexión e inténtalo de nuevo.";
         }
         catch (TaskCanceledException)
         {
-            if (requestId == _forgeRequestId)
+            if (requestId == _loaderRequestId)
                 InstallStatusText.Text = "La consulta de Forge tardó demasiado. Puedes volver a intentarlo.";
         }
         catch (Exception exception)
         {
-            if (requestId == _forgeRequestId)
+            if (requestId == _loaderRequestId)
                 InstallStatusText.Text = $"No se pudo cargar Forge: {exception.Message}";
         }
         finally
         {
-            if (requestId == _forgeRequestId)
+            if (requestId == _loaderRequestId)
             {
-                _isLoadingForgeVersions = false;
+                _isLoadingLoaderVersions = false;
+                UpdateLoaderPresentation();
+                UpdateInstallButtonState();
+            }
+        }
+    }
+
+    private async Task LoadFabricVersionsAsync()
+    {
+        if (_isInstalling || VersionComboBox.SelectedItem is not MinecraftVersionOption minecraftVersion)
+            return;
+
+        int requestId = ++_loaderRequestId;
+        _isLoadingLoaderVersions = true;
+        FabricVersionComboBox.IsEnabled = false;
+        InstallVersionButton.IsEnabled = false;
+        AvailableFabricVersions.Clear();
+        InstallStatusText.Text = $"Consultando versiones de Fabric para Minecraft {minecraftVersion.Id}...";
+
+        try
+        {
+            IReadOnlyList<FabricVersionOption> versions =
+                await _minecraftService.GetFabricVersionsAsync(minecraftVersion.Id);
+
+            if (requestId != _loaderRequestId || !IsFabricSelected ||
+                VersionComboBox.SelectedItem is not MinecraftVersionOption selected ||
+                selected.Id != minecraftVersion.Id)
+                return;
+
+            foreach (FabricVersionOption version in versions)
+                AvailableFabricVersions.Add(version);
+
+            if (AvailableFabricVersions.Count > 0)
+            {
+                FabricVersionComboBox.SelectedIndex = 0;
+                FabricVersionComboBox.IsEnabled = true;
+                InstallStatusText.Text = $"{AvailableFabricVersions.Count} versiones de Fabric disponibles para Minecraft {minecraftVersion.Id}.";
+            }
+            else
+            {
+                InstallStatusText.Text = $"No hay versiones de Fabric disponibles para Minecraft {minecraftVersion.Id}.";
+            }
+        }
+        catch (HttpRequestException)
+        {
+            if (requestId == _loaderRequestId)
+                InstallStatusText.Text = "No se pudo consultar Fabric. Comprueba tu conexión e inténtalo de nuevo.";
+        }
+        catch (TaskCanceledException)
+        {
+            if (requestId == _loaderRequestId)
+                InstallStatusText.Text = "La consulta de Fabric tardó demasiado. Puedes volver a intentarlo.";
+        }
+        catch (Exception exception)
+        {
+            if (requestId == _loaderRequestId)
+                InstallStatusText.Text = $"No se pudo cargar Fabric: {exception.Message}";
+        }
+        finally
+        {
+            if (requestId == _loaderRequestId)
+            {
+                _isLoadingLoaderVersions = false;
                 UpdateLoaderPresentation();
                 UpdateInstallButtonState();
             }
@@ -327,22 +402,29 @@ public partial class InstallationsWindow : Window
     private void UpdateLoaderPresentation()
     {
         bool forge = IsForgeSelected;
+        bool fabric = IsFabricSelected;
         ForgeVersionComboBox.Visibility = forge ? Visibility.Visible : Visibility.Collapsed;
+        FabricVersionComboBox.Visibility = fabric ? Visibility.Visible : Visibility.Collapsed;
         LoaderHintText.Text = forge
             ? "Forge se instala junto a la versión de Minecraft elegida. Para SIEGE, el mod cliente declara 1.20.1 y Forge 47.4.0; esto aún no confirma la versión del servidor."
-            : "Se instalará una versión estable oficial de Minecraft sin cargador de mods.";
+            : fabric
+                ? "Fabric se instala junto a la versión de Minecraft elegida. Selecciona una versión del cargador compatible."
+                : "Se instalará una versión estable oficial de Minecraft sin cargador de mods.";
         if (!forge)
             ForgeVersionComboBox.IsEnabled = false;
+        if (!fabric)
+            FabricVersionComboBox.IsEnabled = false;
     }
 
     private void UpdateInstallButtonState()
     {
         InstallVersionButton.IsEnabled =
             !_isInstalling &&
-            !_isLoadingForgeVersions &&
+            !_isLoadingLoaderVersions &&
             InstallationsList.SelectedItem is MinecraftInstallation &&
             VersionComboBox.SelectedItem is MinecraftVersionOption &&
-            (!IsForgeSelected || ForgeVersionComboBox.SelectedItem is ForgeVersionOption);
+            (!IsForgeSelected || ForgeVersionComboBox.SelectedItem is ForgeVersionOption) &&
+            (!IsFabricSelected || FabricVersionComboBox.SelectedItem is FabricVersionOption);
     }
 
     private async void RefreshVersionsButton_Click(object sender, RoutedEventArgs e)
@@ -360,12 +442,17 @@ public partial class InstallationsWindow : Window
         ForgeVersionOption? forgeVersion = IsForgeSelected
             ? ForgeVersionComboBox.SelectedItem as ForgeVersionOption
             : null;
-        if (IsForgeSelected && forgeVersion is null)
+        FabricVersionOption? fabricVersion = IsFabricSelected
+            ? FabricVersionComboBox.SelectedItem as FabricVersionOption
+            : null;
+        if ((IsForgeSelected && forgeVersion is null) || (IsFabricSelected && fabricVersion is null))
             return;
 
-        string packageName = forgeVersion is null
-            ? $"Minecraft {version.Id}"
-            : $"Minecraft {version.Id} + Forge {forgeVersion.ForgeVersionId}";
+        string packageName = forgeVersion is not null
+            ? $"Minecraft {version.Id} + Forge {forgeVersion.ForgeVersionId}"
+            : fabricVersion is not null
+                ? $"Minecraft {version.Id} + Fabric {fabricVersion.LoaderVersion}"
+                : $"Minecraft {version.Id}";
 
         if (!installation.IsManaged)
         {
@@ -413,15 +500,7 @@ public partial class InstallationsWindow : Window
 
         try
         {
-            if (forgeVersion is null)
-            {
-                await _minecraftService.InstallVanillaVersionAsync(
-                    installation.GameDirectory,
-                    version.Id,
-                    progress,
-                    _installCancellation.Token);
-            }
-            else
+            if (forgeVersion is not null)
             {
                 string profile = await _minecraftService.InstallForgeVersionAsync(
                     installation.GameDirectory,
@@ -431,13 +510,28 @@ public partial class InstallationsWindow : Window
                     _installCancellation.Token);
                 InstallStatusText.Text = $"Minecraft {version.Id} + Forge {forgeVersion.ForgeVersionId} se instaló como {profile}.";
             }
+            else if (fabricVersion is not null)
+            {
+                string profile = await _minecraftService.InstallFabricVersionAsync(
+                    installation.GameDirectory,
+                    version.Id,
+                    fabricVersion.LoaderVersion,
+                    progress,
+                    _installCancellation.Token);
+                InstallStatusText.Text = $"Minecraft {version.Id} + Fabric {fabricVersion.LoaderVersion} se instaló como {profile}.";
+            }
+            else
+            {
+                await _minecraftService.InstallVanillaVersionAsync(
+                    installation.GameDirectory,
+                    version.Id,
+                    progress,
+                    _installCancellation.Token);
+            }
 
             InstallProgressBar.IsIndeterminate = false;
             InstallProgressBar.Value = 100;
-            if (forgeVersion is null)
-                InstallStatusText.Text = $"Minecraft {version.Id} se instaló correctamente en {installation.Name}.";
-            else
-                InstallStatusText.Text = $"Minecraft {version.Id} + Forge {forgeVersion.ForgeVersionId} se instaló correctamente en {installation.Name}.";
+            InstallStatusText.Text = $"{packageName} se instaló correctamente en {installation.Name}.";
         }
         catch (OperationCanceledException)
         {
@@ -498,6 +592,7 @@ public partial class InstallationsWindow : Window
         LoaderComboBox.IsEnabled = enabled;
         VersionComboBox.IsEnabled = enabled && AvailableVersions.Count > 0;
         ForgeVersionComboBox.IsEnabled = enabled && IsForgeSelected && AvailableForgeVersions.Count > 0;
+        FabricVersionComboBox.IsEnabled = enabled && IsFabricSelected && AvailableFabricVersions.Count > 0;
         RefreshVersionsButton.IsEnabled = enabled;
         InstallVersionButton.IsEnabled = enabled;
         NewInstallationName.IsEnabled = enabled;
