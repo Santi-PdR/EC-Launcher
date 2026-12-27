@@ -9,16 +9,17 @@ Rama principal: `main` (no modificar directamente)
 
 
 
-## Estado actualizado — 27 de diciembre de 2026 (persistencia de selección al reabrir)
+## Estado actualizado — 27 de diciembre de 2026 (persistencia al reiniciar comprobada en CI)
 
-- Rama activa: `work/launcher-foundation`; HEAD de partida `184ba588cc91c9b38094f417322b08e62dd7b879`. Build Windows del commit documental de partida pasó (run [52048672125](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048672125)).
-- `main` sigue intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
-- La etapa anterior separó y probó el traspaso de selección desde Instalaciones a MainWindow. El paquete de prueba más reciente anterior se generó desde `066c41a5c8821dd899673d0a256b71ea26929c0d`; Build, WPF UI smoke, Vanilla installation smoke y empaquetado terminaron en success.
-- Trabajo actual: ampliar `tests/ECLauncher.UiSmoke/Program.cs` para comprobar que una segunda instancia de MainWindow restaura después de reabrirse la instalación, el servidor y la ruta Java que guardó la primera instancia. Usa el archivo temporal de preferencias y no toca los ajustes reales del usuario.
-- Código y pruebas pendientes de CI en el commit que añade esta cobertura. No declarar aprobado hasta consultar los workflows.
-- La prueba WPF sigue siendo sin ventana visible y sin clics físicos. No valida OAuth Microsoft real ni inicia Minecraft.
-- Jugar sigue deshabilitado. No se han confirmado los perfiles reales de servidores. No modificar `main`.
-- Próximo paso: validar Build y WPF UI smoke; si pasan, generar paquete nuevo y ofrecerlo para prueba manual en el PC del usuario.
+- Rama activa: `work/launcher-foundation`; HEAD de código y pruebas: `967c43dec4a75707d26c83ac1bc4625df64c6df1`.
+- `main` permanece intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
+- Se amplió `tests/ECLauncher.UiSmoke/Program.cs` para comprobar el ciclo guardar → cerrar → reabrir MainWindow. Una segunda instancia restaura la carpeta Minecraft elegida, el servidor Siege seleccionado y la ruta Java externa guardada.
+- Build Windows [52048906453](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048906453): success.
+- Windows WPF UI smoke [52048906430](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048906430): success. El log confirma `WPF UI SMOKE OK`; también pasan las comprobaciones previas de loaders, botones, selección de Java, persistencia y traspaso desde Instalaciones.
+- La ampliación solo cambia pruebas y documentación, no el código de la aplicación. Por eso el paquete de prueba existente [52048378687](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048378687), artefacto `EternalCraftLauncher-test-win-x64` ID `17950234764`, sigue conteniendo exactamente la misma aplicación que el código actual. No es necesario reconstruir el ZIP por un cambio exclusivo del test.
+- La prueba WPF instancia ventanas sin mostrarlas; no equivale a una prueba manual en el PC del usuario. No se probó OAuth Microsoft real ni el inicio de Minecraft.
+- Jugar permanece deshabilitado; perfiles reales de servidores pendientes. No modificar `main`.
+- Próximo paso: el usuario prueba el paquete Windows ya generado. Recoger errores/capturas y corregirlos en esta rama. No añadir otra funcionalidad no solicitada antes de esa prueba.
 
 ## 1. Instrucción obligatoria para continuar
 
@@ -948,4 +949,16 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Motivo: completar el ciclo guardar → cerrar → volver a abrir, que hasta ahora se cubría solo hasta volver a leer el JSON mediante `InstallationSettingsService`, no desde el constructor real de MainWindow.
 - Build Windows y WPF UI smoke del nuevo commit: pendientes de CI.
 - Siguiente paso: revisar resultados de CI. Si pasan, volver a empaquetar el launcher de prueba; no habilitar Jugar y no modificar `main`.
+
+
+
+### 2026-12-27 — Restauración de preferencias al volver a abrir MainWindow: CI aprobada
+- El test de WPF UI smoke se amplió para cerrar la primera instancia de MainWindow después de guardar la instalación elegida y crear una segunda instancia con el mismo archivo temporal.
+- Se comprueba que el constructor real de MainWindow restaura: ruta de la instalación Minecraft, servidor Siege seleccionado (incluido su estado visual de seleccionado) y ruta Java externa normalizada.
+- Build Windows [52048906453](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048906453): success para `967c43dec4a75707d26c83ac1bc4625df64c6df1`.
+- Windows WPF UI smoke [52048906430](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048906430): success para el mismo commit. El log termina con `WPF UI SMOKE OK`; no hubo llamadas de red ni instalación de Minecraft.
+- No se modificó el código de la aplicación, únicamente `tests/ECLauncher.UiSmoke/Program.cs` y este documento.
+- El artefacto de prueba previamente generado desde el código de aplicación sin cambios, run [52048378687](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048378687), sigue siendo equivalente en contenido ejecutable; artifact `17950234764`, `EternalCraftLauncher-test-win-x64`, 76,805,655 bytes. La nueva prueba no necesita reconstruirlo porque no cambia el binario.
+- Límites: WPF UI smoke instancia las ventanas sin mostrarlas. No es una prueba visual en escritorio. OAuth Microsoft real y arranque real de Minecraft siguen pendientes; Jugar sigue deshabilitado.
+- Siguiente paso: esperar la prueba manual del usuario sobre el ZIP Windows y trabajar a partir de sus resultados. No tocar `main`.
 
