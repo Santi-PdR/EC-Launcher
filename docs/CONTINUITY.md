@@ -1140,3 +1140,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Build y WPF UI smoke de este cambio: pendientes de CI.
 - Evidencia anterior: Build [52067373202](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067373202) y WPF UI smoke [52067373196](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067373196) success para la recuperación visual de fondos dañados. Paquete [52067317811](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067317811) success, artefacto `17958977231` (77.1 MB).
 - Siguiente paso: validar esta limpieza y continuar con una revisión de guardado/cancelación de la ventana de personalización.
+
+### 2026-12-27 — Limpieza de fondos ausentes o dañados aprobada
+- Build Windows [52067571133](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067571133): success para `aa2c0abf0750a8d29a758b6c647f46cd7c1476ca`.
+- WPF UI smoke [52067571157](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067571157): success. La prueba valida el archivo corrupto y la ruta eliminada, y confirma que ambas situaciones limpian la preferencia obsoleta sin bloquear la ventana de personalización.
+- Paquete Windows [52067571142](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067571142): success. Artefacto `EternalCraftLauncher-test-win-x64`, ID `17958619164`, 77,119,590 bytes (aprox. 77.1 MB), expira el 10 de enero de 2027. Corresponde al código de aplicación del commit probado.
+- La prueba cubre carga/recuperación y limpieza de rutas de fondo; no es una prueba manual de escritorio ni una ejecución de Minecraft.
+- Rama de trabajo: `work/launcher-foundation` en `aa2c0ab`; `main` sigue intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
+- Siguiente paso: revisar de forma aislada que «Cancelar» descarte tema, acento y fondo, mientras «Guardar cambios» aplique y persista todo junto. Después seguir con el pulido visual y el plan de edición de fin de año del 29 al 31 de diciembre.
