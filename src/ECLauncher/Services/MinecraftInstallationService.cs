@@ -6,8 +6,10 @@ using CmlLib.Core;
 using CmlLib.Core.Auth;
 using CmlLib.Core.Installers;
 using CmlLib.Core.Installer.Forge;
-using CmlLib.Core.Installer.NeoForge;
-using CmlLib.Core.Installer.NeoForge.Installers;
+extern alias NeoForgeLib;
+using NeoForgeInstaller = NeoForgeLib::CmlLib.Core.Installer.NeoForge.NeoForgeInstaller;
+using NeoForgeInstallOptions = NeoForgeLib::CmlLib.Core.Installer.NeoForge.Installers.NeoForgeInstallOptions;
+using NeoForgeVersion = NeoForgeLib::CmlLib.Core.Installer.NeoForge.Versions.NeoForgeVersion;
 using CmlLib.Core.ModLoaders.FabricMC;
 using CmlLib.Core.ProcessBuilder;
 using ECLauncher.Models;
@@ -204,7 +206,7 @@ public sealed class MinecraftInstallationService
             throw new ArgumentException("Selecciona una versión de Minecraft.", nameof(minecraftVersion));
 
         var installer = new NeoForgeInstaller(new MinecraftLauncher());
-        IEnumerable<CmlLib.Core.Installer.NeoForge.Versions.NeoForgeVersion> versions =
+        IEnumerable<NeoForgeVersion> versions =
             await installer.GetForgeVersions(minecraftVersion);
 
         return versions
