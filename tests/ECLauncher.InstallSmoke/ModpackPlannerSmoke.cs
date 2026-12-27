@@ -103,11 +103,103 @@ internal static class ModpackPlannerSmoke
             Console.WriteLine("Seguridad del manifiesto: rutas relativas, HTTPS y servidor de destino comprobados.");
             await AssertTransactionalApplyAndRollbackAsync(root);
             await AssertPublicationPlanAsync(root);
+            await AssertManifestClientAndCoordinatorAsync(root);
         }
         finally
         {
             if (Directory.Exists(root))
                 Directory.Delete(root, recursive: true);
+        }
+    }
+
+    private static async Task AssertManifestClientAndCoordinatorAsync(string temporaryRoot)
+    {
+        string root = Path.Combine(temporaryRoot, "modpack-coordinator");
+        Directory.CreateDirectory(root);
+        await WriteAsync(root, "mods/app.jar", "client-old");
+
+        ModpackFileEntry oldFile = Entry("mods/app.jar", Hash("client-old"), "client-old");
+        ModpackFileEntry newFile = Entry("mods/app.jar", Hash("client-new"), "client-new");
+        var installed = new ModpackManifest(
+            1, "siege", "5.0.0", DateTimeOffset.UtcNow.AddDays(-1), "Anterior", [oldFile]);
+        var published = new ModpackManifest(
+            1, "siege", "5.1.0", DateTimeOffset.UtcNow, "Actualización", [newFile]);
+
+        string metadata = Path.Combine(root, ".ec-launcher");
+        Directory.CreateDirectory(metadata);
+        await File.WriteAllTextAsync(
+            Path.Combine(metadata, "installed-manifest.json"),
+            JsonSerializer.Serialize(installed, ModpackManifestJson.CreateOptions()));
+
+        byte[] manifestBytes = Encoding.UTF8.GetBytes(
+            JsonSerializer.Serialize(published, ModpackManifestJson.CreateOptions()));
+        using var manifestHttp = new HttpClient(new MemoryManifestHandler(manifestBytes));
+        using var downloadHttp = new HttpClient(new MemoryDownloadHandler(new Dictionary<string, byte[]>(StringComparer.Ordinal)
+        {
+            [newFile.DownloadUrl] = Encoding.UTF8.GetBytes("client-new")
+        }));
+
+        var coordinator = new ModpackUpdateCoordinator(
+            new ModpackManifestClient(manifestHttp),
+            new ModpackUpdatePlanner(),
+            new ModpackSyncService(downloadHttp));
+        ModpackUpdatePreview preview = await coordinator.PreviewAsync(
+            root, new Uri("https://api.example/modpacks/siege/latest"), "siege");
+
+        Assert(preview.InstalledManifest?.Version == "5.0.0" &&
+               preview.PublishedManifest.Version == "5.1.0" &&
+               preview.Plan.Actions.Single().Kind == ModpackSyncActionKind.Download,
+            "El coordinador debe obtener el manifiesto remoto y preparar la comparación local.");
+
+        bool wrongServerRejected = false;
+        try
+        {
+            await new ModpackManifestClient(manifestHttp).FetchAsync(
+                new Uri("https://api.example/modpacks/siege/latest"), "ghouls");
+        }
+        catch (InvalidDataException)
+        {
+            wrongServerRejected = true;
+        }
+        Assert(wrongServerRejected, "El cliente debe rechazar un manifiesto de otro servidor.");
+
+        bool insecureEndpointRejected = false;
+        try
+        {
+            await new ModpackManifestClient(manifestHttp).FetchAsync(
+                new Uri("http://api.example/modpacks/siege/latest"), "siege");
+        }
+        catch (InvalidDataException)
+        {
+            insecureEndpointRejected = true;
+        }
+        Assert(insecureEndpointRejected, "El cliente debe rechazar endpoints de manifiestos que no usan HTTPS.");
+
+        ModpackSyncResult result = await coordinator.ApplyAsync(root, preview);
+        Assert(await File.ReadAllTextAsync(Path.Combine(root, "mods/app.jar")) == "client-new",
+            "El coordinador debe aplicar la versión publicada después de la vista previa.");
+        await coordinator.RollbackAsync(root, result.BackupId);
+        Assert(await File.ReadAllTextAsync(Path.Combine(root, "mods/app.jar")) == "client-old",
+            "El coordinador debe poder restaurar la versión anterior.");
+        ModpackManifest? restored = await new ModpackSyncService(downloadHttp)
+            .LoadInstalledManifestAsync(root, "siege");
+        Assert(restored?.Version == "5.0.0",
+            "El rollback debe restaurar también el manifiesto instalado anterior.");
+
+        Console.WriteLine("Cliente/coordinador: HTTPS, servidor correcto, vista previa, aplicación y rollback integrados comprobados.");
+    }
+
+    private sealed class MemoryManifestHandler(byte[] body) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                RequestMessage = request,
+                Content = new ByteArrayContent(body)
+            });
         }
     }
 

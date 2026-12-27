@@ -1383,3 +1383,12 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se agrega una prueba de serialización/deserialización para asegurar que el panel web y el launcher puedan intercambiar el mismo manifiesto sin depender de detalles internos de C#.
 - Archivos modificados: `src/ECLauncher/Models/ModpackManifestJson.cs`, `src/ECLauncher/Services/ModpackSyncService.cs`, `tests/ECLauncher.InstallSmoke/ModpackPlannerSmoke.cs` y este documento.
 - CI pendiente.
+
+
+### 2026-12-27 — Cliente de manifiestos y coordinador de actualización
+- Se añade un cliente que obtiene el manifiesto remoto por HTTPS, limita su tamaño a 5 MB, valida el servidor esperado y deserializa el contrato JSON compartido.
+- Se añade un coordinador que reúne manifiesto remoto, manifiesto instalado y plan local; expone vista previa, aplicación transaccional y rollback.
+- El smoke integrado usa respuestas simuladas para comprobar endpoint HTTPS, rechazo de otro servidor, generación de vista previa, aplicación y restauración tanto de archivos como del manifiesto anterior.
+- La lógica ya está lista para conectarse a una URL pública cuando exista el backend; todavía no se ha inventado ni configurado una URL de producción ni se ha habilitado el botón Jugar.
+- Archivos modificados: `src/ECLauncher/Services/ModpackManifestClient.cs`, `src/ECLauncher/Services/ModpackUpdateCoordinator.cs`, `tests/ECLauncher.InstallSmoke/ModpackPlannerSmoke.cs`, `.github/workflows/vanilla-install-smoke.yml` y este documento.
+- CI pendiente.

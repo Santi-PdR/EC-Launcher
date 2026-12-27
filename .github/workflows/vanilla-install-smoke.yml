@@ -17,6 +17,8 @@ on:
       - "src/ECLauncher/Services/ModpackUpdatePlanner.cs"
       - "src/ECLauncher/Services/ModpackSyncService.cs"
       - "src/ECLauncher/Services/ModpackPublicationPlanner.cs"
+      - "src/ECLauncher/Services/ModpackManifestClient.cs"
+      - "src/ECLauncher/Services/ModpackUpdateCoordinator.cs"
       - "src/ECLauncher/Models/ServerInfo.cs"
       - "src/ECLauncher/MainWindow.xaml"
       - "src/ECLauncher/MainWindow.xaml.cs"
