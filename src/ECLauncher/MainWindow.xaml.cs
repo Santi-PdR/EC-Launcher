@@ -462,7 +462,7 @@ public partial class MainWindow : Window
         if (background is null && isSiege)
         {
             background = LoadBackgroundImage(new Uri(
-                "pack://application:,,,/Resources/ServerBackgrounds/siege-night-operation.png",
+                "pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/siege-night-operation.png",
                 UriKind.Absolute));
         }
 

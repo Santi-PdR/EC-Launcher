@@ -1080,3 +1080,12 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Pruebas de este refinamiento: pendientes de CI. El test ahora verifica el recurso pack URI de Siege en el runner Windows; si la ruta del recurso no es correcta, la prueba lo detectará.
 - No se modificó `main`; el trabajo continúa en `work/launcher-foundation`.
 - Siguiente paso: revisar Build, WPF UI smoke, vanilla install smoke y paquete. Si pasan, seguir con ajustes de ejecución conectados al arranque real y sincronización incremental del modpack.
+
+### 2026-12-27 — Diagnóstico de la ruta del fondo integrado
+- La ampliación del WPF UI smoke detectó que la cabecera Siege tenía un estado visual incompleto: el título y la descripción se restauraban, pero el fondo empaquetado no llegaba a la imagen. El resto de las comprobaciones de tema claro, acento y persistencia de la ruta personalizada ya se habían alcanzado.
+- La causa estaba en la URI del recurso WPF. Se cambia a la forma explícita con el nombre del ensamblado `ECLauncher;component`, para que el recurso incluido se resuelva desde el ensamblado correcto tanto en la aplicación como en la prueba WPF.
+- Se conserva la imagen original del repositorio Siege y la carga limitada/congelada. El smoke ahora informa título, descripción, visibilidad y tipo de imagen si vuelve a fallar, para que el diagnóstico sea directo.
+- También se normaliza la condición de filtrado de rutas de fondo en el guardado de preferencias.
+- Evidencia: Build Windows [52066700693](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52066700693) success; paquete Windows [52066700701](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52066700701) success; WPF UI smoke [52066700706](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52066700706) failure por la comprobación nueva del fondo Siege. Esta corrección se debe volver a validar antes de considerar el fondo probado.
+- No se modificó `main`; el cambio continúa en `work/launcher-foundation`.
+- Siguiente paso: repetir Build y WPF UI smoke; si la URI explícita no resuelve el recurso, inspeccionar el nombre real del recurso en el ensamblado y corregirlo sin quitar la prueba.

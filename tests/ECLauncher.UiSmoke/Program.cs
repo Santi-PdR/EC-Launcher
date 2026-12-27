@@ -227,7 +227,7 @@ internal static class Program
                     !heroDescription.Text.Contains("Dummies vs Noobs", StringComparison.Ordinal) ||
                     heroImage.Visibility != Visibility.Visible ||
                     heroImage.Source is not BitmapSource { IsFrozen: true })
-                    throw new InvalidOperationException("La cabecera táctica de Siege o su fondo optimizado no se cargaron correctamente.");
+                    throw new InvalidOperationException($"Cabecera Siege incorrecta: title={heroTitle.Text}; description={heroDescription.Text}; visibility={heroImage.Visibility}; source={heroImage.Source?.GetType().FullName ?? "null"}; frozen={(heroImage.Source as BitmapSource)?.IsFrozen}.");
 
                 var accentBrush = Application.Current.Resources["AccentBrush"] as SolidColorBrush;
                 var windowBrush = Application.Current.Resources["WindowBrush"] as SolidColorBrush;
