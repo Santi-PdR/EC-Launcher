@@ -1,6 +1,7 @@
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using ECLauncher.Models;
 using ECLauncher.Services;
 
@@ -177,6 +178,15 @@ internal static class ModpackPlannerSmoke
                ModpackFileConflictPolicy.ReplaceRequired &&
                publishedManifest.Files.All(file => file.Path != "config/removed.json"),
             "La publicación debe respetar políticas y excluir archivos retirados.");
+        string manifestJson = JsonSerializer.Serialize(publishedManifest, ModpackManifestJson.CreateOptions());
+        Assert(manifestJson.Contains("\"schemaVersion\"") &&
+               manifestJson.Contains("\"conflictPolicy\": \"replaceRequired\""),
+            "El manifiesto compartido debe usar JSON camelCase y políticas de conflicto legibles.");
+        ModpackManifest? manifestRoundTrip =
+            JsonSerializer.Deserialize<ModpackManifest>(manifestJson, ModpackManifestJson.CreateOptions());
+        Assert(manifestRoundTrip?.Files.Single(file => file.Path == "mods/update.jar").ConflictPolicy ==
+               ModpackFileConflictPolicy.ReplaceRequired,
+            "El manifiesto publicado debe poder leerse de vuelta con el mismo contrato JSON.");
 
         var individualStorage = new MemoryFileStorage();
         ModpackManifest individualManifest = await publisher.PublishAsync(

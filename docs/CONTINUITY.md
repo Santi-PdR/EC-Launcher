@@ -1375,3 +1375,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - **Paquete Windows actual:** `52072123511` terminó `success`. Artefacto `17960831879`, `EternalCraftLauncher-test-win-x64`, 77,585,894 bytes, expira el 10 de enero de 2027. Se puede descargar desde la sección Artifacts de [esta ejecución](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52072123511).
 - **Alcance aún pendiente:** todavía no existe proveedor real de almacenamiento/manifiestos ni panel web desplegado; las interfaces de publicación están probadas con adaptadores simulados. Falta conectar un backend gratuito, construir el panel web de owner y enlazar el cliente con su endpoint. También siguen pendientes OAuth Microsoft real, arranque real del juego, RAM configurable aplicada al proceso y minimizar el launcher al iniciar Minecraft.
 - **Rama:** `work/launcher-foundation`, HEAD verificado antes de esta actualización: `8ad1ab44072c82d36ee08b5864341c77a3387f96`. `main` permanece intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
+
+
+### 2026-12-27 — Contrato JSON compartido para launcher y panel
+- Se define un formato JSON común para el manifiesto: nombres de propiedades camelCase y políticas de conflicto como cadenas camelCase (`preserveLocalChanges`, `replaceRequired`).
+- El launcher usa las mismas opciones al guardar/cargar el manifiesto instalado y el registro de rollback. La lectura sigue aceptando manifests antiguos con nombres PascalCase y valores enum numéricos.
+- Se agrega una prueba de serialización/deserialización para asegurar que el panel web y el launcher puedan intercambiar el mismo manifiesto sin depender de detalles internos de C#.
+- Archivos modificados: `src/ECLauncher/Models/ModpackManifestJson.cs`, `src/ECLauncher/Services/ModpackSyncService.cs`, `tests/ECLauncher.InstallSmoke/ModpackPlannerSmoke.cs` y este documento.
+- CI pendiente.

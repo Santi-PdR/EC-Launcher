@@ -23,7 +23,7 @@ public sealed class ModpackPlanChangedException(string message) : InvalidOperati
 /// </summary>
 public sealed class ModpackSyncService
 {
-    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+    private static readonly JsonSerializerOptions JsonOptions = ModpackManifestJson.CreateOptions();
     private readonly HttpClient _httpClient;
     private readonly ModpackUpdatePlanner _planner = new();
 
@@ -61,7 +61,7 @@ public sealed class ModpackSyncService
         try
         {
             string json = await File.ReadAllTextAsync(statePath, cancellationToken);
-            manifest = JsonSerializer.Deserialize<ModpackManifest>(json);
+            manifest = JsonSerializer.Deserialize<ModpackManifest>(json, JsonOptions);
         }
         catch (JsonException exception)
         {
@@ -257,7 +257,7 @@ public sealed class ModpackSyncService
             throw new InvalidDataException("La copia de recuperación no contiene un registro válido.");
 
         ModpackTransactionJournal? journal =
-            JsonSerializer.Deserialize<ModpackTransactionJournal>(await File.ReadAllTextAsync(journalPath, cancellationToken));
+            JsonSerializer.Deserialize<ModpackTransactionJournal>(await File.ReadAllTextAsync(journalPath, cancellationToken), JsonOptions);
         if (journal is null || journal.BackupId != backupId || journal.RolledBack)
             throw new InvalidDataException("El registro de recuperación no es válido o ya se utilizó.");
 
