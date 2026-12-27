@@ -394,6 +394,10 @@ internal static class ModpackPlannerSmoke
             "No se debe poder restaurar una copia de Siege desde el contexto de otro servidor.");
 
         await sync.RollbackAsync(root, result.BackupId, "siege");
+        string retainedBackupRoot = Path.Combine(root, ".ec-launcher", "rollback", result.BackupId, "files");
+        Assert(File.Exists(Path.Combine(retainedBackupRoot, "mods", "managed.jar")) &&
+               File.Exists(Path.Combine(retainedBackupRoot, "config", "removed.json")),
+            "La restauración debe conservar los archivos de respaldo originales para no consumirlos a mitad de una recuperación.");
         Assert((await sync.ListRollbackPointsAsync(root, "siege")).Count == 0,
             "Una recuperación ya utilizada no debe volver a aparecer en la lista.");
         Assert(await File.ReadAllTextAsync(Path.Combine(root, "mods/managed.jar")) == "managed-old",

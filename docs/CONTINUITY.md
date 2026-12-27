@@ -1502,3 +1502,10 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se reserva más espacio para el texto de estado del servidor y se centra verticalmente el grupo de botones «Revisar modpack»/«Jugar», evitando que se superpongan cuando un servidor tenga endpoint configurado.
 - Archivos modificados: `MainWindow.xaml` y este documento.
 - CI pendiente.
+
+
+### 2026-12-27 — Prueba explícita de conservación de respaldos
+- Se amplía el smoke transaccional para comprobar que, después de restaurar, los archivos originales de respaldo permanecen en la carpeta de recuperación, aunque la transacción ya no se ofrezca como recuperable.
+- Esto valida que una interrupción durante el proceso no consuma las únicas copias disponibles y que una restauración completada no vuelva a aparecer en la lista.
+- Archivos modificados: `tests/ECLauncher.InstallSmoke/ModpackPlannerSmoke.cs` y este documento.
+- CI pendiente.
