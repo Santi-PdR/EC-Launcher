@@ -17,7 +17,7 @@ Rama principal: `main` (no modificar directamente)
 - El workflow WPF UI smoke ahora también se dispara cuando cambian `MainWindow.xaml`, `MainWindow.xaml.cs`, `MicrosoftAuthenticationService.cs` o el `.csproj`; así la interfaz principal y el arranque del servicio de autenticación quedan cubiertos por la prueba de instanciación en cambios futuros.
 - Build Windows [52063208460](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52063208460): success.
 - Vanilla installation smoke [52063208472](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52063208472): success. El log termina con `SMOKE TEST OK`; consultó la versión estable oficial, comprobó almacenamiento DPAPI, preferencias, sesión offline, cancelación y reintento, y descargó/verificó los archivos reales de Minecraft. No inició el juego ni probó OAuth real.
-- Windows test package del mismo código de aplicación: [52062993980](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52062993980), artefacto `EternalCraftLauncher-test-win-x64`, ID `17950234764`. El commit `6574af7` solo cambia pruebas/workflow/documentación, no el binario de la aplicación; ese paquete sigue representando el mismo código ejecutable.
+- Windows test package del mismo código de aplicación: [52062993980](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52062993980), artefacto `EternalCraftLauncher-test-win-x64`, ID `17956468726` (76.9 MB, disponible hasta el 10 de enero de 2027). El commit `6574af7` solo cambia pruebas/workflow/documentación, no el binario de la aplicación; ese paquete sigue representando el mismo código ejecutable.
 - La búsqueda de código de GitHub no encontró referencias a `WebView2`. El proyecto ya no declara el paquete NuGet correspondiente.
 - Límites: el login Microsoft/Xbox/Minecraft real todavía necesita una prueba interactiva con una cuenta válida y una app registration configurada para aplicaciones móviles/escritorio, URI `http://localhost` y cuentas personales. Jugar continúa deshabilitado; no se ha iniciado Minecraft desde el launcher.
 - Siguiente paso: preparar una nueva prueba manual de autenticación en Windows cuando el usuario esté disponible para iniciar sesión. No modificar `main` ni afirmar que OAuth está validado antes de esa prueba.
@@ -1016,3 +1016,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La prueba ejecutó las comprobaciones de la ventana de instalaciones y de MainWindow, incluyendo persistencia y restauración de instalación, servidor Siege y Java externo. No abrió ventanas visibles ni probó el OAuth interactivo.
 - Archivos modificados en el commit: `.github/workflows/ui-smoke.yml` y `docs/CONTINUITY.md`. No cambió el código de la aplicación.
 - La rama de trabajo se mantiene separada de `main`; la siguiente etapa es preparar la prueba manual del login Microsoft en Windows. Jugar continúa deshabilitado hasta validar autenticación y arranque real.
+
+### 2026-12-27 — Verificación del artefacto Windows de prueba
+- Se volvió a consultar la lista de artefactos del workflow [52062993980](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52062993980).
+- Artefacto vigente: `EternalCraftLauncher-test-win-x64`, ID `17956468726`, 76,879,780 bytes (aprox. 76.9 MB), no expirado y con vencimiento el 10 de enero de 2027.
+- El paquete corresponde al código de aplicación de `d3dad2a`; los commits posteriores hasta `592af88` solo modificaron pruebas, workflows y documentación. Por tanto, el ejecutable incluido contiene la migración al navegador predeterminado y no necesita reconstruirse por esos cambios documentales/de pruebas.
+- No se publica un release final. Jugar sigue deshabilitado y OAuth real sigue pendiente de prueba manual.
