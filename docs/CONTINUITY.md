@@ -1444,3 +1444,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se garantiza que el acceso de recuperación se actualice cuando cambia el servidor o la instalación seleccionada.
 - Archivos modificados: `ModpackSyncService.cs`, `ModpackPlannerSmoke.cs`, `MainWindow.xaml.cs` y este documento.
 - CI pendiente para el refuerzo y la nueva ventana.
+
+
+### 2026-12-27 — Corrección del import del smoke WPF de recuperación
+- La primera ejecución del WPF UI smoke [52074716128](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52074716128) falló al compilar el test: el nuevo escenario instancia `HttpClient` para crear el servicio de recuperación, pero faltaba `using System.Net.Http;` en el programa de pruebas.
+- Build Windows [52074716177](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52074716177) pasó para el commit de la nueva ventana. La aplicación principal compila; el fallo se limita al import del smoke.
+- Se añade el import explícito. No cambia la aplicación ni la lógica de recuperación.
+- Archivos modificados: `tests/ECLauncher.UiSmoke/Program.cs` y este documento.
+- Nueva CI pendiente.
