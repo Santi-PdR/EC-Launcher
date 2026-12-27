@@ -11,7 +11,7 @@ Aplicación de prueba para Windows x64 del launcher de Eternal Craft.
 3. Abre `ECLauncher.exe`.
 4. Prueba la ventana principal, el modo offline local, la selección de servidores y la ventana **Instalaciones**.
 5. En Instalaciones puedes crear una carpeta separada, añadir una carpeta Minecraft existente, consultar versiones e instalar Vanilla, Forge, Fabric o NeoForge. También puedes detectar o seleccionar un Java externo y comprobar su versión.
-6. Si quieres probar el acceso Microsoft, necesitas Microsoft Edge WebView2 Runtime. Si falta, el launcher muestra un botón que abre la página oficial de Microsoft.
+6. Para conectar una cuenta Microsoft, el launcher abre el navegador predeterminado de Windows. Al terminar, la autenticación continúa en el launcher.
 
 No ejecutes el archivo directamente dentro del ZIP: extrae primero todos los archivos.
 
@@ -30,10 +30,9 @@ No ejecutes el archivo directamente dentro del ZIP: extrae primero todos los arc
 
 - **Jugar no funciona todavía y está deshabilitado.** No se puede entrar a los servidores desde esta versión.
 - Los perfiles reales de Siege, Ghouls y Jobs todavía no están configurados.
-- El inicio de sesión Microsoft real todavía necesita una prueba en un PC de escritorio.
+- El inicio de sesión Microsoft mediante navegador externo está integrado, pero todavía necesita una prueba real con una cuenta que tenga Minecraft Java.
 - La prueba automática de Windows instancia la interfaz, pero no reemplaza la prueba visual y manual.
 - La instalación de loaders se ha probado en CI; no significa que el juego se haya iniciado.
-- WebView2 Runtime es un componente de Microsoft separado. Si no está instalado, el login Microsoft no estará disponible hasta instalarlo.
 - Esta versión es para probar y reportar errores; no contiene un actualizador automático ni el panel de administración.
 
 ## Datos locales

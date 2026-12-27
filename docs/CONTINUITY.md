@@ -962,3 +962,15 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Límites: WPF UI smoke instancia las ventanas sin mostrarlas. No es una prueba visual en escritorio. OAuth Microsoft real y arranque real de Minecraft siguen pendientes; Jugar sigue deshabilitado.
 - Siguiente paso: esperar la prueba manual del usuario sobre el ZIP Windows y trabajar a partir de sus resultados. No tocar `main`.
 
+
+
+### 2026-12-27 — Cambio de autenticación Microsoft a navegador externo
+- Se incorpora el identificador público de la aplicación Microsoft registrado por el usuario: `8f5e1aab-4577-486b-b3de-368cc790538a`. No se utiliza ni se almacena el identificador de objeto o de directorio.
+- Se cambia el flujo OAuth interactivo de CmlLib a `XboxAuthNet.Game.Msal` 0.2.0 con `SystemBrowser()`, que abre el navegador predeterminado del sistema. El flujo silencioso usa la caché MSAL y se mantiene la cuenta Minecraft almacenada con DPAPI.
+- El cierre de sesión ahora limpia la sesión MSAL y ejecuta el cierre de sesión Xbox/Minecraft mediante el autenticador correspondiente.
+- Se retiran la detección de WebView2, el botón/enlace para instalarlo, sus mensajes de error y la dependencia NuGet `Microsoft.Web.WebView2`. El launcher ya no debe pedir al usuario instalar WebView2.
+- Se actualizan README e interfaz para describir el acceso por navegador externo.
+- Archivos modificados: `src/ECLauncher/Services/MicrosoftAuthenticationService.cs`, `src/ECLauncher/MainWindow.xaml.cs`, `src/ECLauncher/MainWindow.xaml`, `src/ECLauncher/ECLauncher.csproj`, `README.md` y este documento.
+- Fuentes de integración: documentación oficial de CmlLib para `SystemBrowser()` y MSAL; paquete NuGet `XboxAuthNet.Game.Msal` 0.2.0.
+- Pendiente de CI: comprobar compilación y pruebas Windows. Pendiente de prueba manual: registro Microsoft debe tener plataforma **Mobile and desktop applications**, URI de redirección `http://localhost`, y admitir cuentas Microsoft personales; el inicio OAuth/Xbox/Minecraft real no se declara probado hasta ejecutarlo con una cuenta válida.
+- No se modifica `main`. El botón Jugar sigue deshabilitado.

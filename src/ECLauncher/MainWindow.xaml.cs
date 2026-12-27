@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using CmlLib.Core.Auth;
@@ -16,8 +15,6 @@ public partial class MainWindow : Window
     private readonly InstallationReadinessService _readinessService;
     private readonly MicrosoftAuthenticationService _authenticationService = new();
     private readonly OfflineSessionService _offlineSessionService = new();
-    private readonly WebView2RuntimeService _webView2RuntimeService = new();
-    private WebView2RuntimeStatus _webView2Status = new(false, null, null);
     private readonly InstallationSettingsService _settingsService;
     private MinecraftInstallation? _selectedInstallation;
     private ServerInfo? _selectedServer;
@@ -66,7 +63,6 @@ public partial class MainWindow : Window
         UpdateSelectedServerLabel();
         UpdateInstallationReadinessLabel();
         UpdateAccountLabel();
-        UpdateWebView2Status();
         Loaded += MainWindow_Loaded;
     }
 
@@ -107,17 +103,6 @@ public partial class MainWindow : Window
     {
         if (_authenticationInProgress)
             return;
-
-        UpdateWebView2Status();
-        if (!_webView2Status.IsAvailable)
-        {
-            MessageBox.Show(
-                "Para conectar una cuenta Microsoft se necesita Microsoft Edge WebView2 Runtime. Instala el componente con el botón que aparece debajo y vuelve a intentarlo.",
-                "Falta WebView2 Runtime",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
-            return;
-        }
 
         SetAuthenticationBusy(true);
         try
@@ -213,41 +198,6 @@ public partial class MainWindow : Window
                 MessageBoxImage.Information);
             OfflineUsernameTextBox.Focus();
             OfflineUsernameTextBox.SelectAll();
-        }
-    }
-
-    private void UpdateWebView2Status()
-    {
-        _webView2Status = _webView2RuntimeService.Check();
-        if (_webView2Status.IsAvailable)
-        {
-            WebView2StatusText.Text = $"Componente Microsoft listo · {_webView2Status.Version}";
-            InstallWebView2Button.Visibility = Visibility.Collapsed;
-        }
-        else
-        {
-            WebView2StatusText.Text = "Falta Microsoft Edge WebView2 Runtime para iniciar sesión.";
-            InstallWebView2Button.Visibility = Visibility.Visible;
-        }
-    }
-
-    private void InstallWebView2Button_Click(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            Process.Start(new ProcessStartInfo(
-                "https://developer.microsoft.com/microsoft-edge/webview2/")
-            {
-                UseShellExecute = true
-            });
-        }
-        catch (Exception exception)
-        {
-            MessageBox.Show(
-                "No se pudo abrir la página oficial de WebView2. Puedes abrirla manualmente desde el navegador.\n\n" + exception.Message,
-                "No se pudo abrir el enlace",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
         }
     }
 

@@ -49,9 +49,6 @@
                             <Button x:Name="MicrosoftAccountButton" Content="Conectar cuenta" Padding="10,5" Click="MicrosoftAccountButton_Click"/>
                             <Button x:Name="SignOutButton" Content="Salir" Padding="10,5" Margin="6,0,0,0" IsEnabled="False" Click="SignOutButton_Click"/>
                         </StackPanel>
-                        <TextBlock x:Name="WebView2StatusText" Text="Comprobando componente de acceso…" Foreground="{StaticResource MutedBrush}" FontSize="10" Margin="0,8,0,0" TextWrapping="Wrap"/>
-                        <Button x:Name="InstallWebView2Button" Content="Instalar componente de Microsoft" HorizontalAlignment="Left"
-                                Padding="8,4" Margin="0,6,0,0" Visibility="Collapsed" Click="InstallWebView2Button_Click"/>
                         <Separator Margin="0,12,0,10" Background="#34475A"/>
                         <TextBlock Text="SESIÓN LOCAL (OFFLINE)" FontSize="9" FontWeight="Bold" Foreground="{StaticResource MutedBrush}"/>
                         <TextBox x:Name="OfflineUsernameTextBox" Text="JugadorLocal" MaxLength="16" Padding="7,5" Margin="0,6,0,7"
