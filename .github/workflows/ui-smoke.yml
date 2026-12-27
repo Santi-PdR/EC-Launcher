@@ -1,0 +1,31 @@
+name: Windows WPF UI smoke test
+
+on:
+  push:
+    branches:
+      - work/**
+    paths:
+      - ".github/workflows/ui-smoke.yml"
+      - "src/ECLauncher/App.xaml"
+      - "src/ECLauncher/InstallationsWindow.xaml"
+      - "src/ECLauncher/InstallationsWindow.xaml.cs"
+      - "tests/ECLauncher.UiSmoke/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wpf-ui-smoke:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Instantiate and inspect the installations window
+        run: dotnet run --project tests/ECLauncher.UiSmoke/ECLauncher.UiSmoke.csproj --configuration Release
