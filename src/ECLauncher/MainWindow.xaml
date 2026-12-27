@@ -123,9 +123,9 @@
                         <TextBlock x:Name="SelectedServerText" Text="Ningún servidor seleccionado" FontWeight="SemiBold" FontSize="13"/>
                         <TextBlock x:Name="InstallationPathText" Text="Todavía no has seleccionado una instalación de Minecraft." Foreground="{DynamicResource MutedBrush}" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap"/>
                         <TextBlock x:Name="SelectedServerDetailsText" Text="Selecciona un servidor para ver sus requisitos." Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,4,0,0" TextWrapping="Wrap"/>
-                        <TextBlock x:Name="InstallationReadinessText" Text="Estado de la instalación pendiente." Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,4,150,0" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="InstallationReadinessText" Text="Estado de la instalación pendiente." Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,4,300,0" TextWrapping="Wrap"/>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                         <Button x:Name="UpdateModpackButton" Content="Revisar modpack" Padding="12,9"
                                 Margin="0,0,8,0" Visibility="Collapsed" IsEnabled="False"
                                 Click="UpdateModpackButton_Click"/>

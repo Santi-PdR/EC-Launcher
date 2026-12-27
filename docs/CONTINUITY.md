@@ -1496,3 +1496,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - El rollback automático de una actualización fallida sigue eliminando su carpeta temporal después de completar la restauración.
 - Archivos modificados: `ModpackSyncService.cs` y este documento.
 - CI pendiente.
+
+
+### 2026-12-27 — Ajuste de espacio para las acciones de modpack
+- Se reserva más espacio para el texto de estado del servidor y se centra verticalmente el grupo de botones «Revisar modpack»/«Jugar», evitando que se superpongan cuando un servidor tenga endpoint configurado.
+- Archivos modificados: `MainWindow.xaml` y este documento.
+- CI pendiente.
