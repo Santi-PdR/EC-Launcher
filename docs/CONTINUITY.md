@@ -9,13 +9,15 @@ Rama principal: `main` (no modificar directamente)
 
 
 
-## Estado actualizado — 27 de diciembre de 2026 (revisión WPF)
+## Estado actualizado — 27 de diciembre de 2026 (paquete de prueba generado)
 
-- HEAD de código de esta etapa: `30746cf9cbe8291727f5916346e7e57f8d5b476d`; rama `work/launcher-foundation`. HEAD de `main`: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; se mantiene intacta.
-- La Build Windows del HEAD `fc88bbe` terminó correctamente (run `52039077793`). Para el commit de código NeoForge `3b03da3640dea75e99c1786f7e7390ed9b04ac6d`, Build (`52038718662`) y smoke de instalación (`52038718593`) terminaron correctamente.
-- Se revisó el XAML y el code-behind de `InstallationsWindow`. El runner Windows de GitHub Actions no ofrece una sesión de escritorio interactiva fiable: no se puede afirmar que se haya visto o manejado la ventana como un usuario real.
-- Se añade una prueba WPF sin mostrar ventanas ni realizar consultas de red. Esta carga los recursos de `App.xaml` y construye `InstallationsWindow` en un hilo STA; comprueba que existan los cuatro loaders, que Vanilla sea la selección inicial, que los controles de instalación permanezcan bloqueados sin carpeta/versión y que los controles de Java/estado estén presentes.
-- La prueba estructural no reemplaza la validación visual ni los clics reales en escritorio. OAuth Microsoft real, persistencia visual al reiniciar y arranque real de Minecraft continúan pendientes. Jugar permanece deshabilitado.
+- Rama activa: `work/launcher-foundation`. HEAD de código empaquetado: `f2f3e1765e0bb7a1ff77ea004ed337a5cbb4d555`.
+- `main` se mantiene intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
+- Build Windows del commit empaquetado pasó (run [52042789082](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52042789082)).
+- El workflow **Windows test package** terminó correctamente (run [52042789141](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52042789141)) y subió el artefacto `EternalCraftLauncher-test-win-x64` (artifact ID `17948509045`, 76.8 MB, disponible hasta el 10 de enero de 2027).
+- El ZIP es una publicación self-contained Windows x64: incluye .NET 10, pero WebView2 Runtime sigue siendo un componente externo necesario para el login Microsoft.
+- Es una versión de prueba de interfaz e instalaciones; Jugar sigue deshabilitado. No se ha validado OAuth Microsoft real ni se ha iniciado Minecraft desde la interfaz.
+- Próximo paso inmediato: el usuario probará el paquete en su PC y comunicará fallos. Corregirlos en esta rama, mantener la continuidad actualizada y no tocar `main`.
 
 ## 1. Instrucción obligatoria para continuar
 
@@ -886,7 +888,17 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se actualiza README con instrucciones para descargar y extraer el ZIP, qué puede probarse y límites actuales. Se deja explícito que **Jugar sigue deshabilitado**; no se presenta como launcher final.
 - El paquete incluye .NET 10, por lo que no requiere instalar .NET aparte. Microsoft Edge WebView2 Runtime continúa siendo un requisito separado para el login Microsoft.
 - Archivos cambiados en esta etapa: `.github/workflows/test-package.yml` (nuevo), `README.md`, `docs/CONTINUITY.md`.
-- Resultado del workflow de paquete para este commit: pendiente de CI. No entregar el ZIP como disponible hasta que el artefacto aparezca en Actions.
+- Resultado del workflow de paquete: success (run [52042789141](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52042789141)); artefacto `EternalCraftLauncher-test-win-x64`, ID `17948509045`, 76.8 MB, expira el 10 de enero de 2027. Build Windows también success (run [52042789082](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52042789082)).
 - Lo que el usuario podrá probar: abrir la interfaz, tarjetas/selección de servidores, sesión offline local, gestión de instalaciones, consulta e instalación de Vanilla/Forge/Fabric/NeoForge y selección/validación de Java externo. La prueba manual del login Microsoft es opcional y depende de WebView2.
 - No se habilita Jugar ni se configuran perfiles de servidores sin datos confirmados. No se afirma que Minecraft se haya iniciado.
 - Siguiente paso tras generar el artefacto: revisar que el workflow termine, comprobar que el ZIP se haya subido y ofrecerlo al usuario con instrucciones de prueba. Después recoger los errores observados en su PC y corregirlos en esta misma rama.
+
+
+### 2026-12-27 — Paquete Windows x64 listo para prueba manual
+- El commit `f2f3e1765e0bb7a1ff77ea004ed337a5cbb4d555` pasó Build Windows [52042789082](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52042789082).
+- El workflow de empaquetado [52042789141](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52042789141) terminó con success. Los pasos Publish self-contained, crear ZIP y Upload artifact pasaron.
+- Artefacto confirmado: `EternalCraftLauncher-test-win-x64`, ID `17948509045`, tamaño 76,805,577 bytes (aprox. 76.8 MB), expiración 2027-01-10 02:13 UTC.
+- El paquete es Windows x64 y contiene el runtime .NET 10. Se extrae el ZIP completo y se ejecuta `ECLauncher.exe`; no requiere instalar .NET por separado. WebView2 Runtime sigue siendo necesario para Microsoft OAuth.
+- La versión permite probar UI, modo offline local, catálogo/selección de servidores, instalaciones, versiones/loader y selección de Java. Jugar sigue deshabilitado; no hay perfiles reales de servidor configurados, OAuth real aún no probado y Minecraft no se inicia.
+- Se entrega como artefacto temporal de Actions, no como release final. El enlace estable para descargarlo es la ejecución de Actions indicada arriba; abrir **Artifacts** y descargar `EternalCraftLauncher-test-win-x64`.
+- El usuario indicó que probará el launcher en su PC en esta actualización. Próximo paso: esperar su prueba, reproducir errores, corregir y volver a generar el paquete. No tocar `main`.
