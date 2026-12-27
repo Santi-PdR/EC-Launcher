@@ -42,3 +42,21 @@ public sealed record ModpackUpdatePlan(
     string? PreviousVersion,
     string TargetVersion,
     IReadOnlyList<ModpackSyncAction> Actions);
+
+
+public sealed record ModpackRollbackPoint(
+    string BackupId,
+    string ServerId,
+    string? PreviousVersion,
+    string TargetVersion,
+    DateTimeOffset CreatedAt,
+    int ChangeCount)
+{
+    public string VersionSummary =>
+        $"Versión {TargetVersion} → {(PreviousVersion ?? "sin versión anterior")}";
+
+    public string CreatedAtLabel => CreatedAt.ToLocalTime().ToString("g");
+
+    public string ChangeSummary =>
+        $"{ChangeCount} archivo(s) modificados en esta actualización";
+}

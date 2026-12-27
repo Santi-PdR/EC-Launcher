@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
+using System.Net.Http;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -19,6 +20,8 @@ public partial class MainWindow : Window
     private readonly MicrosoftAuthenticationService _authenticationService = new();
     private readonly OfflineSessionService _offlineSessionService = new();
     private readonly InstallationSettingsService _settingsService;
+    private readonly HttpClient _modpackHttpClient = new();
+    private readonly ModpackSyncService _modpackSyncService;
     private MinecraftInstallation? _selectedInstallation;
     private ServerInfo? _selectedServer;
     private JEGameAccount? _authenticatedAccount;
@@ -43,6 +46,7 @@ public partial class MainWindow : Window
         DataContext = this;
 
         _settingsService = new InstallationSettingsService(_installationService, settingsPathOverride);
+        _modpackSyncService = new ModpackSyncService(_modpackHttpClient);
         _readinessService = new InstallationReadinessService(_installationService);
         LauncherSettings savedSettings = _settingsService.Load();
         _selectedJavaPath = savedSettings.SelectedJavaPath;
@@ -78,6 +82,7 @@ public partial class MainWindow : Window
         UpdateSelectedServerLabel();
         UpdateServerHero();
         UpdateInstallationReadinessLabel();
+        UpdateRecoveryButtonReadiness();
         UpdateAccountLabel();
         Loaded += MainWindow_Loaded;
         Closing += MainWindow_Closing;
@@ -296,6 +301,7 @@ public partial class MainWindow : Window
         UpdateSelectedServerLabel();
         UpdateServerHero();
         UpdateInstallationReadinessLabel();
+        UpdateRecoveryButtonReadiness();
         SaveSettings();
     }
 
@@ -331,6 +337,7 @@ public partial class MainWindow : Window
         _selectedJavaPath = string.IsNullOrWhiteSpace(selectedJavaPath) ? null : selectedJavaPath;
         UpdateInstallationLabel();
         UpdateInstallationReadinessLabel();
+        UpdateRecoveryButtonReadiness();
         SaveSettings();
     }
 
@@ -505,12 +512,37 @@ public partial class MainWindow : Window
 
     private void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
-        if (_gameProcess is null)
+        if (_gameProcess is not null)
+        {
+            _gameProcess.Exited -= GameProcess_Exited;
+            _gameProcess.Dispose();
+            _gameProcess = null;
+        }
+
+        _modpackHttpClient.Dispose();
+    }
+
+    private void UpdateRecoveryButtonReadiness()
+    {
+        RecoveryButton.IsEnabled = _selectedServer is { CanSelect: true, IsSecret: false } &&
+            _selectedInstallation is not null &&
+            Directory.Exists(_selectedInstallation.GameDirectory);
+    }
+
+    private void RecoveryButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_selectedServer is null || _selectedInstallation is null)
             return;
 
-        _gameProcess.Exited -= GameProcess_Exited;
-        _gameProcess.Dispose();
-        _gameProcess = null;
+        var dialog = new ModpackRecoveryWindow(
+            _selectedInstallation.GameDirectory,
+            _selectedServer.Id,
+            _selectedServer.Name,
+            _modpackSyncService)
+        {
+            Owner = this
+        };
+        dialog.ShowDialog();
     }
 
     private void AppearanceButton_Click(object sender, RoutedEventArgs e)

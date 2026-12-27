@@ -20,6 +20,7 @@ internal static class Program
         AssertButtonInteractionStyle(application);
         AssertAppearanceWindow();
         AssertExecutionSettingsWindow();
+        AssertModpackRecoveryWindow();
         AssertSeasonalBranding();
 
         string unavailableJavaPath = Path.Combine(Path.GetTempPath(), "ECLauncher-UiSmoke-missing-java.exe");
@@ -449,6 +450,31 @@ internal static class Program
         {
             missingWindow.Close();
             Directory.Delete(temporaryDirectory, recursive: true);
+        }
+    }
+
+    private static void AssertModpackRecoveryWindow()
+    {
+        using var httpClient = new HttpClient();
+        var syncService = new ModpackSyncService(httpClient);
+        var window = new ModpackRecoveryWindow(
+            Path.Combine(Path.GetTempPath(), "ECLauncher-Recovery-Smoke"),
+            "siege",
+            "SIEGE",
+            syncService);
+        try
+        {
+            ListBox list = Require<ListBox>(window, "RollbackList");
+            Button restore = Require<Button>(window, "RestoreButton");
+            Button refresh = Require<Button>(window, "RefreshButton");
+            if (list.ItemsSource is not System.Collections.ObjectModel.ObservableCollection<ModpackRollbackPoint> ||
+                restore.IsEnabled || !refresh.IsEnabled ||
+                !window.Title.Contains("Recuperación", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("La ventana de recuperación no inicia en un estado seguro.");
+        }
+        finally
+        {
+            window.Close();
         }
     }
 

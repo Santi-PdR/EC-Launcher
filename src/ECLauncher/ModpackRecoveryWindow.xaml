@@ -1,0 +1,53 @@
+<Window x:Class="ECLauncher.ModpackRecoveryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Recuperación de modpack" Width="680" Height="560"
+        MinWidth="560" MinHeight="460" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}">
+    <Grid Margin="26">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <TextBlock Text="Recuperar una versión anterior" FontSize="23" FontWeight="SemiBold"/>
+            <TextBlock x:Name="ServerNameText" Text="Servidor" Foreground="{DynamicResource MutedBrush}"
+                       FontSize="12" Margin="0,6,0,0"/>
+        </StackPanel>
+        <Border Grid.Row="1" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
+            <TextBlock x:Name="StatusText" Text="Buscando copias de recuperación…"
+                       Foreground="{DynamicResource MutedBrush}" FontSize="11" TextWrapping="Wrap"/>
+        </Border>
+        <ListBox x:Name="RollbackList" Grid.Row="2" Background="{DynamicResource PanelBrush}"
+                 Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                 BorderThickness="1" Padding="8" SelectionChanged="RollbackList_SelectionChanged">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border Background="{DynamicResource PanelSoftBrush}" CornerRadius="8" Padding="12" Margin="0,3">
+                        <StackPanel>
+                            <TextBlock Text="{Binding VersionSummary}" FontWeight="SemiBold" FontSize="14"/>
+                            <TextBlock Text="{Binding CreatedAtLabel}" Foreground="{DynamicResource MutedBrush}"
+                                       FontSize="10" Margin="0,4,0,0"/>
+                            <TextBlock Text="{Binding ChangeSummary}" Foreground="{DynamicResource MutedBrush}"
+                                       FontSize="11" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <Grid Grid.Row="3" Margin="0,14,0,0">
+            <TextBlock Text="Solo se muestran copias completas de este servidor. Los archivos personales conservados por la actualización no se reemplazan."
+                       Foreground="{DynamicResource MutedBrush}" FontSize="10" TextWrapping="Wrap"
+                       VerticalAlignment="Center" Margin="0,0,220,0"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="RefreshButton" Content="Actualizar" Padding="10,7"
+                        Click="RefreshButton_Click"/>
+                <Button x:Name="RestoreButton" Content="Restaurar versión" Padding="12,7" Margin="8,0,0,0"
+                        IsEnabled="False" Click="RestoreButton_Click"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

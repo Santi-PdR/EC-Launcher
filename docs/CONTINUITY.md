@@ -1424,3 +1424,14 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - El juego real sigue sin iniciarse desde el launcher: los perfiles de versión/loader de los servidores todavía no están confirmados y el OAuth Microsoft no se ha validado con el registro de aplicación del usuario. Por eso Jugar sigue bloqueado de forma deliberada.
 - El panel de owner continúa pendiente de un backend dedicado gratuito; no se creó ni modificó ningún proyecto Supabase existente.
 - `main` sigue intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
+
+
+### 2026-12-27 — Recuperación de modpacks disponible desde el launcher
+- Se añade un índice de copias de recuperación por instalación y servidor. Solo aparecen transacciones completas, no restauradas, con registro válido y archivos originales de respaldo presentes.
+- Cada registro incluye versión de destino, versión anterior, fecha y cantidad de archivos afectados. Los registros antiguos sin fecha usan la fecha de modificación de su carpeta como referencia.
+- La restauración vuelve a comprobar el servidor propietario del respaldo y rechaza reutilizar copias de otro servidor, incompletas o ya utilizadas. También comprueba las rutas y enlaces antes de ofrecer o ejecutar una recuperación.
+- Se incorpora la ventana «Recuperar una versión anterior» y un acceso desde la barra lateral. La acción requiere confirmación y solo se habilita al seleccionar una copia válida.
+- Se mantiene el límite de que la lista queda vacía hasta que exista una actualización real aplicada desde un manifiesto remoto; no se inventan URLs ni se conecta un backend inexistente.
+- Archivos modificados/nuevos: `ModpackSyncService.cs`, `ModpackManifest.cs`, `MainWindow.xaml(.cs)`, `ModpackRecoveryWindow.xaml(.cs)`, pruebas de instalación/WPF y workflows.
+- CI pendiente: Build Windows, WPF UI smoke y Vanilla installation smoke. No afirmar aprobada la recuperación visible hasta revisar sus logs.
+- No se modificó `main`; se mantiene `work/launcher-foundation`.

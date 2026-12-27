@@ -353,7 +353,32 @@ internal static class ModpackPlannerSmoke
         Assert(loadedManifest?.Version == published.Version,
             "El launcher debe poder recuperar el manifiesto de la versión instalada.");
 
-        await sync.RollbackAsync(root, result.BackupId);
+        IReadOnlyList<ModpackRollbackPoint> availableRollbacks =
+            await sync.ListRollbackPointsAsync(root, "siege");
+        Assert(availableRollbacks.Count == 1 &&
+               availableRollbacks[0].BackupId == result.BackupId &&
+               availableRollbacks[0].PreviousVersion == "2.0.0" &&
+               availableRollbacks[0].TargetVersion == "2.1.0" &&
+               availableRollbacks[0].ChangeCount == 3,
+            "El launcher debe enumerar únicamente la recuperación completa con sus versiones y cantidad de cambios.");
+        Assert((await sync.ListRollbackPointsAsync(root, "ghouls")).Count == 0,
+            "Una instalación no debe mostrar recuperaciones pertenecientes a otro servidor.");
+
+        bool wrongServerRollbackRejected = false;
+        try
+        {
+            await sync.RollbackAsync(root, result.BackupId, "ghouls");
+        }
+        catch (InvalidDataException)
+        {
+            wrongServerRollbackRejected = true;
+        }
+        Assert(wrongServerRollbackRejected,
+            "No se debe poder restaurar una copia de Siege desde el contexto de otro servidor.");
+
+        await sync.RollbackAsync(root, result.BackupId, "siege");
+        Assert((await sync.ListRollbackPointsAsync(root, "siege")).Count == 0,
+            "Una recuperación ya utilizada no debe volver a aparecer en la lista.");
         Assert(await File.ReadAllTextAsync(Path.Combine(root, "mods/managed.jar")) == "managed-old",
             "La recuperación debe restaurar el archivo administrado anterior.");
         Assert(!File.Exists(Path.Combine(root, "mods/added.jar")),

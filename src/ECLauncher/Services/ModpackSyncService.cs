@@ -119,6 +119,7 @@ public sealed class ModpackSyncService
             ServerId = publishedManifest.ServerId,
             PreviousVersion = installedManifest?.Version,
             TargetVersion = publishedManifest.Version,
+            CreatedAt = DateTimeOffset.UtcNow,
             PreviousManifestExists = File.Exists(statePath)
         };
 
@@ -234,9 +235,88 @@ public sealed class ModpackSyncService
         }
     }
 
+    public Task RollbackAsync(
+        string installationDirectory,
+        string backupId,
+        CancellationToken cancellationToken = default) =>
+        RollbackAsync(installationDirectory, backupId, expectedServerId: null, cancellationToken);
+
+    public async Task<IReadOnlyList<ModpackRollbackPoint>> ListRollbackPointsAsync(
+        string installationDirectory,
+        string expectedServerId,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(installationDirectory);
+        ArgumentException.ThrowIfNullOrWhiteSpace(expectedServerId);
+
+        string root = Path.GetFullPath(installationDirectory);
+        if (!Directory.Exists(root))
+            throw new DirectoryNotFoundException("La carpeta de instalación del modpack no existe.");
+        if ((File.GetAttributes(root) & FileAttributes.ReparsePoint) != 0)
+            throw new InvalidDataException("La carpeta de instalación no puede ser un enlace.");
+
+        string metadataRoot = Path.Combine(root, ".ec-launcher");
+        string rollbackRoot = Path.Combine(metadataRoot, "rollback");
+        if (!Directory.Exists(rollbackRoot))
+            return Array.Empty<ModpackRollbackPoint>();
+        if ((File.GetAttributes(metadataRoot) & FileAttributes.ReparsePoint) != 0 ||
+            (File.GetAttributes(rollbackRoot) & FileAttributes.ReparsePoint) != 0)
+            throw new InvalidDataException("La carpeta de recuperación no puede ser un enlace.");
+
+        var points = new List<ModpackRollbackPoint>();
+        foreach (string backupRoot in Directory.EnumerateDirectories(rollbackRoot))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            string backupId = Path.GetFileName(backupRoot);
+            try
+            {
+                if (!Guid.TryParseExact(backupId, "N", out _) ||
+                    (File.GetAttributes(backupRoot) & FileAttributes.ReparsePoint) != 0)
+                    continue;
+
+                string journalPath = Path.Combine(backupRoot, "transaction.json");
+                if (!File.Exists(journalPath) ||
+                    (File.GetAttributes(journalPath) & FileAttributes.ReparsePoint) != 0)
+                    continue;
+
+                var journalInfo = new FileInfo(journalPath);
+                if (journalInfo.Length > 1024 * 1024)
+                    continue;
+
+                ModpackTransactionJournal? journal = JsonSerializer.Deserialize<ModpackTransactionJournal>(
+                    await File.ReadAllTextAsync(journalPath, cancellationToken), JsonOptions);
+                if (journal is null ||
+                    !IsRecoverableJournal(root, backupRoot, backupId, expectedServerId, journal))
+                    continue;
+
+                DateTimeOffset createdAt = journal.CreatedAt == default
+                    ? new DateTimeOffset(Directory.GetLastWriteTimeUtc(backupRoot), TimeSpan.Zero)
+                    : journal.CreatedAt;
+                points.Add(new ModpackRollbackPoint(
+                    journal.BackupId,
+                    journal.ServerId,
+                    journal.PreviousVersion,
+                    journal.TargetVersion,
+                    createdAt,
+                    journal.Changes.Count));
+            }
+            catch (Exception exception) when (
+                exception is IOException or UnauthorizedAccessException or JsonException or
+                    InvalidDataException or ArgumentException or NotSupportedException)
+            {
+                // A damaged recovery folder must not hide other valid recovery points.
+            }
+        }
+
+        return points
+            .OrderByDescending(point => point.CreatedAt)
+            .ToArray();
+    }
+
     public async Task RollbackAsync(
         string installationDirectory,
         string backupId,
+        string? expectedServerId,
         CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(installationDirectory);
@@ -258,10 +338,77 @@ public sealed class ModpackSyncService
 
         ModpackTransactionJournal? journal =
             JsonSerializer.Deserialize<ModpackTransactionJournal>(await File.ReadAllTextAsync(journalPath, cancellationToken), JsonOptions);
-        if (journal is null || journal.BackupId != backupId || journal.RolledBack)
-            throw new InvalidDataException("El registro de recuperación no es válido o ya se utilizó.");
+        if (journal is null ||
+            !IsRecoverableJournal(root, backupRoot, backupId, expectedServerId, journal))
+            throw new InvalidDataException("La copia no está completa, no corresponde a este servidor o ya se utilizó.");
 
         await RollbackCoreAsync(root, backupRoot, journalPath, journal);
+    }
+
+    private static bool IsRecoverableJournal(
+        string root,
+        string backupRoot,
+        string backupId,
+        string? expectedServerId,
+        ModpackTransactionJournal journal)
+    {
+        if (!string.Equals(journal.BackupId, backupId, StringComparison.Ordinal) ||
+            !journal.Completed ||
+            journal.RolledBack ||
+            string.IsNullOrWhiteSpace(journal.ServerId) ||
+            (expectedServerId is not null &&
+             !string.Equals(journal.ServerId, expectedServerId, StringComparison.Ordinal)) ||
+            journal.Changes is null ||
+            journal.Changes.Count > 100_000)
+            return false;
+
+        foreach (ModpackTransactionChange change in journal.Changes)
+        {
+            if (change is null || string.IsNullOrWhiteSpace(change.RelativePath))
+                return false;
+
+            _ = ModpackUpdatePlanner.ResolveSafePath(root, change.RelativePath);
+            if (!change.HadOriginal)
+                continue;
+
+            string backupFile = ResolveSafeBackupFile(backupRoot, change.RelativePath);
+            if (!File.Exists(backupFile) ||
+                (File.GetAttributes(backupFile) & FileAttributes.ReparsePoint) != 0)
+                return false;
+        }
+
+        if (journal.PreviousManifestExists)
+        {
+            string previousManifest = Path.Combine(backupRoot, "installed-manifest.json");
+            if (!File.Exists(previousManifest) ||
+                (File.GetAttributes(previousManifest) & FileAttributes.ReparsePoint) != 0)
+                return false;
+        }
+
+        return true;
+    }
+
+    private static string ResolveSafeBackupFile(string backupRoot, string relativePath)
+    {
+        ModpackManifestValidator.ValidateRelativePath(relativePath);
+        string candidate = Path.GetFullPath(Path.Combine(
+            backupRoot, "files", relativePath.Replace('/', Path.DirectorySeparatorChar)));
+        string filesRoot = Path.GetFullPath(Path.Combine(backupRoot, "files"));
+        string prefix = filesRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+            + Path.DirectorySeparatorChar;
+        if (!candidate.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("La ruta de recuperación sale de su carpeta.");
+
+        string current = filesRoot;
+        foreach (string segment in relativePath.Split('/'))
+        {
+            current = Path.Combine(current, segment);
+            if ((Directory.Exists(current) || File.Exists(current)) &&
+                (File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
+                throw new InvalidDataException("La copia de recuperación contiene un enlace.");
+        }
+
+        return candidate;
     }
 
     private async Task DownloadAndVerifyAsync(
@@ -423,6 +570,7 @@ internal sealed class ModpackTransactionJournal
     public string? PreviousVersion { get; set; }
     public string TargetVersion { get; set; } = string.Empty;
     public bool PreviousManifestExists { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
     public bool Completed { get; set; }
     public bool RolledBack { get; set; }
     public List<ModpackTransactionChange> Changes { get; set; } = [];
