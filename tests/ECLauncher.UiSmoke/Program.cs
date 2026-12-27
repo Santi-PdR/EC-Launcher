@@ -16,8 +16,25 @@ using ECLauncher.Services;
 internal static class Program
 {
     [STAThread]
-    private static int Main()
+    private static int Main(string[] args)
     {
+        if (args.Length > 0 && args[0] == "--schedule-update")
+        {
+            if (args.Length != 4)
+                return 2;
+            try
+            {
+                var updater = new LauncherUpdateService(updateRootOverride: args[3]);
+                updater.ScheduleApplyOnExit(args[2], args[1], Environment.ProcessId);
+                return 0;
+            }
+            catch (Exception exception)
+            {
+                Console.Error.WriteLine(exception);
+                return 3;
+            }
+        }
+
         var application = new App();
         application.InitializeComponent();
         AssertMicrosoftInteractiveLoginCancellation();
@@ -556,6 +573,8 @@ internal static class Program
             throw new InvalidOperationException("El comprobador debe rechazar enlaces de publicación fuera del repositorio oficial.");
 
 
+        AssertLauncherApplyScript();
+
         string temporaryRoot = Path.Combine(Path.GetTempPath(), "ECLauncher-UpdateDownload-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(temporaryRoot);
         try
@@ -772,6 +791,67 @@ internal static class Program
         method.Invoke(instance, [instance, new RoutedEventArgs()]);
     }
 
+
+
+    private static void AssertLauncherApplyScript()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "ECLauncher-ApplySmoke-" + Guid.NewGuid().ToString("N"));
+        string install = Path.Combine(root, "install");
+        string updateRoot = Path.Combine(root, "updates");
+        string stage = Path.Combine(updateRoot, "staged", "0.2.0");
+        Directory.CreateDirectory(install);
+        Directory.CreateDirectory(stage);
+        try
+        {
+            string systemWhere = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "where.exe");
+            if (!File.Exists(systemWhere))
+                throw new InvalidOperationException("No se encontró where.exe para la prueba de aplicación diferida.");
+            File.Copy(systemWhere, Path.Combine(install, "ECLauncher.exe"));
+            File.WriteAllText(Path.Combine(install, "original.txt"), "versión anterior");
+            File.Copy(systemWhere, Path.Combine(stage, "ECLauncher.exe"));
+            File.WriteAllText(Path.Combine(stage, "updated.marker"), "versión nueva");
+
+            var start = new ProcessStartInfo("dotnet")
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                WorkingDirectory = Environment.CurrentDirectory
+            };
+            start.ArgumentList.Add(Assembly.GetExecutingAssembly().Location);
+            start.ArgumentList.Add("--schedule-update");
+            start.ArgumentList.Add(install);
+            start.ArgumentList.Add(stage);
+            start.ArgumentList.Add(updateRoot);
+
+            using Process child = Process.Start(start)
+                ?? throw new InvalidOperationException("No se pudo iniciar el proceso de prueba del actualizador.");
+            if (!child.WaitForExit(20000))
+            {
+                child.Kill(entireProcessTree: true);
+                throw new InvalidOperationException("El proceso de prueba del actualizador no terminó a tiempo.");
+            }
+            if (child.ExitCode != 0)
+                throw new InvalidOperationException($"El proceso de prueba no pudo programar la actualización: {child.ExitCode}.");
+
+            DateTime deadline = DateTime.UtcNow.AddSeconds(25);
+            string updatedMarker = Path.Combine(install, "updated.marker");
+            while (!File.Exists(updatedMarker) && DateTime.UtcNow < deadline)
+                Thread.Sleep(200);
+            if (!File.Exists(updatedMarker) ||
+                !File.Exists(Path.Combine(install, "original.txt")))
+                throw new InvalidOperationException("El script no copió la nueva versión o no conservó los archivos anteriores.");
+
+            string rollbackRoot = Path.Combine(updateRoot, "rollback");
+            string[] backups = Directory.Exists(rollbackRoot) ? Directory.GetDirectories(rollbackRoot) : [];
+            if (backups.Length != 1 || !File.Exists(Path.Combine(backups[0], "original.txt")))
+                throw new InvalidOperationException("El actualizador no guardó una copia completa de la instalación anterior.");
+        }
+        finally
+        {
+            if (Directory.Exists(root))
+                Directory.Delete(root, recursive: true);
+        }
+    }
 
     private static byte[] CreateTestUpdateArchive(string entryName)
     {

@@ -1622,3 +1622,10 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La Build y WPF UI smoke del commit `643f547e5930d8f2a397e38d26c3f5152c7700dc` detectaron un conflicto de nombres entre la variable local del asset y la variable de patrón usada para el nombre de la publicación.
 - Se renombra la variable del asset a `assetName`; no cambia el formato del manifiesto ni la validación de URLs.
 - Build Windows, WPF UI smoke y Windows test package pendientes de CI.
+
+
+### 2026-12-27 — Prueba Windows del script de aplicación diferida
+- Se amplía WPF UI smoke con un proceso hijo que programa la actualización y termina. El proceso PowerShell espera a que ese launcher de prueba cierre, copia el paquete preparado, conserva los archivos anteriores en la carpeta de rollback y vuelve a iniciar el ejecutable de prueba.
+- La prueba usa una carpeta temporal y un ejecutable del sistema renombrado para evitar modificar el launcher real del runner. Comprueba que el archivo nuevo aparece y que la copia anterior permanece.
+- No se ejecuta sobre la instalación del usuario ni reemplaza el launcher que ejecuta el test.
+- Build, WPF UI smoke y Windows test package pendientes de CI.
