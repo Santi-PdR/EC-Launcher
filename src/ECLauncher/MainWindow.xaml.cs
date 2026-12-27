@@ -21,7 +21,7 @@ public partial class MainWindow : Window
     private readonly OfflineSessionService _offlineSessionService = new();
     private readonly InstallationSettingsService _settingsService;
     private readonly HttpClient _modpackHttpClient = new();
-    private readonly HttpClient _launcherUpdateHttpClient = new() { Timeout = TimeSpan.FromSeconds(12) };
+    private readonly HttpClient _launcherUpdateHttpClient = new() { Timeout = TimeSpan.FromMinutes(15) };
     private readonly CancellationTokenSource _launcherUpdateCancellation = new();
     private readonly LauncherUpdateService _launcherUpdateService;
     private readonly ModpackSyncService _modpackSyncService;
@@ -153,10 +153,11 @@ public partial class MainWindow : Window
 
     private async Task CheckForLauncherUpdateQuietlyAsync()
     {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_launcherUpdateCancellation.Token);
+        timeout.CancelAfter(TimeSpan.FromSeconds(12));
         try
         {
-            LauncherReleaseInfo? release = await _launcherUpdateService.GetLatestStableReleaseAsync(
-                _launcherUpdateCancellation.Token);
+            LauncherReleaseInfo? release = await _launcherUpdateService.GetLatestStableReleaseAsync(timeout.Token);
             if (release is not null && release.Version > LauncherUpdateService.CurrentVersion &&
                 !Dispatcher.HasShutdownStarted)
             {

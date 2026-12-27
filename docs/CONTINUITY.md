@@ -1658,3 +1658,10 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - El diálogo de actualizaciones reutiliza el mismo servicio/HttpClient; no se crean peticiones duplicadas al abrirlo.
 - El workflow de publicación marca automáticamente como prerelease las etiquetas que contienen guion (por ejemplo, `v0.2.0-rc.1`), para que el comprobador las ignore.
 - WPF UI smoke verifica que el acceso al comprobador está disponible en la ventana principal. Build y WPF UI smoke pendientes de CI.
+
+
+### 2026-12-27 — Separar el timeout del chequeo de inicio del timeout de descarga
+- La revisión de uso detectó que el mismo `HttpClient` atendía el chequeo silencioso (12 segundos) y la descarga del ZIP. Eso podía cortar una descarga grande si tardaba más de 12 segundos.
+- El cliente compartido ahora admite hasta 15 minutos para descargas; el chequeo silencioso crea su propio token enlazado con límite de 12 segundos y sigue cancelándose al cerrar el launcher.
+- La ventana de actualizaciones puede descargar paquetes lentos sin alargar el inicio normal.
+- Build, WPF UI smoke, Vanilla installation smoke y Windows test package pendientes de CI.
