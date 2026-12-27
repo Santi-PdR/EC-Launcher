@@ -225,7 +225,7 @@ No saltar directamente a despliegue/instalador si la base no compila.
   - `src/ECLauncher/MainWindow.xaml.cs`
   - `tests/ECLauncher.InstallSmoke/Program.cs`
   - `docs/CONTINUITY.md`
-- Pruebas añadidas: detección deduplicada de un runtime de prueba a través de `JAVA_HOME` y `PATH`; persistencia JSON de la ruta seleccionada; resolución del runtime preferido; y comprobación de que el proceso preparado usa el ejecutable externo validado. Resultado de CI: pendiente.
+- Pruebas añadidas: detección deduplicada de un runtime de prueba a través de `JAVA_HOME` y `PATH`; persistencia JSON de la ruta seleccionada; resolución del runtime preferido; y comprobación de que el proceso preparado usa el ejecutable externo validado. Durante la revisión final previa a CI se detectó que el método interno de preparación aún no declaraba el parámetro opcional que ya recibía; se corrigió la firma antes de ejecutar los workflows. Resultado de CI: pendiente.
 - Límites: la detección de carpetas habituales es deliberadamente superficial (raíz de proveedor y una subcarpeta); no busca en todo el disco ni instala Java. La selección no implica que todas las versiones de Java sean válidas para todos los perfiles: la compatibilidad se vuelve a comprobar al preparar el proceso. El inicio real del juego y la interfaz WPF en escritorio siguen pendientes.
 - Siguiente paso: ejecutar Build y smoke Windows; corregir cualquier fallo, actualizar esta entrada con evidencia y mantener Jugar deshabilitado.
 

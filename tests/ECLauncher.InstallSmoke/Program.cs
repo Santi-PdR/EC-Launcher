@@ -56,7 +56,6 @@ try
 
     Console.WriteLine("Comprobando persistencia de servidor seleccionado...");
     var selectedServerSettings = new LauncherSettings { SelectedServerId = "siege" };
-    string selectedServerJson = JsonSerializer.Serialize(selectedServerSettings);
     selectedServerSettings.SelectedJavaPath = @"C:\Java\jdk-21\bin\java.exe";
     var restoredServerSettings = JsonSerializer.Deserialize<LauncherSettings>(JsonSerializer.Serialize(selectedServerSettings));
     if (!string.Equals(restoredServerSettings?.SelectedServerId, "siege", StringComparison.Ordinal))

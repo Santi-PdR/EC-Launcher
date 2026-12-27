@@ -195,7 +195,8 @@ public sealed class MinecraftInstallationService
         string versionId,
         MSession session,
         int maximumRamMb = 6656,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string? preferredJavaPath = null)
     {
         if (string.IsNullOrWhiteSpace(gameDirectory))
             throw new ArgumentException("La carpeta de instalación no es válida.", nameof(gameDirectory));
