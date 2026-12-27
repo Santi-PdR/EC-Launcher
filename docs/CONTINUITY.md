@@ -974,3 +974,12 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Fuentes de integración: documentación oficial de CmlLib para `SystemBrowser()` y MSAL; paquete NuGet `XboxAuthNet.Game.Msal` 0.2.0.
 - Pendiente de CI: comprobar compilación y pruebas Windows. Pendiente de prueba manual: registro Microsoft debe tener plataforma **Mobile and desktop applications**, URI de redirección `http://localhost`, y admitir cuentas Microsoft personales; el inicio OAuth/Xbox/Minecraft real no se declara probado hasta ejecutarlo con una cuenta válida.
 - No se modifica `main`. El botón Jugar sigue deshabilitado.
+
+
+### 2026-12-27 — Corrección de referencias antiguas tras migrar a navegador externo
+- La primera CI del commit `919792351eee538b7ce03ad6e7eaa789b019c02a` detectó que `MainWindow_Loaded` todavía llamaba a `UpdateWebView2Status()`, método que ya había sido eliminado. Por esa llamada no compiló la aplicación y, en consecuencia, tampoco pudieron ejecutarse el smoke de instalación vanilla ni la publicación del paquete.
+- También quedaba un texto de error que afirmaba que WebView2 era necesario. Se elimina esa llamada y se corrige el mensaje para indicar que el inicio Microsoft usa el navegador predeterminado.
+- Archivo de código corregido: `src/ECLauncher/MainWindow.xaml.cs`. Este cambio no altera la autenticación ni las instalaciones; retira referencias residuales del flujo anterior.
+- Build Windows [52054345737](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52054345737): failure por `CS0103` en la llamada residual. Vanilla install smoke [52054345730](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52054345730) y Windows test package [52054345817](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52054345817): failure derivado del mismo error de compilación. La corrección se somete a nuevos workflows; no se declara validada hasta que terminen.
+- El estado de la rama al iniciar esta corrección era `919792351eee538b7ce03ad6e7eaa789b019c02a`; `main` permanecía en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
+- Pendiente: repetir compilación, smoke de instalación, UI smoke si aplica y paquete Windows; después revisar si quedan referencias activas a WebView2 y comprobar la rama `main`.

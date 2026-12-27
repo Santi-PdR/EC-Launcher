@@ -68,7 +68,6 @@ public partial class MainWindow : Window
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
-        UpdateWebView2Status();
         JEGameAccount? savedAccount = _authenticationService.GetMostRecentAccount();
         if (savedAccount is not null)
         {
@@ -126,7 +125,7 @@ public partial class MainWindow : Window
             else
                 UpdateAccountLabel();
             MessageBox.Show(
-                "No se pudo completar el inicio de sesión Microsoft. Comprueba la conexión y que la cuenta tenga acceso a Minecraft Java. Este flujo necesita Microsoft Edge WebView2 Runtime instalado.\n\nDetalle: " + exception.Message,
+                "No se pudo completar el inicio de sesión Microsoft. Comprueba la conexión y que la cuenta tenga acceso a Minecraft Java. El acceso se realiza mediante el navegador predeterminado de Windows.\n\nDetalle: " + exception.Message,
                 "Error de inicio de sesión",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
