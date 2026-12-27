@@ -1193,3 +1193,17 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Vanilla installation smoke del commit `d6366f3` [52067804350](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067804350): `success` (la descarga y verificación de Minecraft terminó correctamente). Este smoke no inicia el juego.
 - Rama activa `work/launcher-foundation`; `main` no se modifica.
 - Siguiente paso: revisar si quedan detalles de interfaz en la ventana de personalización y continuar con el pulido visual de Siege y la transición de edición de fin de año.
+
+### 2026-12-27 — Preparación de la prueba manual del usuario
+- Se amplía el `README.md`, que el workflow de empaquetado copia como `LEEME.md`, con una lista de prueba manual para Windows: apertura, selección de servidores, personalización guardar/cancelar, persistencia, fondos ausentes, instalaciones aisladas, Vanilla/loaders, Java externo y modo offline.
+- Se explicita que debe probarse primero en una carpeta nueva creada por el launcher, para no tocar la instalación habitual de Minecraft. También se explica que el botón «Jugar» permanece deshabilitado deliberadamente y que Microsoft aún requiere validación real.
+- Se agregan instrucciones de privacidad para no compartir `accounts.bin`, `launcher-settings.json`, correo ni gamertag.
+- Referencias de diseño/arquitectura revisadas:
+  - Prism Launcher: aislamiento de instancias, múltiples instalaciones y gestión de modpacks; usarlo como referencia de experiencia, no copiar su interfaz ni su código. https://prismlauncher.org/about/ y https://prismlauncher.org/wiki/getting-started/create-instance/
+  - Modrinth: definición de modpacks y archivos asociados; útil para interoperabilidad futura. https://support.modrinth.com/en/articles/8802250-modpacks-on-modrinth
+  - Packwiz: índices con hashes y rutas relativas, además de una marca `preserve` para archivos que no deben sobrescribirse; buen punto de partida para estudiar integridad y preservación, pero EC-Launcher necesitará reglas explícitas del owner, eliminaciones controladas, historial y rollback. https://packwiz.infra.link/reference/pack-format/index-toml/ y https://packwiz.infra.link/reference/pack-format/pack-toml/
+  - ATLauncher: referencia adicional para crear instancias separadas y seleccionar loaders/versiones. https://wiki.atlauncher.com/getting-started/creating-an-instance/
+- No se incorpora ninguna dependencia nueva ni se activa infraestructura de pago. Estas referencias son criterios de diseño para etapas posteriores.
+- La CI ya comprobó el código de aplicación que incluye Guardar/Cancelar: Build [52068099925](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52068099925) y WPF UI smoke [52068099992](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52068099992) success. El smoke vanilla [52067804350](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067804350) también terminó success. El paquete anterior [52068030163](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52068030163) success; el nuevo empaquetado se dispara al cambiar este README.
+- El commit documental más reciente antes de este cambio era `998d55692777c6d2896858945ab789a258578358`; `main` permanece intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
+- Siguiente paso: confirmar Build y nuevo paquete Windows del HEAD actualizado; revisar que el ZIP incluya `LEEME.md` con esta lista. Luego hacer una última auditoría de inicio, archivos de preferencias y seguridad antes de la prueba manual.

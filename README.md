@@ -15,6 +15,42 @@ Aplicación de prueba para Windows x64 del launcher de Eternal Craft.
 
 No ejecutes el archivo directamente dentro del ZIP: extrae primero todos los archivos.
 
+## Lista de prueba manual (Windows)
+
+Haz estas comprobaciones en este orden. La versión es de pruebas y todavía no permite entrar a los servidores.
+
+### Antes de abrir
+- Extrae el ZIP completo en una carpeta normal; no ejecutes `ECLauncher.exe` desde dentro del ZIP.
+- No hace falta instalar .NET 10: viene incluido en el paquete.
+- Para probar instalaciones, usa primero una carpeta nueva creada por el launcher. No elijas tu `.minecraft` habitual si no quieres que se añadan archivos allí.
+
+### Pruebas de interfaz
+- [ ] El launcher abre y muestra Siege, Ghouls, Jobs y la tarjeta misteriosa sin revelar su identidad.
+- [ ] Seleccionar cada servidor actualiza la cabecera. Siege debe mostrar su identidad táctica.
+- [ ] Cambiar entre tema claro y oscuro y probar los colores de acento.
+- [ ] Abrir «Personalizar», cambiar varias opciones y pulsar «Cancelar»: no debe guardar los cambios.
+- [ ] Repetir los cambios y pulsar «Guardar»: deben aplicarse y mantenerse al cerrar y volver a abrir.
+- [ ] Probar un fondo propio por servidor. Si el archivo se mueve o se elimina, el launcher debe volver al fondo predeterminado sin cerrarse.
+- [ ] Cerrar y abrir el launcher: servidor, instalación, Java y apariencia deben conservarse.
+
+### Pruebas de instalaciones
+- [ ] Abrir «Instalaciones» y crear una carpeta nueva llamada, por ejemplo, `EC-Prueba`.
+- [ ] Seleccionar la carpeta y actualizar la lista de versiones oficiales.
+- [ ] Instalar Vanilla en esa carpeta nueva y esperar a que indique que terminó.
+- [ ] Si quieres probar loaders, hacerlo después y de uno en uno: Forge, Fabric y NeoForge. No hace falta instalar los tres para validar la ventana.
+- [ ] Usar «Detectar» para localizar Java o «Examinar» para seleccionar un `java.exe`; «Comprobar y usar» debe indicar la versión si es ejecutable.
+- [ ] Cerrar y volver a abrir «Instalaciones»: la selección de carpeta y Java debe mantenerse.
+
+### Cuenta y límites actuales
+- [ ] Probar el modo offline con un nombre de 3 a 16 caracteres: debe aparecer como «Offline (local)». Pulsar «Salir» debe cerrar esa sesión local.
+- [ ] El modo offline no debe habilitar el acceso a servidores con autenticación oficial.
+- [ ] Si pruebas Microsoft, se abrirá el navegador predeterminado de Windows. Necesita que la aplicación de Microsoft esté configurada con el identificador público y la URI de retorno correctos; todavía no hay una prueba real aprobada de esa autenticación.
+- El botón «Jugar» permanece deshabilitado. No es un error de la prueba: falta validar una cuenta real y el arranque de Minecraft en un escritorio Windows.
+- Las direcciones y perfiles de Ghouls y Jobs no están confirmados. No se debe intentar conectarse a ellos todavía.
+
+### Si encuentras un problema
+Anota qué botón pulsaste, qué esperabas y qué ocurrió. Si envías capturas, oculta correo, gamertag, nombres de cuenta y cualquier dato privado. Nunca compartas `accounts.bin` ni `launcher-settings.json`.
+
 ## Qué está incluido
 
 - Aplicación WPF para Windows x64 publicada con .NET 10 incluido; no hace falta instalar .NET por separado.
