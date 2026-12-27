@@ -220,7 +220,7 @@ No saltar directamente a despliegue/instalador si la base no compila.
   - `src/ECLauncher/InstallationsWindow.xaml.cs`
   - `tests/ECLauncher.InstallSmoke/Program.cs`
   - `docs/CONTINUITY.md`
-- Pruebas de Build y smoke: pendientes. No declarar Fabric funcional hasta que la instalación real y el caso de preparación terminen correctamente en CI.
+- Primer CI del commit `f17a6dff8d0038f8630e267888e6bffc7f676c5c`: Build run [52036654288](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52036654288) y smoke run [52036654265](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52036654265) fallaron al compilar porque `MinecraftInstallationService.cs` no importaba `System.Net.Http` para `HttpClient`. No se llegó a ejecutar la instalación Fabric. Se añadió el using explícito; los resultados de la corrección quedan pendientes de CI.
 - Límite: `FabricInstaller.Install` no expone `CancellationToken` en su API pública; la cancelación se aplica a las solicitudes HTTP pendientes mediante `HttpClient.CancelPendingRequests` y se vuelve a comprobar antes de descargar las dependencias. No se ha probado inicio real de Minecraft ni la ventana WPF visible.
 - Siguiente paso: revisar Build y smoke, leer logs completos si falla y corregir con evidencia. Después abordar NeoForge o la prueba interactiva de Windows.
 
