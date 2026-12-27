@@ -15,6 +15,7 @@ internal static class Program
         application.InitializeComponent();
         AssertMicrosoftInteractiveLoginCancellation();
         AssertButtonInteractionStyle(application);
+        AssertAppearanceWindow();
 
         string unavailableJavaPath = Path.Combine(Path.GetTempPath(), "ECLauncher-UiSmoke-missing-java.exe");
         string settingsDirectory = Path.Combine(
@@ -241,6 +242,28 @@ internal static class Program
         }
     }
 
+
+    private static void AssertAppearanceWindow()
+    {
+        var window = new AppearanceWindow("dark", "#55B8FF", "siege", "SIEGE", null);
+        try
+        {
+            ComboBox theme = Require<ComboBox>(window, "ThemeModeComboBox");
+            ComboBox accent = Require<ComboBox>(window, "AccentColorComboBox");
+            Button choose = Require<Button>(window, "ChooseBackgroundButton");
+            Button reset = Require<Button>(window, "ResetBackgroundButton");
+            if (theme.SelectedItem is not ComboBoxItem { Tag: "dark" })
+                throw new InvalidOperationException("La personalización no restauró el tema oscuro.");
+            if (accent.SelectedItem is not ComboBoxItem { Tag: "#55B8FF" })
+                throw new InvalidOperationException("La personalización no restauró el acento elegido.");
+            if (!choose.IsEnabled || !reset.IsEnabled)
+                throw new InvalidOperationException("Los controles de fondo deben estar disponibles para un servidor seleccionado.");
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
 
     private static void AssertButtonInteractionStyle(Application application)
     {

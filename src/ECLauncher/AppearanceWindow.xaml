@@ -1,0 +1,81 @@
+<Window x:Class="ECLauncher.AppearanceWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Personalizar Eternal Craft" Width="680" Height="650"
+        MinWidth="600" MinHeight="580" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}">
+    <Grid Margin="26">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0" Margin="0,0,0,18">
+            <TextBlock Text="Personaliza tu experiencia" FontSize="24" FontWeight="SemiBold"/>
+            <TextBlock Text="Ajusta el aspecto del launcher. Los cambios se guardan en este equipo."
+                       Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,6,0,0"/>
+        </StackPanel>
+        <Border Grid.Row="1" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,14">
+            <StackPanel>
+                <TextBlock Text="APARIENCIA GENERAL" FontSize="10" FontWeight="Bold"
+                           Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,10"/>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="Tema" FontSize="12" Margin="0,0,0,5"/>
+                        <ComboBox x:Name="ThemeModeComboBox" Height="36" Padding="8" VerticalContentAlignment="Center">
+                            <ComboBoxItem Content="Oscuro" Tag="dark"/>
+                            <ComboBoxItem Content="Claro" Tag="light"/>
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                        <TextBlock Text="Color de acento" FontSize="12" Margin="0,0,0,5"/>
+                        <ComboBox x:Name="AccentColorComboBox" Height="36" Padding="8" VerticalContentAlignment="Center">
+                            <ComboBoxItem Content="Azul eléctrico" Tag="#55B8FF"/>
+                            <ComboBoxItem Content="Hielo" Tag="#8CCFFF"/>
+                            <ComboBoxItem Content="Ámbar táctico" Tag="#D7A85A"/>
+                            <ComboBoxItem Content="Rojo" Tag="#C65C52"/>
+                            <ComboBoxItem Content="Verde militar" Tag="#8CA66B"/>
+                        </ComboBox>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+        <Border Grid.Row="2" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1" CornerRadius="12" Padding="16">
+            <Grid>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <StackPanel>
+                    <TextBlock Text="FONDO DEL SERVIDOR" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}"/>
+                    <TextBlock x:Name="ServerNameText" Text="Sin servidor seleccionado" FontSize="16" FontWeight="SemiBold" Margin="0,5,0,0"/>
+                    <TextBlock Text="Puedes usar una imagen propia para cada servidor. Siege incluye un fondo táctico de forma predeterminada."
+                               Foreground="{DynamicResource MutedBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                </StackPanel>
+                <TextBlock x:Name="BackgroundPathText" Grid.Row="1" Text="Fondo predeterminado"
+                           Foreground="{DynamicResource MutedBrush}" FontSize="11" Margin="0,12,0,10"/>
+                <Border Grid.Row="2" Background="{DynamicResource PanelSoftBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1" CornerRadius="9" ClipToBounds="True">
+                    <Grid>
+                        <Image x:Name="BackgroundPreviewImage" Stretch="UniformToFill" Opacity="0.8"/>
+                        <TextBlock x:Name="BackgroundPreviewPlaceholder" Text="VISTA PREVIA DEL FONDO"
+                                   Foreground="{DynamicResource MutedBrush}" FontSize="10" FontWeight="Bold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
+                </Border>
+                <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                    <Button x:Name="ChooseBackgroundButton" Content="Elegir imagen" Padding="12,7"
+                            Click="ChooseBackgroundButton_Click"/>
+                    <Button x:Name="ResetBackgroundButton" Content="Restaurar fondo" Padding="12,7" Margin="8,0,0,0"
+                            Click="ResetBackgroundButton_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Cancelar" Background="Transparent" Click="CancelButton_Click"/>
+            <Button Content="Guardar cambios" Background="{DynamicResource SelectedBrush}" BorderBrush="{DynamicResource AccentBrush}"
+                    Margin="8,0,0,0" Click="SaveButton_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

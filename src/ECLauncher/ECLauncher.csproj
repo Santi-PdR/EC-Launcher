@@ -19,4 +19,7 @@
     <PackageReference Include="XboxAuthNet.Game.WindowsSecurity" Version="1.1.0" />
     <PackageReference Include="XboxAuthNet.Game.Msal" Version="0.2.0" />
   </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Resources\ServerBackgrounds\siege-night-operation.png" />
+  </ItemGroup>
 </Project>

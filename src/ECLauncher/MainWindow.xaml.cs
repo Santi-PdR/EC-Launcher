@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using CmlLib.Core.Auth;
 using ECLauncher.Models;
 using ECLauncher.Services;
@@ -23,6 +25,9 @@ public partial class MainWindow : Window
     private bool _authenticationInProgress;
     private bool _isOfflineSession;
     private string? _selectedJavaPath;
+    private string _themeMode = "dark";
+    private string _accentColor = "#55B8FF";
+    private Dictionary<string, string> _serverBackgroundPaths = new(StringComparer.OrdinalIgnoreCase);
 
     public ObservableCollection<ServerInfo> Servers { get; } =
         new(ServerCatalog.CreateDefault());
@@ -38,6 +43,10 @@ public partial class MainWindow : Window
         _readinessService = new InstallationReadinessService(_installationService);
         LauncherSettings savedSettings = _settingsService.Load();
         _selectedJavaPath = savedSettings.SelectedJavaPath;
+        _themeMode = savedSettings.ThemeMode;
+        _accentColor = savedSettings.AccentColor;
+        _serverBackgroundPaths = new Dictionary<string, string>(savedSettings.ServerBackgroundPaths, StringComparer.OrdinalIgnoreCase);
+        ApplyTheme();
 
         foreach (MinecraftInstallation installation in savedSettings.Installations)
             Installations.Add(installation);
@@ -61,6 +70,7 @@ public partial class MainWindow : Window
 
         UpdateInstallationLabel();
         UpdateSelectedServerLabel();
+        UpdateServerHero();
         UpdateInstallationReadinessLabel();
         UpdateAccountLabel();
         Loaded += MainWindow_Loaded;
@@ -252,6 +262,7 @@ public partial class MainWindow : Window
         _selectedServer = server;
         _selectedServer.SetSelected(true);
         UpdateSelectedServerLabel();
+        UpdateServerHero();
         UpdateInstallationReadinessLabel();
         SaveSettings();
     }
@@ -332,7 +343,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            _settingsService.Save(Installations, _selectedInstallation, _selectedServer?.Id, _selectedJavaPath);
+            _settingsService.Save(Installations, _selectedInstallation, _selectedServer?.Id, _selectedJavaPath, _themeMode, _accentColor, _serverBackgroundPaths);
         }
         catch (IOException)
         {
@@ -359,10 +370,129 @@ public partial class MainWindow : Window
             : $"Instalación seleccionada: {_selectedInstallation.Name} · {_selectedInstallation.GameDirectory}";
     }
 
-    private void SettingsButton_Click(object sender, RoutedEventArgs e) =>
-        MessageBox.Show(
-            "Los ajustes se habilitarán cuando conectemos la ejecución de Minecraft y las preferencias.",
-            "Ajustes",
-            MessageBoxButton.OK,
-            MessageBoxImage.Information);
+    private void AppearanceButton_Click(object sender, RoutedEventArgs e)
+    {
+        string? backgroundPath = _selectedServer is not null &&
+            _serverBackgroundPaths.TryGetValue(_selectedServer.Id, out string? savedPath)
+                ? savedPath
+                : null;
+        var dialog = new AppearanceWindow(
+            _themeMode,
+            _accentColor,
+            _selectedServer?.Id,
+            _selectedServer?.Name,
+            backgroundPath)
+        {
+            Owner = this
+        };
+
+        if (dialog.ShowDialog() != true)
+            return;
+
+        _themeMode = dialog.SelectedThemeMode;
+        _accentColor = dialog.SelectedAccentColor;
+        if (_selectedServer is not null)
+        {
+            if (dialog.ResetBackground)
+                _serverBackgroundPaths.Remove(_selectedServer.Id);
+            else if (!string.IsNullOrWhiteSpace(dialog.SelectedBackgroundPath))
+                _serverBackgroundPaths[_selectedServer.Id] = dialog.SelectedBackgroundPath;
+        }
+
+        ApplyTheme();
+        UpdateServerHero();
+        SaveSettings();
+    }
+
+    private void ApplyTheme()
+    {
+        bool light = _themeMode == "light";
+        var colors = new Dictionary<string, string>
+        {
+            ["WindowBrush"] = light ? "#EDF2F7" : "#0B1018",
+            ["PanelBrush"] = light ? "#FFFFFF" : "#121B28",
+            ["PanelSoftBrush"] = light ? "#E5EBF1" : "#182536",
+            ["TextBrush"] = light ? "#172333" : "#F3F6FA",
+            ["MutedBrush"] = light ? "#5D6B7A" : "#9AA9BA",
+            ["SidebarBrush"] = light ? "#E1E8EF" : "#0E1723",
+            ["BorderBrush"] = light ? "#C7D2DE" : "#26394D",
+            ["InputBrush"] = light ? "#FFFFFF" : "#121B28",
+            ["InputBorderBrush"] = light ? "#B8C5D3" : "#2B4057",
+            ["SelectedBrush"] = light ? "#D9EAF7" : "#1A2B3E",
+            ["HeroBrush"] = light ? "#DCEAF5" : "#13263A",
+            ["HeroBorderBrush"] = light ? "#B5C9DA" : "#234968",
+            ["HeroTextBrush"] = light ? "#31475B" : "#B5C8D9",
+            ["ButtonPressedBrush"] = light ? "#C6DDED" : "#20364C",
+            ["WarningBrush"] = light ? "#986A1B" : "#F0C879",
+            ["AccentBrush"] = _accentColor
+        };
+        foreach ((string key, string value) in colors)
+        {
+            var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(value));
+            brush.Freeze();
+            Application.Current.Resources[key] = brush;
+        }
+    }
+
+    private void UpdateServerHero()
+    {
+        bool isSiege = _selectedServer?.Id == "siege";
+        ServerHeroEyebrowText.Text = isSiege
+            ? "SIEGE  //  OPERACIONES TÁCTICAS"
+            : _selectedServer is null ? "BIENVENIDO A ETERNAL CRAFT" : $"ETERNAL CRAFT  //  {_selectedServer.Name}";
+        ServerHeroTitleText.Text = isSiege
+            ? "SIEGE"
+            : _selectedServer?.Name ?? "Una comunidad. Distintas aventuras.";
+        ServerHeroDescriptionText.Text = isSiege
+            ? "Supervivencia táctica · Inspirado en Dummies vs Noobs."
+            : _selectedServer?.Description ?? "Selecciona tu experiencia y continúa donde quieras.";
+        ServerHeroMarkText.Text = isSiege ? "S" : _selectedServer?.Name.FirstOrDefault().ToString() ?? "EC";
+        ServerHeroTitleText.Foreground = isSiege
+            ? new SolidColorBrush(Color.FromRgb(230, 198, 132))
+            : (Brush)Application.Current.Resources["TextBrush"];
+
+        ImageSource? background = null;
+        if (_selectedServer is not null &&
+            _serverBackgroundPaths.TryGetValue(_selectedServer.Id, out string? customPath) &&
+            File.Exists(customPath))
+        {
+            background = LoadBackgroundImage(new Uri(Path.GetFullPath(customPath), UriKind.Absolute));
+        }
+
+        if (background is null && isSiege)
+        {
+            background = LoadBackgroundImage(new Uri(
+                "pack://application:,,,/Resources/ServerBackgrounds/siege-night-operation.png",
+                UriKind.Absolute));
+        }
+
+        ServerHeroImage.Source = background;
+        ServerHeroImage.Visibility = background is null ? Visibility.Collapsed : Visibility.Visible;
+        ServerHeroImage.Opacity = _themeMode == "light" ? 0.23 : 0.42;
+        ServerHeroScrim.Background = new SolidColorBrush(_themeMode == "light"
+            ? Color.FromArgb(105, 238, 244, 249)
+            : Color.FromArgb(178, 7, 12, 17));
+        ServerHeroMark.Background = (Brush)Application.Current.Resources["SelectedBrush"];
+        ServerHeroBorder.BorderBrush = (Brush)Application.Current.Resources["HeroBorderBrush"];
+    }
+
+    private static BitmapImage? LoadBackgroundImage(Uri uri)
+    {
+        try
+        {
+            var image = new BitmapImage();
+            image.BeginInit();
+            image.CacheOption = BitmapCacheOption.OnLoad;
+            image.DecodePixelWidth = 1600;
+            image.UriSource = uri;
+            image.EndInit();
+            image.Freeze();
+            return image;
+        }
+        catch (Exception exception) when (
+            exception is IOException or UnauthorizedAccessException or NotSupportedException or UriFormatException)
+        {
+            return null;
+        }
+    }
 }

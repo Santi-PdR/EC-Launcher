@@ -35,6 +35,12 @@ public sealed class InstallationSettingsService
                 return new LauncherSettings();
 
             settings.Installations ??= [];
+            settings.ThemeMode = string.Equals(settings.ThemeMode, "light", StringComparison.OrdinalIgnoreCase) ? "light" : "dark";
+            settings.AccentColor = IsAllowedAccent(settings.AccentColor) ? settings.AccentColor : "#55B8FF";
+            settings.ServerBackgroundPaths ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            settings.ServerBackgroundPaths = settings.ServerBackgroundPaths
+                .Where(pair => pair.Key is "siege" or "ghouls" or "jobs" && !string.IsNullOrWhiteSpace(pair.Value))
+                .ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.OrdinalIgnoreCase);
             settings.Installations = settings.Installations
                 .Where(IsStillAvailable)
                 .GroupBy(installation => installation.GameDirectory, StringComparer.OrdinalIgnoreCase)
@@ -75,7 +81,10 @@ public sealed class InstallationSettingsService
         IEnumerable<MinecraftInstallation> installations,
         MinecraftInstallation? selectedInstallation,
         string? selectedServerId = null,
-        string? selectedJavaPath = null)
+        string? selectedJavaPath = null,
+        string themeMode = "dark",
+        string accentColor = "#55B8FF",
+        IReadOnlyDictionary<string, string>? serverBackgroundPaths = null)
     {
         string directory = Path.GetDirectoryName(_settingsPath)!;
         Directory.CreateDirectory(directory);
@@ -89,7 +98,12 @@ public sealed class InstallationSettingsService
                     server.CanSelect && string.Equals(server.Id, selectedServerId, StringComparison.Ordinal))
                     ? selectedServerId
                     : null,
-            SelectedJavaPath = string.IsNullOrWhiteSpace(selectedJavaPath) ? null : Path.GetFullPath(selectedJavaPath)
+            SelectedJavaPath = string.IsNullOrWhiteSpace(selectedJavaPath) ? null : Path.GetFullPath(selectedJavaPath),
+            ThemeMode = string.Equals(themeMode, "light", StringComparison.OrdinalIgnoreCase) ? "light" : "dark",
+            AccentColor = IsAllowedAccent(accentColor) ? accentColor : "#55B8FF",
+            ServerBackgroundPaths = (serverBackgroundPaths ?? new Dictionary<string, string>())
+                .Where(pair => pair.Key is "siege" or "ghouls" or "jobs" && !string.IsNullOrWhiteSpace(pair.Value))
+                .ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.OrdinalIgnoreCase)
         };
 
         string temporaryPath = _settingsPath + ".tmp";
@@ -106,6 +120,9 @@ public sealed class InstallationSettingsService
                 File.Delete(temporaryPath);
         }
     }
+
+    private static bool IsAllowedAccent(string? color) =>
+        color is "#55B8FF" or "#8CCFFF" or "#D7A85A" or "#C65C52" or "#8CA66B";
 
     private bool IsStillAvailable(MinecraftInstallation installation)
     {

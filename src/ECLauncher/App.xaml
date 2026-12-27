@@ -8,11 +8,21 @@
         <SolidColorBrush x:Key="PanelSoftBrush" Color="#182536"/>
         <SolidColorBrush x:Key="TextBrush" Color="#F3F6FA"/>
         <SolidColorBrush x:Key="MutedBrush" Color="#9AA9BA"/>
+        <SolidColorBrush x:Key="SidebarBrush" Color="#0E1723"/>
+        <SolidColorBrush x:Key="BorderBrush" Color="#26394D"/>
+        <SolidColorBrush x:Key="InputBrush" Color="#121B28"/>
+        <SolidColorBrush x:Key="InputBorderBrush" Color="#2B4057"/>
+        <SolidColorBrush x:Key="SelectedBrush" Color="#1A2B3E"/>
+        <SolidColorBrush x:Key="HeroBrush" Color="#13263A"/>
+        <SolidColorBrush x:Key="HeroBorderBrush" Color="#234968"/>
+        <SolidColorBrush x:Key="HeroTextBrush" Color="#B5C8D9"/>
+        <SolidColorBrush x:Key="ButtonPressedBrush" Color="#20364C"/>
+        <SolidColorBrush x:Key="WarningBrush" Color="#F0C879"/>
         <SolidColorBrush x:Key="AccentBrush" Color="#55B8FF"/>
         <Style TargetType="Button">
-            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-            <Setter Property="Background" Value="{StaticResource PanelSoftBrush}"/>
-            <Setter Property="BorderBrush" Value="#2B4057"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource PanelSoftBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="16,10"/>
             <Setter Property="FontSize" Value="13"/>
@@ -29,10 +39,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="ButtonBorder" Property="Background" Value="#20364C"/>
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="{DynamicResource ButtonPressedBrush}"/>
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
