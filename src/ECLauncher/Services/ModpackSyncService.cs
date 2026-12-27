@@ -551,7 +551,7 @@ public sealed class ModpackSyncService
                 if (File.Exists(target))
                     File.Delete(target);
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                File.Move(backup, target);
+                File.Copy(backup, target, overwrite: true);
             }
             else if (!change.HadOriginal && change.InstallsNewFile && File.Exists(target))
             {
@@ -566,7 +566,7 @@ public sealed class ModpackSyncService
         {
             if (File.Exists(statePath))
                 File.Delete(statePath);
-            File.Move(previousManifestBackup, statePath);
+            File.Copy(previousManifestBackup, statePath, overwrite: true);
         }
         else if (!journal.PreviousManifestExists && File.Exists(statePath))
         {

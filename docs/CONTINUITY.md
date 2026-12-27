@@ -1488,3 +1488,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se actualiza README con los controles de ejecución, recuperación y límites actuales.
 - No se creó ni modificó un proyecto Supabase ni se desplegó infraestructura; la autorización para un backend dedicado sigue sin haberse dado.
 - `main` continúa intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
+
+
+### 2026-12-27 — Restauración de modpacks sin consumir el respaldo
+- La revisión del rollback detectó que mover los archivos desde la copia a la instalación podía dejar el respaldo incompleto si la restauración se interrumpía a mitad.
+- La restauración ahora copia los archivos anteriores y el manifiesto de vuelta a la instalación, conservando el respaldo original hasta que la operación termina y el registro queda marcado como restaurado. Así, un fallo intermedio no consume los archivos necesarios para volver a intentarlo.
+- El rollback automático de una actualización fallida sigue eliminando su carpeta temporal después de completar la restauración.
+- Archivos modificados: `ModpackSyncService.cs` y este documento.
+- CI pendiente.
