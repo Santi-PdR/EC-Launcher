@@ -1314,3 +1314,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Esto sigue siendo una capa de servicio probada; todavía no está conectada a una interfaz de jugador ni a una API de publicación del owner.
 - Archivos modificados: `src/ECLauncher/Services/ModpackSyncService.cs`, `src/ECLauncher/Services/ModpackManifestValidator.cs`, `tests/ECLauncher.InstallSmoke/ModpackPlannerSmoke.cs` y este documento.
 - Build, smoke de instalación y paquete: pendientes de CI para esta etapa.
+
+
+### 2026-12-27 — Import explícito de HttpClient en el sincronizador
+- La primera compilación del nuevo servicio de sincronización falló porque el proyecto WPF no importa automáticamente `System.Net.Http`; los dos errores CS0246 apuntaban al constructor y al campo `HttpClient`.
+- Se añade el namespace explícito. No se modifica la lógica de descarga, staging ni rollback.
+- Evidencia: Build Windows [52071119739](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52071119739), fallo de compilación en `ModpackSyncService.cs` por `HttpClient` no encontrado.
+- Archivos modificados: `src/ECLauncher/Services/ModpackSyncService.cs` y este documento.
+- Volver a ejecutar Build, smoke de instalación y paquete; el test transaccional aún no está aprobado.
