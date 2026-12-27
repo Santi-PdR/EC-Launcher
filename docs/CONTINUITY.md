@@ -124,7 +124,7 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Repo: `Santi-PdR/EC-Launcher` (público).
 - Rama principal: `main`; no tocar.
 - Rama de trabajo: `work/launcher-foundation`.
-- HEAD de código probado anterior: `a7aec61d49f7d0b1b90d19038a3e4fa5841b5cb1`. HEAD posterior de documentación: `158547c806d2d9bc52adddce7daea4087c5ad73b`. HEAD de `main` comprobado: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
+- HEAD de la implementación validada: `639a3939dd19054fa1dcf0894ff519485dbb7f4c` (Build y smoke Windows correctos). Los commits posteriores `158547c806d2d9bc52adddce7daea4087c5ad73b` y `1556e11ea7b3cfe0b1075f789a9431e7e1026664` solo actualizaron esta documentación. HEAD de `main` comprobado: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
 - HEAD verificado al iniciar la etapa de autenticación: `89009534ab7cdbbf8141d838009f5b2af8306371`; commit de autenticación `f51545510f542a99dd066465d7f43c69ed28d4b1` tuvo fallos de CI que se están corrigiendo.
 - La prueba vanilla, cancelación/reintento, instalación Forge, ejecución de `java -version` con Java 17 y construcción del comando de inicio terminaron correctamente en CI (run `52020506697`); la compilación Windows del mismo commit terminó correctamente (run `52020506695`).
 - El chequeo de Java y la prueba de cancelación/reintento ya pasaron en CI. La instalación real de Forge 1.20.1-47.4.0 pasó el smoke test de Windows (run `52019517228`).
