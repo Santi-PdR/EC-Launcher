@@ -387,7 +387,12 @@ public partial class MainWindow : Window
             Owner = this
         };
 
-        if (dialog.ShowDialog() != true)
+        ApplyAppearanceDialogResult(dialog, dialog.ShowDialog() == true);
+    }
+
+    private void ApplyAppearanceDialogResult(AppearanceWindow dialog, bool accepted)
+    {
+        if (!accepted)
             return;
 
         _themeMode = dialog.SelectedThemeMode;

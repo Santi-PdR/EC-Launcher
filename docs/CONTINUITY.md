@@ -1169,3 +1169,12 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La edición estacional se calcula al abrir el launcher con la fecha local. El cambio de identidad no modifica el acento elegido por el usuario para el resto de controles.
 - No se modificó `main`; rama de trabajo `work/launcher-foundation`.
 - Siguiente paso: cerrar el smoke vanilla pendiente y revisar el guardado/cancelación de la personalización.
+
+### 2026-12-27 — Guardar y cancelar personalización por separado
+- Se separa la aplicación de cambios visuales en `ApplyAppearanceDialogResult`. La ventana principal solo aplica tema, acento y fondo cuando el diálogo devuelve aceptación; cancelar sale sin modificar ni guardar preferencias.
+- WPF UI smoke ahora prepara cambios reales en un diálogo de personalización: cambia de claro/ámbar a oscuro/rojo y solicita restaurar el fondo Siege. Primero simula cancelar y comprueba que el JSON original permanece intacto; luego simula guardar y comprueba que las tres preferencias cambian juntas, se actualizan los recursos visuales en tiempo real y la ruta de fondo se elimina.
+- La prueba usa la configuración temporal del propio smoke; no toca preferencias del usuario. No abre un diálogo visible ni requiere clics físicos.
+- Archivos modificados: `src/ECLauncher/MainWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs` y este documento.
+- Build y WPF UI smoke: pendientes de CI.
+- Evidencia previa de identidad estacional: Build [52067804341](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067804341) y WPF UI smoke [52067804326](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067804326) success; paquete [52067804323](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067804323) success, artefacto `17958489993` (77.1 MB). Vanilla installation smoke [52067804350](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067804350) seguía en curso al registrar la etapa.
+- Siguiente paso: validar el nuevo test de guardado/cancelación y registrar el resultado del smoke vanilla.

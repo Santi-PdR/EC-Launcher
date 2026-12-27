@@ -209,6 +209,46 @@ internal static class Program
                         Path.GetFullPath(unavailableJavaPath),
                         StringComparison.OrdinalIgnoreCase))
                     throw new InvalidOperationException("MainWindow no guardó la ruta Java recibida desde el diálogo.");
+
+                var appearanceDialog = new AppearanceWindow(
+                    "light", "#D7A85A", "siege", "SIEGE", customBackgroundPath);
+                try
+                {
+                    ComboBox appearanceTheme = Require<ComboBox>(appearanceDialog, "ThemeModeComboBox");
+                    ComboBox appearanceAccent = Require<ComboBox>(appearanceDialog, "AccentColorComboBox");
+                    appearanceTheme.SelectedItem = appearanceTheme.Items
+                        .OfType<ComboBoxItem>().Single(item => item.Tag as string == "dark");
+                    appearanceAccent.SelectedItem = appearanceAccent.Items
+                        .OfType<ComboBoxItem>().Single(item => item.Tag as string == "#C65C52");
+
+                    InvokePrivateEvent(appearanceDialog, "ResetBackgroundButton_Click");
+                    if (!appearanceDialog.ResetBackground)
+                        throw new InvalidOperationException("La prueba no preparó la restauración del fondo.");
+
+                    InvokePrivate(mainWindow, "ApplyAppearanceDialogResult", appearanceDialog, false);
+                    LauncherSettings cancelledAppearance = settingsStore.Load();
+                    if (cancelledAppearance.ThemeMode != "light" ||
+                        cancelledAppearance.AccentColor != "#D7A85A" ||
+                        !cancelledAppearance.ServerBackgroundPaths.ContainsKey("siege"))
+                        throw new InvalidOperationException("Cancelar la personalización modificó preferencias que debían conservarse.");
+
+                    InvokePrivate(mainWindow, "ApplyAppearanceDialogResult", appearanceDialog, true);
+                    LauncherSettings savedAppearance = settingsStore.Load();
+                    if (savedAppearance.ThemeMode != "dark" ||
+                        savedAppearance.AccentColor != "#C65C52" ||
+                        savedAppearance.ServerBackgroundPaths.ContainsKey("siege"))
+                        throw new InvalidOperationException("Guardar la personalización no aplicó tema, acento y restauración de fondo juntos.");
+
+                    var savedAccentBrush = Application.Current.Resources["AccentBrush"] as SolidColorBrush;
+                    var savedWindowBrush = Application.Current.Resources["WindowBrush"] as SolidColorBrush;
+                    if (savedAccentBrush?.Color != Color.FromRgb(198, 92, 82) ||
+                        savedWindowBrush?.Color != Color.FromRgb(11, 16, 24))
+                        throw new InvalidOperationException("Guardar la personalización no actualizó los recursos visuales en tiempo real.");
+                }
+                finally
+                {
+                    appearanceDialog.Close();
+                }
                 if (!mainWindow.Installations.Any(item => string.Equals(
                         item.GameDirectory, gameDirectory, StringComparison.OrdinalIgnoreCase)))
                     throw new InvalidOperationException("MainWindow no incorporó la instalación recibida desde el diálogo.");
