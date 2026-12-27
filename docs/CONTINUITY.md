@@ -1693,3 +1693,17 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se reemplaza por un bloqueo exclusivo de lectura del archivo preparado, después de crear un archivo parcial anterior en orden alfabético. El backup de la instalación puede completarse, la copia del paquete falla al leer el archivo bloqueado y el script debe restaurar la copia anterior.
 - Se conserva el marcador de resultado para que el smoke espere la finalización real del script y pueda distinguir `updated`, `rolled-back` y `restore-failed`.
 - CI del escenario corregido pendiente.
+
+
+### 2026-12-27 — Rollback inducido del auto-updater validado en Windows
+- Commit de prueba `2eada21120c8e66bf014f9bae0440d93ab81988a`:
+  - Build Windows [52145393951](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52145393951): `success`.
+  - WPF UI smoke [52145393946](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52145393946): `success`; log `WPF UI SMOKE OK`.
+- La prueba ejecutó dos escenarios aislados en carpetas temporales:
+  1. Aplicación correcta: el script espera al proceso hijo, guarda los archivos previos, copia el paquete preparado y deja el resultado `updated`.
+  2. Fallo inducido: mantiene bloqueado un archivo del paquete después del backup; la copia falla, el script restaura los archivos previos, elimina los archivos parciales y deja el resultado `rolled-back`.
+- La primera forma de inducir el fallo (conflicto archivo/carpeta) no fue determinista en PowerShell; se sustituyó por un bloqueo exclusivo del archivo de staging. La nueva prueba pasó.
+- Paquete Windows con el mismo código de aplicación: [Windows test package](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52145160533), artefacto `17990201528`, 77,615,040 bytes, expira el 10 de enero de 2027. El commit posterior solo cambió pruebas y documentación.
+- Última Vanilla installation smoke [52144560261](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52144560261): `success`, `SMOKE TEST OK`; no se modificó el flujo de instalación Minecraft en este bloque.
+- Rama actual `work/launcher-foundation`, commit `2eada21120c8e66bf014f9bae0440d93ab81988a`; `main` intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
+- El actualizador aún requiere una GitHub Release estable real y una prueba sobre una carpeta de instalación real de usuario. El panel owner/backend, OAuth real y arranque gráfico de Minecraft siguen dependiendo de datos/acciones externas.
