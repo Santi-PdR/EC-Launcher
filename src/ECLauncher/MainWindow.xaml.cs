@@ -21,6 +21,9 @@ public partial class MainWindow : Window
     private readonly OfflineSessionService _offlineSessionService = new();
     private readonly InstallationSettingsService _settingsService;
     private readonly HttpClient _modpackHttpClient = new();
+    private readonly HttpClient _launcherUpdateHttpClient = new() { Timeout = TimeSpan.FromSeconds(12) };
+    private readonly CancellationTokenSource _launcherUpdateCancellation = new();
+    private readonly LauncherUpdateService _launcherUpdateService;
     private readonly ModpackSyncService _modpackSyncService;
     private readonly ModpackUpdateCoordinator _modpackUpdateCoordinator;
     private MinecraftInstallation? _selectedInstallation;
@@ -47,6 +50,7 @@ public partial class MainWindow : Window
         DataContext = this;
 
         _settingsService = new InstallationSettingsService(_installationService, settingsPathOverride);
+        _launcherUpdateService = new LauncherUpdateService(_launcherUpdateHttpClient);
         _modpackSyncService = new ModpackSyncService(_modpackHttpClient);
         _modpackUpdateCoordinator = new ModpackUpdateCoordinator(
             new ModpackManifestClient(_modpackHttpClient),
@@ -96,6 +100,7 @@ public partial class MainWindow : Window
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
+        _ = CheckForLauncherUpdateQuietlyAsync();
         JEGameAccount? savedAccount = ReadSavedAccountSafely(
             () => _authenticationService.GetMostRecentAccount(),
             () =>
@@ -143,6 +148,29 @@ public partial class MainWindow : Window
         {
             // A status lookup must never prevent the launcher window from finishing startup.
             siege.SetStatus(false);
+        }
+    }
+
+    private async Task CheckForLauncherUpdateQuietlyAsync()
+    {
+        try
+        {
+            LauncherReleaseInfo? release = await _launcherUpdateService.GetLatestStableReleaseAsync(
+                _launcherUpdateCancellation.Token);
+            if (release is not null && release.Version > LauncherUpdateService.CurrentVersion &&
+                !Dispatcher.HasShutdownStarted)
+            {
+                LauncherUpdateButton.Content = "  Actualización disponible";
+                LauncherUpdateButton.ToolTip = $"Nueva versión {release.TagName}. Haz clic para descargarla.";
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Closing the launcher cancels the background request without showing an error.
+        }
+        catch (Exception)
+        {
+            // Offline startup or a temporary GitHub outage must not affect launcher startup.
         }
     }
 
@@ -429,7 +457,7 @@ public partial class MainWindow : Window
 
     private void LauncherUpdateButton_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new LauncherUpdateWindow { Owner = this };
+        var dialog = new LauncherUpdateWindow(_launcherUpdateService) { Owner = this };
         dialog.ShowDialog();
     }
 
@@ -540,6 +568,9 @@ public partial class MainWindow : Window
             _gameProcess = null;
         }
 
+        _launcherUpdateCancellation.Cancel();
+        _launcherUpdateCancellation.Dispose();
+        _launcherUpdateHttpClient.Dispose();
         _modpackHttpClient.Dispose();
     }
 

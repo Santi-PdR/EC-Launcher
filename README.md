@@ -71,7 +71,8 @@ Anota qué botón pulsaste, qué esperabas y qué ocurrió. Si envías capturas,
 - Preferencias locales para instalaciones, servidor seleccionado, Java, RAM y minimización.
 - Ventana de recuperación para copias de actualizaciones de modpacks.
 - Ventana de revisión/aplicación de modpacks preparada para endpoints HTTPS configurados por el owner.
-- Comprobador de publicaciones estables de GitHub Releases para consultar versión y changelog.
+- Comprobador silencioso al iniciar y consulta manual de publicaciones estables de GitHub Releases.
+- Descarga de ZIP oficial, validación SHA-256, extracción segura y aplicación diferida al cerrar con copia de recuperación.
 
 ## Límites importantes
 

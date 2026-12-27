@@ -1650,3 +1650,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Artefacto Windows con el código de actualizador: [Windows test package](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52143201652). La última modificación posterior solo amplió pruebas y documentación; no cambió los binarios de la aplicación.
 - Rama actual: `work/launcher-foundation`, commit `68b1828f5b7b7298c85c75407f69617910cfc538`. `main` sigue intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
 - Siguiente: crear una release estable solo cuando la versión esté lista, validar descarga y reinicio de punta a punta en una carpeta de prueba; continuar luego con OAuth real, inicio real de Minecraft y panel owner/backend.
+
+
+### 2026-12-27 — Consulta silenciosa de actualizaciones al abrir el launcher
+- MainWindow inicia una consulta no bloqueante de GitHub Releases al cargar. Si hay una versión superior, el botón lateral cambia a «Actualización disponible» y muestra la versión en su tooltip.
+- La consulta usa timeout, se cancela al cerrar la ventana y cualquier error de red se ignora sin impedir el inicio del launcher.
+- El diálogo de actualizaciones reutiliza el mismo servicio/HttpClient; no se crean peticiones duplicadas al abrirlo.
+- El workflow de publicación marca automáticamente como prerelease las etiquetas que contienen guion (por ejemplo, `v0.2.0-rc.1`), para que el comprobador las ignore.
+- WPF UI smoke verifica que el acceso al comprobador está disponible en la ventana principal. Build y WPF UI smoke pendientes de CI.

@@ -190,6 +190,11 @@ internal static class Program
                     welcomeSubtitle.Text != SeasonalBrandingService.GetWelcomeSubtitle(localToday))
                     throw new InvalidOperationException("La identidad estacional no se aplicó a la interfaz principal.");
 
+                Button launcherUpdateButton = Require<Button>(mainWindow, "LauncherUpdateButton");
+                if (!launcherUpdateButton.IsEnabled ||
+                    launcherUpdateButton.Content?.ToString()?.Contains("Buscar actualizaciones", StringComparison.Ordinal) != true)
+                    throw new InvalidOperationException("El acceso al comprobador de versiones debe estar disponible al abrir el launcher.");
+
                 Button microsoftAccountButton = Require<Button>(mainWindow, "MicrosoftAccountButton");
                 Button signOutButton = Require<Button>(mainWindow, "SignOutButton");
                 TextBlock accountStatus = Require<TextBlock>(mainWindow, "AccountStatusText");
