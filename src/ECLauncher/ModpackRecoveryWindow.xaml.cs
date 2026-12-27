@@ -96,6 +96,7 @@ public partial class ModpackRecoveryWindow : Window
         {
             await _syncService.RollbackAsync(_installationDirectory, point.BackupId, _serverId);
             StatusText.Text = "La versión anterior se restauró correctamente.";
+            _isBusy = false;
             await RefreshRollbackPointsAsync();
         }
         catch (Exception exception) when (

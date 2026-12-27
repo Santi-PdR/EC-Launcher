@@ -324,6 +324,11 @@ public sealed class ModpackSyncService
             throw new ArgumentException("El identificador de recuperación no es válido.", nameof(backupId));
 
         string root = Path.GetFullPath(installationDirectory);
+        if (!Directory.Exists(root))
+            throw new DirectoryNotFoundException("La carpeta de instalación del modpack no existe.");
+        if ((File.GetAttributes(root) & FileAttributes.ReparsePoint) != 0)
+            throw new InvalidDataException("La carpeta de instalación no puede ser un enlace.");
+
         string metadataRoot = Path.Combine(root, ".ec-launcher");
         EnsureSafeDirectory(root, metadataRoot);
         string rollbackRoot = Path.Combine(metadataRoot, "rollback");

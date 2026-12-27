@@ -1452,3 +1452,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se añade el import explícito. No cambia la aplicación ni la lógica de recuperación.
 - Archivos modificados: `tests/ECLauncher.UiSmoke/Program.cs` y este documento.
 - Nueva CI pendiente.
+
+
+### 2026-12-27 — Ajuste del refresco después de restaurar
+- Revisión del flujo de la ventana encontró que la lista no se volvía a cargar después de restaurar: la acción conservaba el indicador de operación ocupada y el método de refresco salía antes de consultar el servicio.
+- Se libera ese indicador antes de volver a consultar los respaldos. La copia recién utilizada desaparece de la lista después de restaurar.
+- La restauración también comprueba que la carpeta de instalación siga existiendo y no sea un enlace antes de tocar metadatos.
+- Archivos modificados: `ModpackRecoveryWindow.xaml.cs`, `ModpackSyncService.cs` y este documento.
+- CI pendiente.
