@@ -1576,3 +1576,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La primera Build Windows del commit `61ffe8ecae1a25351875bbe79e1880ef06bd2c3f` detectó que `LauncherUpdateService.cs` no importaba `System.Net.Http`; por eso no resolvía `HttpClient`.
 - Se añade el import explícito. No cambia el comportamiento del comprobador ni el formato de releases.
 - La Build, WPF UI smoke, Vanilla installation smoke y Windows test package del commit corregido quedan pendientes de CI.
+
+
+### 2026-12-27 — Segundo ajuste de imports del comprobador de releases
+- La Build Windows del commit `5172a904597a078f8c135800c67c75803d473e42` superó el error de `HttpClient` y señaló un segundo import ausente: `System.IO` para `InvalidDataException`.
+- Se añade el import explícito. La implementación sigue limitando el tamaño del JSON de GitHub antes de procesarlo.
+- CI de la corrección pendiente.
