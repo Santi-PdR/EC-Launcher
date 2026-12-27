@@ -1470,3 +1470,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se amplía WPF UI smoke para comprobar que la ventana comienza con «Aplicar» bloqueado hasta obtener una vista previa y que los controles están conectados.
 - Archivos modificados/nuevos: `ServerInfo.cs`, `MainWindow.xaml(.cs)`, `ModpackUpdateWindow.xaml(.cs)`, pruebas WPF y workflows.
 - CI pendiente. El flujo de consulta/aplicación seguirá sin estar disponible en el catálogo real hasta que el owner publique un manifiesto y se configure su URL HTTPS.
+
+
+### 2026-12-27 — Protección de errores en la ventana de actualización
+- Se añade una salida controlada para errores inesperados en la consulta y aplicación, para evitar excepciones no controladas en los manejadores asíncronos de WPF.
+- Los tokens de cancelación se liberan cuando termina cada operación.
+- WPF UI smoke comprueba que el acceso de actualización permanece oculto para el catálogo actual, ya que todavía no hay URLs de manifiesto confirmadas. No se simula una publicación real ni se habilita un botón sin endpoint.
+- Archivos modificados: `ModpackUpdateWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs` y este documento.
+- CI pendiente.

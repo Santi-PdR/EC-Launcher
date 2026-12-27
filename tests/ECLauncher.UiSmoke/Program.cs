@@ -196,6 +196,9 @@ internal static class Program
                 if (!string.Equals(microsoftAccountButton.Content?.ToString(), "Conectar cuenta", StringComparison.Ordinal))
                     throw new InvalidOperationException("La interfaz debe ofrecer conectar una cuenta Microsoft al inicio.");
 
+                Button updateModpackButton = Require<Button>(mainWindow, "UpdateModpackButton");
+                if (updateModpackButton.Visibility != Visibility.Collapsed)
+                    throw new InvalidOperationException("La revisión de modpack debe permanecer oculta hasta que el owner configure una URL HTTPS.");
                 Button playButton = Require<Button>(mainWindow, "PlayButton");
                 if (playButton.IsEnabled)
                     throw new InvalidOperationException("Jugar debe permanecer bloqueado antes de validar el inicio real de Minecraft.");

@@ -104,9 +104,19 @@ public partial class ModpackUpdateWindow : Window
             Actions.Clear();
             ApplyButton.IsEnabled = false;
         }
+        catch (Exception)
+        {
+            if (!_isClosed)
+                StatusText.Text = "Ocurrió un problema inesperado al consultar la publicación.";
+            _preview = null;
+            Actions.Clear();
+            ApplyButton.IsEnabled = false;
+        }
         finally
         {
             _isBusy = false;
+            _operationCancellation?.Dispose();
+            _operationCancellation = null;
             if (!_isClosed)
             {
                 RefreshButton.IsEnabled = true;
@@ -172,9 +182,16 @@ public partial class ModpackUpdateWindow : Window
             if (!_isClosed)
                 StatusText.Text = "No se pudo completar la actualización. El launcher intentó conservar o restaurar los archivos anteriores.";
         }
+        catch (Exception)
+        {
+            if (!_isClosed)
+                StatusText.Text = "Ocurrió un problema inesperado. Comprueba si la actualización quedó aplicada antes de volver a intentarlo.";
+        }
         finally
         {
             _isBusy = false;
+            _operationCancellation?.Dispose();
+            _operationCancellation = null;
             if (!_isClosed)
             {
                 ApplyButton.IsEnabled = false;
