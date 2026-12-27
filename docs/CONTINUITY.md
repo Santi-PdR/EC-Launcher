@@ -1570,3 +1570,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Límite explícito: descarga, verificación local e instalación automática/rollback del propio launcher siguen pendientes; no anunciarlo como auto-updater completo.
 - Archivos modificados/nuevos: `src/ECLauncher/ECLauncher.csproj`, `MainWindow.xaml(.cs)`, `Services/LauncherUpdateService.cs`, `LauncherUpdateWindow.xaml(.cs)`, pruebas WPF, `.github/workflows/release.yml`, README y este documento.
 - Build Windows, WPF UI smoke y Windows test package pendientes de CI. No se modifica `main`.
+
+
+### 2026-12-27 — Corrección de import en el comprobador de releases
+- La primera Build Windows del commit `61ffe8ecae1a25351875bbe79e1880ef06bd2c3f` detectó que `LauncherUpdateService.cs` no importaba `System.Net.Http`; por eso no resolvía `HttpClient`.
+- Se añade el import explícito. No cambia el comportamiento del comprobador ni el formato de releases.
+- La Build, WPF UI smoke, Vanilla installation smoke y Windows test package del commit corregido quedan pendientes de CI.
