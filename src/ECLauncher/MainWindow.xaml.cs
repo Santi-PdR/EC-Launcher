@@ -105,6 +105,8 @@ public partial class MainWindow : Window
             });
         if (savedAccount is not null)
         {
+            // Prevent a second interactive login from racing the silent token refresh.
+            SetAuthenticationBusy(true);
             AccountStatusText.Text = "Comprobando sesión guardada…";
             try
             {
@@ -121,6 +123,10 @@ public partial class MainWindow : Window
                 AccountStatusText.Text = "La sesión necesita reconectarse";
                 MicrosoftAccountButton.Content = "Conectar de nuevo";
                 SignOutButton.IsEnabled = true;
+            }
+            finally
+            {
+                SetAuthenticationBusy(false);
             }
         }
 

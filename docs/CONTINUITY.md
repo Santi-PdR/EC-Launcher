@@ -1519,3 +1519,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La prueba no ejecutó Minecraft en un escritorio real ni validó el inicio OAuth interactivo. Esas comprobaciones siguen pendientes.
 - No se creó backend, panel ni servicio externo. No se modificó `main`; se conserva la referencia conocida `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
 - Siguiente paso: seguir cerrando los puntos pendientes que no requieran credenciales ni infraestructura externa; mantener el botón Jugar bloqueado hasta validar el flujo completo en Windows real.
+
+
+### 2026-12-27 — Evitar carreras entre renovación silenciosa e inicio de sesión manual
+- La revisión del inicio detectó que, al abrir el launcher con una cuenta guardada, el botón de conexión seguía habilitado mientras MSAL renovaba la sesión silenciosamente. El usuario podía iniciar otro flujo interactivo al mismo tiempo.
+- MainWindow ahora bloquea temporalmente los controles de cuenta durante esa renovación y los restaura en `finally`, tanto si la sesión se recupera como si necesita reconectarse.
+- WPF UI smoke comprueba el estado ocupado (botones bloqueados y texto «Conectando…») y que los controles vuelvan al estado correcto al terminar.
+- Archivos modificados: `src/ECLauncher/MainWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs` y este documento.
+- Build Windows, WPF UI smoke y Vanilla installation smoke pendientes de CI. No se ha probado OAuth real ni se ha habilitado Jugar.

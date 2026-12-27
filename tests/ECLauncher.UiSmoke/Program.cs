@@ -196,6 +196,15 @@ internal static class Program
                 if (!string.Equals(microsoftAccountButton.Content?.ToString(), "Conectar cuenta", StringComparison.Ordinal))
                     throw new InvalidOperationException("La interfaz debe ofrecer conectar una cuenta Microsoft al inicio.");
 
+                InvokePrivate(mainWindow, "SetAuthenticationBusy", true);
+                if (microsoftAccountButton.IsEnabled || signOutButton.IsEnabled ||
+                    !string.Equals(microsoftAccountButton.Content?.ToString(), "Conectando…", StringComparison.Ordinal))
+                    throw new InvalidOperationException("La renovación silenciosa debe bloquear temporalmente los controles para evitar dos inicios de sesión simultáneos.");
+                InvokePrivate(mainWindow, "SetAuthenticationBusy", false);
+                if (!microsoftAccountButton.IsEnabled || signOutButton.IsEnabled ||
+                    !string.Equals(microsoftAccountButton.Content?.ToString(), "Conectar cuenta", StringComparison.Ordinal))
+                    throw new InvalidOperationException("Los controles Microsoft no se restauraron al terminar una comprobación sin cuenta.");
+
                 Button updateModpackButton = Require<Button>(mainWindow, "UpdateModpackButton");
                 if (updateModpackButton.Visibility != Visibility.Collapsed)
                     throw new InvalidOperationException("La revisión de modpack debe permanecer oculta hasta que el owner configure una URL HTTPS.");
