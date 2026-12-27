@@ -60,7 +60,7 @@ internal static class Program
                 throw new InvalidOperationException("La ventana no conservó la ruta Java externa recibida.");
             InvokePrivateEvent(window, "UseManagedJavaButton_Click");
             if (window.SelectedJavaPath is not null ||
-                !javaStatus.Text.Contains("Java de Minecraft", StringComparison.Ordinal))
+                !javaStatus.Text.Contains("Minecraft/CmlLib", StringComparison.Ordinal))
                 throw new InvalidOperationException("La opción Java de Minecraft no restableció el runtime administrado.");
             if (readiness.Text is null || javaStatus.Text is null || loaderHint.Text is null)
                 throw new InvalidOperationException("Faltan textos de estado de la ventana.");
