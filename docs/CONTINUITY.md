@@ -1527,3 +1527,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - WPF UI smoke comprueba el estado ocupado (botones bloqueados y texto «Conectando…») y que los controles vuelvan al estado correcto al terminar.
 - Archivos modificados: `src/ECLauncher/MainWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs` y este documento.
 - Build Windows, WPF UI smoke y Vanilla installation smoke pendientes de CI. No se ha probado OAuth real ni se ha habilitado Jugar.
+
+
+### 2026-12-27 — Corrección del estado final de los controles Microsoft
+- La nueva prueba de interfaz detectó que, al terminar un estado ocupado sin sesión, el botón cambiaba de «Conectar cuenta» a «Conectar Microsoft», en lugar de restaurar el texto correspondiente al estado real de la cuenta.
+- `SetAuthenticationBusy(false)` ahora delega la restauración de textos y habilitación al mismo método `UpdateAccountLabel` que usa el resto de la interfaz. Así se mantienen coherentes los estados sin cuenta, cuenta guardada pendiente de reconexión, sesión Microsoft y sesión offline.
+- La primera WPF UI smoke de esta mejora falló únicamente por esa diferencia de texto en el estado final; la compilación Windows sí pasó. La aserción de la prueba queda igual y verifica el texto correcto «Conectar cuenta».
+- Archivos modificados: `src/ECLauncher/MainWindow.xaml.cs` y este documento.
+- Nueva Build Windows, WPF UI smoke, Vanilla installation smoke y paquete pendientes de CI.

@@ -270,9 +270,10 @@ public partial class MainWindow : Window
         MicrosoftAccountButton.IsEnabled = !busy;
         SignOutButton.IsEnabled = !busy && (_authenticatedAccount is not null || _isOfflineSession);
         UpdatePlayButtonReadiness();
-        MicrosoftAccountButton.Content = busy
-            ? "Conectando…"
-            : _authenticatedSession is null || _isOfflineSession ? "Conectar Microsoft" : "Cambiar cuenta";
+        if (busy)
+            MicrosoftAccountButton.Content = "Conectando…";
+        else
+            UpdateAccountLabel();
     }
 
     private void UpdateAccountLabel()
