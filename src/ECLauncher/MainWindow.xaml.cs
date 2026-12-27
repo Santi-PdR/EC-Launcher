@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
@@ -25,6 +26,8 @@ public partial class MainWindow : Window
     private bool _authenticationInProgress;
     private bool _isOfflineSession;
     private string? _selectedJavaPath;
+    private MinecraftExecutionSettings _executionSettings = new();
+    private Process? _gameProcess;
     private string _themeMode = "dark";
     private string _accentColor = "#55B8FF";
     private Dictionary<string, string> _serverBackgroundPaths = new(StringComparer.OrdinalIgnoreCase);
@@ -43,6 +46,8 @@ public partial class MainWindow : Window
         _readinessService = new InstallationReadinessService(_installationService);
         LauncherSettings savedSettings = _settingsService.Load();
         _selectedJavaPath = savedSettings.SelectedJavaPath;
+        _executionSettings = new MinecraftExecutionSettings(
+            savedSettings.MaximumRamMb, savedSettings.MinimizeOnGameStart);
         _themeMode = savedSettings.ThemeMode;
         _accentColor = savedSettings.AccentColor;
         _serverBackgroundPaths = new Dictionary<string, string>(savedSettings.ServerBackgroundPaths, StringComparer.OrdinalIgnoreCase);
@@ -75,6 +80,7 @@ public partial class MainWindow : Window
         UpdateInstallationReadinessLabel();
         UpdateAccountLabel();
         Loaded += MainWindow_Loaded;
+        Closing += MainWindow_Closing;
     }
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
@@ -246,6 +252,7 @@ public partial class MainWindow : Window
         _authenticationInProgress = busy;
         MicrosoftAccountButton.IsEnabled = !busy;
         SignOutButton.IsEnabled = !busy && (_authenticatedAccount is not null || _isOfflineSession);
+        UpdatePlayButtonReadiness();
         MicrosoftAccountButton.Content = busy
             ? "Conectando…"
             : _authenticatedSession is null || _isOfflineSession ? "Conectar Microsoft" : "Cambiar cuenta";
@@ -274,6 +281,8 @@ public partial class MainWindow : Window
             SignOutButton.Content = "Salir";
             SignOutButton.IsEnabled = _authenticatedAccount is not null;
         }
+
+        UpdatePlayButtonReadiness();
     }
 
     private void SelectServer_Click(object sender, RoutedEventArgs e)
@@ -360,13 +369,16 @@ public partial class MainWindow : Window
             : readiness.IsRecognized
                 ? System.Windows.Media.Brushes.Khaki
                 : System.Windows.Media.Brushes.Salmon;
+        UpdatePlayButtonReadiness();
     }
 
     private void SaveSettings()
     {
         try
         {
-            _settingsService.Save(Installations, _selectedInstallation, _selectedServer?.Id, _selectedJavaPath, _themeMode, _accentColor, _serverBackgroundPaths);
+            _settingsService.Save(
+                Installations, _selectedInstallation, _selectedServer?.Id, _selectedJavaPath,
+                _themeMode, _accentColor, _serverBackgroundPaths, _executionSettings);
         }
         catch (IOException)
         {
@@ -391,6 +403,114 @@ public partial class MainWindow : Window
         InstallationPathText.Text = _selectedInstallation is null
             ? "No se detectó una instalación. Puedes elegir una carpeta existente o crear una nueva."
             : $"Instalación seleccionada: {_selectedInstallation.Name} · {_selectedInstallation.GameDirectory}";
+    }
+
+    private void ExecutionButton_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new ExecutionSettingsWindow(_executionSettings) { Owner = this };
+        if (dialog.ShowDialog() != true)
+            return;
+
+        _executionSettings = dialog.SelectedSettings;
+        SaveSettings();
+    }
+
+    private async void PlayButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (!PlayButton.IsEnabled || _selectedServer is null ||
+            _selectedInstallation is null || _authenticatedSession is null)
+            return;
+
+        var request = new MinecraftLaunchRequest(
+            _selectedServer,
+            _selectedInstallation,
+            _authenticatedSession,
+            _isOfflineSession ? LaunchSessionKind.OfflineLocal : LaunchSessionKind.Microsoft,
+            _authenticatedAccount,
+            _executionSettings.MaximumRamMb,
+            _selectedJavaPath);
+
+        try
+        {
+            PlayButton.IsEnabled = false;
+            var coordinator = new MinecraftLaunchCoordinator(
+                new MinecraftLaunchService(new MinecraftInstallationService()),
+                new MinecraftProcessRunner());
+            _gameProcess = await coordinator.LaunchAsync(
+                request,
+                _executionSettings,
+                () => WindowState = WindowState.Minimized);
+
+            _gameProcess.EnableRaisingEvents = true;
+            _gameProcess.Exited += GameProcess_Exited;
+            if (_gameProcess.HasExited)
+                GameProcess_Exited(_gameProcess, EventArgs.Empty);
+        }
+        catch (LaunchBlockedException exception)
+        {
+            MessageBox.Show(exception.Message, "No se puede iniciar Minecraft",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception exception)
+        {
+            MessageBox.Show(
+                $"No se pudo iniciar Minecraft. {exception.Message}",
+                "Error al iniciar",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+        finally
+        {
+            UpdatePlayButtonReadiness();
+        }
+    }
+
+    private void UpdatePlayButtonReadiness()
+    {
+        bool serverReady = _selectedServer is
+            { CanSelect: true, IsSecret: false, LaunchProfile: not null } &&
+            !string.IsNullOrWhiteSpace(_selectedServer.Host) &&
+            _selectedServer.Port > 0;
+        bool installationReady = _selectedServer is not null &&
+            _selectedInstallation is not null &&
+            _readinessService.Check(_selectedInstallation, _selectedServer).IsReadyForSelectedServer;
+        bool accountReady = _authenticatedSession is not null &&
+            (_selectedServer?.RequiresMicrosoftAuthentication != true ||
+             (!_isOfflineSession && _authenticatedAccount is not null));
+        bool processRunning = _gameProcess is not null && !_gameProcess.HasExited;
+
+        PlayButton.IsEnabled = serverReady && installationReady && accountReady &&
+            !_authenticationInProgress && !processRunning;
+        PlayButton.ToolTip = PlayButton.IsEnabled
+            ? "Iniciar Minecraft con la configuración seleccionada."
+            : "Falta una cuenta válida, una instalación lista o un perfil de servidor verificado.";
+    }
+
+    private void GameProcess_Exited(object? sender, EventArgs e)
+    {
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (_gameProcess is not null)
+            {
+                _gameProcess.Exited -= GameProcess_Exited;
+                _gameProcess.Dispose();
+                _gameProcess = null;
+            }
+
+            if (WindowState == WindowState.Minimized)
+                WindowState = WindowState.Normal;
+            UpdatePlayButtonReadiness();
+        }));
+    }
+
+    private void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (_gameProcess is null)
+            return;
+
+        _gameProcess.Exited -= GameProcess_Exited;
+        _gameProcess.Dispose();
+        _gameProcess = null;
     }
 
     private void AppearanceButton_Click(object sender, RoutedEventArgs e)

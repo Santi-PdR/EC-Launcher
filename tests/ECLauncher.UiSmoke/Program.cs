@@ -19,6 +19,7 @@ internal static class Program
         AssertSavedAccountCacheFailureRecovery();
         AssertButtonInteractionStyle(application);
         AssertAppearanceWindow();
+        AssertExecutionSettingsWindow();
         AssertSeasonalBranding();
 
         string unavailableJavaPath = Path.Combine(Path.GetTempPath(), "ECLauncher-UiSmoke-missing-java.exe");
@@ -448,6 +449,31 @@ internal static class Program
         {
             missingWindow.Close();
             Directory.Delete(temporaryDirectory, recursive: true);
+        }
+    }
+
+    private static void AssertExecutionSettingsWindow()
+    {
+        var window = new ExecutionSettingsWindow();
+        try
+        {
+            Slider ram = Require<Slider>(window, "RamSlider");
+            CheckBox minimize = Require<CheckBox>(window, "MinimizeCheckBox");
+            TextBlock ramValue = Require<TextBlock>(window, "RamValueText");
+            if (ram.Value != 6656 || minimize.IsChecked != true ||
+                window.SelectedSettings.MaximumRamMb != 6656 ||
+                !window.SelectedSettings.MinimizeOnGameStart)
+                throw new InvalidOperationException("Los ajustes de ejecución deben iniciar con 6,5 GB y minimizar activado.");
+
+            ram.Value = 8192;
+            minimize.IsChecked = false;
+            if (!ramValue.Text.Contains("8192", StringComparison.Ordinal) ||
+                minimize.IsChecked != false)
+                throw new InvalidOperationException("Los controles de RAM y minimizar no responden a los cambios.");
+        }
+        finally
+        {
+            window.Close();
         }
     }
 

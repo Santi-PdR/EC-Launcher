@@ -18,6 +18,7 @@
                     <Button Content="  Servidores" HorizontalContentAlignment="Left" Background="{DynamicResource SelectedBrush}" BorderBrush="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
                     <Button Content="  Instalaciones" HorizontalContentAlignment="Left" Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,8" Click="InstallationsButton_Click"/>
                     <Button Content="  Personalizar" HorizontalContentAlignment="Left" Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,8" Click="AppearanceButton_Click"/>
+                    <Button Content="  Ejecución" HorizontalContentAlignment="Left" Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,8" Click="ExecutionButton_Click"/>
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Bottom">
                     <TextBlock Text="EC-LAUNCHER" Foreground="{DynamicResource MutedBrush}" FontSize="10"/>
@@ -121,7 +122,9 @@
                         <TextBlock x:Name="SelectedServerDetailsText" Text="Selecciona un servidor para ver sus requisitos." Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,4,0,0" TextWrapping="Wrap"/>
                         <TextBlock x:Name="InstallationReadinessText" Text="Estado de la instalación pendiente." Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,4,150,0" TextWrapping="Wrap"/>
                     </StackPanel>
-                    <Button x:Name="PlayButton" Content="Jugar" Width="130" HorizontalAlignment="Right" IsEnabled="False" ToolTip="El inicio del juego todavía no está conectado."/>
+                    <Button x:Name="PlayButton" Content="Jugar" Width="130" HorizontalAlignment="Right"
+                            IsEnabled="False" ToolTip="El inicio se habilitará cuando el servidor tenga un perfil verificado."
+                            Click="PlayButton_Click"/>
                 </Grid>
             </Border>
         </Grid>

@@ -74,13 +74,17 @@ try
     string settingsFile = Path.Combine(root, "settings", "launcher-settings.json");
     var settingsStore = new InstallationSettingsService(new InstallationDiscoveryService(), settingsFile);
     string externalJavaPath = Path.Combine(root, "external-java", "bin", "java.exe");
-    settingsStore.Save(Array.Empty<MinecraftInstallation>(), null, "siege", externalJavaPath);
+    settingsStore.Save(
+        Array.Empty<MinecraftInstallation>(), null, "siege", externalJavaPath,
+        executionSettings: new MinecraftExecutionSettings(8192, false));
     LauncherSettings persistedSettings = settingsStore.Load();
     if (!string.Equals(
             persistedSettings.SelectedJavaPath,
             Path.GetFullPath(externalJavaPath),
             StringComparison.OrdinalIgnoreCase))
         throw new InvalidOperationException("La ruta Java externa no sobrevivió a Save/Load de las preferencias.");
+    if (persistedSettings.MaximumRamMb != 8192 || persistedSettings.MinimizeOnGameStart)
+        throw new InvalidOperationException("Los ajustes de RAM y minimizar no sobrevivieron a Save/Load.");
 
     settingsStore.Save(Array.Empty<MinecraftInstallation>(), null, "siege", null);
     LauncherSettings clearedJavaSettings = settingsStore.Load();
@@ -88,6 +92,32 @@ try
         throw new InvalidOperationException("La preferencia Java externa no se limpió al volver al runtime administrado.");
 
     Console.WriteLine("Preferencias: servidor y Java externo seleccionados; formato anterior compatible.");
+
+    Console.WriteLine("Comprobando inicio de proceso y valores predeterminados de ejecución...");
+    var defaultExecutionSettings = new MinecraftExecutionSettings();
+    defaultExecutionSettings.Validate();
+    if (defaultExecutionSettings.MaximumRamMb != 6656 || !defaultExecutionSettings.MinimizeOnGameStart)
+        throw new InvalidOperationException("Los valores predeterminados de ejecución deben ser 6,5 GB y minimizar activado.");
+
+    string commandProcessor = Environment.GetEnvironmentVariable("ComSpec") ?? "cmd.exe";
+    using (var testProcess = new Process
+    {
+        StartInfo = new ProcessStartInfo
+        {
+            FileName = commandProcessor,
+            Arguments = "/c exit 0",
+            UseShellExecute = false,
+            CreateNoWindow = true
+        }
+    })
+    {
+        Process startedProcess = new MinecraftProcessRunner().Start(testProcess);
+        using var processTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        await startedProcess.WaitForExitAsync(processTimeout.Token);
+        if (startedProcess.ExitCode != 0)
+            throw new InvalidOperationException("El ejecutor no pudo iniciar un proceso de prueba de Windows.");
+    }
+    Console.WriteLine("Ejecución: RAM predeterminada, minimizar y arranque de proceso comprobados.");
 
     Console.WriteLine("Comprobando creación de sesión offline local...");
     var offlineSessionService = new OfflineSessionService();

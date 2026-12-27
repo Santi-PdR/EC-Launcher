@@ -15,6 +15,8 @@ on:
       - "src/ECLauncher/InstallationsWindow.xaml.cs"
       - "src/ECLauncher/AppearanceWindow.xaml"
       - "src/ECLauncher/AppearanceWindow.xaml.cs"
+      - "src/ECLauncher/ExecutionSettingsWindow.xaml"
+      - "src/ECLauncher/ExecutionSettingsWindow.xaml.cs"
       - "tests/ECLauncher.UiSmoke/**"
   workflow_dispatch:
 

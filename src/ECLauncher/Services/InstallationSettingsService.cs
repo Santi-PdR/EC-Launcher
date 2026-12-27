@@ -37,6 +37,10 @@ public sealed class InstallationSettingsService
             settings.Installations ??= [];
             settings.ThemeMode = string.Equals(settings.ThemeMode, "light", StringComparison.OrdinalIgnoreCase) ? "light" : "dark";
             settings.AccentColor = IsAllowedAccent(settings.AccentColor) ? settings.AccentColor : "#55B8FF";
+            if (settings.MaximumRamMb < MinecraftExecutionSettings.MinimumRamMb ||
+                settings.MaximumRamMb > MinecraftExecutionSettings.MaximumRamMbLimit ||
+                settings.MaximumRamMb % MinecraftExecutionSettings.RamStepMb != 0)
+                settings.MaximumRamMb = MinecraftExecutionSettings.DefaultMaximumRamMb;
             settings.ServerBackgroundPaths ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             settings.ServerBackgroundPaths = settings.ServerBackgroundPaths
                 .Where(pair => ((pair.Key is "siege" or "ghouls" or "jobs") && !string.IsNullOrWhiteSpace(pair.Value)))
@@ -84,10 +88,14 @@ public sealed class InstallationSettingsService
         string? selectedJavaPath = null,
         string themeMode = "dark",
         string accentColor = "#55B8FF",
-        IReadOnlyDictionary<string, string>? serverBackgroundPaths = null)
+        IReadOnlyDictionary<string, string>? serverBackgroundPaths = null,
+        MinecraftExecutionSettings? executionSettings = null)
     {
         string directory = Path.GetDirectoryName(_settingsPath)!;
         Directory.CreateDirectory(directory);
+
+        MinecraftExecutionSettings effectiveExecutionSettings = executionSettings ?? new MinecraftExecutionSettings();
+        effectiveExecutionSettings.Validate();
 
         var settings = new LauncherSettings
         {
@@ -99,6 +107,8 @@ public sealed class InstallationSettingsService
                     ? selectedServerId
                     : null,
             SelectedJavaPath = string.IsNullOrWhiteSpace(selectedJavaPath) ? null : Path.GetFullPath(selectedJavaPath),
+            MaximumRamMb = effectiveExecutionSettings.MaximumRamMb,
+            MinimizeOnGameStart = effectiveExecutionSettings.MinimizeOnGameStart,
             ThemeMode = string.Equals(themeMode, "light", StringComparison.OrdinalIgnoreCase) ? "light" : "dark",
             AccentColor = IsAllowedAccent(accentColor) ? accentColor : "#55B8FF",
             ServerBackgroundPaths = (serverBackgroundPaths ?? new Dictionary<string, string>())

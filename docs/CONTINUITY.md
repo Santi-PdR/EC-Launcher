@@ -1402,3 +1402,13 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - El panel web todavía no tiene backend real ni despliegue. La publicación está desacoplada mediante interfaces para poder conectar un almacenamiento y un repositorio de manifiestos sin guardar claves privadas en el launcher.
 - No se creó ni modificó ningún proyecto Supabase existente. No hay todavía un proyecto dedicado a EC-Launcher; para desplegar el panel hará falta autorizar un backend gratuito separado.
 - La rama `work/launcher-foundation` se mantiene como única rama de trabajo; `main` sigue intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
+
+
+### 2026-12-27 — Preferencias de ejecución y arranque del proceso
+- Se añade configuración persistente de RAM (por defecto 6.5 GB; rango de 1 a 12 GB en pasos de 512 MB) y minimizar el launcher al iniciar Minecraft.
+- Se crea la ventana `Ejecución`, conectada a las preferencias guardadas.
+- Se incorpora un coordinador que aplica la RAM seleccionada a `MinecraftLaunchRequest`, prepara el proceso mediante el servicio existente, inicia el proceso y minimiza solo después de un inicio correcto. Al cerrar Minecraft, MainWindow recupera su ventana.
+- El botón Jugar ahora tiene un manejador real y una condición estricta: exige cuenta válida, instalación lista, dirección y perfil de servidor verificados. Sigue deshabilitado para los servidores cuyo perfil todavía no está confirmado; no se inventa versión ni loader.
+- Se añade smoke para valores predeterminados, persistencia, controles WPF y arranque de un proceso inocuo de Windows.
+- Archivos modificados: `MinecraftExecutionSettings.cs`, `MinecraftProcessRunner.cs`, `MinecraftLaunchCoordinator.cs`, `ExecutionSettingsWindow.xaml(.cs)`, `LauncherSettings.cs`, `InstallationSettingsService.cs`, `MainWindow.xaml(.cs)`, pruebas y workflows.
+- CI pendiente.
