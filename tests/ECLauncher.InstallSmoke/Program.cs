@@ -356,9 +356,27 @@ try
                 new { name = "net.minecraftforge:forge:1.20.1-47.4.0" }
             }
         }));
+    var invalidInheritanceReadiness = readinessService.Check(
+        smokeInstallation,
+        new ServerInfo("invalid-inheritance", "Prueba", "Perfil inválido", "127.0.0.1",
+            requiresMicrosoftAuthentication: false,
+            launchProfile: new ServerLaunchProfile("1.20.1", MinecraftLoader.Forge, "47.4.0", invalidProfileId)));
+    if (invalidInheritanceReadiness.IsReadyForSelectedServer ||
+        !invalidInheritanceReadiness.Message.Contains("hereda", StringComparison.OrdinalIgnoreCase))
+        throw new InvalidOperationException("El estado de preparación no detectó la herencia incorrecta del perfil Forge.");
+
+    await AssertLaunchBlockedAsync(
+        "perfil Forge que hereda de otra versión de Minecraft",
+        new MinecraftLaunchRequest(
+            new ServerInfo("invalid-inheritance", "Prueba", "Perfil inválido", "127.0.0.1",
+                requiresMicrosoftAuthentication: false,
+                launchProfile: new ServerLaunchProfile("1.20.1", MinecraftLoader.Forge, "47.4.0", invalidProfileId)),
+            smokeInstallation,
+            MSession.CreateOfflineSession("ECLauncherSmoke"),
+            LaunchSessionKind.OfflineLocal, null, 4096));
+
     await File.WriteAllTextAsync(
-        Path.Combine(invalidProfileDirectory, $"{invalidProfileId}.json"),
-        "[]");
+        Path.Combine(invalidProfileDirectory, $"{invalidProfileId}.json"), "[]");
     var malformedReadiness = readinessService.Check(
         smokeInstallation,
         new ServerInfo("invalid-json-root", "Prueba", "Perfil inválido", "127.0.0.1",
@@ -372,16 +390,6 @@ try
         "perfil con una raíz JSON que no es un objeto",
         new MinecraftLaunchRequest(
             new ServerInfo("invalid-json-root", "Prueba", "Perfil inválido", "127.0.0.1",
-                requiresMicrosoftAuthentication: false,
-                launchProfile: new ServerLaunchProfile("1.20.1", MinecraftLoader.Forge, "47.4.0", invalidProfileId)),
-            smokeInstallation,
-            MSession.CreateOfflineSession("ECLauncherSmoke"),
-            LaunchSessionKind.OfflineLocal, null, 4096));
-
-    await AssertLaunchBlockedAsync(
-        "perfil Forge que hereda de otra versión de Minecraft",
-        new MinecraftLaunchRequest(
-            new ServerInfo("invalid-inheritance", "Prueba", "Perfil inválido", "127.0.0.1",
                 requiresMicrosoftAuthentication: false,
                 launchProfile: new ServerLaunchProfile("1.20.1", MinecraftLoader.Forge, "47.4.0", invalidProfileId)),
             smokeInstallation,

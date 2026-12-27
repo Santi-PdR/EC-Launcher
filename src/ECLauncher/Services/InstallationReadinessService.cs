@@ -37,8 +37,18 @@ public sealed class InstallationReadinessService(InstallationDiscoveryService di
             return new(true, false, $"Minecraft está instalado, pero {selectedServer.Name} todavía no tiene versión y loader confirmados.");
 
         ServerLaunchProfile profile = selectedServer.LaunchProfile;
-        if (!SafeProfileId.IsMatch(profile.InstalledProfileId))
-            return new(true, false, "El identificador del perfil requerido no es válido.");
+        if (!Enum.IsDefined(profile.Loader) ||
+            !SafeProfileId.IsMatch(profile.MinecraftVersion) ||
+            !SafeProfileId.IsMatch(profile.InstalledProfileId))
+            return new(true, false, "La versión, el loader o el identificador del perfil requerido no son válidos.");
+        if (profile.Loader == MinecraftLoader.Vanilla)
+        {
+            if (!string.IsNullOrWhiteSpace(profile.LoaderVersion) ||
+                !string.Equals(profile.InstalledProfileId, profile.MinecraftVersion, StringComparison.Ordinal))
+                return new(true, false, "El perfil Vanilla no coincide con la versión requerida.");
+        }
+        else if (string.IsNullOrWhiteSpace(profile.LoaderVersion) || !SafeProfileId.IsMatch(profile.LoaderVersion))
+            return new(true, false, "La versión del loader no está configurada correctamente.");
 
         string profileDirectory = Path.GetFullPath(Path.Combine(versionsDirectory, profile.InstalledProfileId));
         string prefix = Path.GetFullPath(versionsDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
@@ -65,14 +75,21 @@ public sealed class InstallationReadinessService(InstallationDiscoveryService di
                 if (!SafeProfileId.IsMatch(id)) continue;
                 string path = Path.Combine(profileDirectory, $"{id}.json");
                 if (!File.Exists(path)) continue;
-                using JsonDocument document = JsonDocument.Parse(File.ReadAllText(path));
-                JsonElement root = document.RootElement;
-                if (root.ValueKind == JsonValueKind.Object &&
-                    string.Equals(ReadString(root, "id"), id, StringComparison.Ordinal) &&
-                    !string.IsNullOrWhiteSpace(ReadString(root, "mainClass")) &&
-                    root.TryGetProperty("libraries", out JsonElement libraries) &&
-                    libraries.ValueKind == JsonValueKind.Array)
-                    return true;
+                try
+                {
+                    using JsonDocument document = JsonDocument.Parse(File.ReadAllText(path));
+                    JsonElement root = document.RootElement;
+                    if (root.ValueKind == JsonValueKind.Object &&
+                        string.Equals(ReadString(root, "id"), id, StringComparison.Ordinal) &&
+                        !string.IsNullOrWhiteSpace(ReadString(root, "mainClass")) &&
+                        root.TryGetProperty("libraries", out JsonElement libraries) &&
+                        libraries.ValueKind == JsonValueKind.Array)
+                        return true;
+                }
+                catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException)
+                {
+                    // A damaged profile must not hide other valid profiles in the same installation.
+                }
             }
         }
         catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException)
