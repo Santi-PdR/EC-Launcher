@@ -1559,3 +1559,14 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - El commit de documentación `e88ed2d51aae6260b313523fe5e5a3d43708b92b` también pasó Build Windows [52140620113](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52140620113): `success`.
 - Límites que siguen abiertos: OAuth real con registro de aplicación configurado, ejecución real del juego en escritorio Windows, perfiles/hosts de Ghouls y Jobs, panel owner con backend autorizado, publicación de modpacks reales y actualizador del launcher.
 - `main` permanece intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
+
+
+### 2026-12-27 — Base del comprobador de versiones y publicación de releases
+- Se fija la versión de desarrollo inicial en `0.1.0` y se añade un comprobador de publicaciones estables de GitHub Releases.
+- El comprobador limita el tamaño de la respuesta, ignora borradores y versiones preliminares, valida la etiqueta de versión y exige que el enlace HTTPS pertenezca a las publicaciones del repositorio oficial.
+- La ventana muestra la versión instalada, el estado de consulta, el changelog y permite abrir la página oficial de la publicación. No descarga ni instala todavía una actualización.
+- Se añade WPF UI smoke para versión inicial, lectura de una publicación estable, rechazo de prereleases/enlaces externos y estado inicial seguro.
+- Se añade workflow por etiqueta `vX.Y.Z` para publicar un ZIP autocontenido Windows x64 y su archivo SHA-256. No se crea una release al hacer push de código normal.
+- Límite explícito: descarga, verificación local e instalación automática/rollback del propio launcher siguen pendientes; no anunciarlo como auto-updater completo.
+- Archivos modificados/nuevos: `src/ECLauncher/ECLauncher.csproj`, `MainWindow.xaml(.cs)`, `Services/LauncherUpdateService.cs`, `LauncherUpdateWindow.xaml(.cs)`, pruebas WPF, `.github/workflows/release.yml`, README y este documento.
+- Build Windows, WPF UI smoke y Windows test package pendientes de CI. No se modifica `main`.

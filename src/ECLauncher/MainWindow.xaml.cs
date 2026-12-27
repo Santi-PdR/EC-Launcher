@@ -427,6 +427,12 @@ public partial class MainWindow : Window
             : $"Instalación seleccionada: {_selectedInstallation.Name} · {_selectedInstallation.GameDirectory}";
     }
 
+    private void LauncherUpdateButton_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new LauncherUpdateWindow { Owner = this };
+        dialog.ShowDialog();
+    }
+
     private void ExecutionButton_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new ExecutionSettingsWindow(_executionSettings) { Owner = this };

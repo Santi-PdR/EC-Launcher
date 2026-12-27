@@ -23,6 +23,7 @@ internal static class Program
         AssertExecutionSettingsWindow();
         AssertModpackRecoveryWindow();
         AssertModpackUpdateWindow();
+        AssertLauncherUpdateWindow();
         AssertSeasonalBranding();
 
         string unavailableJavaPath = Path.Combine(Path.GetTempPath(), "ECLauncher-UiSmoke-missing-java.exe");
@@ -490,6 +491,77 @@ internal static class Program
                 apply.IsEnabled || !refresh.IsEnabled ||
                 !window.Title.Contains("modpack", StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("La ventana de actualización no inicia en un estado seguro.");
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+
+    private static void AssertLauncherUpdateWindow()
+    {
+        if (LauncherUpdateService.CurrentVersion != new Version(0, 1, 0))
+            throw new InvalidOperationException("La versión inicial del launcher no coincide con 0.1.0.");
+
+        const string stableJson = """
+        {
+          "tag_name": "v0.2.0",
+          "name": "Eternal Craft Launcher 0.2.0",
+          "html_url": "https://github.com/Santi-PdR/EC-Launcher/releases/tag/v0.2.0",
+          "body": "Mejoras y correcciones.",
+          "draft": false,
+          "prerelease": false,
+          "published_at": "2026-12-27T12:00:00Z",
+          "assets": [
+            { "name": "EternalCraftLauncher-win-x64.zip" },
+            { "name": "EternalCraftLauncher-win-x64.zip.sha256" }
+          ]
+        }
+        """;
+        LauncherReleaseInfo release = LauncherUpdateService.ParseLatestRelease(stableJson)
+            ?? throw new InvalidOperationException("No se pudo leer una publicación estable válida.");
+        if (release.Version != new Version(0, 2, 0) || !release.HasWindowsPackage ||
+            release.Notes != "Mejoras y correcciones.")
+            throw new InvalidOperationException("Los metadatos de la publicación no se interpretaron correctamente.");
+
+        const string prereleaseJson = """
+        {
+          "tag_name": "v0.3.0-rc.1",
+          "name": "Release candidate",
+          "html_url": "https://github.com/Santi-PdR/EC-Launcher/releases/tag/v0.3.0-rc.1",
+          "draft": false,
+          "prerelease": true,
+          "assets": []
+        }
+        """;
+        if (LauncherUpdateService.ParseLatestRelease(prereleaseJson) is not null)
+            throw new InvalidOperationException("El comprobador no debe ofrecer versiones preliminares.");
+
+        const string externalUrlJson = """
+        {
+          "tag_name": "v0.2.0",
+          "name": "External",
+          "html_url": "https://example.com/releases/tag/v0.2.0",
+          "draft": false,
+          "prerelease": false,
+          "assets": []
+        }
+        """;
+        if (LauncherUpdateService.ParseLatestRelease(externalUrlJson) is not null)
+            throw new InvalidOperationException("El comprobador debe rechazar enlaces de publicación fuera del repositorio oficial.");
+
+        var window = new LauncherUpdateWindow();
+        try
+        {
+            Button check = Require<Button>(window, "CheckButton");
+            Button open = Require<Button>(window, "OpenReleaseButton");
+            TextBlock installed = Require<TextBlock>(window, "InstalledVersionText");
+            TextBlock status = Require<TextBlock>(window, "UpdateStatusText");
+            if (!check.IsEnabled || open.IsEnabled ||
+                !installed.Text.Contains("0.1.0", StringComparison.Ordinal) ||
+                string.IsNullOrWhiteSpace(status.Text))
+                throw new InvalidOperationException("La ventana de actualizaciones no inicia en un estado seguro.");
         }
         finally
         {

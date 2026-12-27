@@ -19,13 +19,14 @@
                     <Button Content="  Instalaciones" HorizontalContentAlignment="Left" Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,8" Click="InstallationsButton_Click"/>
                     <Button Content="  Personalizar" HorizontalContentAlignment="Left" Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,8" Click="AppearanceButton_Click"/>
                     <Button Content="  Ejecución" HorizontalContentAlignment="Left" Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,8" Click="ExecutionButton_Click"/>
+                    <Button x:Name="LauncherUpdateButton" Content="  Buscar actualizaciones" HorizontalContentAlignment="Left" Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,8" Click="LauncherUpdateButton_Click"/>
                     <Button x:Name="RecoveryButton" Content="  Recuperar modpack" HorizontalContentAlignment="Left"
                             Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,8"
                             IsEnabled="False" Click="RecoveryButton_Click"/>
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Bottom">
                     <TextBlock Text="EC-LAUNCHER" Foreground="{DynamicResource MutedBrush}" FontSize="10"/>
-                    <TextBlock Text="Versión de desarrollo" Foreground="{DynamicResource MutedBrush}" FontSize="11" Margin="0,4,0,0"/>
+                    <TextBlock x:Name="LauncherVersionText" Text="Versión 0.1.0" Foreground="{DynamicResource MutedBrush}" FontSize="11" Margin="0,4,0,0"/>
                 </StackPanel>
             </DockPanel>
         </Border>

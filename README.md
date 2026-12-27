@@ -71,6 +71,7 @@ Anota qué botón pulsaste, qué esperabas y qué ocurrió. Si envías capturas,
 - Preferencias locales para instalaciones, servidor seleccionado, Java, RAM y minimización.
 - Ventana de recuperación para copias de actualizaciones de modpacks.
 - Ventana de revisión/aplicación de modpacks preparada para endpoints HTTPS configurados por el owner.
+- Comprobador de publicaciones estables de GitHub Releases para consultar versión y changelog.
 
 ## Límites importantes
 
@@ -79,11 +80,19 @@ Anota qué botón pulsaste, qué esperabas y qué ocurrió. Si envías capturas,
 - El inicio de sesión Microsoft mediante navegador externo está integrado, pero todavía necesita una prueba real con una cuenta que tenga Minecraft Java.
 - La prueba automática de Windows instancia la interfaz, pero no reemplaza la prueba visual y manual.
 - La instalación de loaders se ha probado en CI; no significa que el juego se haya iniciado.
-- Esta versión es para probar y reportar errores; no contiene un actualizador automático ni el panel de administración.
+- El comprobador consulta releases estables y muestra changelog/enlace oficial. La descarga e instalación automática y su rollback todavía no están implementados.
+- Esta versión de pruebas todavía no contiene el panel de administración.
 
 ## Datos locales
 
 Las preferencias se guardan en `%LOCALAPPDATA%\EternalCraft\launcher-settings.json`. Las cuentas Microsoft se almacenan por separado, protegidas para el usuario actual de Windows. No compartas esos archivos ni capturas que muestren datos de cuenta.
+
+## Publicaciones y versiones
+
+- Versión inicial de desarrollo: `0.1.0`.
+- Las versiones estables se publican con etiquetas `vX.Y.Z` mediante `.github/workflows/release.yml`.
+- El comprobador ignora borradores y versiones preliminares y solo acepta enlaces HTTPS del repositorio oficial.
+- El workflow solo publica cuando se crea una etiqueta; los pushes normales a la rama de trabajo no generan releases.
 
 ## Desarrollo
 
