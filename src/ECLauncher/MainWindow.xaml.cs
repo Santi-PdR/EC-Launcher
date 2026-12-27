@@ -25,6 +25,7 @@ public partial class MainWindow : Window
     private MSession? _authenticatedSession;
     private bool _authenticationInProgress;
     private bool _isOfflineSession;
+    private string? _selectedJavaPath;
 
     public ObservableCollection<ServerInfo> Servers { get; } =
         new(ServerCatalog.CreateDefault());
@@ -39,6 +40,7 @@ public partial class MainWindow : Window
         _settingsService = new InstallationSettingsService(_installationService);
         _readinessService = new InstallationReadinessService(_installationService);
         LauncherSettings savedSettings = _settingsService.Load();
+        _selectedJavaPath = savedSettings.SelectedJavaPath;
 
         foreach (MinecraftInstallation installation in savedSettings.Installations)
             Installations.Add(installation);
@@ -299,7 +301,7 @@ public partial class MainWindow : Window
 
     private void InstallationsButton_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new InstallationsWindow(Installations, _selectedInstallation, _installationService, _selectedServer)
+        var dialog = new InstallationsWindow(Installations, _selectedInstallation, _installationService, _selectedServer, _selectedJavaPath)
         {
             Owner = this
         };
@@ -317,6 +319,7 @@ public partial class MainWindow : Window
         }
 
         _selectedInstallation = dialog.SelectedInstallation;
+        _selectedJavaPath = dialog.SelectedJavaPath;
         UpdateInstallationLabel();
         UpdateInstallationReadinessLabel();
 
@@ -364,7 +367,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            _settingsService.Save(Installations, _selectedInstallation, _selectedServer?.Id);
+            _settingsService.Save(Installations, _selectedInstallation, _selectedServer?.Id, _selectedJavaPath);
         }
         catch (IOException)
         {

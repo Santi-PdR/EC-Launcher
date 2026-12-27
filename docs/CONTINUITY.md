@@ -2,7 +2,7 @@
 
 > **Documento vivo.** Es la fuente principal para continuar el desarrollo entre conversaciones. Debe actualizarse en cada modificación real del código, configuración, arquitectura, pruebas o decisiones.
 
-Última actualización: 26 de diciembre de 2026  
+Última actualización: 27 de diciembre de 2026  
 Repositorio: https://github.com/Santi-PdR/EC-Launcher  
 Rama activa: `work/launcher-foundation`  
 Rama principal: `main` (no modificar directamente)
@@ -199,7 +199,36 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 
 No saltar directamente a despliegue/instalador si la base no compila.
 
+## Estado actualizado — 27 de diciembre de 2026
+
+- Rama de trabajo: `work/launcher-foundation`; no modificar `main`.
+- HEAD previo a esta etapa: `3fb986623b1b4811a31f799bba9ea63b00e8d42d`. La validación Java del commit `222e2430b3f671e3d4d9e6e047f7370e4568954a` pasó Build y smoke Windows (runs `52032922974` y `52032922997`); el commit `3fb9866` solo registró esa evidencia y su Build también pasó (`52033242184`).
+- Esta etapa añade detección y selección de Java externo, guardado en preferencias y conexión con el servicio que prepara el proceso. La selección solo se acepta después de ejecutar `java -version`; el runtime elegido se vuelve a validar contra la versión principal requerida por el perfil Minecraft antes de preparar el proceso.
+- La detección consulta `JAVA_HOME`, carpetas de `PATH` y carpetas habituales de instalación de Java en Windows. También se puede elegir `java.exe` manualmente. Si no se elige Java externo, se mantiene la selección automática de CmlLib.
+- El botón Jugar permanece deshabilitado. No hay perfiles reales de Siege, Ghouls o Jobs confirmados y no se ha probado un arranque real de Minecraft en escritorio interactivo.
+- CI de esta etapa: pendiente al crear el commit; registrar aquí los resultados definitivos antes de cerrar la sesión.
+
 ## 8. Historial de cambios
+### 2026-12-27 — Detección y selección de Java externo
+- Se añadió detección de ejecutables Java en `JAVA_HOME`, directorios de `PATH` y ubicaciones habituales de instalación bajo Program Files y LocalAppData. Las rutas se normalizan, se filtran a archivos `java.exe` existentes y se deduplican sin recorrer árboles completos del disco.
+- La ventana de instalaciones permite detectar, elegir manualmente un `java.exe`, ejecutar su comprobación de versión y volver a la selección automática de Java de Minecraft. La ruta aceptada se guarda en `launcher-settings.json`; las preferencias antiguas siguen siendo compatibles.
+- La ruta externa se incorpora a `MinecraftLaunchRequest` y se pasa al servicio que prepara el proceso. Antes de usarla, `JavaRuntimeService` comprueba que se ejecute y que su versión principal coincida con el requisito declarado por el perfil Minecraft. Si no se selecciona ruta externa, se mantiene CmlLib como antes.
+- Archivos modificados:
+  - `src/ECLauncher/Services/JavaRuntimeDiscoveryService.cs` (nuevo)
+  - `src/ECLauncher/Models/JavaRuntimeCandidate.cs` (nuevo)
+  - `src/ECLauncher/Models/LauncherSettings.cs`
+  - `src/ECLauncher/Services/InstallationSettingsService.cs`
+  - `src/ECLauncher/Services/MinecraftInstallationService.cs`
+  - `src/ECLauncher/Services/MinecraftLaunchService.cs`
+  - `src/ECLauncher/InstallationsWindow.xaml`
+  - `src/ECLauncher/InstallationsWindow.xaml.cs`
+  - `src/ECLauncher/MainWindow.xaml.cs`
+  - `tests/ECLauncher.InstallSmoke/Program.cs`
+  - `docs/CONTINUITY.md`
+- Pruebas añadidas: detección deduplicada de un runtime de prueba a través de `JAVA_HOME` y `PATH`; persistencia JSON de la ruta seleccionada; resolución del runtime preferido; y comprobación de que el proceso preparado usa el ejecutable externo validado. Resultado de CI: pendiente.
+- Límites: la detección de carpetas habituales es deliberadamente superficial (raíz de proveedor y una subcarpeta); no busca en todo el disco ni instala Java. La selección no implica que todas las versiones de Java sean válidas para todos los perfiles: la compatibilidad se vuelve a comprobar al preparar el proceso. El inicio real del juego y la interfaz WPF en escritorio siguen pendientes.
+- Siguiente paso: ejecutar Build y smoke Windows; corregir cualquier fallo, actualizar esta entrada con evidencia y mantener Jugar deshabilitado.
+
 
 ### 2026-12-27 — Corrección de la comprobación Java en el smoke test
 - El primer smoke del commit de validación Java no llegó a ejecutar la instalación: falló al compilar `tests/ECLauncher.InstallSmoke/Program.cs` porque la comprobación Forge todavía invocaba `VerifyJavaAsync`, un helper antiguo que ya no existe.

@@ -57,16 +57,19 @@ try
     Console.WriteLine("Comprobando persistencia de servidor seleccionado...");
     var selectedServerSettings = new LauncherSettings { SelectedServerId = "siege" };
     string selectedServerJson = JsonSerializer.Serialize(selectedServerSettings);
-    var restoredServerSettings = JsonSerializer.Deserialize<LauncherSettings>(selectedServerJson);
+    selectedServerSettings.SelectedJavaPath = @"C:\Java\jdk-21\bin\java.exe";
+    var restoredServerSettings = JsonSerializer.Deserialize<LauncherSettings>(JsonSerializer.Serialize(selectedServerSettings));
     if (!string.Equals(restoredServerSettings?.SelectedServerId, "siege", StringComparison.Ordinal))
         throw new InvalidOperationException("No se conservó el servidor seleccionado al guardar las preferencias.");
+    if (!string.Equals(restoredServerSettings?.SelectedJavaPath, selectedServerSettings.SelectedJavaPath, StringComparison.Ordinal))
+        throw new InvalidOperationException("No se conservó la ruta de Java seleccionada en las preferencias.");
 
     var legacySettings = JsonSerializer.Deserialize<LauncherSettings>(
         """{"Installations":[],"SelectedGameDirectory":null}""");
     if (legacySettings is null || legacySettings.SelectedServerId is not null)
         throw new InvalidOperationException("Las preferencias antiguas sin servidor seleccionado no se pudieron leer.");
 
-    Console.WriteLine("Preferencias: servidor seleccionado persistido y formato anterior compatible.");
+    Console.WriteLine("Preferencias: servidor y Java externo seleccionados; formato anterior compatible.");
 
     Console.WriteLine("Comprobando creación de sesión offline local...");
     var offlineSessionService = new OfflineSessionService();
@@ -161,6 +164,23 @@ try
     var javaRuntimeService = new JavaRuntimeService();
     JavaRuntimeInfo vanillaJava = await javaRuntimeService.ValidateAsync(javaPath, null, timeout.Token);
     Console.WriteLine($"Java Vanilla detectado y ejecutable: versión {vanillaJava.MajorVersion} ({vanillaJava.ExecutablePath})");
+
+    Console.WriteLine("Comprobando detección de Java externo mediante JAVA_HOME y PATH...");
+    string javaBinDirectory = Path.GetDirectoryName(javaPath)!;
+    string javaHomeDirectory = Directory.GetParent(javaBinDirectory)!.FullName;
+    var discoveryService = new JavaRuntimeDiscoveryService();
+    IReadOnlyList<JavaRuntimeCandidate> discoveredJava = discoveryService.Discover(
+        pathEnvironment: javaBinDirectory,
+        javaHome: javaHomeDirectory,
+        additionalDirectories: Array.Empty<string>());
+    JavaRuntimeCandidate discoveredCandidate = discoveredJava.Single();
+    if (!string.Equals(discoveredCandidate.ExecutablePath, javaPath, StringComparison.OrdinalIgnoreCase))
+        throw new InvalidOperationException("La detección de Java no devolvió el runtime externo esperado.");
+    string selectedExternalJava = await service.GetJavaRuntimePathAsync(
+        root, version.Id, timeout.Token, discoveredCandidate.ExecutablePath);
+    if (!string.Equals(selectedExternalJava, javaPath, StringComparison.OrdinalIgnoreCase))
+        throw new InvalidOperationException("La selección de Java externo no se aplicó a la resolución del runtime.");
+    Console.WriteLine($"Java externo detectado y validado: {selectedExternalJava}");
 
     bool wrongJavaVersionRejected = false;
     try
@@ -317,13 +337,16 @@ try
     using (var microsoftProcess = await launchService.PrepareGameProcessAsync(
         new MinecraftLaunchRequest(
             microsoftTestServer, smokeInstallation,
-            matchingSession, LaunchSessionKind.Microsoft, matchingAccount, 4096),
+            matchingSession, LaunchSessionKind.Microsoft, matchingAccount, 4096,
+            PreferredJavaPath: selectedExternalJava),
         timeout.Token))
     {
         if (string.IsNullOrWhiteSpace(microsoftProcess.StartInfo.FileName) ||
             !File.Exists(microsoftProcess.StartInfo.FileName) ||
             string.IsNullOrWhiteSpace(microsoftProcess.StartInfo.Arguments))
             throw new IOException("La sesión Microsoft coincidente no generó un comando de inicio válido.");
+        if (!string.Equals(microsoftProcess.StartInfo.FileName, selectedExternalJava, StringComparison.OrdinalIgnoreCase))
+            throw new IOException("El proceso preparado no utilizó el Java externo seleccionado.");
     }
     Console.WriteLine("Correspondencia de sesión Microsoft y cuenta seleccionada: correcta.");
 

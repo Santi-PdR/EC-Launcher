@@ -113,7 +113,8 @@ public sealed class MinecraftInstallationService
     public async Task<string> GetJavaRuntimePathAsync(
         string gameDirectory,
         string versionId,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string? preferredJavaPath = null)
     {
         if (string.IsNullOrWhiteSpace(gameDirectory))
             throw new ArgumentException("La carpeta de instalación no es válida.", nameof(gameDirectory));
@@ -124,6 +125,13 @@ public sealed class MinecraftInstallationService
         string fullPath = Path.GetFullPath(gameDirectory);
         if (!Directory.Exists(fullPath))
             throw new DirectoryNotFoundException("La carpeta de instalación ya no existe.");
+
+        int? requiredMajor = ReadRequiredJavaMajor(fullPath, versionId);
+        var javaRuntimeService = new JavaRuntimeService();
+
+        if (!string.IsNullOrWhiteSpace(preferredJavaPath))
+            return (await javaRuntimeService.ValidateAsync(
+                preferredJavaPath, requiredMajor, cancellationToken)).ExecutablePath;
 
         var launcher = new MinecraftLauncher(new MinecraftPath(fullPath));
         var version = await launcher.GetVersionAsync(versionId, cancellationToken);
@@ -138,10 +146,7 @@ public sealed class MinecraftInstallationService
                 $"La ruta de Java indicada para Minecraft {versionId} no existe.",
                 fullJavaPath);
 
-        int? requiredMajor = ReadRequiredJavaMajor(fullPath, versionId);
-        _ = await new JavaRuntimeService().ValidateAsync(
-            fullJavaPath, requiredMajor, cancellationToken);
-
+        _ = await javaRuntimeService.ValidateAsync(fullJavaPath, requiredMajor, cancellationToken);
         return fullJavaPath;
     }
 
@@ -208,7 +213,7 @@ public sealed class MinecraftInstallationService
 
         cancellationToken.ThrowIfCancellationRequested();
 
-        string javaPath = await GetJavaRuntimePathAsync(fullPath, versionId, cancellationToken);
+        string javaPath = await GetJavaRuntimePathAsync(fullPath, versionId, cancellationToken, preferredJavaPath);
         var launcher = new MinecraftLauncher(new MinecraftPath(fullPath));
         return await launcher.BuildProcessAsync(
             versionId,

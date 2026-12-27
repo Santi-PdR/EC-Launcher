@@ -15,6 +15,8 @@ public partial class InstallationsWindow : Window
     private readonly InstallationDiscoveryService _discoveryService;
     private readonly MinecraftInstallationService _minecraftService = new();
     private readonly InstallationReadinessService _readinessService;
+    private readonly JavaRuntimeDiscoveryService _javaDiscoveryService = new();
+    private readonly JavaRuntimeService _javaRuntimeService = new();
     private readonly ServerInfo? _selectedServer;
     private CancellationTokenSource? _installCancellation;
     private bool _isInstalling;
@@ -24,20 +26,25 @@ public partial class InstallationsWindow : Window
     public ObservableCollection<MinecraftInstallation> Installations { get; } = [];
     public ObservableCollection<MinecraftVersionOption> AvailableVersions { get; } = [];
     public ObservableCollection<ForgeVersionOption> AvailableForgeVersions { get; } = [];
+    public ObservableCollection<JavaRuntimeCandidate> AvailableJavaRuntimes { get; } = [];
 
     public MinecraftInstallation? SelectedInstallation { get; private set; }
+    public string? SelectedJavaPath { get; private set; }
 
     public InstallationsWindow(
         IEnumerable<MinecraftInstallation> installations,
         MinecraftInstallation? selectedInstallation,
         InstallationDiscoveryService discoveryService,
-        ServerInfo? selectedServer)
+        ServerInfo? selectedServer,
+        string? selectedJavaPath = null)
     {
         InitializeComponent();
         _discoveryService = discoveryService;
         _selectedServer = selectedServer;
+        SelectedJavaPath = selectedJavaPath;
         _readinessService = new InstallationReadinessService(discoveryService);
         VersionComboBox.ItemsSource = AvailableVersions;
+        JavaRuntimeComboBox.ItemsSource = AvailableJavaRuntimes;
         ForgeVersionComboBox.ItemsSource = AvailableForgeVersions;
 
         foreach (MinecraftInstallation installation in installations)
@@ -56,7 +63,101 @@ public partial class InstallationsWindow : Window
 
     private async void InstallationsWindow_Loaded(object sender, RoutedEventArgs e)
     {
+        RefreshJavaRuntimes();
         await LoadVersionsAsync();
+    }
+
+    private void RefreshJavaRuntimes()
+    {
+        string? previousSelection = (JavaRuntimeComboBox.SelectedItem as JavaRuntimeCandidate)?.ExecutablePath
+            ?? SelectedJavaPath;
+        IReadOnlyList<JavaRuntimeCandidate> candidates = _javaDiscoveryService.Discover();
+        AvailableJavaRuntimes.Clear();
+        foreach (JavaRuntimeCandidate candidate in candidates)
+            AvailableJavaRuntimes.Add(candidate);
+
+        if (!string.IsNullOrWhiteSpace(previousSelection))
+        {
+            JavaRuntimeCandidate? selected = AvailableJavaRuntimes.FirstOrDefault(candidate =>
+                string.Equals(candidate.ExecutablePath, previousSelection, StringComparison.OrdinalIgnoreCase));
+            if (selected is null && File.Exists(previousSelection))
+            {
+                selected = new JavaRuntimeCandidate(previousSelection, "Guardado");
+                AvailableJavaRuntimes.Insert(0, selected);
+            }
+            JavaRuntimeComboBox.SelectedItem = selected;
+        }
+        else if (AvailableJavaRuntimes.Count > 0)
+        {
+            JavaRuntimeComboBox.SelectedIndex = 0;
+        }
+
+        JavaStatusText.Text = AvailableJavaRuntimes.Count == 0
+            ? "No se encontraron instalaciones externas. Puedes examinar y elegir java.exe manualmente."
+            : $"Se encontraron {AvailableJavaRuntimes.Count} posibles instalaciones. Comprueba una antes de usarla.";
+    }
+
+    private void DetectJavaButton_Click(object sender, RoutedEventArgs e)
+    {
+        RefreshJavaRuntimes();
+    }
+
+    private void BrowseJavaButton_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Selecciona el ejecutable java.exe",
+            Filter = "Java (java.exe)|java.exe|Todos los archivos (*.*)|*.*",
+            CheckFileExists = true,
+            Multiselect = false
+        };
+
+        if (dialog.ShowDialog(this) != true)
+            return;
+
+        var candidate = new JavaRuntimeCandidate(dialog.FileName, "Elegido manualmente");
+        JavaRuntimeCandidate? existing = AvailableJavaRuntimes.FirstOrDefault(item =>
+            string.Equals(item.ExecutablePath, candidate.ExecutablePath, StringComparison.OrdinalIgnoreCase));
+        if (existing is null)
+        {
+            AvailableJavaRuntimes.Insert(0, candidate);
+            existing = candidate;
+        }
+        JavaRuntimeComboBox.SelectedItem = existing;
+        JavaStatusText.Text = "Archivo seleccionado. Pulsa «Comprobar y usar» para validar su versión.";
+    }
+
+    private async void UseSelectedJavaButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (JavaRuntimeComboBox.SelectedItem is not JavaRuntimeCandidate candidate)
+        {
+            JavaStatusText.Text = "Selecciona una instalación de Java o examina java.exe.";
+            return;
+        }
+
+        JavaRuntimeComboBox.IsEnabled = false;
+        JavaStatusText.Text = "Comprobando que Java se pueda ejecutar...";
+        try
+        {
+            JavaRuntimeInfo runtime = await _javaRuntimeService.ValidateAsync(candidate.ExecutablePath);
+            SelectedJavaPath = runtime.ExecutablePath;
+            JavaStatusText.Text = $"Java {runtime.MajorVersion} comprobado correctamente. Se usará al iniciar Minecraft cuando sea compatible.";
+        }
+        catch (Exception exception) when (exception is IOException or InvalidOperationException or TimeoutException or ArgumentException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            SelectedJavaPath = null;
+            JavaStatusText.Text = $"No se pudo usar esa instalación: {exception.Message}";
+        }
+        finally
+        {
+            JavaRuntimeComboBox.IsEnabled = true;
+        }
+    }
+
+    private void UseManagedJavaButton_Click(object sender, RoutedEventArgs e)
+    {
+        SelectedJavaPath = null;
+        JavaStatusText.Text = "Se utilizará el Java que Minecraft/CmlLib seleccione automáticamente.";
     }
 
     private bool IsForgeSelected =>

@@ -1,8 +1,8 @@
 <Window x:Class="ECLauncher.InstallationsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Instalaciones de Minecraft" Width="780" Height="700"
-        MinWidth="680" MinHeight="600" WindowStartupLocation="CenterOwner"
+        Title="Instalaciones de Minecraft" Width="820" Height="780"
+        MinWidth="700" MinHeight="640" WindowStartupLocation="CenterOwner"
         Background="{StaticResource WindowBrush}" Foreground="{StaticResource TextBrush}">
     <Grid Margin="26">
         <Grid.RowDefinitions>
@@ -54,6 +54,33 @@
             <StackPanel>
                 <TextBlock x:Name="ReadinessText" Foreground="{StaticResource MutedBrush}"
                            FontSize="11" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                <TextBlock Text="JAVA EXTERNO (OPCIONAL)" FontSize="10" FontWeight="Bold"
+                           Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <ComboBox x:Name="JavaRuntimeComboBox" Height="36"
+                              Background="#121B28" Foreground="{StaticResource TextBrush}"
+                              BorderBrush="#2B4057" Padding="8" VerticalContentAlignment="Center"
+                              DisplayMemberPath="DisplayName"/>
+                    <Button Grid.Column="1" Content="Detectar" Margin="7,0,0,0"
+                            Padding="9,5" Click="DetectJavaButton_Click"/>
+                    <Button Grid.Column="2" Content="Examinar" Margin="7,0,0,0"
+                            Padding="9,5" Click="BrowseJavaButton_Click"/>
+                </Grid>
+                <Grid Margin="0,6,0,12">
+                    <TextBlock x:Name="JavaStatusText" Foreground="{StaticResource MutedBrush}"
+                               FontSize="10" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Comprobar y usar" Padding="9,5"
+                                Click="UseSelectedJavaButton_Click"/>
+                        <Button Content="Java de Minecraft" Padding="9,5" Margin="6,0,0,0"
+                                Click="UseManagedJavaButton_Click"/>
+                    </StackPanel>
+                </Grid>
                 <TextBlock Text="INSTALAR MINECRAFT JAVA" FontSize="10" FontWeight="Bold"
                            Foreground="{StaticResource MutedBrush}"/>
                 <Grid Margin="0,10,0,0">

@@ -20,7 +20,8 @@ public sealed record MinecraftLaunchRequest(
     MSession Session,
     LaunchSessionKind SessionKind,
     JEGameAccount? MicrosoftAccount,
-    int MaximumRamMb);
+    int MaximumRamMb,
+    string? PreferredJavaPath = null);
 
 public sealed class LaunchBlockedException(string message) : InvalidOperationException(message);
 
@@ -137,7 +138,8 @@ public sealed class MinecraftLaunchService(MinecraftInstallationService installa
                 profile.InstalledProfileId,
                 request.Session,
                 request.MaximumRamMb,
-                cancellationToken);
+                cancellationToken,
+                request.PreferredJavaPath);
         }
         catch (FileNotFoundException exception)
         {

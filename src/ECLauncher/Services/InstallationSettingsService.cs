@@ -68,7 +68,8 @@ public sealed class InstallationSettingsService
     public void Save(
         IEnumerable<MinecraftInstallation> installations,
         MinecraftInstallation? selectedInstallation,
-        string? selectedServerId = null)
+        string? selectedServerId = null,
+        string? selectedJavaPath = null)
     {
         string directory = Path.GetDirectoryName(_settingsPath)!;
         Directory.CreateDirectory(directory);
@@ -81,7 +82,8 @@ public sealed class InstallationSettingsService
                 ServerCatalog.CreateDefault().Any(server =>
                     server.CanSelect && string.Equals(server.Id, selectedServerId, StringComparison.Ordinal))
                     ? selectedServerId
-                    : null
+                    : null,
+            SelectedJavaPath = string.IsNullOrWhiteSpace(selectedJavaPath) ? null : Path.GetFullPath(selectedJavaPath)
         };
 
         string temporaryPath = _settingsPath + ".tmp";
