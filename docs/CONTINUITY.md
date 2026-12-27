@@ -210,7 +210,8 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Evidencia del fallo: Smoke Windows run [52030762411](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52030762411), error CS0103 en la línea 228: `VerifyJavaAsync` no existe.
 - Build Windows run [52030762399](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52030762399) terminó con success para el commit anterior `a6fb8b71942255927bd5f23720c87fd86bcbc933`.
 - El segundo smoke de la corrección (run [52032792233](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52032792233)) encontró una segunda referencia obsoleta a `forgeJavaVersion` en el resumen final del test (CS0103, línea 474). Se reemplaza por `forgeJava.MajorVersion`, obtenido del mismo resultado validado por `JavaRuntimeService`. La Build del primer commit correctivo, run [52032792179](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52032792179), terminó con success.
-- Pruebas de esta segunda corrección: pendientes de CI. No se declara todavía que el smoke de Java haya pasado.
+- Build Windows run [52032922974](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52032922974): success para el commit de código `222e2430b3f671e3d4d9e6e047f7370e4568954a`. Smoke Windows run [52032922997](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52032922997): success para el mismo commit. La corrección compila y el smoke completo terminó correctamente, incluida la instalación real Vanilla, la comprobación Java Vanilla, la instalación Forge 1.20.1-47.4.0 y la validación de Java 17 mediante `JavaRuntimeService`.
+- El commit siguiente actualiza únicamente este documento para registrar el resultado; no cambia el código probado.
 - Siguiente paso: comprobar Build y smoke del commit corregido; si ambos pasan, continuar con detección segura de Java externo instalado en Windows y su selección/validación. El botón Jugar sigue deshabilitado.
 
 ### 2026-12-27 — Comprobación real del runtime Java
