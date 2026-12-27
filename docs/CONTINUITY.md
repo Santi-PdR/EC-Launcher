@@ -1116,3 +1116,10 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Archivos modificados: `src/ECLauncher/AppearanceWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs` y este documento.
 - Este refinamiento se apoya en la recuperación de la cabecera añadida en el commit anterior. Los runs del commit `9c3133766ab897362345d789f4265d294d74129b` están en curso al crear esta entrada; no se declara su resultado todavía.
 - Siguiente paso: comprobar Build, WPF UI smoke, paquete e instalación vanilla del HEAD más reciente. Si la prueba del archivo dañado pasa, la recuperación cubre tanto la vista previa como la cabecera. Después continuar con mejoras de interfaz que se puedan probar de extremo a extremo.
+
+### 2026-12-27 — Corrección del smoke de fondos dañados
+- El primer WPF UI smoke de la recuperación de fondos falló por un error en el propio test: se introdujo `await` dentro del método síncrono `Main`. No fue un fallo del manejo de imágenes ni de la aplicación.
+- Build Windows [52067224055](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067224055) pasó. WPF UI smoke [52067224009](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067224009) falló en compilación del test con CS4032 en `Program.cs`, línea 79. Se cambia la creación del archivo de prueba a `File.WriteAllText`, que es suficiente para este archivo pequeño y no necesita convertir el punto de entrada en asíncrono.
+- Se mantiene la prueba de imagen inválida tanto en la cabecera como en la ventana de vista previa. La corrección necesita nueva CI; no se declara aprobada todavía.
+- Archivos modificados: `tests/ECLauncher.UiSmoke/Program.cs` y este documento.
+- Siguiente paso: ejecutar Build y WPF UI smoke del nuevo commit, revisar sus logs y continuar solo si pasan.

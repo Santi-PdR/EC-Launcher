@@ -76,7 +76,7 @@ internal static class Program
             var settingsStore = new InstallationSettingsService(new InstallationDiscoveryService(), settingsFile);
             string customBackgroundPath = Path.Combine(settingsDirectory, "custom-siege-background.png");
             Directory.CreateDirectory(settingsDirectory);
-            await File.WriteAllTextAsync(customBackgroundPath, "This is deliberately not an image.");
+            File.WriteAllText(customBackgroundPath, "This is deliberately not an image.");
             var customBackgrounds = new Dictionary<string, string> { ["siege"] = customBackgroundPath };
             settingsStore.Save(Array.Empty<MinecraftInstallation>(), null, "siege", unavailableJavaPath, "light", "#D7A85A", customBackgrounds);
             LauncherSettings restoredSettings = settingsStore.Load();
