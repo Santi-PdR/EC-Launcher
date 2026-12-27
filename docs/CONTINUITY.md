@@ -1686,3 +1686,10 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La prueba cubre dos casos en Windows: aplicación correcta con backup conservado y error inducido al copiar una carpeta sobre un archivo, tras haber empezado a copiar otros archivos. El segundo caso debe restaurar la versión anterior y quitar los archivos parciales.
 - La copia de archivos del paquete se ordena por nombre para que el fallo inducido sea determinista.
 - Build Windows, WPF UI smoke y Windows test package pendientes de CI.
+
+
+### 2026-12-27 — Hacer determinista el fallo inducido de actualización
+- La primera prueba de rollback inducía el fallo con un conflicto archivo/carpeta, pero Windows PowerShell podía resolver ese caso de forma distinta a la esperada; el test no alcanzó el resultado `rolled-back`.
+- Se reemplaza por un bloqueo exclusivo de lectura del archivo preparado, después de crear un archivo parcial anterior en orden alfabético. El backup de la instalación puede completarse, la copia del paquete falla al leer el archivo bloqueado y el script debe restaurar la copia anterior.
+- Se conserva el marcador de resultado para que el smoke espere la finalización real del script y pueda distinguir `updated`, `rolled-back` y `restore-failed`.
+- CI del escenario corregido pendiente.

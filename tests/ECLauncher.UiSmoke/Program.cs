@@ -832,22 +832,23 @@ internal static class Program
             Directory.CreateDirectory(rollbackStage);
             File.Copy(systemWhere, Path.Combine(rollbackInstall, "ECLauncher.exe"));
             File.WriteAllText(Path.Combine(rollbackInstall, "original.txt"), "versión anterior");
-            File.WriteAllText(Path.Combine(rollbackInstall, "z-conflict"), "archivo anterior");
+            File.WriteAllText(Path.Combine(rollbackInstall, "z-conflict.txt"), "archivo anterior");
             File.Copy(systemWhere, Path.Combine(rollbackStage, "ECLauncher.exe"));
             File.WriteAllText(Path.Combine(rollbackStage, "a-new.txt"), "archivo nuevo");
-            Directory.CreateDirectory(Path.Combine(rollbackStage, "z-conflict"));
-            File.WriteAllText(Path.Combine(rollbackStage, "z-conflict", "new.txt"), "carpeta incompatible");
+            string lockedStageFile = Path.Combine(rollbackStage, "z-conflict.txt");
+            File.WriteAllText(lockedStageFile, "archivo bloqueado durante la copia");
 
-            RunScheduledUpdateChild(rollbackInstall, rollbackStage, rollbackUpdateRoot);
-            (string rollbackBackup, string rollbackResult) = WaitForUpdateResult(rollbackUpdateRoot);
-            if (rollbackResult != "rolled-back" ||
-                File.Exists(Path.Combine(rollbackInstall, "a-new.txt")) ||
-                Directory.Exists(Path.Combine(rollbackInstall, "z-conflict")) ||
-                !File.Exists(Path.Combine(rollbackInstall, "z-conflict")) ||
-                File.ReadAllText(Path.Combine(rollbackInstall, "z-conflict")) != "archivo anterior" ||
-                File.ReadAllText(Path.Combine(rollbackInstall, "original.txt")) != "versión anterior" ||
-                !File.Exists(Path.Combine(rollbackBackup, "original.txt")))
-                throw new InvalidOperationException("El actualizador no restauró la copia anterior tras un error de copia inducido.");
+            using (var lockStream = new FileStream(lockedStageFile, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                RunScheduledUpdateChild(rollbackInstall, rollbackStage, rollbackUpdateRoot);
+                (string rollbackBackup, string rollbackResult) = WaitForUpdateResult(rollbackUpdateRoot);
+                if (rollbackResult != "rolled-back" ||
+                    File.Exists(Path.Combine(rollbackInstall, "a-new.txt")) ||
+                    File.ReadAllText(Path.Combine(rollbackInstall, "z-conflict.txt")) != "archivo anterior" ||
+                    File.ReadAllText(Path.Combine(rollbackInstall, "original.txt")) != "versión anterior" ||
+                    !File.Exists(Path.Combine(rollbackBackup, "original.txt")))
+                    throw new InvalidOperationException($"El actualizador no restauró la copia anterior tras el bloqueo de copia. Resultado: {rollbackResult}.");
+            }
         }
         finally
         {
