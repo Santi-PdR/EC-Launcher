@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using System.Text;
 using System.Text.Json.Nodes;
 using ECLauncher.Services;
@@ -159,7 +158,21 @@ try
         throw new IOException("No se descargaron bibliotecas .jar.");
 
     var javaPath = await service.GetJavaRuntimePathAsync(root, version.Id, timeout.Token);
-    await VerifyJavaAsync(javaPath, null, timeout.Token);
+    var javaRuntimeService = new JavaRuntimeService();
+    JavaRuntimeInfo vanillaJava = await javaRuntimeService.ValidateAsync(javaPath, null, timeout.Token);
+    Console.WriteLine($"Java Vanilla detectado y ejecutable: versión {vanillaJava.MajorVersion} ({vanillaJava.ExecutablePath})");
+
+    bool wrongJavaVersionRejected = false;
+    try
+    {
+        await javaRuntimeService.ValidateAsync(javaPath, vanillaJava.MajorVersion + 1, timeout.Token);
+    }
+    catch (InvalidOperationException)
+    {
+        wrongJavaVersionRejected = true;
+    }
+    if (!wrongJavaVersionRejected)
+        throw new InvalidOperationException("La comprobación de Java no rechazó una versión principal incompatible.");
 
     using var metadata = JsonDocument.Parse(await File.ReadAllTextAsync(versionJson));
     if (!metadata.RootElement.TryGetProperty("assetIndex", out var assetIndex) ||
@@ -484,57 +497,6 @@ finally
     {
         Console.Error.WriteLine($"Aviso: no se pudo limpiar la carpeta temporal: {exception.Message}");
     }
-}
-
-static async Task<string> VerifyJavaAsync(
-    string javaPath,
-    int? expectedMajor,
-    CancellationToken cancellationToken)
-{
-    string javaExecutable = string.Equals(
-        Path.GetFileName(javaPath),
-        "javaw.exe",
-        StringComparison.OrdinalIgnoreCase)
-        ? Path.Combine(Path.GetDirectoryName(javaPath)!, "java.exe")
-        : javaPath;
-
-    if (!File.Exists(javaExecutable))
-        throw new IOException($"No se encontró el ejecutable de consola de Java: {javaExecutable}");
-
-    var startInfo = new ProcessStartInfo
-    {
-        FileName = javaExecutable,
-        Arguments = "-version",
-        UseShellExecute = false,
-        RedirectStandardOutput = true,
-        RedirectStandardError = true,
-        CreateNoWindow = true
-    };
-
-    using var process = Process.Start(startInfo)
-        ?? throw new InvalidOperationException("No se pudo iniciar Java para comprobar su instalación.");
-    Task<string> outputTask = process.StandardOutput.ReadToEndAsync();
-    Task<string> errorTask = process.StandardError.ReadToEndAsync();
-    await process.WaitForExitAsync(cancellationToken);
-    string output = await outputTask;
-    string error = await errorTask;
-    string versionText = string.IsNullOrWhiteSpace(error) ? output : error;
-
-    if (process.ExitCode != 0)
-        throw new InvalidOperationException(
-            $"Java se encontró, pero no pudo ejecutarse. Código: {process.ExitCode}. {versionText}");
-
-    if (expectedMajor.HasValue)
-    {
-        Match match = Regex.Match(versionText, @"version ""(?<major>\d+)");
-        if (!match.Success || !int.TryParse(match.Groups["major"].Value, out int major))
-            throw new InvalidOperationException($"No se pudo identificar la versión de Java: {versionText}");
-        if (major != expectedMajor.Value)
-            throw new InvalidOperationException(
-                $"Minecraft 1.20.1 con Forge requiere Java 17 en esta prueba; se encontró Java {major}.");
-    }
-
-    return versionText.Trim();
 }
 
 sealed class InlineProgress<T>(Action<T> report) : IProgress<T>

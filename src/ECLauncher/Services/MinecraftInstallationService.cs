@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.Text.Json;
 using CmlLib.Core;
 using CmlLib.Core.Auth;
 using CmlLib.Core.Installers;
@@ -137,7 +138,51 @@ public sealed class MinecraftInstallationService
                 $"La ruta de Java indicada para Minecraft {versionId} no existe.",
                 fullJavaPath);
 
+        int? requiredMajor = ReadRequiredJavaMajor(fullPath, versionId);
+        _ = await new JavaRuntimeService().ValidateAsync(
+            fullJavaPath, requiredMajor, cancellationToken);
+
         return fullJavaPath;
+    }
+
+    private static int? ReadRequiredJavaMajor(string gameDirectory, string versionId)
+    {
+        string profileJson = Path.Combine(gameDirectory, "versions", versionId, $"{versionId}.json");
+        if (!File.Exists(profileJson))
+            return null;
+
+        using JsonDocument profile = JsonDocument.Parse(File.ReadAllText(profileJson));
+        JsonElement root = profile.RootElement;
+        if (TryReadJavaMajor(root, out int major))
+            return major;
+
+        string? inheritedVersion = root.ValueKind == JsonValueKind.Object &&
+            root.TryGetProperty("inheritsFrom", out JsonElement inherited) &&
+            inherited.ValueKind == JsonValueKind.String
+                ? inherited.GetString()
+                : null;
+
+        if (string.IsNullOrWhiteSpace(inheritedVersion))
+            return null;
+
+        string baseJson = Path.Combine(
+            gameDirectory, "versions", inheritedVersion, $"{inheritedVersion}.json");
+        if (!File.Exists(baseJson))
+            return null;
+
+        using JsonDocument baseProfile = JsonDocument.Parse(File.ReadAllText(baseJson));
+        return TryReadJavaMajor(baseProfile.RootElement, out major) ? major : null;
+    }
+
+    private static bool TryReadJavaMajor(JsonElement root, out int major)
+    {
+        major = 0;
+        return root.ValueKind == JsonValueKind.Object &&
+            root.TryGetProperty("javaVersion", out JsonElement javaVersion) &&
+            javaVersion.ValueKind == JsonValueKind.Object &&
+            javaVersion.TryGetProperty("majorVersion", out JsonElement majorElement) &&
+            majorElement.ValueKind == JsonValueKind.Number &&
+            majorElement.TryGetInt32(out major);
     }
 
     internal async Task<Process> BuildGameProcessAsync(

@@ -201,6 +201,26 @@ No saltar directamente a despliegue/instalador si la base no compila.
 
 ## 8. Historial de cambios
 
+### 2026-12-27 — Comprobación real del runtime Java
+- La revisión detectó que la ruta devuelta por CmlLib solo se comprobaba con `File.Exists`. Eso no demuestra que Java pueda ejecutarse ni que su versión principal sea la requerida por el perfil.
+- Se añadió `JavaRuntimeService`: ejecuta el `java.exe` correspondiente (también cuando CmlLib devuelve `javaw.exe`), captura la versión, comprueba el código de salida y aplica un límite de 15 segundos. Si se cancela la operación, intenta cerrar el proceso de comprobación.
+- `MinecraftInstallationService.GetJavaRuntimePathAsync` ahora obtiene la versión principal requerida desde `javaVersion.majorVersion` del JSON del perfil; si es un perfil de loader y no declara ese dato, consulta la versión base indicada por `inheritsFrom`. Después exige que el ejecutable de Java exista, se ejecute y coincida con la versión principal requerida cuando el manifiesto la declara.
+- Se añadió el modelo `JavaRuntimeInfo` con ruta del ejecutable de consola, texto de versión, versión principal detectada y versión principal requerida.
+- El smoke test ahora usa el mismo servicio que usa la aplicación para comprobar Java Vanilla y Forge. También prueba que una versión principal deliberadamente incorrecta sea rechazada. Se eliminó la implementación de prueba duplicada.
+- El workflow de smoke ahora se activa también cuando cambian los dos archivos nuevos.
+- Archivos modificados:
+  - `src/ECLauncher/Services/JavaRuntimeService.cs` (nuevo)
+  - `src/ECLauncher/Models/JavaRuntimeInfo.cs` (nuevo)
+  - `src/ECLauncher/Services/MinecraftInstallationService.cs`
+  - `.github/workflows/vanilla-install-smoke.yml`
+  - `tests/ECLauncher.InstallSmoke/Program.cs`
+  - `docs/CONTINUITY.md`
+- Resultado de CI para esta etapa: pendiente.
+- Límite: esto comprueba el runtime que CmlLib resuelve para la instalación seleccionada; todavía no busca ni permite elegir runtimes Java externos instalados en Windows. Tampoco ejecuta Minecraft ni sustituye la prueba interactiva en el escritorio.
+- Siguiente paso: compilar y ejecutar smoke Windows; revisar los logs antes de continuar con detección/selección de Java externo y el arranque interactivo. Jugar permanece deshabilitado.
+
+
+
 ### 2026-12-26 — Estado visible de preparación de instalaciones
 - La revisión detectó que el reconocimiento de carpetas solo comprobaba la presencia de cualquiera de las carpetas `versions`, `libraries` o `assets`. Eso no distinguía una carpeta reconocible de una instalación con perfiles válidos ni de un perfil exacto listo para un servidor.
 - Se añadió `InstallationReadinessService`, que separa la carpeta reconocible, los perfiles de Minecraft con metadatos básicos y el perfil exacto del servidor seleccionado.
