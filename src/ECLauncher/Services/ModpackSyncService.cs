@@ -32,6 +32,48 @@ public sealed class ModpackSyncService
         _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
     }
 
+    public async Task<ModpackManifest?> LoadInstalledManifestAsync(
+        string installationDirectory,
+        string expectedServerId,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(installationDirectory);
+        ArgumentException.ThrowIfNullOrWhiteSpace(expectedServerId);
+        string root = Path.GetFullPath(installationDirectory);
+        if (!Directory.Exists(root))
+            throw new DirectoryNotFoundException("La carpeta de instalación del modpack no existe.");
+        if ((File.GetAttributes(root) & FileAttributes.ReparsePoint) != 0)
+            throw new InvalidDataException("La carpeta de instalación no puede ser un enlace.");
+
+        string metadataRoot = Path.Combine(root, ".ec-launcher");
+        if (!Directory.Exists(metadataRoot))
+            return null;
+        if ((File.GetAttributes(metadataRoot) & FileAttributes.ReparsePoint) != 0)
+            throw new InvalidDataException("La carpeta interna del launcher no puede ser un enlace.");
+
+        string statePath = Path.Combine(metadataRoot, "installed-manifest.json");
+        if (!File.Exists(statePath))
+            return null;
+        if ((File.GetAttributes(statePath) & FileAttributes.ReparsePoint) != 0)
+            throw new InvalidDataException("El manifiesto instalado no puede ser un enlace.");
+
+        ModpackManifest? manifest;
+        try
+        {
+            string json = await File.ReadAllTextAsync(statePath, cancellationToken);
+            manifest = JsonSerializer.Deserialize<ModpackManifest>(json);
+        }
+        catch (JsonException exception)
+        {
+            throw new InvalidDataException("El manifiesto instalado está dañado.", exception);
+        }
+
+        if (manifest is null)
+            throw new InvalidDataException("El manifiesto instalado está vacío.");
+        ModpackManifestValidator.Validate(manifest, expectedServerId);
+        return manifest;
+    }
+
     public async Task<ModpackSyncResult> ApplyPlanAsync(
         string installationDirectory,
         ModpackManifest? installedManifest,
@@ -67,6 +109,10 @@ public sealed class ModpackSyncService
 
         string journalPath = Path.Combine(backupRoot, "transaction.json");
         string statePath = Path.Combine(metadataRoot, "installed-manifest.json");
+        if (File.Exists(statePath) &&
+            (File.GetAttributes(statePath) & FileAttributes.ReparsePoint) != 0)
+            throw new InvalidDataException("El manifiesto instalado no puede ser un enlace.");
+
         var journal = new ModpackTransactionJournal
         {
             BackupId = backupId,
@@ -203,6 +249,8 @@ public sealed class ModpackSyncService
         string backupRoot = Path.Combine(metadataRoot, "rollback", backupId);
         if (!Directory.Exists(backupRoot))
             throw new DirectoryNotFoundException("No se encontró esa copia de recuperación.");
+        if ((File.GetAttributes(backupRoot) & FileAttributes.ReparsePoint) != 0)
+            throw new InvalidDataException("La copia de recuperación no puede ser un enlace.");
 
         string journalPath = Path.Combine(backupRoot, "transaction.json");
         if (!File.Exists(journalPath))

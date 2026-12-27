@@ -191,6 +191,9 @@ internal static class ModpackPlannerSmoke
             "La actualización debe conservar los cambios personales.");
         Assert(File.Exists(Path.Combine(root, ".ec-launcher", "installed-manifest.json")),
             "La publicación aplicada debe guardarse como manifiesto instalado.");
+        ModpackManifest? loadedManifest = await sync.LoadInstalledManifestAsync(root, "siege");
+        Assert(loadedManifest?.Version == published.Version,
+            "El launcher debe poder recuperar el manifiesto de la versión instalada.");
 
         await sync.RollbackAsync(root, result.BackupId);
         Assert(await File.ReadAllTextAsync(Path.Combine(root, "mods/managed.jar")) == "managed-old",
@@ -203,6 +206,8 @@ internal static class ModpackPlannerSmoke
             "La recuperación no debe alterar los archivos personales conservados.");
         Assert(!File.Exists(Path.Combine(root, ".ec-launcher", "installed-manifest.json")),
             "La recuperación debe restaurar la ausencia del manifiesto anterior.");
+        Assert(await sync.LoadInstalledManifestAsync(root, "siege") is null,
+            "Después del rollback no debe quedar una versión nueva registrada como instalada.");
 
         string badRoot = Path.Combine(temporaryRoot, "modpack-bad-download");
         Directory.CreateDirectory(badRoot);

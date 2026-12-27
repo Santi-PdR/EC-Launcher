@@ -1338,3 +1338,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Esta es la base de la carga completa desde el futuro panel web. La carga HTTP al almacenamiento y la administración individual desde el navegador siguen pendientes de integrar con un backend gratuito.
 - Archivos modificados: `src/ECLauncher/Services/ModpackPublicationPlanner.cs`, `tests/ECLauncher.InstallSmoke/ModpackPlannerSmoke.cs`, `.github/workflows/vanilla-install-smoke.yml` y este documento.
 - CI pendiente.
+
+
+### 2026-12-27 — Lectura segura del manifiesto instalado y recuperación
+- Se añade `LoadInstalledManifestAsync` para que el launcher pueda recuperar el manifiesto de la instalación local y construir la siguiente vista previa incremental.
+- Se rechazan manifiestos locales dañados, manifiestos de otro servidor y enlaces/reparse points en la carpeta interna, el manifiesto y el punto de recuperación.
+- El smoke transaccional ahora comprueba la lectura del manifiesto después de aplicar una actualización y su eliminación lógica/restauración después del rollback.
+- Archivos modificados: `src/ECLauncher/Services/ModpackSyncService.cs`, `tests/ECLauncher.InstallSmoke/ModpackPlannerSmoke.cs` y este documento.
+- CI pendiente.
