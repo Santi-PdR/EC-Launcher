@@ -11,7 +11,7 @@ Rama principal: `main` (no modificar directamente)
 
 ## Estado actualizado — 27 de diciembre de 2026 (revisión WPF)
 
-- HEAD de código de esta etapa: `478f91b2f7e14dcde2fab34ed601e28a31d14293`; rama `work/launcher-foundation`. HEAD de `main`: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; se mantiene intacta.
+- HEAD de código de esta etapa: `201782afd53c9a4c1b081444db14a25ecdfb11b2`; rama `work/launcher-foundation`. HEAD de `main`: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; se mantiene intacta.
 - La Build Windows del HEAD `fc88bbe` terminó correctamente (run `52039077793`). Para el commit de código NeoForge `3b03da3640dea75e99c1786f7e7390ed9b04ac6d`, Build (`52038718662`) y smoke de instalación (`52038718593`) terminaron correctamente.
 - Se revisó el XAML y el code-behind de `InstallationsWindow`. El runner Windows de GitHub Actions no ofrece una sesión de escritorio interactiva fiable: no se puede afirmar que se haya visto o manejado la ventana como un usuario real.
 - Se añade una prueba WPF sin mostrar ventanas ni realizar consultas de red. Esta carga los recursos de `App.xaml` y construye `InstallationsWindow` en un hilo STA; comprueba que existan los cuatro loaders, que Vanilla sea la selección inicial, que los controles de instalación permanezcan bloqueados sin carpeta/versión y que los controles de Java/estado estén presentes.
@@ -217,8 +217,7 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Esta etapa añade detección y selección de Java externo, guardado en preferencias y conexión con el servicio que prepara el proceso. La selección solo se acepta después de ejecutar `java -version`; el runtime elegido se vuelve a validar contra la versión principal requerida por el perfil Minecraft antes de preparar el proceso.
 - La detección consulta `JAVA_HOME`, carpetas de `PATH` y carpetas habituales de instalación de Java en Windows. También se puede elegir `java.exe` manualmente. Si no se elige Java externo, se mantiene la selección automática de CmlLib. La ruta automática también se normaliza a `java.exe` cuando CmlLib devuelve `javaw.exe`, y la interfaz avisa si una ruta guardada dejó de existir.
 - Vanilla, Forge, Fabric y NeoForge tienen instalación real y smoke Windows. NeoForge usa CmlLib.Core.Installer.NeoForge 4.0.1 (MIT), compatible con CmlLib.Core 4.1.0; el smoke real usa Minecraft 1.20.2 + NeoForge 20.2.93 + Java 17. Se valida el perfil `neoforge-20.2.93`, la biblioteca `net.neoforged.fancymodloader:loader` y la preparación del proceso. Ningún smoke inicia Minecraft. El botón Jugar permanece deshabilitado. No hay perfiles reales de Siege, Ghouls o Jobs confirmados.
-- CI final de esta etapa: Build Windows run [52035863689](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52035863689) y smoke Windows run [52035863687](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52035863687): ambos success para el último commit de código `ac2a439b5734a73036a69501374b5092b93513d0`. El log del smoke termina en `SMOKE TEST OK`; confirma detección del Java Vanilla 25, detección y selección del Java 17 de Forge, bloqueo controlado al intentar usar Java 25 con Forge 17 y preparación del proceso Forge con el ejecutable externo correcto. El juego no se inició.### 2026-12-27 — Instalador de Fabric (implementación; CI pendiente)- Se incorpora Fabric al selector de cargadores de la ventana de instalaciones, con consulta de versiones para la versión de Minecraft elegida y selección preferente de builds estables.- `MinecraftInstallationService` usa la API `FabricInstaller` incluida en CmlLib.Core 4.1.0 para crear el perfil Fabric y después instala sus bibliotecas/archivos con `MinecraftLauncher.InstallAsync`. El `HttpClient` dedicado tiene timeout y cancela solicitudes pendientes si se cancela la operación; la descarga de dependencias sí recibe el token de cancelación.
-- El smoke Windows instala Fabric real para Minecraft 1.20.1, comprueba el perfil JSON, Java 17, el estado de preparación y la generación del proceso con el runtime validado. No inicia el juego.
+- CI final de esta etapa: Build Windows run [52035863689](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52035863689) y smoke Windows run [52035863687](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52035863687): ambos success para el último commit de código `ac2a439b5734a73036a69501374b5092b93513d0`. El log del smoke termina en `SMOKE TEST OK`; confirma detección del Java Vanilla 25, detección y selección del Java 17 de Forge, bloqueo controlado al intentar usar Java 25 con Forge 17 y preparación del proceso Forge con el ejecutable externo correcto. El juego no se inició.### 2026-12-27 — Instalador de Fabric (implementación; CI pendiente)- Se incorpora Fabric al selector de cargadores de la ventana de instalaciones, con consulta de versiones para la versión de Minecraft elegida y selección preferente de builds estables.- `MinecraftInstallationService` usa la API `FabricInstaller` incluida en CmlLib.Core 4.1.0 para crear el perfil Fabric y después instala sus bibliotecas/archivos con `MinecraftLauncher.InstallAsync`. El `HttpClient` dedicado tiene timeout y cancela solicitudes pendientes si se cancela la operación; la descarga de dependencias sí recibe el token de cancelación.- El smoke Windows instala Fabric real para Minecraft 1.20.1, comprueba el perfil JSON, Java 17, el estado de preparación y la generación del proceso con el runtime validado. No inicia el juego.
 - Archivos modificados:
   - `src/ECLauncher/Models/FabricVersionOption.cs` (nuevo)
   - `src/ECLauncher/Services/MinecraftInstallationService.cs`
@@ -437,8 +436,7 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Resultado de CI de esta integración: pendiente. No declarar Forge instalado hasta que el smoke test de Windows termine correctamente.- Límite: todavía no se conectó Forge a la interfaz ni al botón Jugar. No se ha probado el arranque completo de Minecraft.
 - Siguiente paso: revisar compilación y smoke test. Si ambos pasan, añadir selección explícita del perfil Forge para la instalación SIEGE; no aplicar Forge a Ghouls o Jobs sin datos confirmados.
 ### 2026-12-26 — Selección de instalación Vanilla/Forge y verificación del Java de Forge
-- Motivo: la instalación Forge 1.20.1-47.4.0 ya pasó el smoke test, por lo que se incorpora su selección explícita en la ventana de instalaciones. También se detectó que la prueba previa solo comprobaba que la ruta Java de Forge existiera; ahora debe ejecutarse el runtime y comprobar Java 17 para Minecraft 1.20.1.
-- Archivos modificados:  - `src/ECLauncher/InstallationsWindow.xaml`: selector Vanilla/Forge y selector de versión Forge, con explicación de que la base del mod cliente SIEGE no confirma la versión del servidor.
+- Motivo: la instalación Forge 1.20.1-47.4.0 ya pasó el smoke test, por lo que se incorpora su selección explícita en la ventana de instalaciones. También se detectó que la prueba previa solo comprobaba que la ruta Java de Forge existiera; ahora debe ejecutarse el runtime y comprobar Java 17 para Minecraft 1.20.1.- Archivos modificados:  - `src/ECLauncher/InstallationsWindow.xaml`: selector Vanilla/Forge y selector de versión Forge, con explicación de que la base del mod cliente SIEGE no confirma la versión del servidor.
   - `src/ECLauncher/InstallationsWindow.xaml.cs`: consulta Forge según la versión Minecraft elegida, preselecciona 47.4.0 para 1.20.1 si está disponible y ejecuta la instalación Vanilla o Forge seleccionada.
   - `tests/ECLauncher.InstallSmoke/Program.cs`: ejecuta el Java asociado al perfil Forge y exige versión mayor 17.
   - `docs/CONTINUITY.md`: actualización del estado, límites, resultados y siguiente paso.
@@ -657,8 +655,7 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - `MinecraftLaunchService` ahora compara la sesión recibida con la sesión derivada de la cuenta seleccionada: nombre, UUID, access token, tipo de usuario y XUID. También exige que el perfil, UUID y token de la cuenta estén completos. Si no coinciden, bloquea el inicio.
 - El smoke test crea cuentas/sesiones de prueba en memoria (sin usar credenciales reales) y comprueba que un token de otra sesión se rechaza y que una sesión derivada de la cuenta correspondiente sí puede preparar el proceso.- Archivos modificados:
   - `src/ECLauncher/Services/MinecraftLaunchService.cs`
-  - `tests/ECLauncher.InstallSmoke/Program.cs`
-  - `docs/CONTINUITY.md`
+  - `tests/ECLauncher.InstallSmoke/Program.cs`  - `docs/CONTINUITY.md`
 - Pruebas de este cambio: pendientes de CI.
 - Límite: la prueba usa datos ficticios para validar la asociación entre objetos; no prueba OAuth real, validez del token ante Microsoft/Mojang ni conexión a Siege.
 - Siguiente paso: comprobar Build y smoke. Si pasan, seguir con el modelo de perfiles de servidor, manteniendo versión/loader sin configurar hasta que haya datos confirmados por owner.
@@ -814,7 +811,7 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Windows WPF UI smoke [52041065451](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52041065451): success para el mismo commit. El log imprime `WPF UI SMOKE OK`, instancia la ventana con los recursos reales de `App.xaml`, encuentra los cuatro loaders, verifica Vanilla inicial, comprueba que instalación permanezca bloqueada sin carpeta/versión y confirma el selector Java y los textos de estado.
 - La prueba no muestra la ventana ni hace clics; tampoco realiza peticiones de red, OAuth ni inicio de Minecraft. No se considera validación visual ni prueba manual de escritorio.
 - No se modificó `main`. Jugar continúa deshabilitado.
-- La prueba WPF ampliada ahora cubre los cambios entre Vanilla, Forge, Fabric y NeoForge, la visibilidad de sus selectores, los textos de ayuda y el bloqueo de Instalar cuando falta seleccionar una versión del cargador. Sigue sin mostrar la ventana ni hacer peticiones de red. Siguiente paso: añadir cobertura a la selección de Java y a la persistencia de preferencias, sin ejecutar diálogos ni OAuth en CI.
+- La prueba WPF ampliada cubre los cambios entre Vanilla, Forge, Fabric y NeoForge, la visibilidad de sus selectores, los textos de ayuda y el bloqueo de Instalar cuando falta seleccionar una versión del cargador. El commit corregido 201782afd53c9a4c1b081444db14a25ecdfb11b2 pasó Build y WPF UI smoke. Sigue sin mostrar la ventana ni hacer peticiones de red. Próximo paso: comprobar el botón Java administrado y persistencia de preferencias sin ejecutar diálogos ni OAuth en CI.
 
 ### 2026-12-27 — Ampliación de pruebas de estados de la ventana WPF
 - Se amplía `tests/ECLauncher.UiSmoke/Program.cs` para verificar el comportamiento de la interfaz al cambiar entre Vanilla, Forge, Fabric y NeoForge sin disparar consultas HTTP.
@@ -837,3 +834,20 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Archivos de este commit: `tests/ECLauncher.UiSmoke/Program.cs` y `docs/CONTINUITY.md`.
 - Resultado CI de la corrección: pendiente.
 - Siguiente paso: ejecutar y revisar Build Windows y WPF UI smoke sobre este commit corregido. Si pasan, continuar con pruebas de Java y persistencia.
+
+### 2026-12-27 — Resultado y corrección de la prueba ampliada de loaders
+- El commit e43aeee8fd5207e0f54eb43525147a181046949e pasó Build Windows, pero el WPF UI smoke falló (run [52041477786](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52041477786)). El log mostró errores CS8803 y CS0106: un fragmento auxiliar había quedado fuera de la clase Program en el archivo de prueba. No fue un fallo del launcher.
+- Se sustituyó el archivo completo tests/ECLauncher.UiSmoke/Program.cs por una versión íntegra y se mantuvieron comprobaciones explícitas de los tres selectores de loader.
+- El commit corregido 201782afd53c9a4c1b081444db14a25ecdfb11b2 pasó Build Windows [52041570153](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52041570153) y Windows WPF UI smoke [52041570144](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52041570144). El log confirma la selección y visibilidad de loaders, los textos de ayuda y los estados de Instalar para Vanilla, Forge, Fabric y NeoForge.
+- La prueba sigue siendo sin ventana visible, sin llamadas de red y sin instalaciones reales.
+- main continúa en 3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc; no se modificó.
+- Siguiente paso: comprobar el botón «Java de Minecraft» con una ruta externa ficticia, sin lanzar un proceso Java real; luego revisar persistencia de la ruta en preferencias.
+
+
+### 2026-12-27 — Prueba de retorno al Java administrado
+- Se amplía tests/ECLauncher.UiSmoke/Program.cs para construir la ventana con una ruta Java externa ficticia (no se crea ni se ejecuta ese archivo).
+- La prueba verifica que la ventana recibe y conserva inicialmente la ruta, invoca el manejador «Java de Minecraft» y comprueba que SelectedJavaPath queda en null y el texto de estado informa que se usará el Java administrado por Minecraft/CmlLib.
+- Esta prueba no ejecuta Java, no abre el selector de archivos y no valida compatibilidad de versiones. Solo comprueba la acción local de volver al runtime administrado.
+- Archivo modificado: tests/ECLauncher.UiSmoke/Program.cs; documento actualizado en el mismo commit.
+- Resultado CI: pendiente para el nuevo caso.
+- Siguiente paso: confirmar Build y WPF UI smoke; después revisar el guardado y la restauración de SelectedJavaPath en preferencias.

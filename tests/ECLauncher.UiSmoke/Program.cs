@@ -14,11 +14,13 @@ internal static class Program
         var application = new App();
         application.InitializeComponent();
 
+        string unavailableJavaPath = Path.Combine(Path.GetTempPath(), "ECLauncher-UiSmoke-missing-java.exe");
         var window = new InstallationsWindow(
             Array.Empty<MinecraftInstallation>(),
             selectedInstallation: null,
             new InstallationDiscoveryService(),
-            selectedServer: null);
+            selectedServer: null,
+            selectedJavaPath: unavailableJavaPath);
 
         try
         {
@@ -54,6 +56,12 @@ internal static class Program
                 throw new InvalidOperationException("Cancelar debe estar oculto cuando no hay instalación activa.");
             if (!java.IsEnabled)
                 throw new InvalidOperationException("El selector de Java debe estar disponible.");
+            if (window.SelectedJavaPath != unavailableJavaPath)
+                throw new InvalidOperationException("La ventana no conservó la ruta Java externa recibida.");
+            InvokePrivateEvent(window, "UseManagedJavaButton_Click");
+            if (window.SelectedJavaPath is not null ||
+                !javaStatus.Text.Contains("Java de Minecraft", StringComparison.Ordinal))
+                throw new InvalidOperationException("La opción Java de Minecraft no restableció el runtime administrado.");
             if (readiness.Text is null || javaStatus.Text is null || loaderHint.Text is null)
                 throw new InvalidOperationException("Faltan textos de estado de la ventana.");
 
@@ -122,7 +130,8 @@ internal static class Program
 
             Console.WriteLine("WPF UI SMOKE OK");
             Console.WriteLine($"Loaders presentes: {string.Join(", ", loaderIds)}");
-            Console.WriteLine("Instancia WPF, controles Java y textos de estado disponibles.");
+            Console.WriteLine("Instancia WPF y controles Java disponibles.");
+            Console.WriteLine("La acción Java de Minecraft limpia la selección externa y actualiza el estado.");
             Console.WriteLine("Cambios de loader, selectores visibles y textos de ayuda verificados.");
             Console.WriteLine("Instalar habilitado/bloqueado correctamente para Vanilla, Forge, Fabric y NeoForge.");
             Console.WriteLine("No se mostró la ventana, no se hicieron consultas de red ni instalaciones.");
@@ -172,6 +181,14 @@ internal static class Program
             methodName, BindingFlags.Instance | BindingFlags.NonPublic)
             ?? throw new MissingMethodException(instance.GetType().Name, methodName);
         method.Invoke(instance, null);
+    }
+
+    private static void InvokePrivateEvent(object instance, string methodName)
+    {
+        MethodInfo method = instance.GetType().GetMethod(
+            methodName, BindingFlags.Instance | BindingFlags.NonPublic)
+            ?? throw new MissingMethodException(instance.GetType().Name, methodName);
+        method.Invoke(instance, [instance, new RoutedEventArgs()]);
     }
 
     private static T Require<T>(FrameworkElement root, string name) where T : class =>
