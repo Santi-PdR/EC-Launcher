@@ -1005,5 +1005,14 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Motivo: el test `ECLauncher.UiSmoke` instancia MainWindow y comprueba controles/estado; antes, cambios en la ventana principal o el servicio Microsoft podían compilar sin ejecutar esta prueba.
 - No se modificó el test ni el comportamiento del launcher. El cambio solo mejora cuándo se ejecuta una validación existente.
 - Archivos modificados: `.github/workflows/ui-smoke.yml` y `docs/CONTINUITY.md`.
-- Build Windows y WPF UI smoke del nuevo commit: pendientes. No declarar la cobertura aprobada hasta revisar ambos resultados.
+- Build Windows [52063594274](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52063594274): success.
+- Windows WPF UI smoke [52063594277](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52063594277): success; el log termina con `WPF UI SMOKE OK`. La prueba instancia MainWindow y InstallationsWindow, verifica loaders, controles, selección/persistencia Java, traspaso de instalación y restauración de preferencias al reabrir MainWindow. No muestra ventanas, no hace clics físicos, no consulta red, no instala Minecraft y no ejecuta OAuth.
 - Próximo paso: revisar CI; mantener OAuth real pendiente de prueba interactiva y no habilitar Jugar.
+
+### 2026-12-27 — CI aprobada para los nuevos disparadores de WPF UI smoke
+- El commit `d1cbb3aa5cd78492c4dfcc878bc7672d0cc2ee1b` amplió los filtros de `.github/workflows/ui-smoke.yml` para cubrir cambios en MainWindow, autenticación Microsoft y el proyecto.
+- Build Windows [52063594274](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52063594274): success.
+- Windows WPF UI smoke [52063594277](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52063594277): success. El log confirma `WPF UI SMOKE OK`.
+- La prueba ejecutó las comprobaciones de la ventana de instalaciones y de MainWindow, incluyendo persistencia y restauración de instalación, servidor Siege y Java externo. No abrió ventanas visibles ni probó el OAuth interactivo.
+- Archivos modificados en el commit: `.github/workflows/ui-smoke.yml` y `docs/CONTINUITY.md`. No cambió el código de la aplicación.
+- La rama de trabajo se mantiene separada de `main`; la siguiente etapa es preparar la prueba manual del login Microsoft en Windows. Jugar continúa deshabilitado hasta validar autenticación y arranque real.
