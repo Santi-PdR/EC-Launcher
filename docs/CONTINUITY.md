@@ -1713,3 +1713,13 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La revisión de la ruta de inicio detectó que la interfaz ya deshabilitaba Jugar con puerto `0`, pero `MinecraftLaunchService` no repetía esa validación al recibir una solicitud directamente.
 - El servicio central ahora bloquea el puerto cero, y Vanilla installation smoke añade un caso explícito para comprobar que no se prepara el proceso con ese dato.
 - Build Windows, Vanilla installation smoke y WPF UI smoke pendientes de CI.
+
+
+### 2026-12-27 — Validación del puerto de servidor y smoke completo
+- Commit `ff73117b4ab3a4122561b2f7988b00be280f9f3d`:
+  - Build Windows [52145771946](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52145771946): `success`.
+  - Vanilla installation smoke [52145771963](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52145771963): `success`, `SMOKE TEST OK`.
+  - Windows test package [52145772039](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52145772039): `success`. Artefacto `17990487022`, 77,615,044 bytes, expira el 10 de enero de 2027.
+- El smoke confirmó explícitamente el nuevo bloqueo de puerto cero, además de sesiones offline en Siege, sesiones Microsoft sin cuenta asociada, tokens que no coinciden, Java incompatible, perfiles inválidos, perfil secreto, RAM fuera de límites y validaciones de Forge/Fabric/NeoForge.
+- El proceso Minecraft real se preparó y se comprobó para loaders; CI no ejecuta una sesión gráfica interactiva del juego.
+- Rama actual `work/launcher-foundation`, commit `ff73117b4ab3a4122561b2f7988b00be280f9f3d`. `main` sigue intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
