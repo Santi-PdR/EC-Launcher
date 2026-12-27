@@ -1,3 +1,5 @@
+using System.IO;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using ECLauncher;
@@ -22,11 +24,16 @@ internal static class Program
         {
             ComboBox loader = Require<ComboBox>(window, "LoaderComboBox");
             ComboBox versions = Require<ComboBox>(window, "VersionComboBox");
+            ComboBox forgeVersions = Require<ComboBox>(window, "ForgeVersionComboBox");
+            ComboBox fabricVersions = Require<ComboBox>(window, "FabricVersionComboBox");
+            ComboBox neoForgeVersions = Require<ComboBox>(window, "NeoForgeVersionComboBox");
             ComboBox java = Require<ComboBox>(window, "JavaRuntimeComboBox");
+            ListBox installations = Require<ListBox>(window, "InstallationsList");
             Button install = Require<Button>(window, "InstallVersionButton");
             Button cancel = Require<Button>(window, "CancelInstallButton");
             TextBlock readiness = Require<TextBlock>(window, "ReadinessText");
             TextBlock javaStatus = Require<TextBlock>(window, "JavaStatusText");
+            TextBlock loaderHint = Require<TextBlock>(window, "LoaderHintText");
 
             string[] loaderIds = loader.Items
                 .OfType<ComboBoxItem>()
@@ -34,33 +41,91 @@ internal static class Program
                 .Where(tag => tag is not null)
                 .Cast<string>()
                 .ToArray();
-
             string[] expectedLoaders = ["vanilla", "forge", "fabric", "neoforge"];
+
             if (!loaderIds.SequenceEqual(expectedLoaders))
                 throw new InvalidOperationException(
-                    $"Los loaders de la ventana no coinciden. Encontrados: {string.Join(", ", loaderIds)}");
-
+                    $"Los loaders no coinciden: {string.Join(", ", loaderIds)}");
             if (loader.SelectedItem is not ComboBoxItem { Tag: "vanilla" })
-                throw new InvalidOperationException("Vanilla no aparece como selección inicial.");
-
+                throw new InvalidOperationException("Vanilla no aparece seleccionado inicialmente.");
             if (versions.IsEnabled || install.IsEnabled)
-                throw new InvalidOperationException("La instalación debe permanecer deshabilitada hasta tener carpeta y versión.");
-
+                throw new InvalidOperationException("Instalar debe permanecer bloqueado sin instalación y versión.");
             if (cancel.Visibility != Visibility.Collapsed)
-                throw new InvalidOperationException("El botón Cancelar debe estar oculto cuando no hay instalación activa.");
+                throw new InvalidOperationException("Cancelar debe estar oculto cuando no hay instalación activa.");
+            if (!java.IsEnabled)
+                throw new InvalidOperationException("El selector de Java debe estar disponible.");
+            if (readiness.Text is null || javaStatus.Text is null || loaderHint.Text is null)
+                throw new InvalidOperationException("Faltan textos de estado de la ventana.");
 
-            if (java.IsEnabled is false)
-                throw new InvalidOperationException("El selector de Java debe estar disponible al abrir la ventana.");
+            AssertLoaderVisibility(forgeVersions, fabricVersions, neoForgeVersions, "vanilla");
+            AssertButtonState(install, false, "estado inicial");
 
-            if (readiness.Text is null || javaStatus.Text is null)
-                throw new InvalidOperationException("Faltan los textos de estado de instalación o Java.");
+            var installation = new MinecraftInstallation(
+                "Prueba UI",
+                Path.Combine(Path.GetTempPath(), "ECLauncher-UiSmoke"),
+                IsDefault: false,
+                IsManaged: true);
+            window.Installations.Add(installation);
+            installations.SelectedItem = installation;
+
+            var minecraftVersion = new MinecraftVersionOption(
+                "1.20.1", "release", DateTimeOffset.Parse("2023-06-12T00:00:00Z"));
+            window.AvailableVersions.Add(minecraftVersion);
+            versions.SelectedItem = minecraftVersion;
+            InvokePrivate(window, "UpdateInstallButtonState");
+            AssertButtonState(install, true, "Vanilla con instalación y versión");
+
+            loader.SelectedItem = FindLoader(loader, "forge");
+            InvokePrivate(window, "UpdateLoaderPresentation");
+            AssertLoaderVisibility(forgeVersions, fabricVersions, neoForgeVersions, "forge");
+            if (!loaderHint.Text.Contains("Forge", StringComparison.Ordinal))
+                throw new InvalidOperationException("El texto de ayuda de Forge no se actualizó.");
+            window.AvailableForgeVersions.Add(new ForgeVersionOption("1.20.1", "47.4.0", true, true, null));
+            forgeVersions.SelectedIndex = 0;
+            InvokePrivate(window, "UpdateInstallButtonState");
+            AssertButtonState(install, true, "Forge con versión seleccionada");
+            forgeVersions.SelectedIndex = -1;
+            InvokePrivate(window, "UpdateInstallButtonState");
+            AssertButtonState(install, false, "Forge sin versión seleccionada");
+
+            loader.SelectedItem = FindLoader(loader, "fabric");
+            InvokePrivate(window, "UpdateLoaderPresentation");
+            AssertLoaderVisibility(forgeVersions, fabricVersions, neoForgeVersions, "fabric");
+            if (!loaderHint.Text.Contains("Fabric", StringComparison.Ordinal))
+                throw new InvalidOperationException("El texto de ayuda de Fabric no se actualizó.");
+            window.AvailableFabricVersions.Add(new FabricVersionOption("0.15.11", 123, true));
+            fabricVersions.SelectedIndex = 0;
+            InvokePrivate(window, "UpdateInstallButtonState");
+            AssertButtonState(install, true, "Fabric con versión seleccionada");
+            fabricVersions.SelectedIndex = -1;
+            InvokePrivate(window, "UpdateInstallButtonState");
+            AssertButtonState(install, false, "Fabric sin versión seleccionada");
+
+            loader.SelectedItem = FindLoader(loader, "neoforge");
+            InvokePrivate(window, "UpdateLoaderPresentation");
+            AssertLoaderVisibility(forgeVersions, fabricVersions, neoForgeVersions, "neoforge");
+            if (!loaderHint.Text.Contains("NeoForge", StringComparison.Ordinal))
+                throw new InvalidOperationException("El texto de ayuda de NeoForge no se actualizó.");
+            window.AvailableNeoForgeVersions.Add(new NeoForgeVersionOption("1.20.2", "20.2.93"));
+            neoForgeVersions.SelectedIndex = 0;
+            InvokePrivate(window, "UpdateInstallButtonState");
+            AssertButtonState(install, true, "NeoForge con versión seleccionada");
+            neoForgeVersions.SelectedIndex = -1;
+            InvokePrivate(window, "UpdateInstallButtonState");
+            AssertButtonState(install, false, "NeoForge sin versión seleccionada");
+
+            loader.SelectedItem = FindLoader(loader, "vanilla");
+            InvokePrivate(window, "UpdateLoaderPresentation");
+            AssertLoaderVisibility(forgeVersions, fabricVersions, neoForgeVersions, "vanilla");
+            InvokePrivate(window, "UpdateInstallButtonState");
+            AssertButtonState(install, true, "regreso a Vanilla");
 
             Console.WriteLine("WPF UI SMOKE OK");
-            Console.WriteLine("Ventana de instalaciones creada con recursos de App.xaml.");
             Console.WriteLine($"Loaders presentes: {string.Join(", ", loaderIds)}");
-            Console.WriteLine("Selección inicial Vanilla y controles de instalación en estado seguro.");
-            Console.WriteLine("Selector Java y textos de estado disponibles.");
-            Console.WriteLine("No se mostró una ventana ni se realizaron consultas de red.");
+            Console.WriteLine("Instancia WPF, controles Java y textos de estado disponibles.");
+            Console.WriteLine("Cambios de loader, selectores visibles y textos de ayuda verificados.");
+            Console.WriteLine("Instalar habilitado/bloqueado correctamente para Vanilla, Forge, Fabric y NeoForge.");
+            Console.WriteLine("No se mostró la ventana, no se hicieron consultas de red ni instalaciones.");
             return 0;
         }
         finally
@@ -70,14 +135,10 @@ internal static class Program
         }
     }
 
-    private static T Require<T>(FrameworkElement root, string name) where T : class
-    {
-        if (root.FindName(name) is T element)
-            return element;
+    private static ComboBoxItem FindLoader(ComboBox combo, string tag) =>
+        combo.Items.OfType<ComboBoxItem>().Single(item => item.Tag as string == tag);
 
-        throw new InvalidOperationException($"No se encontró el control WPF requerido: {name}");
-    }
-}    private static void AssertLoaderVisibility(
+    private static void AssertLoaderVisibility(
         ComboBox forge,
         ComboBox fabric,
         ComboBox neoForge,
@@ -99,4 +160,22 @@ internal static class Program
         }
     }
 
+    private static void AssertButtonState(Button button, bool expected, string scenario)
+    {
+        if (button.IsEnabled != expected)
+            throw new InvalidOperationException($"Estado incorrecto de Instalar para: {scenario}.");
+    }
 
+    private static void InvokePrivate(object instance, string methodName)
+    {
+        MethodInfo method = instance.GetType().GetMethod(
+            methodName, BindingFlags.Instance | BindingFlags.NonPublic)
+            ?? throw new MissingMethodException(instance.GetType().Name, methodName);
+        method.Invoke(instance, null);
+    }
+
+    private static T Require<T>(FrameworkElement root, string name) where T : class =>
+        root.FindName(name) is T element
+            ? element
+            : throw new InvalidOperationException($"No se encontró el control WPF: {name}");
+}
