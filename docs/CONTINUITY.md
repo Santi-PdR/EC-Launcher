@@ -1365,3 +1365,13 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Aún no hay un proveedor real conectado ni un panel web. La elección de backend debe mantenerse en un nivel gratuito y sin costes previos.
 - Archivos modificados: `src/ECLauncher/Services/IModpackPublicationStore.cs`, `src/ECLauncher/Services/ModpackPublicationService.cs`, `tests/ECLauncher.InstallSmoke/ModpackPlannerSmoke.cs` y este documento.
 - CI pendiente.
+
+
+### 2026-12-27 — Evidencia CI consolidada de fondos DvN y sincronización/publicación de modpacks
+- **Fondos DvN de Siege:** commit `981794df8b2ddef13582efa5cd06c1cdb408abd0`. Build Windows `52070310896`, WPF UI smoke `52070310777`, Vanilla installation smoke `52070310736` y Windows test package `52070310797`: todos `success`. La prueba WPF confirmó los cuatro fondos reales, la vista previa, la selección y la restauración.
+- **Planificador, sincronizador y publicación:** el smoke más reciente, `52072123499`, terminó `success`. Su log confirma: comparación SHA-256; descargas HTTPS simuladas; aplicación y rollback; rechazo de hash incorrecto; escaneo de carpeta completa; modo de archivo individual; subidas diferenciales; reutilización de URL; política por archivo; limpieza de objetos si falla publicar el manifiesto; y finalmente `SMOKE TEST OK`.
+- **Minecraft vanilla:** la misma ejecución instaló y verificó la release estable `26.4.1`: manifiesto 47,944 bytes, cliente 42,629,497 bytes, 75 bibliotecas y 36 entradas de índice de recursos. No ejecutó el juego ni validó OAuth.
+- **Build del código actual:** `52072123543` terminó `success`, 0 warnings y 0 errors.
+- **Paquete Windows actual:** `52072123511` terminó `success`. Artefacto `17960831879`, `EternalCraftLauncher-test-win-x64`, 77,585,894 bytes, expira el 10 de enero de 2027. Se puede descargar desde la sección Artifacts de [esta ejecución](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52072123511).
+- **Alcance aún pendiente:** todavía no existe proveedor real de almacenamiento/manifiestos ni panel web desplegado; las interfaces de publicación están probadas con adaptadores simulados. Falta conectar un backend gratuito, construir el panel web de owner y enlazar el cliente con su endpoint. También siguen pendientes OAuth Microsoft real, arranque real del juego, RAM configurable aplicada al proceso y minimizar el launcher al iniciar Minecraft.
+- **Rama:** `work/launcher-foundation`, HEAD verificado antes de esta actualización: `8ad1ab44072c82d36ee08b5864341c77a3387f96`. `main` permanece intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
