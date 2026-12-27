@@ -1346,3 +1346,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - El smoke transaccional ahora comprueba la lectura del manifiesto después de aplicar una actualización y su eliminación lógica/restauración después del rollback.
 - Archivos modificados: `src/ECLauncher/Services/ModpackSyncService.cs`, `tests/ECLauncher.InstallSmoke/ModpackPlannerSmoke.cs` y este documento.
 - CI pendiente.
+
+
+### 2026-12-27 — Publicación de carpeta completa y edición individual
+- Se amplía el planificador del owner con dos modos explícitos: escanear toda la carpeta para detectar automáticamente altas/cambios/retiradas, o seleccionar archivos concretos y retirar únicamente rutas indicadas de forma explícita.
+- En modo individual, los archivos no seleccionados permanecen en la publicación anterior; no se interpretan como eliminados. El plan expone tanto los archivos seleccionados como el conjunto que quedaría publicado.
+- Se añade smoke para comprobar que modificar un archivo y retirar otro no altera los demás ni publica archivos locales que el owner no seleccionó.
+- Archivos modificados: `src/ECLauncher/Services/ModpackPublicationPlanner.cs`, `tests/ECLauncher.InstallSmoke/ModpackPlannerSmoke.cs` y este documento.
+- CI pendiente.

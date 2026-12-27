@@ -144,6 +144,20 @@ internal static class ModpackPlannerSmoke
             "Los archivos internos del launcher nunca deben publicarse desde la carpeta del modpack.");
 
         Console.WriteLine("Publicación del owner: carpeta completa escaneada; altas, cambios, retiradas e ignorado interno comprobados.");
+        ModpackPublicationPlan individualPlan = await new ModpackPublicationPlanner().BuildPlanAsync(
+            source, "siege", "4.2.0", previous,
+            selectedPaths: ["mods/update.jar"],
+            explicitlyRemovedPaths: ["config/removed.json"]);
+        var individualChanges = individualPlan.Changes.ToDictionary(change => change.Path, StringComparer.OrdinalIgnoreCase);
+        Assert(individualPlan.CurrentFiles.Count == 1 &&
+               individualPlan.PublishedFiles.Count == 2 &&
+               individualChanges["mods/update.jar"].Kind == ModpackSourceChangeKind.Modified &&
+               individualChanges["mods/keep.jar"].Kind == ModpackSourceChangeKind.Unchanged &&
+               individualChanges["config/removed.json"].Kind == ModpackSourceChangeKind.Removed,
+            "La administración de un archivo individual debe conservar los demás y retirar solo los seleccionados.");
+        Assert(!individualPlan.PublishedFiles.Any(file => file.Path == "config/added.json"),
+            "El modo individual no debe publicar otros archivos locales que el owner no seleccionó.");
+        Console.WriteLine("Publicación individual: solo cambia el archivo elegido y el resto del manifiesto se conserva.");
     }
 
     private static async Task AssertTransactionalApplyAndRollbackAsync(string temporaryRoot)
