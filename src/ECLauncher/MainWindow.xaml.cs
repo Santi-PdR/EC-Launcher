@@ -94,8 +94,16 @@ public partial class MainWindow : Window
         if (siege.Host is null)
             return;
 
-        var status = await _statusService.QueryAsync(siege.Host, siege.Port);
-        siege.SetStatus(status.IsOnline, status.OnlinePlayers, status.MaxPlayers);
+        try
+        {
+            var status = await _statusService.QueryAsync(siege.Host, siege.Port);
+            siege.SetStatus(status.IsOnline, status.OnlinePlayers, status.MaxPlayers);
+        }
+        catch (Exception)
+        {
+            // A status lookup must never prevent the launcher window from finishing startup.
+            siege.SetStatus(false);
+        }
     }
 
     private async void MicrosoftAccountButton_Click(object sender, RoutedEventArgs e)
@@ -118,14 +126,14 @@ public partial class MainWindow : Window
             else
                 UpdateAccountLabel();
         }
-        catch (Exception exception)
+        catch (Exception)
         {
             if (_authenticatedSession is null)
                 AccountStatusText.Text = "No se pudo conectar";
             else
                 UpdateAccountLabel();
             MessageBox.Show(
-                "No se pudo completar el inicio de sesión Microsoft. Comprueba la conexión y que la cuenta tenga acceso a Minecraft Java. El acceso se realiza mediante el navegador predeterminado de Windows.\n\nDetalle: " + exception.Message,
+                "No se pudo completar el inicio de sesión Microsoft. Comprueba la conexión, la configuración de la aplicación y que la cuenta tenga acceso a Minecraft Java. El acceso se realiza mediante el navegador predeterminado de Windows.",
                 "Error de inicio de sesión",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
@@ -162,10 +170,10 @@ public partial class MainWindow : Window
             _isOfflineSession = false;
             UpdateAccountLabel();
         }
-        catch (Exception exception)
+        catch (Exception)
         {
             MessageBox.Show(
-                "No se pudo cerrar la sesión guardada.\n\nDetalle: " + exception.Message,
+                "No se pudo cerrar la sesión guardada. Comprueba la conexión e inténtalo de nuevo.",
                 "Error",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);

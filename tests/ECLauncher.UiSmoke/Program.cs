@@ -14,6 +14,7 @@ internal static class Program
         var application = new App();
         application.InitializeComponent();
         AssertMicrosoftInteractiveLoginCancellation();
+        AssertButtonInteractionStyle(application);
 
         string unavailableJavaPath = Path.Combine(Path.GetTempPath(), "ECLauncher-UiSmoke-missing-java.exe");
         string settingsDirectory = Path.Combine(
@@ -240,6 +241,29 @@ internal static class Program
         }
     }
 
+
+    private static void AssertButtonInteractionStyle(Application application)
+    {
+        if (application.TryFindResource(typeof(Button)) is not Style buttonStyle)
+            throw new InvalidOperationException("No se encontró el estilo general de botones.");
+
+        Setter? templateSetter = buttonStyle.Setters
+            .OfType<Setter>()
+            .FirstOrDefault(setter => setter.Property == Control.TemplateProperty);
+        if (templateSetter?.Value is not ControlTemplate template)
+            throw new InvalidOperationException("Los botones no tienen una plantilla visual compartida.");
+
+        string[] requiredTriggers = ["IsMouseOver", "IsPressed", "IsKeyboardFocused", "IsEnabled"];
+        string[] configuredTriggers = template.Triggers
+            .OfType<Trigger>()
+            .Select(trigger => trigger.Property.Name)
+            .ToArray();
+        foreach (string trigger in requiredTriggers)
+        {
+            if (!configuredTriggers.Contains(trigger, StringComparer.Ordinal))
+                throw new InvalidOperationException($"Falta el estado visual de botón: {trigger}.");
+        }
+    }
 
     private static void AssertMicrosoftInteractiveLoginCancellation()
     {

@@ -1046,3 +1046,15 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La revisión del servicio confirma que los flujos interactivo, silencioso y cierre de sesión están diferenciados y usan el mismo cliente MSAL/cache protegido; esta inspección de código no demuestra la validez de OAuth real.
 - Rama activa: `work/launcher-foundation` en `019e91e69b45ba1a65e41a4272d22ad99fc9328e`. `main` permanece en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
 - Próximo paso: revisar el tratamiento de errores/cancelaciones durante las etapas posteriores de Xbox y Minecraft, y ampliar pruebas seguras sin credenciales. El login real y el arranque de juego siguen pendientes.
+
+### 2026-12-27 — Pulido de controles y protección del inicio de la interfaz
+- La revisión del arranque encontró que la consulta del estado de Siege se ejecutaba desde el evento Loaded sin una protección final ante errores inesperados. Aunque el servicio ya controla errores de red habituales, una excepción no prevista podía salir del manejador asíncrono de la ventana. Ahora el fallo de consulta se convierte en un estado sin respuesta y no interrumpe la apertura del launcher.
+- Se mejoró la plantilla general de botones: ahora muestra respuesta visual al pasar el cursor, pulsar, recibir el foco del teclado y estar deshabilitados. Esto hace más claro qué controles están disponibles y permite reconocer el foco al navegar con teclado.
+- Se retiraron los detalles internos de excepciones de los mensajes de autenticación y cierre de sesión. La interfaz muestra indicaciones comprensibles sin exponer mensajes técnicos de bibliotecas o servicios.
+- La barra lateral ya no presenta el acceso Ajustes como si estuviera disponible: todavía no existe una pantalla real de preferencias generales, así que se oculta hasta que pueda implementarse de forma funcional. La identidad lateral pasa a indicar WINTERS · LAUNCHER para reflejar la edición visual actual.
+- Se amplió ECLauncher.UiSmoke para comprobar que el estilo compartido contiene estados visuales de hover, pulsación, foco de teclado y deshabilitado.
+- Archivos modificados: src/ECLauncher/App.xaml, src/ECLauncher/MainWindow.xaml, src/ECLauncher/MainWindow.xaml.cs, tests/ECLauncher.UiSmoke/Program.cs y este documento.
+- Build Windows del commit anterior [52065100262](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52065100262): success. Esta evidencia es previa al cambio descrito aquí.
+- Build Windows y WPF UI smoke de este cambio: pendientes de CI. La protección cubre el inicio de la ventana; no prueba OAuth real ni el inicio de Minecraft.
+- No se modificó main; el cambio se prepara sobre work/launcher-foundation.
+- Siguiente paso: revisar CI de este commit y continuar con una pantalla de ajustes real (RAM y comportamiento de ventana) sin mostrar controles que todavía no funcionen. Mantener el inicio del juego bloqueado hasta validar el flujo real y los perfiles de servidor.
