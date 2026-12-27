@@ -201,6 +201,17 @@ No saltar directamente a despliegue/instalador si la base no compila.
 
 ## 8. Historial de cambios
 
+### 2026-12-27 — Corrección de la comprobación Java en el smoke test
+- El primer smoke del commit de validación Java no llegó a ejecutar la instalación: falló al compilar `tests/ECLauncher.InstallSmoke/Program.cs` porque la comprobación Forge todavía invocaba `VerifyJavaAsync`, un helper antiguo que ya no existe.
+- El chequeo Vanilla ya utilizaba `JavaRuntimeService.ValidateAsync`; el caso Forge se actualizó para usar exactamente el mismo servicio, exigir Java 17 y mostrar el texto de versión devuelto por `JavaRuntimeInfo`. Así se evita mantener dos verificadores distintos.
+- Archivos modificados:
+  - `tests/ECLauncher.InstallSmoke/Program.cs`
+  - `docs/CONTINUITY.md`
+- Evidencia del fallo: Smoke Windows run [52030762411](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52030762411), error CS0103 en la línea 228: `VerifyJavaAsync` no existe.
+- Build Windows run [52030762399](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52030762399) terminó con success para el commit anterior `a6fb8b71942255927bd5f23720c87fd86bcbc933`.
+- Pruebas de la corrección: pendientes de CI. No se declara todavía que el smoke de Java haya pasado.
+- Siguiente paso: comprobar Build y smoke del commit corregido; si ambos pasan, continuar con detección segura de Java externo instalado en Windows y su selección/validación. El botón Jugar sigue deshabilitado.
+
 ### 2026-12-27 — Comprobación real del runtime Java
 - La revisión detectó que la ruta devuelta por CmlLib solo se comprobaba con `File.Exists`. Eso no demuestra que Java pueda ejecutarse ni que su versión principal sea la requerida por el perfil.
 - Se añadió `JavaRuntimeService`: ejecuta el `java.exe` correspondiente (también cuando CmlLib devuelve `javaw.exe`), captura la versión, comprueba el código de salida y aplica un límite de 15 segundos. Si se cancela la operación, intenta cerrar el proceso de comprobación.
@@ -215,7 +226,7 @@ No saltar directamente a despliegue/instalador si la base no compila.
   - `.github/workflows/vanilla-install-smoke.yml`
   - `tests/ECLauncher.InstallSmoke/Program.cs`
   - `docs/CONTINUITY.md`
-- Resultado de CI para esta etapa: pendiente.
+- Resultado inicial de CI: Build Windows run [52030762399](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52030762399) terminó con success. Smoke run [52030762411](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52030762411) falló al compilar el test porque aún llamaba a `VerifyJavaAsync`, eliminado al centralizar la comprobación en `JavaRuntimeService`. La corrección de esa referencia se registra en la entrada siguiente; el smoke corregido queda pendiente.
 - Límite: esto comprueba el runtime que CmlLib resuelve para la instalación seleccionada; todavía no busca ni permite elegir runtimes Java externos instalados en Windows. Tampoco ejecuta Minecraft ni sustituye la prueba interactiva en el escritorio.
 - Siguiente paso: compilar y ejecutar smoke Windows; revisar los logs antes de continuar con detección/selección de Java externo y el arranque interactivo. Jugar permanece deshabilitado.
 

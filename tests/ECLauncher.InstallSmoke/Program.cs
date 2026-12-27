@@ -225,7 +225,7 @@ try
         throw new IOException($"No se creó el perfil Forge esperado: {forgeProfile}");
 
     var forgeJavaPath = await service.GetJavaRuntimePathAsync(root, forgeProfile, timeout.Token);
-    string forgeJavaVersion = await VerifyJavaAsync(forgeJavaPath, 17, timeout.Token);
+    JavaRuntimeInfo forgeJava = await new JavaRuntimeService().ValidateAsync(forgeJavaPath, 17, timeout.Token);
 
     var forgeReadiness = readinessService.Check(
         new MinecraftInstallation("Smoke", root, false, true),
@@ -237,7 +237,7 @@ try
 
     Console.WriteLine($"Perfil Forge instalado: {forgeProfile}");
     Console.WriteLine($"Java de Forge: {forgeJavaPath}");
-    Console.WriteLine($"Versión Java de Forge: {forgeJavaVersion}");
+    Console.WriteLine($"Versión Java de Forge: {forgeJava.VersionText}");
 
     Console.WriteLine("Comprobando el bloqueo de sesiones offline en servidores con autenticación oficial...");
     var launchService = new MinecraftLaunchService(service);
