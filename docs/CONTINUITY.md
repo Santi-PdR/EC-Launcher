@@ -1509,3 +1509,13 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Esto valida que una interrupción durante el proceso no consuma las únicas copias disponibles y que una restauración completada no vuelva a aparecer en la lista.
 - Archivos modificados: `tests/ECLauncher.InstallSmoke/ModpackPlannerSmoke.cs` y este documento.
 - CI pendiente.
+
+
+
+### 2026-12-27 — CI aprobado de conservación de respaldos de rollback
+- El commit `20755ec66aebc0e55181247ac3a53d7ba452d5ff` añade una aserción explícita: después de ejecutar `RollbackAsync`, los archivos originales de respaldo deben seguir presentes en la carpeta de recuperación y la transacción restaurada debe desaparecer de la lista de puntos disponibles.
+- Build Windows [52075870977](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52075870977): `success`.
+- Vanilla installation smoke [52075871080](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52075871080): `success`. Job `install-vanilla` completado; el log termina en `SMOKE TEST OK`. El mismo smoke confirma la instalación real de Minecraft 26.4.1, Forge 1.20.1-47.4.0, Fabric 0.20.1 y NeoForge 20.2.93, la ejecución de Java 17 para loaders, la preparación de comandos de inicio y los bloqueos de seguridad para sesiones/perfiles inválidos.
+- La prueba no ejecutó Minecraft en un escritorio real ni validó el inicio OAuth interactivo. Esas comprobaciones siguen pendientes.
+- No se creó backend, panel ni servicio externo. No se modificó `main`; se conserva la referencia conocida `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
+- Siguiente paso: seguir cerrando los puntos pendientes que no requieran credenciales ni infraestructura externa; mantener el botón Jugar bloqueado hasta validar el flujo completo en Windows real.
