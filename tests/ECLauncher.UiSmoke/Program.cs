@@ -77,4 +77,26 @@ internal static class Program
 
         throw new InvalidOperationException($"No se encontró el control WPF requerido: {name}");
     }
-}
+}    private static void AssertLoaderVisibility(
+        ComboBox forge,
+        ComboBox fabric,
+        ComboBox neoForge,
+        string selectedLoader)
+    {
+        (ComboBox Combo, string Id)[] selectors =
+        [
+            (forge, "forge"),
+            (fabric, "fabric"),
+            (neoForge, "neoforge")
+        ];
+
+        foreach ((ComboBox combo, string id) in selectors)
+        {
+            Visibility expected = id == selectedLoader ? Visibility.Visible : Visibility.Collapsed;
+            if (combo.Visibility != expected)
+                throw new InvalidOperationException(
+                    $"El selector {id} tiene visibilidad {combo.Visibility}; se esperaba {expected} para {selectedLoader}.");
+        }
+    }
+
+
