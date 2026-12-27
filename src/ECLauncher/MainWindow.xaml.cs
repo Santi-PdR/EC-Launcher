@@ -22,6 +22,7 @@ public partial class MainWindow : Window
     private readonly InstallationSettingsService _settingsService;
     private readonly HttpClient _modpackHttpClient = new();
     private readonly ModpackSyncService _modpackSyncService;
+    private readonly ModpackUpdateCoordinator _modpackUpdateCoordinator;
     private MinecraftInstallation? _selectedInstallation;
     private ServerInfo? _selectedServer;
     private JEGameAccount? _authenticatedAccount;
@@ -47,6 +48,10 @@ public partial class MainWindow : Window
 
         _settingsService = new InstallationSettingsService(_installationService, settingsPathOverride);
         _modpackSyncService = new ModpackSyncService(_modpackHttpClient);
+        _modpackUpdateCoordinator = new ModpackUpdateCoordinator(
+            new ModpackManifestClient(_modpackHttpClient),
+            new ModpackUpdatePlanner(),
+            _modpackSyncService);
         _readinessService = new InstallationReadinessService(_installationService);
         LauncherSettings savedSettings = _settingsService.Load();
         _selectedJavaPath = savedSettings.SelectedJavaPath;
@@ -83,6 +88,7 @@ public partial class MainWindow : Window
         UpdateServerHero();
         UpdateInstallationReadinessLabel();
         UpdateRecoveryButtonReadiness();
+        UpdateModpackButtonReadiness();
         UpdateAccountLabel();
         Loaded += MainWindow_Loaded;
         Closing += MainWindow_Closing;
@@ -302,6 +308,7 @@ public partial class MainWindow : Window
         UpdateServerHero();
         UpdateInstallationReadinessLabel();
         UpdateRecoveryButtonReadiness();
+        UpdateModpackButtonReadiness();
         SaveSettings();
     }
 
@@ -338,6 +345,7 @@ public partial class MainWindow : Window
         UpdateInstallationLabel();
         UpdateInstallationReadinessLabel();
         UpdateRecoveryButtonReadiness();
+        UpdateModpackButtonReadiness();
         SaveSettings();
     }
 
@@ -520,6 +528,39 @@ public partial class MainWindow : Window
         }
 
         _modpackHttpClient.Dispose();
+    }
+
+    private void UpdateModpackButtonReadiness()
+    {
+        bool hasEndpoint = _selectedServer is
+            { CanSelect: true, IsSecret: false, ManifestUri: not null };
+        bool hasInstallation = _selectedInstallation is not null &&
+            Directory.Exists(_selectedInstallation.GameDirectory);
+
+        UpdateModpackButton.Visibility = hasEndpoint ? Visibility.Visible : Visibility.Collapsed;
+        UpdateModpackButton.IsEnabled = hasEndpoint && hasInstallation;
+        UpdateModpackButton.ToolTip = hasEndpoint
+            ? "Consultar la versión publicada y revisar los cambios antes de aplicarlos."
+            : "El owner todavía no ha publicado una dirección de manifiesto para este servidor.";
+    }
+
+    private void UpdateModpackButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_selectedServer?.ManifestUri is not Uri manifestUri ||
+            _selectedInstallation is null ||
+            !Directory.Exists(_selectedInstallation.GameDirectory))
+            return;
+
+        var dialog = new ModpackUpdateWindow(
+            _selectedInstallation.GameDirectory,
+            _selectedServer.Id,
+            _selectedServer.Name,
+            manifestUri,
+            _modpackUpdateCoordinator)
+        {
+            Owner = this
+        };
+        dialog.ShowDialog();
     }
 
     private void UpdateRecoveryButtonReadiness()

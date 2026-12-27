@@ -11,7 +11,7 @@ public sealed class ServerInfo : INotifyPropertyChanged
     private Brush _statusBrush = Brushes.Gray;
     private bool _isSelected;
 
-    public ServerInfo(string id, string name, string description, string? host = null, ushort port = 25565, bool isSecret = false, bool requiresMicrosoftAuthentication = true, ServerLaunchProfile? launchProfile = null)
+    public ServerInfo(string id, string name, string description, string? host = null, ushort port = 25565, bool isSecret = false, bool requiresMicrosoftAuthentication = true, ServerLaunchProfile? launchProfile = null, Uri? manifestUri = null)
     {
         Id = id;
         Name = name;
@@ -21,6 +21,7 @@ public sealed class ServerInfo : INotifyPropertyChanged
         IsSecret = isSecret;
         RequiresMicrosoftAuthentication = requiresMicrosoftAuthentication;
         LaunchProfile = launchProfile;
+        ManifestUri = manifestUri;
         _statusText = isSecret ? "Próximamente" : host is null ? "Configuración pendiente" : "Estado sin comprobar";
     }
 
@@ -32,6 +33,7 @@ public sealed class ServerInfo : INotifyPropertyChanged
     public bool IsSecret { get; }
     public bool RequiresMicrosoftAuthentication { get; }
     public ServerLaunchProfile? LaunchProfile { get; }
+    public Uri? ManifestUri { get; }
     public bool CanSelect => !IsSecret;
     public bool IsSelected
     {

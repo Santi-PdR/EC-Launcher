@@ -1460,3 +1460,13 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La restauración también comprueba que la carpeta de instalación siga existiendo y no sea un enlace antes de tocar metadatos.
 - Archivos modificados: `ModpackRecoveryWindow.xaml.cs`, `ModpackSyncService.cs` y este documento.
 - CI pendiente.
+
+
+### 2026-12-27 — Ventana de revisión y aplicación de actualizaciones
+- Se prepara la ventana WPF de actualización del modpack: consulta el manifiesto HTTPS del servidor, muestra versión actual/publicada, notas, resumen por tipo de cambio y detalle de cada archivo.
+- La aplicación requiere una confirmación explícita. Los reemplazos obligatorios y las retiradas se incluyen en el resumen; la descarga y verificación siguen delegadas al sincronizador transaccional ya probado.
+- Se muestra el avance de archivos y se permite cancelar la consulta/aplicación; el servicio mantiene su mecanismo de restauración automática si una actualización falla.
+- `ServerInfo` admite ahora un endpoint HTTPS opcional. El botón «Revisar modpack» solo aparece cuando el owner haya configurado uno y exista una instalación seleccionada. No se han inventado ni añadido endpoints para Siege, Ghouls o Jobs.
+- Se amplía WPF UI smoke para comprobar que la ventana comienza con «Aplicar» bloqueado hasta obtener una vista previa y que los controles están conectados.
+- Archivos modificados/nuevos: `ServerInfo.cs`, `MainWindow.xaml(.cs)`, `ModpackUpdateWindow.xaml(.cs)`, pruebas WPF y workflows.
+- CI pendiente. El flujo de consulta/aplicación seguirá sin estar disponible en el catálogo real hasta que el owner publique un manifiesto y se configure su URL HTTPS.

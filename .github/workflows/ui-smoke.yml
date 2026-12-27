@@ -11,6 +11,7 @@ on:
       - "src/ECLauncher/MainWindow.xaml.cs"
       - "src/ECLauncher/Services/ModpackSyncService.cs"
       - "src/ECLauncher/Models/ModpackManifest.cs"
+      - "src/ECLauncher/Models/ServerInfo.cs"
       - "src/ECLauncher/Services/MicrosoftAuthenticationService.cs"
       - "src/ECLauncher/ECLauncher.csproj"
       - "src/ECLauncher/InstallationsWindow.xaml"
@@ -21,6 +22,10 @@ on:
       - "src/ECLauncher/ExecutionSettingsWindow.xaml.cs"
       - "src/ECLauncher/ModpackRecoveryWindow.xaml"
       - "src/ECLauncher/ModpackRecoveryWindow.xaml.cs"
+      - "src/ECLauncher/ModpackUpdateWindow.xaml"
+      - "src/ECLauncher/ModpackUpdateWindow.xaml.cs"
+      - "src/ECLauncher/Services/ModpackUpdateCoordinator.cs"
+      - "src/ECLauncher/Services/ModpackManifestClient.cs"
       - "tests/ECLauncher.UiSmoke/**"
   workflow_dispatch:
 

@@ -22,6 +22,7 @@ internal static class Program
         AssertAppearanceWindow();
         AssertExecutionSettingsWindow();
         AssertModpackRecoveryWindow();
+        AssertModpackUpdateWindow();
         AssertSeasonalBranding();
 
         string unavailableJavaPath = Path.Combine(Path.GetTempPath(), "ECLauncher-UiSmoke-missing-java.exe");
@@ -451,6 +452,36 @@ internal static class Program
         {
             missingWindow.Close();
             Directory.Delete(temporaryDirectory, recursive: true);
+        }
+    }
+
+    private static void AssertModpackUpdateWindow()
+    {
+        using var httpClient = new HttpClient();
+        var syncService = new ModpackSyncService(httpClient);
+        var coordinator = new ModpackUpdateCoordinator(
+            new ModpackManifestClient(httpClient),
+            new ModpackUpdatePlanner(),
+            syncService);
+        var window = new ModpackUpdateWindow(
+            Path.Combine(Path.GetTempPath(), "ECLauncher-Update-Smoke"),
+            "siege",
+            "SIEGE",
+            new Uri("https://example.invalid/modpacks/siege/latest"),
+            coordinator);
+        try
+        {
+            ListBox actions = Require<ListBox>(window, "ActionList");
+            Button apply = Require<Button>(window, "ApplyButton");
+            Button refresh = Require<Button>(window, "RefreshButton");
+            if (actions.ItemsSource is not System.Collections.ObjectModel.ObservableCollection<ModpackUpdateActionDisplay> ||
+                apply.IsEnabled || !refresh.IsEnabled ||
+                !window.Title.Contains("modpack", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("La ventana de actualización no inicia en un estado seguro.");
+        }
+        finally
+        {
+            window.Close();
         }
     }
 

@@ -125,9 +125,14 @@
                         <TextBlock x:Name="SelectedServerDetailsText" Text="Selecciona un servidor para ver sus requisitos." Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,4,0,0" TextWrapping="Wrap"/>
                         <TextBlock x:Name="InstallationReadinessText" Text="Estado de la instalación pendiente." Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,4,150,0" TextWrapping="Wrap"/>
                     </StackPanel>
-                    <Button x:Name="PlayButton" Content="Jugar" Width="130" HorizontalAlignment="Right"
-                            IsEnabled="False" ToolTip="El inicio se habilitará cuando el servidor tenga un perfil verificado."
-                            Click="PlayButton_Click"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button x:Name="UpdateModpackButton" Content="Revisar modpack" Padding="12,9"
+                                Margin="0,0,8,0" Visibility="Collapsed" IsEnabled="False"
+                                Click="UpdateModpackButton_Click"/>
+                        <Button x:Name="PlayButton" Content="Jugar" Width="130"
+                                IsEnabled="False" ToolTip="El inicio se habilitará cuando el servidor tenga un perfil verificado."
+                                Click="PlayButton_Click"/>
+                    </StackPanel>
                 </Grid>
             </Border>
         </Grid>
