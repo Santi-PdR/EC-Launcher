@@ -1123,3 +1123,12 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se mantiene la prueba de imagen inválida tanto en la cabecera como en la ventana de vista previa. La corrección necesita nueva CI; no se declara aprobada todavía.
 - Archivos modificados: `tests/ECLauncher.UiSmoke/Program.cs` y este documento.
 - Siguiente paso: ejecutar Build y WPF UI smoke del nuevo commit, revisar sus logs y continuar solo si pasan.
+
+### 2026-12-27 — Recuperación de imágenes dañadas: CI aprobada
+- Build Windows del commit `70467b3ee7855e8f61c40bd3f9f69c93f0200e6d` [52067373202](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067373202): success.
+- WPF UI smoke del mismo commit [52067373196](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067373196): success. El log termina en `WPF UI SMOKE OK`; ejecuta la prueba con un archivo de imagen deliberadamente inválido tanto para la cabecera como para la vista previa de «Personalizar». La cabecera recupera el fondo Siege incluido y la ventana conserva sus controles mostrando el marcador de vista previa.
+- Paquete Windows [52067317811](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067317811): success para el commit `29912276eb18305138e3142966a4fb07a73f2662`, que contiene exactamente el mismo código de aplicación que `70467b3`; el commit posterior solo corrigió el test y actualizó documentación. Artefacto `EternalCraftLauncher-test-win-x64`, ID `17958977231`, 77,119,596 bytes, expira el 10 de enero de 2027.
+- Vanilla installation smoke [52067223989](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067223989): success para `9c3133766ab897362345d789f4265d294d74129b`. La prueba cubre la instalación/verificación de Minecraft y las validaciones de loaders/Java ya descritas; no inicia el juego.
+- Incidencia corregida: dos primeras ejecuciones WPF fallaron por el uso de `await` en el punto de entrada síncrono del test. El commit `70467b3` reemplaza esa escritura temporal por `File.WriteAllText`; la ejecución posterior pasó. Los fallos anteriores no fueron fallos del launcher.
+- Rama activa `work/launcher-foundation` en `70467b3`; `main` continúa en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`, sin modificaciones.
+- Siguiente paso: revisar el flujo de personalización cuando el archivo de fondo se elimina o cambia después de haber sido elegido, y pulir la experiencia de la ventana de ajustes. No habilitar Jugar hasta confirmar perfil, autenticación y arranque real en Windows.
