@@ -52,6 +52,9 @@ public sealed class MinecraftLaunchService(MinecraftInstallationService installa
         if (string.IsNullOrWhiteSpace(request.Server.Host))
             throw new LaunchBlockedException("Este servidor todavía no tiene una dirección configurada.");
 
+        if (request.Server.Port == 0)
+            throw new LaunchBlockedException("Este servidor todavía no tiene un puerto válido configurado.");
+
         if (request.SessionKind == LaunchSessionKind.OfflineLocal && request.MicrosoftAccount is not null)
             throw new LaunchBlockedException("La sesión local y la cuenta Microsoft no coinciden. Vuelve a conectar tu cuenta.");
 

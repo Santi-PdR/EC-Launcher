@@ -398,6 +398,16 @@ try
         Console.WriteLine($"Bloqueo de seguridad correcto: {label}.");
     }
 
+    var zeroPortServer = new ServerInfo(
+        "zero-port", "Puerto inválido", "Prueba de seguridad.", "127.0.0.1", 0,
+        requiresMicrosoftAuthentication: false, launchProfile: smokeProfile);
+    await AssertLaunchBlockedAsync(
+        "puerto de servidor igual a cero",
+        new MinecraftLaunchRequest(
+            zeroPortServer, smokeInstallation,
+            MSession.CreateOfflineSession("ECLauncherSmoke"),
+            LaunchSessionKind.OfflineLocal, null, 4096));
+
     await AssertLaunchBlockedAsync(
         "sesión offline para Siege",
         new MinecraftLaunchRequest(

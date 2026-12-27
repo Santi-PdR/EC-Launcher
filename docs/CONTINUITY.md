@@ -1707,3 +1707,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Última Vanilla installation smoke [52144560261](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52144560261): `success`, `SMOKE TEST OK`; no se modificó el flujo de instalación Minecraft en este bloque.
 - Rama actual `work/launcher-foundation`, commit `2eada21120c8e66bf014f9bae0440d93ab81988a`; `main` intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
 - El actualizador aún requiere una GitHub Release estable real y una prueba sobre una carpeta de instalación real de usuario. El panel owner/backend, OAuth real y arranque gráfico de Minecraft siguen dependiendo de datos/acciones externas.
+
+
+### 2026-12-27 — Bloqueo de perfiles con puerto de servidor inválido
+- La revisión de la ruta de inicio detectó que la interfaz ya deshabilitaba Jugar con puerto `0`, pero `MinecraftLaunchService` no repetía esa validación al recibir una solicitud directamente.
+- El servicio central ahora bloquea el puerto cero, y Vanilla installation smoke añade un caso explícito para comprobar que no se prepara el proceso con ese dato.
+- Build Windows, Vanilla installation smoke y WPF UI smoke pendientes de CI.
