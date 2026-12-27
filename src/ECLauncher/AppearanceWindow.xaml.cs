@@ -8,8 +8,11 @@ namespace ECLauncher;
 
 public partial class AppearanceWindow : Window
 {
+    private const string DvnPackPrefix = "pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/";
+    private const string DefaultDvnBackground = DvnPackPrefix + "night_operation.png";
     private readonly string? _serverId;
     private string? _backgroundPath;
+    private bool _suppressBackgroundSelection;
 
     public string SelectedThemeMode =>
         (ThemeModeComboBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "dark";
@@ -20,38 +23,53 @@ public partial class AppearanceWindow : Window
     public string? SelectedBackgroundPath => _backgroundPath;
     public bool ResetBackground { get; private set; }
 
-    public AppearanceWindow(
-        string themeMode,
-        string accentColor,
-        string? serverId,
-        string? serverName,
-        string? backgroundPath)
+    public AppearanceWindow(string themeMode, string accentColor, string? serverId, string? serverName, string? backgroundPath)
     {
         InitializeComponent();
         _serverId = serverId;
         _backgroundPath = backgroundPath;
 
-        ThemeModeComboBox.SelectedItem = ThemeModeComboBox.Items
-            .OfType<ComboBoxItem>()
+        ThemeModeComboBox.SelectedItem = ThemeModeComboBox.Items.OfType<ComboBoxItem>()
             .FirstOrDefault(item => string.Equals(item.Tag as string, themeMode, StringComparison.Ordinal))
             ?? ThemeModeComboBox.Items[0];
-
-        AccentColorComboBox.SelectedItem = AccentColorComboBox.Items
-            .OfType<ComboBoxItem>()
+        AccentColorComboBox.SelectedItem = AccentColorComboBox.Items.OfType<ComboBoxItem>()
             .FirstOrDefault(item => string.Equals(item.Tag as string, accentColor, StringComparison.OrdinalIgnoreCase))
             ?? AccentColorComboBox.Items[0];
 
         ServerNameText.Text = serverName ?? "Ningún servidor seleccionado";
+        DvnBackgroundPanel.Visibility = serverId == "siege" ? Visibility.Visible : Visibility.Collapsed;
         ChooseBackgroundButton.IsEnabled = serverId is not null;
         ResetBackgroundButton.IsEnabled = serverId is not null;
+
+        _suppressBackgroundSelection = true;
+        if (serverId == "siege")
+        {
+            string savedPreset = backgroundPath?.StartsWith(DvnPackPrefix, StringComparison.OrdinalIgnoreCase) == true
+                ? backgroundPath
+                : DefaultDvnBackground;
+            DvnBackgroundComboBox.SelectedItem = DvnBackgroundComboBox.Items.OfType<ComboBoxItem>()
+                .FirstOrDefault(item => string.Equals(item.Tag as string, savedPreset, StringComparison.OrdinalIgnoreCase));
+        }
+        _suppressBackgroundSelection = false;
         UpdateBackgroundPreview();
+    }
+
+    private void DvnBackgroundComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_suppressBackgroundSelection || _serverId != "siege")
+            return;
+        if (DvnBackgroundComboBox.SelectedItem is ComboBoxItem { Tag: string resourceUri })
+        {
+            _backgroundPath = resourceUri;
+            ResetBackground = false;
+            UpdateBackgroundPreview();
+        }
     }
 
     private void ChooseBackgroundButton_Click(object sender, RoutedEventArgs e)
     {
         if (_serverId is null)
             return;
-
         var dialog = new OpenFileDialog
         {
             Title = "Elige el fondo de este servidor",
@@ -59,10 +77,12 @@ public partial class AppearanceWindow : Window
             CheckFileExists = true,
             Multiselect = false
         };
-
         if (dialog.ShowDialog(this) != true)
             return;
 
+        _suppressBackgroundSelection = true;
+        DvnBackgroundComboBox.SelectedItem = null;
+        _suppressBackgroundSelection = false;
         _backgroundPath = Path.GetFullPath(dialog.FileName);
         ResetBackground = false;
         UpdateBackgroundPreview();
@@ -72,39 +92,52 @@ public partial class AppearanceWindow : Window
     {
         _backgroundPath = null;
         ResetBackground = true;
+        _suppressBackgroundSelection = true;
+        if (_serverId == "siege")
+            DvnBackgroundComboBox.SelectedItem = DvnBackgroundComboBox.Items.OfType<ComboBoxItem>()
+                .FirstOrDefault(item => string.Equals(item.Tag as string, DefaultDvnBackground, StringComparison.Ordinal));
+        _suppressBackgroundSelection = false;
         UpdateBackgroundPreview();
     }
 
     private void UpdateBackgroundPreview()
     {
         BitmapImage? preview = null;
-        if (!string.IsNullOrWhiteSpace(_backgroundPath))
+        string? previewPath = _backgroundPath;
+        if (string.IsNullOrWhiteSpace(previewPath) && _serverId == "siege")
+            previewPath = DefaultDvnBackground;
+
+        if (!string.IsNullOrWhiteSpace(previewPath))
         {
-            if (File.Exists(_backgroundPath))
+            try
             {
-                try
+                Uri? imageUri = null;
+                if (previewPath.StartsWith("pack://application:,,,/", StringComparison.OrdinalIgnoreCase))
+                    imageUri = new Uri(previewPath, UriKind.Absolute);
+                else if (File.Exists(previewPath))
+                    imageUri = new Uri(Path.GetFullPath(previewPath), UriKind.Absolute);
+                else
+                {
+                    _backgroundPath = null;
+                    ResetBackground = true;
+                }
+
+                if (imageUri is not null)
                 {
                     preview = new BitmapImage();
                     preview.BeginInit();
                     preview.CacheOption = BitmapCacheOption.OnLoad;
                     preview.DecodePixelWidth = 720;
-                    preview.UriSource = new Uri(Path.GetFullPath(_backgroundPath), UriKind.Absolute);
+                    preview.UriSource = imageUri;
                     preview.EndInit();
                     preview.Freeze();
                 }
-                catch (Exception exception) when (
-                    exception is IOException or UnauthorizedAccessException or NotSupportedException or
-                        FormatException or InvalidOperationException or ArgumentException or System.Security.SecurityException)
-                {
-                    // A damaged image is treated like a removed one. Saving the dialog clears the stale path.
-                    preview = null;
-                    _backgroundPath = null;
-                    ResetBackground = true;
-                }
             }
-            else
+            catch (Exception exception) when (
+                exception is IOException or UnauthorizedAccessException or NotSupportedException or
+                    FormatException or InvalidOperationException or ArgumentException or System.Security.SecurityException)
             {
-                // Do not keep a path that no longer points to a file.
+                preview = null;
                 _backgroundPath = null;
                 ResetBackground = true;
             }
@@ -112,12 +145,16 @@ public partial class AppearanceWindow : Window
 
         BackgroundPreviewImage.Source = preview;
         BackgroundPreviewPlaceholder.Visibility = preview is null ? Visibility.Visible : Visibility.Collapsed;
-        BackgroundPathText.Text = preview is null
-            ? _serverId == "siege" ? "Fondo táctico incluido de Siege" : "Fondo predeterminado"
-            : Path.GetFileName(_backgroundPath);
+        if (preview is null)
+            BackgroundPathText.Text = _serverId == "siege" ? "Fondos DvN incluidos" : "Fondo predeterminado";
+        else if (previewPath?.StartsWith(DvnPackPrefix, StringComparison.OrdinalIgnoreCase) == true)
+            BackgroundPathText.Text = DvnBackgroundComboBox.SelectedItem is ComboBoxItem item
+                ? $"DvN · {item.Content}"
+                : "Fondo DvN incluido";
+        else
+            BackgroundPathText.Text = Path.GetFileName(previewPath);
     }
 
     private void SaveButton_Click(object sender, RoutedEventArgs e) => DialogResult = true;
-
     private void CancelButton_Click(object sender, RoutedEventArgs e) => DialogResult = false;
 }

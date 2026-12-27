@@ -46,16 +46,28 @@
         <Border Grid.Row="2" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="1" CornerRadius="12" Padding="16">
             <Grid>
-                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                 <StackPanel>
                     <TextBlock Text="FONDO DEL SERVIDOR" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}"/>
                     <TextBlock x:Name="ServerNameText" Text="Sin servidor seleccionado" FontSize="16" FontWeight="SemiBold" Margin="0,5,0,0"/>
-                    <TextBlock Text="Puedes usar una imagen propia para cada servidor. Siege incluye un fondo táctico de forma predeterminada."
+                    <TextBlock Text="Siege utiliza fondos reales de Dummies vs Noobs. También puedes elegir una imagen propia."
                                Foreground="{DynamicResource MutedBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,0"/>
                 </StackPanel>
-                <TextBlock x:Name="BackgroundPathText" Grid.Row="1" Text="Fondo predeterminado"
+                <StackPanel x:Name="DvnBackgroundPanel" Grid.Row="1" Margin="0,12,0,0">
+                    <TextBlock Text="FONDO DE DUMMIES VS NOOBS" FontSize="9" FontWeight="Bold"
+                               Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,5"/>
+                    <ComboBox x:Name="DvnBackgroundComboBox" Height="34" Padding="8"
+                              VerticalContentAlignment="Center"
+                              SelectionChanged="DvnBackgroundComboBox_SelectionChanged">
+                        <ComboBoxItem Content="Night Operation" Tag="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/night_operation.png"/>
+                        <ComboBoxItem Content="Dummies Assault" Tag="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/dummies_assault.png"/>
+                        <ComboBoxItem Content="Canyon Engagement" Tag="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/canyon_engagement.png"/>
+                        <ComboBoxItem Content="Last Stand" Tag="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/last_stand.png"/>
+                    </ComboBox>
+                </StackPanel>
+                <TextBlock x:Name="BackgroundPathText" Grid.Row="2" Text="Fondo predeterminado"
                            Foreground="{DynamicResource MutedBrush}" FontSize="11" Margin="0,12,0,10"/>
-                <Border Grid.Row="2" Background="{DynamicResource PanelSoftBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                <Border Grid.Row="3" Background="{DynamicResource PanelSoftBrush}" BorderBrush="{DynamicResource BorderBrush}"
                         BorderThickness="1" CornerRadius="9" ClipToBounds="True">
                     <Grid>
                         <Image x:Name="BackgroundPreviewImage" Stretch="UniformToFill" Opacity="0.8"/>
@@ -64,7 +76,7 @@
                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Grid>
                 </Border>
-                <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
                     <Button x:Name="ChooseBackgroundButton" Content="Elegir imagen" Padding="12,7"
                             Click="ChooseBackgroundButton_Click"/>
                     <Button x:Name="ResetBackgroundButton" Content="Restaurar fondo" Padding="12,7" Margin="8,0,0,0"

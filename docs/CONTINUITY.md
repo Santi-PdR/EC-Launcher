@@ -1265,3 +1265,15 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - El último paquete previamente aprobado era el artefacto `EternalCraftLauncher-test-win-x64`, ID `17959642684`, del commit `81fbda2077636332f7605b6cd2286099e9b30cc2`, 77,121,546 bytes, disponible hasta el 10 de enero de 2027. No contiene este nuevo test ni cambios de aplicación; el botón visual se mantiene igual.
 - Pendiente para la prueba manual: ejecutar el paquete nuevo, comprobar interfaz/instalaciones/personalización y reportar cualquier fallo. Jugar sigue deshabilitado; Microsoft real y el arranque de Minecraft siguen sin validación de escritorio.
 - Siguiente paso: revisar Build, WPF UI smoke, smoke de instalación vanilla y paquete Windows; después actualizar esta entrada con los resultados reales.
+
+
+### 2026-12-27 — Fondos originales de Dummies vs Noobs para Siege
+- Corrección explícita del requisito visual: Siege no debe usar fondos genéricos «inspirados» en DvN. Debe usar imágenes de fondo reales de Dummies vs Noobs.
+- Se identificaron cuatro fondos del repositorio Siege, dentro de `src/main/resources/assets/siege/textures/gui/backgrounds/`: Night Operation, Dummies Assault, Canyon Engagement y Last Stand.
+- Se incorporan esos recursos a EC-Launcher y se añade un selector de fondos DvN a «Personalizar» cuando Siege está seleccionado. La vista previa muestra el fondo real; se conserva la posibilidad de elegir una imagen propia. «Restaurar fondo» vuelve a Night Operation.
+- Las selecciones DvN se guardan como URI de recurso del launcher; las imágenes propias siguen guardándose como rutas locales. La cabecera acepta ambos formatos y mantiene un fallback incluido.
+- La descripción de Siege deja de decir «Inspirado en Dummies vs Noobs» y pasa a identificar directamente DvN.
+- README y prueba WPF se actualizan para comprobar los cuatro fondos, la vista previa, la selección y la restauración.
+- Archivos modificados: `src/ECLauncher/Resources/ServerBackgrounds/Dvn/*.png`, `src/ECLauncher/AppearanceWindow.xaml`, `src/ECLauncher/AppearanceWindow.xaml.cs`, `src/ECLauncher/MainWindow.xaml.cs`, `src/ECLauncher/ECLauncher.csproj`, `tests/ECLauncher.UiSmoke/Program.cs`, `README.md` y este documento.
+- Build Windows, WPF UI smoke y paquete de prueba: pendientes de CI para esta modificación. No declarar los fondos aprobados hasta ver los resultados.
+- No se modificó `main`; la rama de trabajo sigue siendo `work/launcher-foundation`.

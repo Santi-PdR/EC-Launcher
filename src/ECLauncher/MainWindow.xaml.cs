@@ -480,7 +480,7 @@ public partial class MainWindow : Window
             ? "SIEGE"
             : _selectedServer?.Name ?? "Una comunidad. Distintas aventuras.";
         ServerHeroDescriptionText.Text = isSiege
-            ? "Supervivencia táctica · Inspirado en Dummies vs Noobs."
+            ? "Supervivencia táctica · Dummies vs Noobs."
             : _selectedServer?.Description ?? "Selecciona tu experiencia y continúa donde quieras.";
         ServerHeroMarkText.Text = isSiege ? "S" : _selectedServer?.Name.FirstOrDefault().ToString() ?? "EC";
         ServerHeroTitleText.Foreground = isSiege
@@ -490,15 +490,18 @@ public partial class MainWindow : Window
         ImageSource? background = null;
         if (_selectedServer is not null &&
             _serverBackgroundPaths.TryGetValue(_selectedServer.Id, out string? customPath) &&
-            File.Exists(customPath))
+            !string.IsNullOrWhiteSpace(customPath))
         {
-            background = LoadBackgroundImage(new Uri(Path.GetFullPath(customPath), UriKind.Absolute));
+            if (customPath.StartsWith("pack://application:,,,/", StringComparison.OrdinalIgnoreCase))
+                background = LoadBackgroundImage(new Uri(customPath, UriKind.Absolute));
+            else if (File.Exists(customPath))
+                background = LoadBackgroundImage(new Uri(Path.GetFullPath(customPath), UriKind.Absolute));
         }
 
         if (background is null && isSiege)
         {
             background = LoadBackgroundImage(new Uri(
-                "pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/siege-night-operation.png",
+                "pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/night_operation.png",
                 UriKind.Absolute));
         }
 

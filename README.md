@@ -26,11 +26,11 @@ Haz estas comprobaciones en este orden. La versión es de pruebas y todavía no 
 
 ### Pruebas de interfaz
 - [ ] El launcher abre y muestra Siege, Ghouls, Jobs y la tarjeta misteriosa sin revelar su identidad.
-- [ ] Seleccionar cada servidor actualiza la cabecera. Siege debe mostrar su identidad táctica.
+- [ ] Seleccionar cada servidor actualiza la cabecera. Siege debe mostrar un fondo real de Dummies vs Noobs y permitir elegir entre sus fondos incluidos.
 - [ ] Cambiar entre tema claro y oscuro y probar los colores de acento.
 - [ ] Abrir «Personalizar», cambiar varias opciones y pulsar «Cancelar»: no debe guardar los cambios.
 - [ ] Repetir los cambios y pulsar «Guardar»: deben aplicarse y mantenerse al cerrar y volver a abrir.
-- [ ] Probar un fondo propio por servidor. Si el archivo se mueve o se elimina, el launcher debe volver al fondo predeterminado sin cerrarse.
+- [ ] En Siege, probar los cuatro fondos reales de Dummies vs Noobs y elegir uno. También probar un fondo propio; si el archivo se mueve o elimina, debe volver al fondo DvN predeterminado sin cerrarse.
 - [ ] Cerrar y abrir el launcher: servidor, instalación, Java y apariencia deben conservarse.
 
 ### Pruebas de instalaciones

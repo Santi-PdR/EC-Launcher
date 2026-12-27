@@ -20,6 +20,6 @@
     <PackageReference Include="XboxAuthNet.Game.Msal" Version="0.2.0" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Resources\ServerBackgrounds\siege-night-operation.png" />
+    <Resource Include="Resources\ServerBackgrounds\Dvn\*.png" />
   </ItemGroup>
 </Project>

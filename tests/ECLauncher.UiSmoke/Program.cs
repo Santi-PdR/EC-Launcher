@@ -414,6 +414,30 @@ internal static class Program
             window.Close();
         }
 
+        var dvnWindow = new AppearanceWindow("dark", "#55B8FF", "siege", "SIEGE", null);
+        try
+        {
+            ComboBox dvnBackgrounds = Require<ComboBox>(dvnWindow, "DvnBackgroundComboBox");
+            Image dvnPreview = Require<Image>(dvnWindow, "BackgroundPreviewImage");
+            if (dvnBackgrounds.Items.Count != 4 || dvnPreview.Source is null)
+                throw new InvalidOperationException("Siege debe mostrar cuatro fondos DvN reales y una vista previa predeterminada.");
+
+            ComboBoxItem assault = dvnBackgrounds.Items.OfType<ComboBoxItem>()
+                .Single(item => item.Content as string == "Dummies Assault");
+            dvnBackgrounds.SelectedItem = assault;
+            if (dvnWindow.SelectedBackgroundPath is not string selectedPath ||
+                !selectedPath.EndsWith("/dummies_assault.png", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Elegir un fondo DvN debe guardar el recurso real seleccionado.");
+
+            InvokePrivateEvent(dvnWindow, "ResetBackgroundButton_Click");
+            if (dvnWindow.SelectedBackgroundPath is not null || !dvnWindow.ResetBackground)
+                throw new InvalidOperationException("Restaurar debe volver al fondo DvN predeterminado.");
+        }
+        finally
+        {
+            dvnWindow.Close();
+        }
+
         var missingWindow = new AppearanceWindow("dark", "#55B8FF", "siege", "SIEGE", missingImagePath);
         try
         {
