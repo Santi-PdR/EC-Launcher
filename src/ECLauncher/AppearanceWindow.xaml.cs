@@ -91,8 +91,10 @@ public partial class AppearanceWindow : Window
                 preview.Freeze();
             }
             catch (Exception exception) when (
-                exception is IOException or UnauthorizedAccessException or NotSupportedException or UriFormatException)
+                exception is IOException or UnauthorizedAccessException or NotSupportedException or
+                    FormatException or InvalidOperationException or ArgumentException or System.Security.SecurityException)
             {
+                // An invalid preview is non-fatal; keep the default preview and allow the dialog to remain usable.
                 preview = null;
             }
         }

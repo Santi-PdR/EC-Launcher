@@ -276,23 +276,34 @@ internal static class Program
 
     private static void AssertAppearanceWindow()
     {
-        var window = new AppearanceWindow("dark", "#55B8FF", "siege", "SIEGE", null);
+        string temporaryDirectory = Path.Combine(
+            Path.GetTempPath(), "ECLauncher-AppearanceSmoke-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(temporaryDirectory);
+        string invalidImagePath = Path.Combine(temporaryDirectory, "damaged-background.png");
+        File.WriteAllText(invalidImagePath, "This is deliberately not an image.");
+
+        var window = new AppearanceWindow("dark", "#55B8FF", "siege", "SIEGE", invalidImagePath);
         try
         {
             ComboBox theme = Require<ComboBox>(window, "ThemeModeComboBox");
             ComboBox accent = Require<ComboBox>(window, "AccentColorComboBox");
             Button choose = Require<Button>(window, "ChooseBackgroundButton");
             Button reset = Require<Button>(window, "ResetBackgroundButton");
+            Image preview = Require<Image>(window, "BackgroundPreviewImage");
+            TextBlock placeholder = Require<TextBlock>(window, "BackgroundPreviewPlaceholder");
             if (theme.SelectedItem is not ComboBoxItem { Tag: "dark" })
                 throw new InvalidOperationException("La personalización no restauró el tema oscuro.");
             if (accent.SelectedItem is not ComboBoxItem { Tag: "#55B8FF" })
                 throw new InvalidOperationException("La personalización no restauró el acento elegido.");
             if (!choose.IsEnabled || !reset.IsEnabled)
                 throw new InvalidOperationException("Los controles de fondo deben estar disponibles para un servidor seleccionado.");
+            if (preview.Source is not null || placeholder.Visibility != Visibility.Visible)
+                throw new InvalidOperationException("Una imagen personalizada dañada debe mostrar el estado de vista previa predeterminada.");
         }
         finally
         {
             window.Close();
+            Directory.Delete(temporaryDirectory, recursive: true);
         }
     }
 
