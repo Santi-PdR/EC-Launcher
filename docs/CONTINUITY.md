@@ -9,15 +9,19 @@ Rama principal: `main` (no modificar directamente)
 
 
 
-## Estado actualizado — 27 de diciembre de 2026 (paquete de prueba generado)
+## Estado actualizado — 27 de diciembre de 2026 (prueba de integración y nuevo paquete)
 
-- Rama activa: `work/launcher-foundation`. HEAD de código empaquetado: `f2f3e1765e0bb7a1ff77ea004ed337a5cbb4d555`.
-- `main` se mantiene intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
-- Build Windows del commit empaquetado pasó (run [52042789082](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52042789082)).
-- El workflow **Windows test package** terminó correctamente (run [52042789141](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52042789141)) y subió el artefacto `EternalCraftLauncher-test-win-x64` (artifact ID `17948509045`, 76.8 MB, disponible hasta el 10 de enero de 2027).
-- El ZIP es una publicación self-contained Windows x64: incluye .NET 10, pero WebView2 Runtime sigue siendo un componente externo necesario para el login Microsoft.
-- Es una versión de prueba de interfaz e instalaciones; Jugar sigue deshabilitado. No se ha validado OAuth Microsoft real ni se ha iniciado Minecraft desde la interfaz.
-- Próximo paso inmediato: el usuario probará el paquete en su PC y comunicará fallos. Corregirlos en esta rama, mantener la continuidad actualizada y no tocar `main`.
+- Rama activa: `work/launcher-foundation`; HEAD de código: `066c41a5c8821dd899673d0a256b71ea26929c0d`.
+- `main` permanece intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
+- Se separó en `MainWindow.ApplyInstallationSelection` la aplicación de resultados del diálogo de Instalaciones. El manejador solo lo invoca si el usuario acepta y hay instalación seleccionada; cancelar sigue sin guardar.
+- El método incorpora nuevas carpetas sin duplicar, conserva la selección, pasa la ruta Java y guarda preferencias. Se añadió ruta de preferencias opcional al constructor de MainWindow solo para pruebas aisladas; sin argumento se mantiene la ruta real del usuario.
+- Build Windows [52048378661](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048378661): success.
+- WPF UI smoke [52048378642](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048378642): success. Comprueba el método real de aplicación del resultado del diálogo y vuelve a leer las preferencias temporales para verificar carpeta seleccionada y ruta Java.
+- Windows test package [52048378687](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048378687): success. Artefacto `EternalCraftLauncher-test-win-x64`, ID `17950234764`, 76,805,655 bytes, expira el 10 de enero de 2027 a las 03:07 UTC.
+- Vanilla installation smoke [52048378652](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048378652): estaba en ejecución al actualizar este resumen; no declarar su resultado hasta consultarlo.
+- El ZIP contiene .NET 10 para Windows x64. WebView2 Runtime sigue siendo externo para el login Microsoft.
+- Jugar permanece deshabilitado. No se ha probado OAuth Microsoft real ni el inicio real de Minecraft. La prueba WPF no abre el diálogo modal ni simula clics físicos; prueba el método compartido que el manejador usa después de aceptar.
+- Siguiente paso: terminar de comprobar el smoke de instalación, verificar el artefacto y dejar que el usuario pruebe esta actualización en Windows. Corregir sus observaciones en esta rama; no modificar `main`.
 
 ## 1. Instrucción obligatoria para continuar
 
@@ -913,3 +917,18 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La prueba no abre el diálogo modal ni simula clics físicos; prueba el método compartido que ejecuta el manejador después de aceptar. No inicia OAuth, no ejecuta Java ni Minecraft y no toca las preferencias reales del usuario.
 - CI de esta modificación: pendiente. No considerar aprobada hasta que Build Windows y Windows WPF UI smoke terminen en success.
 - Siguiente paso: revisar los resultados de CI y, si pasan, generar una nueva versión ZIP de prueba para que el usuario pueda instalarla y probarla en su PC. Mantener Jugar deshabilitado y no modificar `main`.
+
+
+### 2026-12-27 — Integración de selección de instalación y Java en MainWindow
+- Se extrajo `ApplyInstallationSelection` desde el manejador del diálogo de Instalaciones. El manejador solo aplica los resultados si `ShowDialog() == true` y hay una instalación seleccionada; el camino de cancelar no cambia.
+- La aplicación de resultados incorpora las instalaciones nuevas evitando duplicados por ruta, establece la instalación elegida, conserva/limpia correctamente la ruta Java y guarda el conjunto de preferencias.
+- Se añade una ruta de preferencias opcional al constructor de `MainWindow` para permitir pruebas temporales sin modificar los ajustes reales del usuario. El constructor normal de la aplicación sigue usando `%LOCALAPPDATA%/EternalCraft/launcher-settings.json`.
+- Se amplía `tests/ECLauncher.UiSmoke/Program.cs`: crea una carpeta Minecraft temporal reconocible, instancia MainWindow con preferencias temporales, llama al mismo método compartido que ejecuta el manejador y comprueba que la instalación y la ruta Java quedan guardadas y pueden volver a leerse.
+- Archivos modificados: `src/ECLauncher/MainWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs`, `docs/CONTINUITY.md`.
+- Build Windows [52048378661](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048378661): success para `066c41a5c8821dd899673d0a256b71ea26929c0d`.
+- Windows WPF UI smoke [52048378642](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048378642): success para el mismo commit. Confirma instanciación WPF, estado de loaders, ruta Java administrada, persistencia Java y traspaso de instalación/ruta Java a MainWindow. No abre un diálogo modal, no muestra ventanas ni realiza clics físicos.
+- Windows test package [52048378687](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048378687): success; artifact `EternalCraftLauncher-test-win-x64` ID `17950234764`, 76,805,655 bytes, expiración 2027-01-10 03:07 UTC.
+- Vanilla installation smoke [52048378652](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048378652): pendiente en el momento de esta actualización documental. Registrar el resultado final en una entrada posterior si termina.
+- No se probó OAuth real ni inicio de Minecraft. Jugar continúa deshabilitado. No se modificó `main`.
+- Próximo paso: revisar resultado del smoke de instalación y facilitar al usuario el paquete actualizado para su prueba en PC. No agregar funciones ajenas a la etapa.
+
