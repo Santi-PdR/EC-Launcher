@@ -18,7 +18,7 @@ Rama principal: `main` (no modificar directamente)
 - Build Windows [52048378661](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048378661): success.
 - WPF UI smoke [52048378642](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048378642): success. Comprueba el método real de aplicación del resultado del diálogo y vuelve a leer las preferencias temporales para verificar carpeta seleccionada y ruta Java.
 - Windows test package [52048378687](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048378687): success. Artefacto `EternalCraftLauncher-test-win-x64`, ID `17950234764`, 76,805,655 bytes, expira el 10 de enero de 2027 a las 03:07 UTC.
-- Vanilla installation smoke [52048378652](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048378652): estaba en ejecución al actualizar este resumen; no declarar su resultado hasta consultarlo.
+- Vanilla installation smoke [52048378652](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048378652): success. Completó el smoke de instalación/validación de Vanilla y loaders para este commit.
 - El ZIP contiene .NET 10 para Windows x64. WebView2 Runtime sigue siendo externo para el login Microsoft.
 - Jugar permanece deshabilitado. No se ha probado OAuth Microsoft real ni el inicio real de Minecraft. La prueba WPF no abre el diálogo modal ni simula clics físicos; prueba el método compartido que el manejador usa después de aceptar.
 - Siguiente paso: terminar de comprobar el smoke de instalación, verificar el artefacto y dejar que el usuario pruebe esta actualización en Windows. Corregir sus observaciones en esta rama; no modificar `main`.
@@ -928,7 +928,16 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Build Windows [52048378661](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048378661): success para `066c41a5c8821dd899673d0a256b71ea26929c0d`.
 - Windows WPF UI smoke [52048378642](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048378642): success para el mismo commit. Confirma instanciación WPF, estado de loaders, ruta Java administrada, persistencia Java y traspaso de instalación/ruta Java a MainWindow. No abre un diálogo modal, no muestra ventanas ni realiza clics físicos.
 - Windows test package [52048378687](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048378687): success; artifact `EternalCraftLauncher-test-win-x64` ID `17950234764`, 76,805,655 bytes, expiración 2027-01-10 03:07 UTC.
-- Vanilla installation smoke [52048378652](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048378652): pendiente en el momento de esta actualización documental. Registrar el resultado final en una entrada posterior si termina.
+- Vanilla installation smoke [52048378652](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048378652): success para el commit de código `066c41a5c8821dd899673d0a256b71ea26929c0d`.
 - No se probó OAuth real ni inicio de Minecraft. Jugar continúa deshabilitado. No se modificó `main`.
 - Próximo paso: revisar resultado del smoke de instalación y facilitar al usuario el paquete actualizado para su prueba en PC. No agregar funciones ajenas a la etapa.
+
+
+
+### 2026-12-27 — Resultado final del smoke de instalación
+- Vanilla installation smoke [52048378652](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048378652): success para `066c41a5c8821dd899673d0a256b71ea26929c0d`.
+- La prueba terminó correctamente. La compilación, el WPF UI smoke y la publicación del paquete de prueba del mismo commit también terminaron con success.
+- Artefacto para prueba manual: `EternalCraftLauncher-test-win-x64`, ID `17950234764`, 76,805,655 bytes, disponible hasta el 10 de enero de 2027. Ejecutar el launcher después de extraer todo el ZIP.
+- El commit documental posterior `c4aa582a1fc4e7cf10348371d5d8713262505f7f` registra la evidencia y no cambia código de la aplicación. Su Build Windows estaba en ejecución al escribir esta entrada.
+- Próximo paso: entregar el paquete al usuario para la prueba en su PC. Recoger capturas/errores y priorizar correcciones a partir de lo que observe. No habilitar Jugar ni modificar `main`.
 
