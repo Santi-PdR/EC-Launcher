@@ -983,3 +983,13 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Build Windows [52054345737](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52054345737): failure por `CS0103` en la llamada residual. Vanilla install smoke [52054345730](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52054345730) y Windows test package [52054345817](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52054345817): failure derivado del mismo error de compilación. La corrección se somete a nuevos workflows; no se declara validada hasta que terminen.
 - El estado de la rama al iniciar esta corrección era `919792351eee538b7ce03ad6e7eaa789b019c02a`; `main` permanecía en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
 - Pendiente: repetir compilación, smoke de instalación, UI smoke si aplica y paquete Windows; después revisar si quedan referencias activas a WebView2 y comprobar la rama `main`.
+
+
+### 2026-12-27 — Eliminación de la última referencia WebView2 en pruebas
+- La compilación del launcher en el commit `d3dad2af710361a92ddb69d39b515c23c2cd68bb` terminó correctamente y el paquete Windows x64 se publicó correctamente (run [52062993980](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52062993980)).
+- El smoke de instalación falló al compilar su propio proyecto: `tests/ECLauncher.InstallSmoke/Program.cs` todavía instanciaba `WebView2RuntimeService`, clase retirada en la migración a navegador externo. El fallo no fue de la instalación vanilla ni de CmlLib; la prueba no llegó a ejecutarse.
+- Se elimina ese bloque de comprobación obsoleto y se reemplaza por un mensaje que documenta el comportamiento esperado: el login abre el navegador predeterminado y no necesita WebView2.
+- Se elimina también de `.github/workflows/vanilla-install-smoke.yml` el filtro de rutas hacia el archivo WebView2 ya eliminado.
+- Archivos modificados: `tests/ECLauncher.InstallSmoke/Program.cs`, `.github/workflows/vanilla-install-smoke.yml` y este documento.
+- Evidencia anterior: Build Windows [52062993981](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52062993981) success; Windows test package [52062993980](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52062993980) success; Vanilla installation smoke [52062993969](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52062993969) failure por referencia de test obsoleta.
+- Próximo paso: repetir Build Windows, Vanilla installation smoke y paquete Windows; comprobar el resultado completo y volver a inspeccionar el repositorio buscando cualquier referencia activa a WebView2. No declarar probado el OAuth real hasta un inicio de sesión con cuenta Microsoft en Windows.
