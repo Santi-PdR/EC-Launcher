@@ -1392,3 +1392,13 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La lógica ya está lista para conectarse a una URL pública cuando exista el backend; todavía no se ha inventado ni configurado una URL de producción ni se ha habilitado el botón Jugar.
 - Archivos modificados: `src/ECLauncher/Services/ModpackManifestClient.cs`, `src/ECLauncher/Services/ModpackUpdateCoordinator.cs`, `tests/ECLauncher.InstallSmoke/ModpackPlannerSmoke.cs`, `.github/workflows/vanilla-install-smoke.yml` y este documento.
 - CI pendiente.
+
+
+### 2026-12-27 — CI aprobado del contrato JSON y cliente/coordinador de modpacks
+- Commit `69591ad6b3571451d80d23afe53e87063217830e`: Build Windows `52072767488` success, 0 warnings, 0 errors; Windows test package `52072767483` success; Vanilla installation smoke `52072767463` success.
+- El log del smoke confirma que pasaron las pruebas de publicación diferencial, serialización JSON compartida, consulta HTTPS del manifiesto, validación del servidor, vista previa, aplicación y rollback. También completó las pruebas previas de planificador, publicación individual/carpeta, descarga verificada y restauración.
+- La instalación vanilla real terminó con `SMOKE TEST OK`: Minecraft `26.4.1`, manifiesto 47,944 bytes, cliente 42,629,497 bytes, 75 bibliotecas y 36 entradas de índice de recursos.
+- Artefacto Windows: `17960883153`, `EternalCraftLauncher-test-win-x64`, 77,589,204 bytes, expira el 10 de enero de 2027. Descarga desde [Windows test package](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52072767483).
+- El panel web todavía no tiene backend real ni despliegue. La publicación está desacoplada mediante interfaces para poder conectar un almacenamiento y un repositorio de manifiestos sin guardar claves privadas en el launcher.
+- No se creó ni modificó ningún proyecto Supabase existente. No hay todavía un proyecto dedicado a EC-Launcher; para desplegar el panel hará falta autorizar un backend gratuito separado.
+- La rama `work/launcher-foundation` se mantiene como única rama de trabajo; `main` sigue intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
