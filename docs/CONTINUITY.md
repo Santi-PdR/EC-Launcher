@@ -1616,3 +1616,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Límite de validación: todavía no existe una GitHub Release estable real, así que la descarga desde los assets reales y el reinicio posterior no se han probado de punta a punta. El script de instalación tampoco se ha ejecutado sobre una instalación real de usuario.
 - Archivos modificados: `LauncherUpdateService.cs`, `LauncherUpdateWindow.xaml(.cs)`, pruebas WPF, README y este documento.
 - Build Windows, WPF UI smoke y Windows test package pendientes de CI.
+
+
+### 2026-12-27 — Corrección de nombre local duplicado en el parser de assets
+- La Build y WPF UI smoke del commit `643f547e5930d8f2a397e38d26c3f5152c7700dc` detectaron un conflicto de nombres entre la variable local del asset y la variable de patrón usada para el nombre de la publicación.
+- Se renombra la variable del asset a `assetName`; no cambia el formato del manifiesto ni la validación de URLs.
+- Build Windows, WPF UI smoke y Windows test package pendientes de CI.

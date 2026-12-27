@@ -209,14 +209,14 @@ public sealed class LauncherUpdateService
         {
             foreach (JsonElement asset in assets.EnumerateArray())
             {
-                string? name = GetString(asset, "name");
+                string? assetName = GetString(asset, "name");
                 string? downloadUrl = GetString(asset, "browser_download_url");
                 if (!Uri.TryCreate(downloadUrl, UriKind.Absolute, out Uri? assetUri) ||
                     !IsAllowedReleaseAsset(assetUri, tag))
                     continue;
-                if (string.Equals(name, "EternalCraftLauncher-win-x64.zip", StringComparison.Ordinal))
+                if (string.Equals(assetName, "EternalCraftLauncher-win-x64.zip", StringComparison.Ordinal))
                     packageUrl = assetUri;
-                else if (string.Equals(name, "EternalCraftLauncher-win-x64.zip.sha256", StringComparison.Ordinal))
+                else if (string.Equals(assetName, "EternalCraftLauncher-win-x64.zip.sha256", StringComparison.Ordinal))
                     checksumUrl = assetUri;
             }
         }
