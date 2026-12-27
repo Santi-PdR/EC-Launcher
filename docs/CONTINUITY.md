@@ -1629,3 +1629,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La prueba usa una carpeta temporal y un ejecutable del sistema renombrado para evitar modificar el launcher real del runner. Comprueba que el archivo nuevo aparece y que la copia anterior permanece.
 - No se ejecuta sobre la instalación del usuario ni reemplaza el launcher que ejecuta el test.
 - Build, WPF UI smoke y Windows test package pendientes de CI.
+
+
+### 2026-12-27 — Import de procesos para la prueba del instalador diferido
+- La primera WPF UI smoke del test del script de actualización falló al compilar el propio test: faltaba `System.Diagnostics` para `ProcessStartInfo` y `Process`.
+- Se añade el import explícito. El Build Windows de la aplicación sí pasó en ese commit; el fallo solo estaba en el nuevo escenario de prueba.
+- CI de la corrección pendiente.
