@@ -192,6 +192,19 @@ internal static class Program
                 if (!string.Equals(microsoftAccountButton.Content?.ToString(), "Conectar cuenta", StringComparison.Ordinal))
                     throw new InvalidOperationException("La interfaz debe ofrecer conectar una cuenta Microsoft al inicio.");
 
+                Button playButton = Require<Button>(mainWindow, "PlayButton");
+                if (playButton.IsEnabled)
+                    throw new InvalidOperationException("Jugar debe permanecer bloqueado antes de validar el inicio real de Minecraft.");
+
+                InvokePrivateEvent(mainWindow, "OfflineSessionButton_Click");
+                if (!accountStatus.Text.StartsWith("Offline (local)", StringComparison.Ordinal) ||
+                    !signOutButton.IsEnabled || playButton.IsEnabled)
+                    throw new InvalidOperationException("La sesión offline debe mostrarse como local, permitir salir y no habilitar Jugar.");
+
+                InvokePrivateEvent(mainWindow, "SignOutButton_Click");
+                if (accountStatus.Text != "Sin iniciar sesión" || signOutButton.IsEnabled || playButton.IsEnabled)
+                    throw new InvalidOperationException("Salir de la sesión offline debe devolver el estado inicial sin habilitar Jugar.");
+
                 InvokePrivate(
                     mainWindow,
                     "ApplyInstallationSelection",

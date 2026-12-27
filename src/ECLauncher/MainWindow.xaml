@@ -121,7 +121,7 @@
                         <TextBlock x:Name="SelectedServerDetailsText" Text="Selecciona un servidor para ver sus requisitos." Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,4,0,0" TextWrapping="Wrap"/>
                         <TextBlock x:Name="InstallationReadinessText" Text="Estado de la instalación pendiente." Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,4,150,0" TextWrapping="Wrap"/>
                     </StackPanel>
-                    <Button Content="Jugar" Width="130" HorizontalAlignment="Right" IsEnabled="False" ToolTip="El inicio del juego todavía no está conectado."/>
+                    <Button x:Name="PlayButton" Content="Jugar" Width="130" HorizontalAlignment="Right" IsEnabled="False" ToolTip="El inicio del juego todavía no está conectado."/>
                 </Grid>
             </Border>
         </Grid>

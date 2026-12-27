@@ -1253,3 +1253,15 @@ No saltar directamente a despliegue/instalador si la base no compila.
   4. Diseñar el sincronizador con manifiesto SHA-256, rutas relativas seguras, descarga diferencial, política explícita por archivo (`preserve`, `replace-required`, `remove`), previsualización, staging, verificación y rollback. Packwiz y Modrinth quedan como referencias de formato, no dependencias impuestas.
   5. Construir el panel owner con subida de carpeta y administración individual, permisos por servidor y publicación explícita.
   6. Añadir updater/rollback del launcher y, más adelante, landing page.
+
+### 2026-12-27 — Bloqueo de Jugar comprobado también desde la interfaz offline
+- Auditoría de continuidad y estado remoto: la rama `work/launcher-foundation` estaba en `61b39517f768b04472ed8f44f02bf05853dbb3e0`; `main` seguía en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
+- Se detectó una brecha de cobertura: el servicio de lanzamiento ya bloquea sesiones offline para Siege y el botón Jugar estaba deshabilitado en XAML, pero el WPF UI smoke no comprobaba la relación entre la sesión local visible y el botón de la ventana principal.
+- Se asigna el nombre de control `PlayButton` al botón Jugar para que las pruebas puedan inspeccionar su estado sin cambiar su comportamiento.
+- WPF UI smoke ahora comprueba que Jugar comienza deshabilitado; crea una sesión local mediante el mismo evento de la interfaz y exige que aparezca como `Offline (local)`, que Salir esté disponible y que Jugar siga deshabilitado; después ejecuta Salir y comprueba que vuelve a `Sin iniciar sesión` sin habilitar Jugar.
+- Archivos modificados: `src/ECLauncher/MainWindow.xaml`, `tests/ECLauncher.UiSmoke/Program.cs` y este documento.
+- Motivo: evitar que una futura conexión de la interfaz habilite por accidente el lanzamiento desde una sesión local en servidores que exigen autenticación oficial. El servicio de lanzamiento conserva además su propia validación independiente.
+- Build, WPF UI smoke y nuevo paquete Windows: pendientes de CI. No se declara la comprobación aprobada hasta que terminen.
+- El último paquete previamente aprobado era el artefacto `EternalCraftLauncher-test-win-x64`, ID `17959642684`, del commit `81fbda2077636332f7605b6cd2286099e9b30cc2`, 77,121,546 bytes, disponible hasta el 10 de enero de 2027. No contiene este nuevo test ni cambios de aplicación; el botón visual se mantiene igual.
+- Pendiente para la prueba manual: ejecutar el paquete nuevo, comprobar interfaz/instalaciones/personalización y reportar cualquier fallo. Jugar sigue deshabilitado; Microsoft real y el arranque de Minecraft siguen sin validación de escritorio.
+- Siguiente paso: revisar Build, WPF UI smoke, smoke de instalación vanilla y paquete Windows; después actualizar esta entrada con los resultados reales.
