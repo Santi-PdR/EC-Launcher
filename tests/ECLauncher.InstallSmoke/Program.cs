@@ -9,6 +9,7 @@ using CmlLib.Core.Auth;
 using CmlLib.Core.Auth.Microsoft.Sessions;
 using XboxAuthNet.Game.SessionStorages;
 using ECLauncher.Models;
+using CmlLib.Core.Installer.NeoForge.Versions;
 
 var root = Path.Combine(Path.GetTempPath(), "ECLauncher-VanillaSmoke", Guid.NewGuid().ToString("N"));
 var service = new MinecraftInstallationService();
@@ -295,6 +296,30 @@ try
     Console.WriteLine($"Perfil Fabric instalado: {fabricProfile}");
     Console.WriteLine($"Java de Fabric: {fabricJavaPath} (versión {fabricJava.MajorVersion})");
 
+    Console.WriteLine("Consultando NeoForge para Minecraft 1.20.2...");
+    const string neoForgeMinecraftVersion = "1.20.2";
+    IReadOnlyList<NeoForgeVersionOption> neoForgeVersions =
+        await service.GetNeoForgeVersionsAsync(neoForgeMinecraftVersion);
+    NeoForgeVersionOption neoForgeVersion = neoForgeVersions.FirstOrDefault()
+        ?? throw new InvalidOperationException("NeoForge no devolvió versiones compatibles con Minecraft 1.20.2.");
+    Console.WriteLine($"Instalando NeoForge {neoForgeVersion.VersionName} para Minecraft {neoForgeMinecraftVersion}...");
+    string neoForgeProfile = await service.InstallNeoForgeVersionAsync(
+        root, neoForgeMinecraftVersion, neoForgeVersion.VersionName, progress, timeout.Token);
+    string neoForgeProfileJson = Path.Combine(root, "versions", neoForgeProfile, $"{neoForgeProfile}.json");
+    if (!File.Exists(neoForgeProfileJson))
+        throw new IOException($"No se creó el perfil NeoForge esperado: {neoForgeProfile}");
+    string neoForgeJavaPath = await service.GetJavaRuntimePathAsync(root, neoForgeProfile, timeout.Token);
+    JavaRuntimeInfo neoForgeJava = await new JavaRuntimeService().ValidateAsync(neoForgeJavaPath, 17, timeout.Token);
+    var neoForgeServer = new ServerInfo("neoforge-smoke", "NeoForge de prueba", "Perfil de prueba", "127.0.0.1",
+        requiresMicrosoftAuthentication: false,
+        launchProfile: new ServerLaunchProfile(
+            neoForgeMinecraftVersion, MinecraftLoader.NeoForge, neoForgeVersion.VersionName, neoForgeProfile));
+    var neoForgeReadiness = readinessService.Check(
+        new MinecraftInstallation("Smoke", root, false, true), neoForgeServer);
+    if (!neoForgeReadiness.IsReadyForSelectedServer)
+        throw new InvalidOperationException($"El perfil NeoForge real no se reconoció como preparado: {neoForgeReadiness.Message}");
+    Console.WriteLine($"Perfil NeoForge instalado: {neoForgeProfile}");
+    Console.WriteLine($"Java de NeoForge: {neoForgeJavaPath} (versión {neoForgeJava.MajorVersion})");
     Console.WriteLine("Comprobando el bloqueo de sesiones offline en servidores con autenticación oficial...");
     var launchService = new MinecraftLaunchService(service);
     var siegeServer = ServerCatalog.CreateDefault().Single(server => server.Id == "siege");
@@ -376,6 +401,19 @@ try
             },
             LaunchSessionKind.Microsoft, matchingAccount, 4096));
 
+    Console.WriteLine("Comprobando que el perfil NeoForge real puede preparar el proceso...");
+    using (var neoForgeProcess = await launchService.PrepareGameProcessAsync(
+        new MinecraftLaunchRequest(
+            neoForgeServer, smokeInstallation,
+            MSession.CreateOfflineSession("ECLauncherSmoke"), LaunchSessionKind.OfflineLocal, null, 4096,
+            PreferredJavaPath: neoForgeJavaPath),
+        timeout.Token))
+    {
+        if (!string.Equals(neoForgeProcess.StartInfo.FileName, neoForgeJavaPath, StringComparison.OrdinalIgnoreCase) ||
+            string.IsNullOrWhiteSpace(neoForgeProcess.StartInfo.Arguments))
+            throw new IOException("El proceso NeoForge no utilizó el Java validado o no generó argumentos.");
+    }
+    Console.WriteLine("Perfil NeoForge validado y proceso preparado correctamente.");
     Console.WriteLine("Comprobando que el perfil Fabric real puede preparar el proceso...");
     using (var fabricProcess = await launchService.PrepareGameProcessAsync(
         new MinecraftLaunchRequest(
@@ -554,7 +592,9 @@ try
     Console.WriteLine($"Java de Forge (se exige 17): {forgeJava.MajorVersion}");
     Console.WriteLine($"Fabric probado: {fabricProfile} (loader {fabricVersion.LoaderVersion})");
     Console.WriteLine($"Java de Fabric (se exige 17): {fabricJava.MajorVersion}");
-    Console.WriteLine("Comandos de inicio Forge y Fabric: generados y validados, no ejecutados");
+    Console.WriteLine($"NeoForge probado: {neoForgeProfile} (loader {neoForgeVersion.VersionName})");
+    Console.WriteLine($"Java de NeoForge (se exige 17): {neoForgeJava.MajorVersion}");
+    Console.WriteLine("Comandos de inicio Forge, Fabric y NeoForge: generados y validados, no ejecutados");
     Console.WriteLine("Cancelación y reintento en la misma carpeta: correctos");
     Console.WriteLine("Almacenamiento cifrado de cuentas Microsoft: correcto");
 }

@@ -27,6 +27,7 @@ public partial class InstallationsWindow : Window
     public ObservableCollection<MinecraftVersionOption> AvailableVersions { get; } = [];
     public ObservableCollection<ForgeVersionOption> AvailableForgeVersions { get; } = [];
     public ObservableCollection<FabricVersionOption> AvailableFabricVersions { get; } = [];
+    public ObservableCollection<NeoForgeVersionOption> AvailableNeoForgeVersions { get; } = [];
     public ObservableCollection<JavaRuntimeCandidate> AvailableJavaRuntimes { get; } = [];
 
     public MinecraftInstallation? SelectedInstallation { get; private set; }
@@ -48,6 +49,7 @@ public partial class InstallationsWindow : Window
         JavaRuntimeComboBox.ItemsSource = AvailableJavaRuntimes;
         ForgeVersionComboBox.ItemsSource = AvailableForgeVersions;
         FabricVersionComboBox.ItemsSource = AvailableFabricVersions;
+        NeoForgeVersionComboBox.ItemsSource = AvailableNeoForgeVersions;
 
         foreach (MinecraftInstallation installation in installations)
             Installations.Add(installation);
@@ -174,6 +176,9 @@ public partial class InstallationsWindow : Window
     private bool IsFabricSelected =>
         LoaderComboBox.SelectedItem is ComboBoxItem { Tag: "fabric" };
 
+    private bool IsNeoForgeSelected =>
+        LoaderComboBox.SelectedItem is ComboBoxItem { Tag: "neoforge" };
+
     private async Task LoadVersionsAsync()
     {
         if (_isInstalling)
@@ -252,12 +257,15 @@ public partial class InstallationsWindow : Window
             await LoadForgeVersionsAsync();
         else if (IsFabricSelected)
             await LoadFabricVersionsAsync();
+        else if (IsNeoForgeSelected)
+            await LoadNeoForgeVersionsAsync();
         else
         {
             _loaderRequestId++;
             _isLoadingLoaderVersions = false;
             AvailableForgeVersions.Clear();
             AvailableFabricVersions.Clear();
+            AvailableNeoForgeVersions.Clear();
             UpdateInstallButtonState();
         }
     }
@@ -271,6 +279,8 @@ public partial class InstallationsWindow : Window
             await LoadForgeVersionsAsync();
         else if (IsFabricSelected)
             await LoadFabricVersionsAsync();
+        else if (IsNeoForgeSelected)
+            await LoadNeoForgeVersionsAsync();
     }
 
     private async Task LoadForgeVersionsAsync()
@@ -399,21 +409,82 @@ public partial class InstallationsWindow : Window
         }
     }
 
+    private async Task LoadNeoForgeVersionsAsync()
+    {
+        if (_isInstalling || VersionComboBox.SelectedItem is not MinecraftVersionOption minecraftVersion)
+            return;
+
+        int requestId = ++_loaderRequestId;
+        _isLoadingLoaderVersions = true;
+        NeoForgeVersionComboBox.IsEnabled = false;
+        InstallVersionButton.IsEnabled = false;
+        AvailableNeoForgeVersions.Clear();
+        InstallStatusText.Text = $"Consultando versiones de NeoForge para Minecraft {minecraftVersion.Id}...";
+
+        try
+        {
+            IReadOnlyList<NeoForgeVersionOption> versions =
+                await _minecraftService.GetNeoForgeVersionsAsync(minecraftVersion.Id);
+            if (requestId != _loaderRequestId || !IsNeoForgeSelected ||
+                VersionComboBox.SelectedItem is not MinecraftVersionOption selected || selected.Id != minecraftVersion.Id)
+                return;
+            foreach (NeoForgeVersionOption version in versions)
+                AvailableNeoForgeVersions.Add(version);
+            if (AvailableNeoForgeVersions.Count > 0)
+            {
+                NeoForgeVersionComboBox.SelectedIndex = 0;
+                NeoForgeVersionComboBox.IsEnabled = true;
+                InstallStatusText.Text = $"{AvailableNeoForgeVersions.Count} versiones NeoForge disponibles para Minecraft {minecraftVersion.Id}.";
+            }
+            else
+                InstallStatusText.Text = $"No hay versiones NeoForge disponibles para Minecraft {minecraftVersion.Id}.";
+        }
+        catch (HttpRequestException)
+        {
+            if (requestId == _loaderRequestId)
+                InstallStatusText.Text = "No se pudo consultar NeoForge. Comprueba tu conexión e inténtalo de nuevo.";
+        }
+        catch (TaskCanceledException)
+        {
+            if (requestId == _loaderRequestId)
+                InstallStatusText.Text = "La consulta de NeoForge tardó demasiado. Puedes volver a intentarlo.";
+        }
+        catch (Exception exception)
+        {
+            if (requestId == _loaderRequestId)
+                InstallStatusText.Text = $"No se pudo cargar NeoForge: {exception.Message}";
+        }
+        finally
+        {
+            if (requestId == _loaderRequestId)
+            {
+                _isLoadingLoaderVersions = false;
+                UpdateLoaderPresentation();
+                UpdateInstallButtonState();
+            }
+        }
+    }
     private void UpdateLoaderPresentation()
     {
         bool forge = IsForgeSelected;
         bool fabric = IsFabricSelected;
+        bool neoForge = IsNeoForgeSelected;
         ForgeVersionComboBox.Visibility = forge ? Visibility.Visible : Visibility.Collapsed;
         FabricVersionComboBox.Visibility = fabric ? Visibility.Visible : Visibility.Collapsed;
+        NeoForgeVersionComboBox.Visibility = neoForge ? Visibility.Visible : Visibility.Collapsed;
         LoaderHintText.Text = forge
             ? "Forge se instala junto a la versión de Minecraft elegida. Para SIEGE, el mod cliente declara 1.20.1 y Forge 47.4.0; esto aún no confirma la versión del servidor."
             : fabric
                 ? "Fabric se instala junto a la versión de Minecraft elegida. Selecciona una versión del cargador compatible."
-                : "Se instalará una versión estable oficial de Minecraft sin cargador de mods.";
+                : neoForge
+                    ? "NeoForge está disponible desde Minecraft 1.20.2. Selecciona una versión compatible del cargador."
+                    : "Se instalará una versión estable oficial de Minecraft sin cargador de mods.";
         if (!forge)
             ForgeVersionComboBox.IsEnabled = false;
         if (!fabric)
             FabricVersionComboBox.IsEnabled = false;
+        if (!neoForge)
+            NeoForgeVersionComboBox.IsEnabled = false;
     }
 
     private void UpdateInstallButtonState()
@@ -424,7 +495,8 @@ public partial class InstallationsWindow : Window
             InstallationsList.SelectedItem is MinecraftInstallation &&
             VersionComboBox.SelectedItem is MinecraftVersionOption &&
             (!IsForgeSelected || ForgeVersionComboBox.SelectedItem is ForgeVersionOption) &&
-            (!IsFabricSelected || FabricVersionComboBox.SelectedItem is FabricVersionOption);
+            (!IsFabricSelected || FabricVersionComboBox.SelectedItem is FabricVersionOption) &&
+            (!IsNeoForgeSelected || NeoForgeVersionComboBox.SelectedItem is NeoForgeVersionOption);
     }
 
     private async void RefreshVersionsButton_Click(object sender, RoutedEventArgs e)
@@ -445,14 +517,21 @@ public partial class InstallationsWindow : Window
         FabricVersionOption? fabricVersion = IsFabricSelected
             ? FabricVersionComboBox.SelectedItem as FabricVersionOption
             : null;
-        if ((IsForgeSelected && forgeVersion is null) || (IsFabricSelected && fabricVersion is null))
+        NeoForgeVersionOption? neoForgeVersion = IsNeoForgeSelected
+            ? NeoForgeVersionComboBox.SelectedItem as NeoForgeVersionOption
+            : null;
+        if ((IsForgeSelected && forgeVersion is null) ||
+            (IsFabricSelected && fabricVersion is null) ||
+            (IsNeoForgeSelected && neoForgeVersion is null))
             return;
 
         string packageName = forgeVersion is not null
             ? $"Minecraft {version.Id} + Forge {forgeVersion.ForgeVersionId}"
             : fabricVersion is not null
                 ? $"Minecraft {version.Id} + Fabric {fabricVersion.LoaderVersion}"
-                : $"Minecraft {version.Id}";
+                : neoForgeVersion is not null
+                    ? $"Minecraft {version.Id} + NeoForge {neoForgeVersion.VersionName}"
+                    : $"Minecraft {version.Id}";
 
         if (!installation.IsManaged)
         {
@@ -519,6 +598,17 @@ public partial class InstallationsWindow : Window
                     progress,
                     _installCancellation.Token);
                 InstallStatusText.Text = $"Minecraft {version.Id} + Fabric {fabricVersion.LoaderVersion} se instaló como {profile}.";
+            }
+            else if (neoForgeVersion is not null)
+            {
+                string profile = await _minecraftService.InstallNeoForgeVersionAsync(
+                    installation.GameDirectory,
+                    version.Id,
+                    neoForgeVersion.VersionName,
+                    progress,
+                    _installCancellation.Token,
+                    SelectedJavaPath);
+                InstallStatusText.Text = $"Minecraft {version.Id} + NeoForge {neoForgeVersion.VersionName} se instaló como {profile}.";
             }
             else
             {
@@ -593,6 +683,7 @@ public partial class InstallationsWindow : Window
         VersionComboBox.IsEnabled = enabled && AvailableVersions.Count > 0;
         ForgeVersionComboBox.IsEnabled = enabled && IsForgeSelected && AvailableForgeVersions.Count > 0;
         FabricVersionComboBox.IsEnabled = enabled && IsFabricSelected && AvailableFabricVersions.Count > 0;
+        NeoForgeVersionComboBox.IsEnabled = enabled && IsNeoForgeSelected && AvailableNeoForgeVersions.Count > 0;
         RefreshVersionsButton.IsEnabled = enabled;
         InstallVersionButton.IsEnabled = enabled;
         NewInstallationName.IsEnabled = enabled;

@@ -6,6 +6,8 @@ using CmlLib.Core;
 using CmlLib.Core.Auth;
 using CmlLib.Core.Installers;
 using CmlLib.Core.Installer.Forge;
+using CmlLib.Core.Installer.NeoForge;
+using CmlLib.Core.Installer.NeoForge.Installers;
 using CmlLib.Core.ModLoaders.FabricMC;
 using CmlLib.Core.ProcessBuilder;
 using ECLauncher.Models;
@@ -195,6 +197,82 @@ public sealed class MinecraftInstallationService
         return installedProfile;
     }
 
+    public async Task<IReadOnlyList<NeoForgeVersionOption>> GetNeoForgeVersionsAsync(
+        string minecraftVersion)
+    {
+        if (string.IsNullOrWhiteSpace(minecraftVersion))
+            throw new ArgumentException("Selecciona una versión de Minecraft.", nameof(minecraftVersion));
+
+        var installer = new NeoForgeInstaller(new MinecraftLauncher());
+        IEnumerable<CmlLib.Core.Installer.NeoForge.Versions.NeoForgeVersion> versions =
+            await installer.GetForgeVersions(minecraftVersion);
+
+        return versions
+            .Select(version => new NeoForgeVersionOption(version.MinecraftVersion, version.VersionName))
+            .ToList();
+    }
+
+    public async Task<string> InstallNeoForgeVersionAsync(
+        string gameDirectory,
+        string minecraftVersion,
+        string neoForgeVersion,
+        IProgress<MinecraftInstallProgress>? progress = null,
+        CancellationToken cancellationToken = default,
+        string? preferredJavaPath = null)
+    {
+        if (string.IsNullOrWhiteSpace(gameDirectory))
+            throw new ArgumentException("La carpeta de instalación no es válida.", nameof(gameDirectory));
+        if (string.IsNullOrWhiteSpace(minecraftVersion))
+            throw new ArgumentException("Selecciona una versión de Minecraft.", nameof(minecraftVersion));
+        if (string.IsNullOrWhiteSpace(neoForgeVersion))
+            throw new ArgumentException("Selecciona una versión de NeoForge.", nameof(neoForgeVersion));
+
+        string fullPath = Path.GetFullPath(gameDirectory);
+        if (!Directory.Exists(fullPath))
+            throw new DirectoryNotFoundException("La carpeta de instalación ya no existe.");
+
+        cancellationToken.ThrowIfCancellationRequested();
+        var minecraftPath = new MinecraftPath(fullPath);
+        var launcher = new MinecraftLauncher(minecraftPath);
+        var fileProgress = new Progress<InstallerProgressChangedEventArgs>(value =>
+        {
+            progress?.Report(new MinecraftInstallProgress(
+                value.Name ?? "Instalando componentes de NeoForge",
+                value.ProgressedTasks, value.TotalTasks, 0, 0));
+        });
+        var byteProgress = new Progress<ByteProgress>(value =>
+        {
+            progress?.Report(new MinecraftInstallProgress(
+                "Descargando componentes de NeoForge", 0, 0, value.ProgressedBytes, value.TotalBytes));
+        });
+
+        progress?.Report(new MinecraftInstallProgress("Preparando Minecraft base para NeoForge", 0, 0, 0, 0));
+        await launcher.InstallAsync(minecraftVersion, fileProgress, byteProgress, cancellationToken);
+        string javaPath = await GetJavaRuntimePathAsync(fullPath, minecraftVersion, cancellationToken, preferredJavaPath);
+
+        var installer = new NeoForgeInstaller(launcher);
+        var options = new NeoForgeInstallOptions
+        {
+            JavaPath = javaPath,
+            FileProgress = fileProgress,
+            ByteProgress = byteProgress,
+            InstallerOutput = new Progress<string>(message =>
+                progress?.Report(new MinecraftInstallProgress(message, 0, 0, 0, 0))),
+            CancellationToken = cancellationToken,
+            SkipIfAlreadyInstalled = true
+        };
+
+        string installedProfile = await installer.Install(minecraftVersion, neoForgeVersion, options);
+        cancellationToken.ThrowIfCancellationRequested();
+        await launcher.InstallAsync(installedProfile, fileProgress, byteProgress, cancellationToken);
+
+        string profileJson = Path.Combine(fullPath, "versions", installedProfile, $"{installedProfile}.json");
+        if (!File.Exists(profileJson))
+            throw new IOException($"NeoForge terminó sin crear el perfil esperado: {installedProfile}");
+
+        _ = await GetJavaRuntimePathAsync(fullPath, installedProfile, cancellationToken, preferredJavaPath);
+        return installedProfile;
+    }
     public async Task<string> GetJavaRuntimePathAsync(
         string gameDirectory,
         string versionId,

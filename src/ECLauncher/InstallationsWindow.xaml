@@ -100,6 +100,7 @@
                         <ComboBoxItem Content="Minecraft sin mods (Vanilla)" Tag="vanilla" IsSelected="True"/>
                         <ComboBoxItem Content="Forge (mods)" Tag="forge"/>
                         <ComboBoxItem Content="Fabric (mods)" Tag="fabric"/>
+                        <ComboBoxItem Content="NeoForge (mods)" Tag="neoforge"/>
                     </ComboBox>
                     <Button x:Name="RefreshVersionsButton" Grid.Column="1" Content="Actualizar lista"
                             Margin="8,0,0,0" Click="RefreshVersionsButton_Click"/>
@@ -120,6 +121,11 @@
                               BorderBrush="#2B4057" Padding="8" VerticalContentAlignment="Center"
                               DisplayMemberPath="DisplayName"/>
                     <ComboBox x:Name="FabricVersionComboBox" Grid.Column="1" Width="190" Height="38"
+                              Visibility="Collapsed" IsEnabled="False"
+                              Background="#121B28" Foreground="{StaticResource TextBrush}"
+                              BorderBrush="#2B4057" Padding="8" VerticalContentAlignment="Center"
+                              DisplayMemberPath="DisplayName"/>
+                    <ComboBox x:Name="NeoForgeVersionComboBox" Grid.Column="1" Width="190" Height="38"
                               Visibility="Collapsed" IsEnabled="False"
                               Background="#121B28" Foreground="{StaticResource TextBrush}"
                               BorderBrush="#2B4057" Padding="8" VerticalContentAlignment="Center"
