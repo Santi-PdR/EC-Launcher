@@ -331,6 +331,13 @@ try
     var microsoftTestServer = CreateConfiguredServer("microsoft-test", requiresMicrosoftAuthentication: true);
 
     await AssertLaunchBlockedAsync(
+        "Java externo 25 incompatible con el perfil Forge que exige Java 17",
+        new MinecraftLaunchRequest(
+            microsoftTestServer, smokeInstallation,
+            matchingSession, LaunchSessionKind.Microsoft, matchingAccount, 4096,
+            PreferredJavaPath: selectedVanillaExternalJava));
+
+    await AssertLaunchBlockedAsync(
         "sesión Microsoft cuyo token no coincide con la cuenta elegida",
         new MinecraftLaunchRequest(
             microsoftTestServer, smokeInstallation,

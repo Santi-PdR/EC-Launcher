@@ -149,6 +149,10 @@ public sealed class MinecraftLaunchService(MinecraftInstallationService installa
         {
             throw new LaunchBlockedException($"La instalación está incompleta. {exception.Message}");
         }
+        catch (Exception exception) when (exception is InvalidOperationException or TimeoutException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or ArgumentException)
+        {
+            throw new LaunchBlockedException($"No se pudo usar el Java seleccionado. {exception.Message}");
+        }
     }
 
 
