@@ -1535,3 +1535,14 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La primera WPF UI smoke de esta mejora falló únicamente por esa diferencia de texto en el estado final; la compilación Windows sí pasó. La aserción de la prueba queda igual y verifica el texto correcto «Conectar cuenta».
 - Archivos modificados: `src/ECLauncher/MainWindow.xaml.cs` y este documento.
 - Nueva Build Windows, WPF UI smoke, Vanilla installation smoke y paquete pendientes de CI.
+
+
+### 2026-12-27 — CI parcial de la corrección de controles Microsoft
+- Commit `f87d4c803a75926cf9f377787fb8e6c3b294a703`:
+  - Build Windows [52140369642](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52140369642): `success`.
+  - WPF UI smoke [52140369676](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52140369676): `success`; la prueba de controles Microsoft terminó correctamente.
+  - Windows test package [52140369671](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52140369671): `success`. Artefacto `17987638488`, `EternalCraftLauncher-test-win-x64`, 77,601,923 bytes, expira el 10 de enero de 2027.
+  - Vanilla installation smoke [52140369653](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52140369653): todavía `in_progress` al actualizar esta entrada; no se declara aprobado para este commit.
+- La primera WPF UI smoke de la corrección había detectado una etiqueta incoherente en el botón tras salir del estado ocupado. Se corrigió restaurando la etiqueta desde `UpdateAccountLabel`; la nueva prueba pasó.
+- Descarga del paquete desde [Windows test package](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52140369671).
+- No se modificó `main`; su SHA continúa en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
