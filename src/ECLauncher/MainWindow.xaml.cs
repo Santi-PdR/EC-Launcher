@@ -13,6 +13,7 @@ public partial class MainWindow : Window
 {
     private readonly MinecraftStatusService _statusService = new();
     private readonly InstallationDiscoveryService _installationService = new();
+    private readonly InstallationReadinessService _readinessService;
     private readonly MicrosoftAuthenticationService _authenticationService = new();
     private readonly OfflineSessionService _offlineSessionService = new();
     private readonly WebView2RuntimeService _webView2RuntimeService = new();
@@ -36,6 +37,7 @@ public partial class MainWindow : Window
         DataContext = this;
 
         _settingsService = new InstallationSettingsService(_installationService);
+        _readinessService = new InstallationReadinessService(_installationService);
         LauncherSettings savedSettings = _settingsService.Load();
 
         foreach (MinecraftInstallation installation in savedSettings.Installations)
@@ -60,6 +62,7 @@ public partial class MainWindow : Window
 
         UpdateInstallationLabel();
         UpdateSelectedServerLabel();
+        UpdateInstallationReadinessLabel();
         UpdateAccountLabel();
         UpdateWebView2Status();
         Loaded += MainWindow_Loaded;
@@ -290,12 +293,13 @@ public partial class MainWindow : Window
         _selectedServer = server;
         _selectedServer.SetSelected(true);
         UpdateSelectedServerLabel();
+        UpdateInstallationReadinessLabel();
         SaveSettings();
     }
 
     private void InstallationsButton_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new InstallationsWindow(Installations, _selectedInstallation, _installationService)
+        var dialog = new InstallationsWindow(Installations, _selectedInstallation, _installationService, _selectedServer)
         {
             Owner = this
         };
@@ -314,6 +318,7 @@ public partial class MainWindow : Window
 
         _selectedInstallation = dialog.SelectedInstallation;
         UpdateInstallationLabel();
+        UpdateInstallationReadinessLabel();
 
         SaveSettings();
     }
@@ -342,6 +347,17 @@ public partial class MainWindow : Window
             SelectedServerDetailsText.Text =
                 $"Dirección: {_selectedServer.Host}:{_selectedServer.Port} · Perfil configurado; inicio todavía no habilitado.";
         }
+    }
+
+    private void UpdateInstallationReadinessLabel()
+    {
+        InstallationReadiness readiness = _readinessService.Check(_selectedInstallation, _selectedServer);
+        InstallationReadinessText.Text = readiness.Message;
+        InstallationReadinessText.Foreground = readiness.IsReadyForSelectedServer
+            ? System.Windows.Media.Brushes.LightGreen
+            : readiness.IsRecognized
+                ? System.Windows.Media.Brushes.Khaki
+                : System.Windows.Media.Brushes.Salmon;
     }
 
     private void SaveSettings()

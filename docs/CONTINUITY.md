@@ -124,7 +124,7 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Repo: `Santi-PdR/EC-Launcher` (público).
 - Rama principal: `main`; no tocar.
 - Rama de trabajo: `work/launcher-foundation`.
-- HEAD de código probado actual: `370ef10d8a2215910ec013a1e3c2aad8e0b232e8`. HEAD de `main` comprobado: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
+- HEAD de código probado anterior: `a7aec61d49f7d0b1b90d19038a3e4fa5841b5cb1`. HEAD posterior de documentación: `80b946a401660b55a92418bd3863061b7f807778`. HEAD de `main` comprobado: `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
 - HEAD verificado al iniciar la etapa de autenticación: `89009534ab7cdbbf8141d838009f5b2af8306371`; commit de autenticación `f51545510f542a99dd066465d7f43c69ed28d4b1` tuvo fallos de CI que se están corrigiendo.
 - La prueba vanilla, cancelación/reintento, instalación Forge, ejecución de `java -version` con Java 17 y construcción del comando de inicio terminaron correctamente en CI (run `52020506697`); la compilación Windows del mismo commit terminó correctamente (run `52020506695`).
 - El chequeo de Java y la prueba de cancelación/reintento ya pasaron en CI. La instalación real de Forge 1.20.1-47.4.0 pasó el smoke test de Windows (run `52019517228`).
@@ -200,6 +200,17 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 No saltar directamente a despliegue/instalador si la base no compila.
 
 ## 8. Historial de cambios
+
+### 2026-12-26 — Estado visible de preparación de instalaciones
+- La revisión detectó que el reconocimiento de carpetas solo comprobaba la presencia de cualquiera de las carpetas `versions`, `libraries` o `assets`. Eso no distinguía una carpeta reconocible de una instalación con perfiles válidos ni de un perfil exacto listo para un servidor.
+- Se añadió `InstallationReadinessService`, que separa la carpeta reconocible, los perfiles de Minecraft con metadatos básicos y el perfil exacto del servidor seleccionado.
+- La validación detallada del JSON se extrajo a `MinecraftProfileValidator` y se comparte entre la preparación del lanzamiento y el estado mostrado. Se comprueban ID, clase principal, bibliotecas, descarga del cliente Vanilla o, para loaders, versión base, herencia y biblioteca exacta.
+- La ventana de instalaciones muestra el estado del servidor elegido y lo actualiza al cambiar de carpeta o terminar una instalación. El panel principal muestra el estado de la instalación activa y lo actualiza al cambiar de servidor o instalación.
+- Archivos modificados: `InstallationReadiness.cs`, `InstallationReadinessService.cs`, `MinecraftProfileValidator.cs`, `MinecraftLaunchService.cs`, ambas ventanas XAML y code-behind, `tests/ECLauncher.InstallSmoke/Program.cs` y este documento.
+- El smoke test ahora comprueba el perfil Vanilla real instalado, el perfil Forge real, el servidor sin perfil configurado y el JSON raíz inválido.
+- Resultado de CI de esta modificación: pendiente.
+- Límite: «preparado» solo confirma que el perfil exacto y sus metadatos coinciden. No verifica criptográficamente todos los JAR ni garantiza que Java pueda ejecutar el juego. El botón Jugar sigue deshabilitado.
+- Siguiente paso: revisar Build y smoke Windows; corregir cualquier fallo antes de continuar con detección/gestión de Java y pruebas interactivas en Windows. No inventar perfiles reales de Siege, Ghouls o Jobs.
 
 ### 2026-12-26 — Base inicial
 - Se creó la rama `work/launcher-foundation` desde `main`.

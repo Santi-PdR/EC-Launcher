@@ -14,6 +14,8 @@ public partial class InstallationsWindow : Window
 {
     private readonly InstallationDiscoveryService _discoveryService;
     private readonly MinecraftInstallationService _minecraftService = new();
+    private readonly InstallationReadinessService _readinessService;
+    private readonly ServerInfo? _selectedServer;
     private CancellationTokenSource? _installCancellation;
     private bool _isInstalling;
     private bool _isLoadingForgeVersions;
@@ -28,10 +30,13 @@ public partial class InstallationsWindow : Window
     public InstallationsWindow(
         IEnumerable<MinecraftInstallation> installations,
         MinecraftInstallation? selectedInstallation,
-        InstallationDiscoveryService discoveryService)
+        InstallationDiscoveryService discoveryService,
+        ServerInfo? selectedServer)
     {
         InitializeComponent();
         _discoveryService = discoveryService;
+        _selectedServer = selectedServer;
+        _readinessService = new InstallationReadinessService(discoveryService);
         VersionComboBox.ItemsSource = AvailableVersions;
         ForgeVersionComboBox.ItemsSource = AvailableForgeVersions;
 
@@ -110,6 +115,19 @@ public partial class InstallationsWindow : Window
     private void InstallationsList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         UpdateInstallButtonState();
+        UpdateReadinessPresentation();
+    }
+
+    private void UpdateReadinessPresentation()
+    {
+        InstallationReadiness readiness = _readinessService.Check(
+            InstallationsList.SelectedItem as MinecraftInstallation, _selectedServer);
+        ReadinessText.Text = readiness.Message;
+        ReadinessText.Foreground = readiness.IsReadyForSelectedServer
+            ? System.Windows.Media.Brushes.LightGreen
+            : readiness.IsRecognized
+                ? System.Windows.Media.Brushes.Khaki
+                : System.Windows.Media.Brushes.Salmon;
     }
 
     private async void LoaderComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -335,6 +353,7 @@ public partial class InstallationsWindow : Window
             CancelInstallButton.IsEnabled = true;
             SetInstallationControlsEnabled(true);
             UpdateInstallButtonState();
+            UpdateReadinessPresentation();
         }
     }
 
@@ -393,6 +412,7 @@ public partial class InstallationsWindow : Window
 
             InstallationsList.SelectedItem = existing;
             FeedbackText.Text = "Carpeta independiente creada. Ahora puedes instalar Minecraft o Forge.";
+            UpdateReadinessPresentation();
         }
         catch (ArgumentException exception)
         {
@@ -434,6 +454,7 @@ public partial class InstallationsWindow : Window
 
             InstallationsList.SelectedItem = existing;
             FeedbackText.Text = "Instalación añadida. No se modificará hasta que confirmes una instalación.";
+            UpdateReadinessPresentation();
         }
         catch (InvalidDataException exception)
         {

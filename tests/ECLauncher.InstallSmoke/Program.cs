@@ -174,6 +174,24 @@ try
     if (!File.Exists(assetIndexPath))
         throw new IOException($"Falta el índice de recursos: {assetIndexPath}");
 
+    Console.WriteLine("Comprobando el estado de preparación de instalaciones...");
+    var readinessService = new InstallationReadinessService(new InstallationDiscoveryService());
+    var vanillaReadiness = readinessService.Check(
+        new MinecraftInstallation("Smoke", root, false, true),
+        new ServerInfo("vanilla-smoke", "Vanilla de prueba", "Perfil de prueba", "127.0.0.1",
+            requiresMicrosoftAuthentication: false,
+            launchProfile: new ServerLaunchProfile(version.Id, MinecraftLoader.Vanilla, null, version.Id)));
+    if (!vanillaReadiness.IsReadyForSelectedServer)
+        throw new InvalidOperationException($"El perfil Vanilla real no se reconoció como preparado: {vanillaReadiness.Message}");
+
+    var unconfiguredReadiness = readinessService.Check(
+        new MinecraftInstallation("Smoke", root, false, true),
+        new ServerInfo("unconfigured", "Servidor pendiente", "Sin perfil", "127.0.0.1",
+            requiresMicrosoftAuthentication: false));
+    if (!unconfiguredReadiness.IsRecognized || unconfiguredReadiness.IsReadyForSelectedServer)
+        throw new InvalidOperationException("No se distinguió una instalación válida de un servidor sin perfil configurado.");
+    Console.WriteLine("Vanilla reconocido como preparado; servidor sin perfil permanece pendiente.");
+
     Console.WriteLine("Consultando Forge para Minecraft 1.20.1...");
     const string forgeMinecraftVersion = "1.20.1";
     const string forgeVersion = "47.4.0";
@@ -195,6 +213,14 @@ try
 
     var forgeJavaPath = await service.GetJavaRuntimePathAsync(root, forgeProfile, timeout.Token);
     string forgeJavaVersion = await VerifyJavaAsync(forgeJavaPath, 17, timeout.Token);
+
+    var forgeReadiness = readinessService.Check(
+        new MinecraftInstallation("Smoke", root, false, true),
+        new ServerInfo("forge-smoke", "Forge de prueba", "Perfil de prueba", "127.0.0.1",
+            requiresMicrosoftAuthentication: false,
+            launchProfile: new ServerLaunchProfile("1.20.1", MinecraftLoader.Forge, "47.4.0", forgeProfile)));
+    if (!forgeReadiness.IsReadyForSelectedServer)
+        throw new InvalidOperationException($"El perfil Forge real no se reconoció como preparado: {forgeReadiness.Message}");
 
     Console.WriteLine($"Perfil Forge instalado: {forgeProfile}");
     Console.WriteLine($"Java de Forge: {forgeJavaPath}");
@@ -333,6 +359,15 @@ try
     await File.WriteAllTextAsync(
         Path.Combine(invalidProfileDirectory, $"{invalidProfileId}.json"),
         "[]");
+    var malformedReadiness = readinessService.Check(
+        smokeInstallation,
+        new ServerInfo("invalid-json-root", "Prueba", "Perfil inválido", "127.0.0.1",
+            requiresMicrosoftAuthentication: false,
+            launchProfile: new ServerLaunchProfile("1.20.1", MinecraftLoader.Forge, "47.4.0", invalidProfileId)));
+    if (malformedReadiness.IsReadyForSelectedServer ||
+        !malformedReadiness.Message.Contains("JSON", StringComparison.OrdinalIgnoreCase))
+        throw new InvalidOperationException("El estado de preparación no detectó el perfil JSON dañado.");
+
     await AssertLaunchBlockedAsync(
         "perfil con una raíz JSON que no es un objeto",
         new MinecraftLaunchRequest(
