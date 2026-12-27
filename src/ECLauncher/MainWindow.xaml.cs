@@ -490,8 +490,10 @@ public partial class MainWindow : Window
             return image;
         }
         catch (Exception exception) when (
-            exception is IOException or UnauthorizedAccessException or NotSupportedException or UriFormatException)
+            exception is IOException or UnauthorizedAccessException or NotSupportedException or
+                FormatException or InvalidOperationException or ArgumentException or System.Security.SecurityException)
         {
+            // A damaged or inaccessible custom image must not prevent the launcher from opening.
             return null;
         }
     }

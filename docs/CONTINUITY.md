@@ -1099,3 +1099,13 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La primera prueba de la ruta del fondo falló y se corrigió usando la URI explícita del ensamblado. La prueba posterior pasó; el fallo intermedio queda documentado en la entrada anterior.
 - `main` permanece en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
 - Siguiente paso: cerrar el smoke vanilla pendiente y continuar con los ajustes reales de ejecución (RAM inicial 6,5 GB y minimizar al iniciar Minecraft) cuando se integre el lanzamiento; después avanzar en la sincronización incremental de modpacks. No añadir controles de RAM que todavía no afecten al proceso real.
+
+### 2026-12-27 — Recuperación segura ante fondos personalizados dañados
+- Se detectó un caso límite en la personalización: una imagen elegida por el usuario puede existir en disco pero tener contenido corrupto o un formato que WPF no pueda decodificar. La carga de ese archivo debía fallar de forma aislada y permitir usar el fondo integrado de Siege.
+- `MainWindow.LoadBackgroundImage` ahora trata errores de formato, argumentos, estado del decodificador y permisos como una imagen no disponible. Devuelve null para que la cabecera use el recurso integrado o el diseño sin imagen, en lugar de interrumpir la apertura del launcher.
+- Se amplía `ECLauncher.UiSmoke`: crea deliberadamente un archivo que no es una imagen, lo registra como fondo personalizado de Siege e instancia MainWindow. La prueba exige que la cabecera siga visible y recupere el bitmap incluido, congelado. El archivo y las preferencias son temporales y se eliminan al terminar.
+- Archivos modificados: `src/ECLauncher/MainWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs` y este documento.
+- Pruebas de esta modificación: pendientes de CI. No se afirma todavía que la recuperación esté aprobada.
+- Evidencia previa: Build Windows del commit documental `a02e97a` [52066994254](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52066994254) success; Vanilla installation smoke [52066847108](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52066847108) success, con instalación/verificación real de Vanilla y validaciones de Forge, Fabric, NeoForge, Java y preparación de comandos. El smoke no inicia Minecraft.
+- `main` sigue en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modifica.
+- Siguiente paso: revisar Build y WPF UI smoke de esta corrección. Si pasan, seguir con pruebas de preferencias de personalización y el tratamiento de imágenes ausentes/cambiadas; mantener el botón Jugar bloqueado hasta disponer de perfil real y prueba interactiva.

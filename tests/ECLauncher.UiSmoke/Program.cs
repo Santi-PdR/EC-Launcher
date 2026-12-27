@@ -75,6 +75,8 @@ internal static class Program
 
             var settingsStore = new InstallationSettingsService(new InstallationDiscoveryService(), settingsFile);
             string customBackgroundPath = Path.Combine(settingsDirectory, "custom-siege-background.png");
+            Directory.CreateDirectory(settingsDirectory);
+            await File.WriteAllTextAsync(customBackgroundPath, "This is deliberately not an image.");
             var customBackgrounds = new Dictionary<string, string> { ["siege"] = customBackgroundPath };
             settingsStore.Save(Array.Empty<MinecraftInstallation>(), null, "siege", unavailableJavaPath, "light", "#D7A85A", customBackgrounds);
             LauncherSettings restoredSettings = settingsStore.Load();
@@ -164,6 +166,11 @@ internal static class Program
             var mainWindow = new MainWindow(settingsFile);
             try
             {
+                Image fallbackHeroImage = Require<Image>(mainWindow, "ServerHeroImage");
+                if (fallbackHeroImage.Visibility != Visibility.Visible ||
+                    fallbackHeroImage.Source is not BitmapSource { IsFrozen: true })
+                    throw new InvalidOperationException("Un fondo personalizado dañado impidió recuperar el fondo Siege incluido.");
+
                 Button microsoftAccountButton = Require<Button>(mainWindow, "MicrosoftAccountButton");
                 Button signOutButton = Require<Button>(mainWindow, "SignOutButton");
                 TextBlock accountStatus = Require<TextBlock>(mainWindow, "AccountStatusText");
