@@ -187,7 +187,7 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 
 1. Mantener CI verde y corregir problemas de compilación.
 2. Completar el modelo de instalaciones independientes, persistencia y selección segura.
-3. Completar la gestión de versiones vanilla, Java runtime y loaders; después probar la ejecución real de Minecraft.
+3. La instalación Vanilla y Forge, la validación de runtime y la detección/selección de Java externo ya tienen smoke tests Windows. Siguen pendientes los instaladores Fabric/NeoForge y la prueba de inicio real de Minecraft en un escritorio Windows interactivo; comprobar también la selección manual y su persistencia en la interfaz.
 4. Validar el login Microsoft conectado a la interfaz en Windows real; comprobar WebView2 Runtime, inicio interactivo, renovación silenciosa y cambio/cierre de cuenta. El modo offline local ya está implementado y tiene pruebas automatizadas; mantener Jugar deshabilitado hasta integrar controles de sesión y probar el arranque real.
 5. Definir formato de manifiestos, hash, reglas de archivos personales/obligatorios y sincronización incremental.
 6. Implementar actualizador del launcher, recuperación y changelog.
@@ -202,6 +202,7 @@ No saltar directamente a despliegue/instalador si la base no compila.
 ## Estado actualizado — 27 de diciembre de 2026
 
 - Rama de trabajo: `work/launcher-foundation`; no modificar `main`.
+- HEAD actual de la rama: `e7d5320cdcf8be013a08a2e90c7dc1af3c3ca16f` (actualización documental). Último commit con código: `ac2a439b5734a73036a69501374b5092b93513d0`. `main` sigue en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
 - HEAD previo a esta etapa: `3fb986623b1b4811a31f799bba9ea63b00e8d42d`. La validación Java del commit `222e2430b3f671e3d4d9e6e047f7370e4568954a` pasó Build y smoke Windows (runs `52032922974` y `52032922997`); el commit `3fb9866` solo registró esa evidencia y su Build también pasó (`52033242184`).
 - Esta etapa añade detección y selección de Java externo, guardado en preferencias y conexión con el servicio que prepara el proceso. La selección solo se acepta después de ejecutar `java -version`; el runtime elegido se vuelve a validar contra la versión principal requerida por el perfil Minecraft antes de preparar el proceso.
 - La detección consulta `JAVA_HOME`, carpetas de `PATH` y carpetas habituales de instalación de Java en Windows. También se puede elegir `java.exe` manualmente. Si no se elige Java externo, se mantiene la selección automática de CmlLib. La ruta automática también se normaliza a `java.exe` cuando CmlLib devuelve `javaw.exe`, y la interfaz avisa si una ruta guardada dejó de existir.
@@ -231,7 +232,7 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Mejora posterior: `MinecraftLaunchService` convierte los fallos de ejecución, permisos, tiempo límite y versión incompatible del Java preferido en `LaunchBlockedException`, para que el rechazo sea controlado. Se añadió un caso negativo que intenta usar Java 25 en el perfil Forge 17.
 - Build Windows run [52035863689](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52035863689) y smoke Windows run [52035863687](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52035863687): ambos success para el commit `ac2a439b5734a73036a69501374b5092b93513d0`. El log confirma el bloqueo controlado de Java 25 para Forge 17 y termina en `SMOKE TEST OK`. Minecraft no se ejecutó; solo se generó y validó el proceso.
 - Límites: la detección de carpetas habituales es deliberadamente superficial (raíz de proveedor y una subcarpeta); no busca en todo el disco ni instala Java. La selección no implica que todas las versiones de Java sean válidas para todos los perfiles: la compatibilidad se vuelve a comprobar al preparar el proceso. El inicio real del juego y la interfaz WPF en escritorio siguen pendientes.
-- Siguiente paso: ejecutar Build y smoke Windows; corregir cualquier fallo, actualizar esta entrada con evidencia y mantener Jugar deshabilitado.
+- Siguiente paso: probar la ventana WPF en un escritorio Windows interactivo; verificar detección, selección manual, Java guardado tras reiniciar el launcher y mensajes de incompatibilidad. Después probar el inicio real de Minecraft y regresar al launcher al cerrar el juego. Mantener Jugar deshabilitado hasta completar las pruebas y disponer de perfiles reales confirmados.
 
 
 ### 2026-12-27 — Corrección de la comprobación Java en el smoke test
