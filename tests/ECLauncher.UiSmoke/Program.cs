@@ -179,6 +179,34 @@ internal static class Program
                 mainWindow.Close();
             }
 
+            var reopenedMainWindow = new MainWindow(settingsFile);
+            try
+            {
+                MinecraftInstallation? restoredInstallation =
+                    GetPrivateField<MinecraftInstallation?>(reopenedMainWindow, "_selectedInstallation");
+                ServerInfo? restoredServer =
+                    GetPrivateField<ServerInfo?>(reopenedMainWindow, "_selectedServer");
+                string? restoredJavaPath =
+                    GetPrivateField<string?>(reopenedMainWindow, "_selectedJavaPath");
+
+                if (restoredInstallation is null || !string.Equals(
+                        restoredInstallation.GameDirectory,
+                        Path.GetFullPath(gameDirectory),
+                        StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("MainWindow no restauró la instalación elegida al volver a abrirse.");
+                if (restoredServer is null || restoredServer.Id != "siege" || !restoredServer.IsSelected)
+                    throw new InvalidOperationException("MainWindow no restauró el servidor seleccionado.");
+                if (!string.Equals(
+                        restoredJavaPath,
+                        Path.GetFullPath(unavailableJavaPath),
+                        StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("MainWindow no restauró la ruta Java guardada al volver a abrirse.");
+            }
+            finally
+            {
+                reopenedMainWindow.Close();
+            }
+
             Console.WriteLine("WPF UI SMOKE OK");
             Console.WriteLine($"Loaders presentes: {string.Join(", ", loaderIds)}");
             Console.WriteLine("Instancia WPF y controles Java disponibles.");
@@ -196,6 +224,14 @@ internal static class Program
             if (Directory.Exists(settingsDirectory))
                 Directory.Delete(settingsDirectory, recursive: true);
         }
+    }
+
+    private static T GetPrivateField<T>(object instance, string fieldName)
+    {
+        FieldInfo field = instance.GetType().GetField(
+            fieldName, BindingFlags.Instance | BindingFlags.NonPublic)
+            ?? throw new MissingFieldException(instance.GetType().Name, fieldName);
+        return (T)field.GetValue(instance)!;
     }
 
     private static ComboBoxItem FindLoader(ComboBox combo, string tag) =>
