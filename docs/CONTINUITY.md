@@ -1546,3 +1546,16 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La primera WPF UI smoke de la corrección había detectado una etiqueta incoherente en el botón tras salir del estado ocupado. Se corrigió restaurando la etiqueta desde `UpdateAccountLabel`; la nueva prueba pasó.
 - Descarga del paquete desde [Windows test package](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52140369671).
 - No se modificó `main`; su SHA continúa en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
+
+
+### 2026-12-27 — CI completo de controles Microsoft y preparación de perfiles
+- Commit de código `f87d4c803a75926cf9f377787fb8e6c3b294a703`:
+  - Build Windows [52140369642](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52140369642): `success`.
+  - WPF UI smoke [52140369676](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52140369676): `success`.
+  - Windows test package [52140369671](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52140369671): `success`; artefacto `17987638488`, 77,601,923 bytes.
+  - Vanilla installation smoke [52140369653](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52140369653): `success`; log final `SMOKE TEST OK`.
+- La prueba real de instalación confirma Vanilla 26.4.1 y la instalación de Forge 1.20.1-47.4.0, Fabric Loader 0.20.1 para Minecraft 1.20.1 y NeoForge 20.2.93 para 1.20.2. Java 17 se resolvió para los tres loaders. Los procesos de inicio se prepararon y validaron, pero no se ejecutaron en CI por falta de escritorio gráfico interactivo.
+- También pasaron los bloqueos de seguridad: sesión offline para Siege, cuenta Microsoft sin asociación válida, Java 25 incompatible con Forge que exige Java 17, token que no coincide con la cuenta seleccionada, perfil secreto, servidor sin perfil, identificadores con recorrido de carpetas, perfiles mal formados, Forge sin biblioteca requerida y RAM fuera de límites.
+- El commit de documentación `e88ed2d51aae6260b313523fe5e5a3d43708b92b` también pasó Build Windows [52140620113](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52140620113): `success`.
+- Límites que siguen abiertos: OAuth real con registro de aplicación configurado, ejecución real del juego en escritorio Windows, perfiles/hosts de Ghouls y Jobs, panel owner con backend autorizado, publicación de modpacks reales y actualizador del launcher.
+- `main` permanece intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
