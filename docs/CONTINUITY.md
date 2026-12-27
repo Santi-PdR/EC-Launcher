@@ -1412,3 +1412,15 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se añade smoke para valores predeterminados, persistencia, controles WPF y arranque de un proceso inocuo de Windows.
 - Archivos modificados: `MinecraftExecutionSettings.cs`, `MinecraftProcessRunner.cs`, `MinecraftLaunchCoordinator.cs`, `ExecutionSettingsWindow.xaml(.cs)`, `LauncherSettings.cs`, `InstallationSettingsService.cs`, `MainWindow.xaml(.cs)`, pruebas y workflows.
 - CI pendiente.
+
+
+### 2026-12-27 — CI aprobado de ajustes de ejecución y arranque de proceso
+- Commit `893262f6db25bd299aaaaec94ff359e760a1a3d1`: Build Windows `52073492328` success, 0 warnings, 0 errors; WPF UI smoke `52073492322` success; Vanilla installation smoke `52073492347` success; Windows test package `52073492318` success.
+- La prueba WPF confirmó la ventana de ejecución, 6.5 GB iniciales, minimizar activado y respuesta de los controles.
+- El smoke de instalación confirmó la persistencia de RAM/minimizar y el inicio de un proceso de prueba inocuo de Windows mediante `MinecraftProcessRunner`. Esto no equivale a haber iniciado Minecraft real.
+- El coordinador de lanzamiento aplica el valor de RAM al request, inicia el proceso preparado y minimiza después de un inicio correcto; al salir el proceso, MainWindow recupera su ventana.
+- Minecraft vanilla `26.4.1` quedó instalado y verificado: manifiesto 47,944 bytes, cliente 42,629,497 bytes, 75 bibliotecas y 36 entradas de índice de recursos. Resultado `SMOKE TEST OK`.
+- Artefacto Windows: `17961801330`, `EternalCraftLauncher-test-win-x64`, 77,593,892 bytes, expira el 10 de enero de 2027. Descarga desde [Windows test package](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52073492318).
+- El juego real sigue sin iniciarse desde el launcher: los perfiles de versión/loader de los servidores todavía no están confirmados y el OAuth Microsoft no se ha validado con el registro de aplicación del usuario. Por eso Jugar sigue bloqueado de forma deliberada.
+- El panel de owner continúa pendiente de un backend dedicado gratuito; no se creó ni modificó ningún proyecto Supabase existente.
+- `main` sigue intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
