@@ -1,3 +1,4 @@
+extern alias NeoForgeLib;
 using System.Diagnostics;
 using System.Net.Http;
 using System.IO;
@@ -6,7 +7,6 @@ using CmlLib.Core;
 using CmlLib.Core.Auth;
 using CmlLib.Core.Installers;
 using CmlLib.Core.Installer.Forge;
-extern alias NeoForgeLib;
 using NeoForgeInstaller = NeoForgeLib::CmlLib.Core.Installer.NeoForge.NeoForgeInstaller;
 using NeoForgeInstallOptions = NeoForgeLib::CmlLib.Core.Installer.NeoForge.Installers.NeoForgeInstallOptions;
 using NeoForgeVersion = NeoForgeLib::CmlLib.Core.Installer.NeoForge.Versions.NeoForgeVersion;
