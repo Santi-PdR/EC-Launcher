@@ -9,17 +9,17 @@ Rama principal: `main` (no modificar directamente)
 
 
 
-## Estado actualizado — 27 de diciembre de 2026 (persistencia al reiniciar comprobada en CI)
+## Estado actualizado — 27 de diciembre de 2026 (navegador externo y smoke vanilla aprobado)
 
-- Rama activa: `work/launcher-foundation`; HEAD de código y pruebas: `967c43dec4a75707d26c83ac1bc4625df64c6df1`.
+- Rama activa: `work/launcher-foundation`; HEAD verificado al registrar esta entrada: `6574af7c5df7ff137a86be664f9a6a2c083d6904`.
 - `main` permanece intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
-- Se amplió `tests/ECLauncher.UiSmoke/Program.cs` para comprobar el ciclo guardar → cerrar → reabrir MainWindow. Una segunda instancia restaura la carpeta Minecraft elegida, el servidor Siege seleccionado y la ruta Java externa guardada.
-- Build Windows [52048906453](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048906453): success.
-- Windows WPF UI smoke [52048906430](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048906430): success. El log confirma `WPF UI SMOKE OK`; también pasan las comprobaciones previas de loaders, botones, selección de Java, persistencia y traspaso desde Instalaciones.
-- La ampliación solo cambia pruebas y documentación, no el código de la aplicación. Por eso el paquete de prueba existente [52048378687](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52048378687), artefacto `EternalCraftLauncher-test-win-x64` ID `17950234764`, sigue conteniendo exactamente la misma aplicación que el código actual. No es necesario reconstruir el ZIP por un cambio exclusivo del test.
-- La prueba WPF instancia ventanas sin mostrarlas; no equivale a una prueba manual en el PC del usuario. No se probó OAuth Microsoft real ni el inicio de Minecraft.
-- Jugar permanece deshabilitado; perfiles reales de servidores pendientes. No modificar `main`.
-- Próximo paso: el usuario prueba el paquete Windows ya generado. Recoger errores/capturas y corregirlos en esta rama. No añadir otra funcionalidad no solicitada antes de esa prueba.
+- El inicio de sesión Microsoft está integrado con MSAL y `SystemBrowser()`: abre el navegador predeterminado de Windows. Se retiró la dependencia de WebView2 del launcher, la interfaz, el proyecto y las pruebas.
+- Build Windows [52063208460](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52063208460): success.
+- Vanilla installation smoke [52063208472](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52063208472): success. El log termina con `SMOKE TEST OK`; consultó la versión estable oficial, comprobó almacenamiento DPAPI, preferencias, sesión offline, cancelación y reintento, y descargó/verificó los archivos reales de Minecraft. No inició el juego ni probó OAuth real.
+- Windows test package del mismo código de aplicación: [52062993980](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52062993980), artefacto `EternalCraftLauncher-test-win-x64`, ID `17950234764`. El commit `6574af7` solo cambia pruebas/workflow/documentación, no el binario de la aplicación; ese paquete sigue representando el mismo código ejecutable.
+- La búsqueda de código de GitHub no encontró referencias a `WebView2`. El proyecto ya no declara el paquete NuGet correspondiente.
+- Límites: el login Microsoft/Xbox/Minecraft real todavía necesita una prueba interactiva con una cuenta válida y una app registration configurada para aplicaciones móviles/escritorio, URI `http://localhost` y cuentas personales. Jugar continúa deshabilitado; no se ha iniciado Minecraft desde el launcher.
+- Siguiente paso: preparar una nueva prueba manual de autenticación en Windows cuando el usuario esté disponible para iniciar sesión. No modificar `main` ni afirmar que OAuth está validado antes de esa prueba.
 
 ## 1. Instrucción obligatoria para continuar
 
@@ -993,3 +993,12 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Archivos modificados: `tests/ECLauncher.InstallSmoke/Program.cs`, `.github/workflows/vanilla-install-smoke.yml` y este documento.
 - Evidencia anterior: Build Windows [52062993981](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52062993981) success; Windows test package [52062993980](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52062993980) success; Vanilla installation smoke [52062993969](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52062993969) failure por referencia de test obsoleta.
 - Próximo paso: repetir Build Windows, Vanilla installation smoke y paquete Windows; comprobar el resultado completo y volver a inspeccionar el repositorio buscando cualquier referencia activa a WebView2. No declarar probado el OAuth real hasta un inicio de sesión con cuenta Microsoft en Windows.
+
+### 2026-12-27 — CI de instalación vanilla aprobada tras retirar WebView2
+- El commit `6574af7c5df7ff137a86be664f9a6a2c083d6904` pasó Build Windows [52063208460](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52063208460).
+- Vanilla installation smoke [52063208472](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52063208472) terminó en success. El log final contiene `SMOKE TEST OK`.
+- La prueba consultó la versión estable oficial (26.4.1), validó cifrado/lectura y recuperación de archivo DPAPI, preferencias de servidor y Java externo, compatibilidad del formato anterior, sesión offline y cancelación/reintento. Después descargó y verificó los archivos de una instalación vanilla real. No inició Minecraft ni realizó OAuth interactivo.
+- El job completo y todos sus pasos terminaron en success. El texto de prueba confirma que el login Microsoft usa el navegador predeterminado y no requiere WebView2.
+- Se verificó que `work/launcher-foundation` sigue en `6574af7c5df7ff137a86be664f9a6a2c083d6904`, y `main` sigue en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
+- No se creó un paquete nuevo porque este commit solo modifica pruebas y el filtro de rutas del workflow; el binario de aplicación no cambió respecto al paquete Windows x64 existente.
+- Próximo paso: retomar la prueba interactiva del inicio de sesión Microsoft cuando el usuario pueda probarla en Windows. Mantener Jugar deshabilitado hasta validar autenticación y arranque real.
