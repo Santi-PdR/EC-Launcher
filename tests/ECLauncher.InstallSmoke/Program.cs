@@ -175,11 +175,11 @@ try
     JavaRuntimeCandidate discoveredCandidate = discoveredJava.Single();
     if (!string.Equals(discoveredCandidate.ExecutablePath, javaPath, StringComparison.OrdinalIgnoreCase))
         throw new InvalidOperationException("La detección de Java no devolvió el runtime externo esperado.");
-    string selectedExternalJava = await service.GetJavaRuntimePathAsync(
+    string selectedVanillaExternalJava = await service.GetJavaRuntimePathAsync(
         root, version.Id, timeout.Token, discoveredCandidate.ExecutablePath);
-    if (!string.Equals(selectedExternalJava, javaPath, StringComparison.OrdinalIgnoreCase))
+    if (!string.Equals(selectedVanillaExternalJava, javaPath, StringComparison.OrdinalIgnoreCase))
         throw new InvalidOperationException("La selección de Java externo no se aplicó a la resolución del runtime.");
-    Console.WriteLine($"Java externo detectado y validado: {selectedExternalJava}");
+    Console.WriteLine($"Java externo para Vanilla detectado y validado: {selectedVanillaExternalJava}");
 
     bool wrongJavaVersionRejected = false;
     try
@@ -245,6 +245,18 @@ try
 
     var forgeJavaPath = await service.GetJavaRuntimePathAsync(root, forgeProfile, timeout.Token);
     JavaRuntimeInfo forgeJava = await new JavaRuntimeService().ValidateAsync(forgeJavaPath, 17, timeout.Token);
+
+    string forgeBinDirectory = Path.GetDirectoryName(forgeJavaPath)!;
+    string forgeJavaHome = Directory.GetParent(forgeBinDirectory)!.FullName;
+    JavaRuntimeCandidate discoveredForgeJava = discoveryService.Discover(
+        pathEnvironment: forgeBinDirectory,
+        javaHome: forgeJavaHome,
+        additionalDirectories: Array.Empty<string>()).Single();
+    string selectedExternalJava = await service.GetJavaRuntimePathAsync(
+        root, forgeProfile, timeout.Token, discoveredForgeJava.ExecutablePath);
+    if (!string.Equals(selectedExternalJava, forgeJavaPath, StringComparison.OrdinalIgnoreCase))
+        throw new InvalidOperationException("No se seleccionó el Java 17 externo compatible con Forge.");
+    Console.WriteLine($"Java externo compatible con Forge seleccionado: {selectedExternalJava}");
 
     var forgeReadiness = readinessService.Check(
         new MinecraftInstallation("Smoke", root, false, true),

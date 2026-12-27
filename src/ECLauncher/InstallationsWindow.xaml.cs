@@ -93,7 +93,10 @@ public partial class InstallationsWindow : Window
         }
 
         if (!string.IsNullOrWhiteSpace(previousSelection) && !File.Exists(previousSelection))
+        {
+            SelectedJavaPath = null;
             JavaStatusText.Text = "El Java guardado ya no está disponible. Detecta otra instalación o elige java.exe manualmente.";
+        }
         else
             JavaStatusText.Text = AvailableJavaRuntimes.Count == 0
                 ? "No se encontraron instalaciones externas. Puedes examinar y elegir java.exe manualmente."
