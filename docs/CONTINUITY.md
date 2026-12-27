@@ -1635,3 +1635,18 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La primera WPF UI smoke del test del script de actualización falló al compilar el propio test: faltaba `System.Diagnostics` para `ProcessStartInfo` y `Process`.
 - Se añade el import explícito. El Build Windows de la aplicación sí pasó en ese commit; el fallo solo estaba en el nuevo escenario de prueba.
 - CI de la corrección pendiente.
+
+
+### 2026-12-27 — Descarga, validación y script de aplicación aprobados en CI
+- Commit de aplicación diferida `ca3c3cd231dbc341e131ba73cccb0ddc07efb894`:
+  - Build Windows [52143201627](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52143201627): `success`.
+  - WPF UI smoke [52143201676](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52143201676): `success`. El test genera un ZIP simulado, verifica su SHA-256 y extrae el ejecutable; también rechaza un ZIP malicioso con `../` sin escribir fuera de la carpeta temporal.
+  - Windows test package [52143201652](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52143201652): `success`. Artefacto `17989631262`, 77,614,348 bytes, expira el 10 de enero de 2027.
+- Commit de prueba del script `68b1828f5b7b7298c85c75407f69617910cfc538`:
+  - Build Windows [52143628693](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52143628693): `success`.
+  - WPF UI smoke [52143628838](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52143628838): `success`. En Windows se ejecutó el proceso hijo, el script esperó a que terminara, creó el backup, copió los archivos preparados y volvió a iniciar el ejecutable de prueba.
+- El actualizador ahora consulta releases, descarga ZIP + checksum, verifica SHA-256, extrae con protección frente a rutas ZIP peligrosas, y permite programar la copia al cerrar. La instalación conserva una copia anterior; si falla la copia de los archivos nuevos, intenta restaurarla.
+- Límite pendiente: no hay una GitHub Release estable real ni una instalación de usuario en la que se haya probado el reinicio real. La prueba del script se hizo con carpetas temporales y un ejecutable de prueba, no sustituyó la aplicación del usuario. Tampoco se ha probado todavía la recuperación ante un fallo real de permisos o disco lleno.
+- Artefacto Windows con el código de actualizador: [Windows test package](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52143201652). La última modificación posterior solo amplió pruebas y documentación; no cambió los binarios de la aplicación.
+- Rama actual: `work/launcher-foundation`, commit `68b1828f5b7b7298c85c75407f69617910cfc538`. `main` sigue intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
+- Siguiente: crear una release estable solo cuando la versión esté lista, validar descarga y reinicio de punta a punta en una carpeta de prueba; continuar luego con OAuth real, inicio real de Minecraft y panel owner/backend.
