@@ -10,8 +10,10 @@ Aplicación de prueba para Windows x64 del launcher de Eternal Craft.
 2. Extrae el ZIP completo en una carpeta.
 3. Abre `ECLauncher.exe`.
 4. Prueba la ventana principal, el modo offline local, la selección de servidores y la ventana **Instalaciones**.
-5. En Instalaciones puedes crear una carpeta separada, añadir una carpeta Minecraft existente, consultar versiones e instalar Vanilla, Forge, Fabric o NeoForge. También puedes detectar o seleccionar un Java externo y comprobar su versión.
-6. Para conectar una cuenta Microsoft, el launcher abre el navegador predeterminado de Windows. Al terminar, la autenticación continúa en el launcher.
+5. Abre **Ejecución** para comprobar la memoria predeterminada de 6,5 GB y la opción de minimizar el launcher al iniciar Minecraft.
+6. En Instalaciones puedes crear una carpeta separada, añadir una carpeta Minecraft existente, consultar versiones e instalar Vanilla, Forge, Fabric o NeoForge. También puedes detectar o seleccionar un Java externo y comprobar su versión.
+7. La opción **Recuperar modpack** permite consultar y restaurar copias de seguridad de actualizaciones que se hayan aplicado previamente.
+8. Para conectar una cuenta Microsoft, el launcher abre el navegador predeterminado de Windows. Al terminar, la autenticación continúa en el launcher.
 
 No ejecutes el archivo directamente dentro del ZIP: extrae primero todos los archivos.
 
@@ -31,7 +33,8 @@ Haz estas comprobaciones en este orden. La versión es de pruebas y todavía no 
 - [ ] Abrir «Personalizar», cambiar varias opciones y pulsar «Cancelar»: no debe guardar los cambios.
 - [ ] Repetir los cambios y pulsar «Guardar»: deben aplicarse y mantenerse al cerrar y volver a abrir.
 - [ ] En Siege, probar los cuatro fondos reales de Dummies vs Noobs y elegir uno. También probar un fondo propio; si el archivo se mueve o elimina, debe volver al fondo DvN predeterminado sin cerrarse.
-- [ ] Cerrar y abrir el launcher: servidor, instalación, Java y apariencia deben conservarse.
+- [ ] Abrir «Ejecución»: debe mostrar 6,5 GB como valor inicial y permitir cambiar la RAM y el comportamiento de minimización.
+- [ ] Cerrar y abrir el launcher: servidor, instalación, Java, RAM, minimización y apariencia deben conservarse.
 
 ### Pruebas de instalaciones
 - [ ] Abrir «Instalaciones» y crear una carpeta nueva llamada, por ejemplo, `EC-Prueba`.
@@ -40,6 +43,11 @@ Haz estas comprobaciones en este orden. La versión es de pruebas y todavía no 
 - [ ] Si quieres probar loaders, hacerlo después y de uno en uno: Forge, Fabric y NeoForge. No hace falta instalar los tres para validar la ventana.
 - [ ] Usar «Detectar» para localizar Java o «Examinar» para seleccionar un `java.exe`; «Comprobar y usar» debe indicar la versión si es ejecutable.
 - [ ] Cerrar y volver a abrir «Instalaciones»: la selección de carpeta y Java debe mantenerse.
+
+### Recuperación y modpacks
+- [ ] Abrir «Recuperar modpack» con una instalación seleccionada. Si todavía no se aplicó ninguna actualización, debe indicar que no hay copias disponibles.
+- La ventana «Revisar modpack» ya permite consultar, revisar y aplicar una publicación HTTPS, pero solo aparece cuando el owner configure la URL del manifiesto. Ningún servidor del catálogo tiene todavía una publicación conectada.
+- Las actualizaciones conservan cambios personales cuando la política del owner lo permite, verifican tamaño/hash, y guardan una copia para rollback. Los archivos marcados como obligatorios pueden reemplazarse después de mostrar el aviso.
 
 ### Cuenta y límites actuales
 - [ ] Probar el modo offline con un nombre de 3 a 16 caracteres: debe aparecer como «Offline (local)». Pulsar «Salir» debe cerrar esa sesión local.
@@ -60,7 +68,9 @@ Anota qué botón pulsaste, qué esperabas y qué ocurrió. Si envías capturas,
 - Instalación de Minecraft Vanilla, Forge, Fabric y NeoForge.
 - Modo offline local y flujo de conexión Microsoft.
 - Detección, selección y validación de Java externo.
-- Preferencias locales para instalaciones, servidor seleccionado y Java.
+- Preferencias locales para instalaciones, servidor seleccionado, Java, RAM y minimización.
+- Ventana de recuperación para copias de actualizaciones de modpacks.
+- Ventana de revisión/aplicación de modpacks preparada para endpoints HTTPS configurados por el owner.
 
 ## Límites importantes
 

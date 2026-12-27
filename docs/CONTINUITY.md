@@ -1478,3 +1478,13 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - WPF UI smoke comprueba que el acceso de actualización permanece oculto para el catálogo actual, ya que todavía no hay URLs de manifiesto confirmadas. No se simula una publicación real ni se habilita un botón sin endpoint.
 - Archivos modificados: `ModpackUpdateWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs` y este documento.
 - CI pendiente.
+
+
+### 2026-12-27 — Ventana de revisión de modpacks y paquete Windows
+- Commit `1a380cc5f8e8117e47206527a019231b598f8c5d`: Build Windows [52075232276](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52075232276) success; WPF UI smoke [52075232292](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52075232292) success con `WPF UI SMOKE OK`; Windows test package [52075232286](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52075232286) success.
+- Artefacto `17962481530`, `EternalCraftLauncher-test-win-x64`, 77,601,624 bytes, expira el 10 de enero de 2027. Incluye la ventana de revisión de modpacks y el acceso de recuperación.
+- Vanilla installation smoke [52075232294](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52075232294) seguía en curso al registrar esta entrada; no se afirma su resultado.
+- La ventana de actualización muestra versión instalada/publicada, changelog y acciones por archivo; solo aplica después de confirmación. El botón queda oculto mientras no haya una URL HTTPS de manifiesto configurada por el owner. No se inventaron endpoints para Siege/Ghouls/Jobs.
+- Se actualiza README con los controles de ejecución, recuperación y límites actuales.
+- No se creó ni modificó un proyecto Supabase ni se desplegó infraestructura; la autorización para un backend dedicado sigue sin haberse dado.
+- `main` continúa intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
