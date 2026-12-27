@@ -1178,3 +1178,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Build y WPF UI smoke: pendientes de CI.
 - Evidencia previa de identidad estacional: Build [52067804341](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067804341) y WPF UI smoke [52067804326](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067804326) success; paquete [52067804323](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067804323) success, artefacto `17958489993` (77.1 MB). Vanilla installation smoke [52067804350](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067804350) seguía en curso al registrar la etapa.
 - Siguiente paso: validar el nuevo test de guardado/cancelación y registrar el resultado del smoke vanilla.
+
+### 2026-12-27 — Ajuste de la expectativa tras probar Guardar
+- Al añadir la prueba de Guardar/Cancelar, el smoke deja deliberadamente las preferencias en tema oscuro y acento rojo para comprobar que se guardan y restauran. Se actualiza la aserción posterior de la ventana reabierta para esperar esos valores nuevos, en lugar de los valores claros/ámbar del estado anterior de la prueba.
+- No cambia el comportamiento de la aplicación; solo se mantiene coherente la prueba de restauración con el nuevo escenario de guardado.
+- Archivos modificados: `tests/ECLauncher.UiSmoke/Program.cs` y este documento.
+- La CI del commit anterior sigue en curso; este ajuste requiere una nueva ejecución para validar el escenario completo.
