@@ -152,6 +152,18 @@ internal static class Program
             var mainWindow = new MainWindow(settingsFile);
             try
             {
+                Button microsoftAccountButton = Require<Button>(mainWindow, "MicrosoftAccountButton");
+                Button signOutButton = Require<Button>(mainWindow, "SignOutButton");
+                TextBlock accountStatus = Require<TextBlock>(mainWindow, "AccountStatusText");
+                if (!microsoftAccountButton.IsEnabled)
+                    throw new InvalidOperationException("El botón de conexión Microsoft debe estar disponible al abrir el launcher.");
+                if (signOutButton.IsEnabled)
+                    throw new InvalidOperationException("Salir no debe habilitarse antes de establecer una sesión en esta ventana.");
+                if (string.IsNullOrWhiteSpace(accountStatus.Text))
+                    throw new InvalidOperationException("La interfaz debe mostrar el estado inicial de la cuenta.");
+                if (!string.Equals(microsoftAccountButton.Content?.ToString(), "Conectar cuenta", StringComparison.Ordinal))
+                    throw new InvalidOperationException("La interfaz debe ofrecer conectar una cuenta Microsoft al inicio.");
+
                 InvokePrivate(
                     mainWindow,
                     "ApplyInstallationSelection",
@@ -210,6 +222,7 @@ internal static class Program
             Console.WriteLine("WPF UI SMOKE OK");
             Console.WriteLine($"Loaders presentes: {string.Join(", ", loaderIds)}");
             Console.WriteLine("Instancia WPF y controles Java disponibles.");
+            Console.WriteLine("El acceso Microsoft está visible y disponible sin abrir el navegador; salir permanece bloqueado sin sesión.");
             Console.WriteLine("La acción Java de Minecraft limpia la selección externa y actualiza el estado.");
             Console.WriteLine("La ruta Java externa se guarda/restaura y se limpia mediante InstallationSettingsService.");
             Console.WriteLine("Cambios de loader, selectores visibles y textos de ayuda verificados.");

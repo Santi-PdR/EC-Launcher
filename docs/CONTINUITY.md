@@ -1,26 +1,15 @@
-# EC-Launcher — Documento de continuidad y estado del proyecto
+## Estado actualizado — 27 de diciembre de 2026 (pruebas de interfaz y autenticación)
 
-> **Documento vivo.** Es la fuente principal para continuar el desarrollo entre conversaciones. Debe actualizarse en cada modificación real del código, configuración, arquitectura, pruebas o decisiones.
-
-Última actualización: 27 de diciembre de 2026  
-Repositorio: https://github.com/Santi-PdR/EC-Launcher  
-Rama activa: `work/launcher-foundation`  
-Rama principal: `main` (no modificar directamente)
-
-
-
-## Estado actualizado — 27 de diciembre de 2026 (navegador externo y smoke vanilla aprobado)
-
-- Rama activa: `work/launcher-foundation`; HEAD verificado al registrar esta entrada: `6574af7c5df7ff137a86be664f9a6a2c083d6904`.
-- `main` permanece intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
-- El inicio de sesión Microsoft está integrado con MSAL y `SystemBrowser()`: abre el navegador predeterminado de Windows. Se retiró la dependencia de WebView2 del launcher, la interfaz, el proyecto y las pruebas.
-- El workflow WPF UI smoke ahora también se dispara cuando cambian `MainWindow.xaml`, `MainWindow.xaml.cs`, `MicrosoftAuthenticationService.cs` o el `.csproj`; así la interfaz principal y el arranque del servicio de autenticación quedan cubiertos por la prueba de instanciación en cambios futuros.
-- Build Windows [52063208460](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52063208460): success.
-- Vanilla installation smoke [52063208472](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52063208472): success. El log termina con `SMOKE TEST OK`; consultó la versión estable oficial, comprobó almacenamiento DPAPI, preferencias, sesión offline, cancelación y reintento, y descargó/verificó los archivos reales de Minecraft. No inició el juego ni probó OAuth real.
-- Windows test package del mismo código de aplicación: [52062993980](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52062993980), artefacto `EternalCraftLauncher-test-win-x64`, ID `17956468726` (76.9 MB, disponible hasta el 10 de enero de 2027). El commit `6574af7` solo cambia pruebas/workflow/documentación, no el binario de la aplicación; ese paquete sigue representando el mismo código ejecutable.
-- La búsqueda de código de GitHub no encontró referencias a `WebView2`. El proyecto ya no declara el paquete NuGet correspondiente.
-- Límites: el login Microsoft/Xbox/Minecraft real todavía necesita una prueba interactiva con una cuenta válida y una app registration configurada para aplicaciones móviles/escritorio, URI `http://localhost` y cuentas personales. Jugar continúa deshabilitado; no se ha iniciado Minecraft desde el launcher.
-- Siguiente paso: preparar una nueva prueba manual de autenticación en Windows cuando el usuario esté disponible para iniciar sesión. No modificar `main` ni afirmar que OAuth está validado antes de esa prueba.
+- Rama activa: `work/launcher-foundation`; HEAD anterior a esta ampliación: `ff9ce4b7ef2a14a97d02e088d5861dbff73db614`.
+- `main` sigue en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modifica.
+- El login Microsoft usa MSAL `SystemBrowser()` y el navegador predeterminado. No depende de WebView2.
+- Build Windows [52063594274](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52063594274): success.
+- WPF UI smoke [52063594277](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52063594277): success.
+- Vanilla installation smoke [52063208472](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52063208472): success.
+- Se amplía ahora el UI smoke para comprobar el estado inicial de los controles Microsoft: el botón para conectar está disponible, el estado de cuenta tiene texto y el botón Salir permanece deshabilitado antes de establecer una sesión en esa ventana. Esta prueba no abre el navegador ni inicia OAuth.
+- La construcción de `MainWindow` ya crea `MicrosoftAuthenticationService` y la prueba lo hace como parte de su instancia; el nuevo chequeo valida el acceso visible, no la autenticación real.
+- Pendiente: ejecutar login interactivo con cuenta Microsoft real y comprobar el inicio del juego en escritorio Windows. Jugar sigue deshabilitado.
+- Siguiente paso: ejecutar Build Windows y WPF UI smoke para esta comprobación. No afirmar OAuth real aprobado.
 
 ## 1. Instrucción obligatoria para continuar
 
@@ -1022,3 +1011,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Artefacto vigente: `EternalCraftLauncher-test-win-x64`, ID `17956468726`, 76,879,780 bytes (aprox. 76.9 MB), no expirado y con vencimiento el 10 de enero de 2027.
 - El paquete corresponde al código de aplicación de `d3dad2a`; los commits posteriores hasta `592af88` solo modificaron pruebas, workflows y documentación. Por tanto, el ejecutable incluido contiene la migración al navegador predeterminado y no necesita reconstruirse por esos cambios documentales/de pruebas.
 - No se publica un release final. Jugar sigue deshabilitado y OAuth real sigue pendiente de prueba manual.
+
+### 2026-12-27 — Comprobación de los controles de cuenta Microsoft en UI smoke
+- Se amplía `tests/ECLauncher.UiSmoke/Program.cs` para inspeccionar los controles reales de cuenta de `MainWindow`.
+- Comprueba que `MicrosoftAccountButton` está disponible al abrir la ventana, que `AccountStatusText` presenta un estado y que `SignOutButton` permanece deshabilitado antes de que esta ventana establezca una sesión. También comprueba que la acción inicial se presenta como `Conectar cuenta`.
+- El test instancia la ventana como hasta ahora, pero no pulsa el botón, no abre el navegador, no consulta Microsoft/Xbox ni inicia OAuth. No altera las cuentas guardadas.
+- Archivo modificado: `tests/ECLauncher.UiSmoke/Program.cs`; este documento se actualiza en el mismo commit.
+- Build Windows y WPF UI smoke: pendientes de CI. No considerar la comprobación aprobada hasta que ambos terminen correctamente.
+- Próximo paso: revisar CI y después continuar con validaciones que no requieran que el usuario introduzca sus credenciales. La prueba de login real y el arranque de Minecraft siguen siendo manuales.
