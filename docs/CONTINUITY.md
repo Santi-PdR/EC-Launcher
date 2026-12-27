@@ -1665,3 +1665,16 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - El cliente compartido ahora admite hasta 15 minutos para descargas; el chequeo silencioso crea su propio token enlazado con límite de 12 segundos y sigue cancelándose al cerrar el launcher.
 - La ventana de actualizaciones puede descargar paquetes lentos sin alargar el inicio normal.
 - Build, WPF UI smoke, Vanilla installation smoke y Windows test package pendientes de CI.
+
+
+### 2026-12-27 — Consulta en segundo plano y timeout de descarga aprobados
+- Commit final de este bloque `33779be73031feff396df9a6e00f0d994378462b`:
+  - Build Windows [52144560257](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52144560257): `success`.
+  - WPF UI smoke [52144560244](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52144560244): `success`.
+  - Vanilla installation smoke [52144560261](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52144560261): `success`; log `SMOKE TEST OK`. Confirmó Minecraft, Forge, Fabric y NeoForge, y Java 17 para los loaders.
+  - Windows test package [52144560294](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52144560294): `success`. Artefacto `17989968180`, 77,614,953 bytes, expira el 10 de enero de 2027.
+- El launcher consulta releases de manera silenciosa al abrir; si detecta una versión superior, cambia el texto del botón lateral. La consulta tiene límite propio de 12 segundos y no bloquea el arranque; las descargas usan un timeout de hasta 15 minutos.
+- El workflow de releases marca tags con guion como prereleases. El comprobador descarta las versiones preliminares.
+- El paquete de prueba más reciente contiene comprobación en segundo plano, descarga SHA-256 verificada, extracción segura y aplicación diferida con backup. Aún no hay release estable publicada para probar la descarga real de GitHub.
+- `main` sigue intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; rama de trabajo `work/launcher-foundation`, commit `33779be73031feff396df9a6e00f0d994378462b`.
+- Siguiente bloque: revisar la seguridad/recuperación del auto-updater con fallos inducidos, y después cerrar las dependencias externas de OAuth real, perfiles de servidores, inicio gráfico real y panel owner/backend.
