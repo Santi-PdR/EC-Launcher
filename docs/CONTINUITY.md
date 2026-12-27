@@ -1089,3 +1089,13 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Evidencia: Build Windows [52066700693](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52066700693) success; paquete Windows [52066700701](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52066700701) success; WPF UI smoke [52066700706](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52066700706) failure por la comprobación nueva del fondo Siege. Esta corrección se debe volver a validar antes de considerar el fondo probado.
 - No se modificó `main`; el cambio continúa en `work/launcher-foundation`.
 - Siguiente paso: repetir Build y WPF UI smoke; si la URI explícita no resuelve el recurso, inspeccionar el nombre real del recurso en el ensamblado y corregirlo sin quitar la prueba.
+
+### 2026-12-27 — Tema Siege y personalización verificados en WPF
+- Se corrigió la URI del fondo táctico para resolver el recurso desde el ensamblado `ECLauncher`. La prueba WPF ahora confirma que la cabecera muestra «SIEGE», conserva la descripción Dummies vs Noobs y carga una imagen visible/congelada.
+- Build Windows [52066847069](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52066847069): success.
+- Windows WPF UI smoke [52066847052](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52066847052): success. La prueba valida tema claro, acento ámbar, persistencia del fondo por servidor y carga optimizada del recurso Siege.
+- Paquete Windows [52066847094](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52066847094): success. Artefacto `EternalCraftLauncher-test-win-x64`, ID `17958477393`, 77,119,575 bytes, disponible hasta el 10 de enero de 2027. Corresponde al commit `920aba0876521981f740a80252b139d526bae35f`.
+- Vanilla installation smoke [52066847108](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52066847108): seguía ejecutándose al registrar esta entrada; no se declara terminado.
+- La primera prueba de la ruta del fondo falló y se corrigió usando la URI explícita del ensamblado. La prueba posterior pasó; el fallo intermedio queda documentado en la entrada anterior.
+- `main` permanece en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modificó.
+- Siguiente paso: cerrar el smoke vanilla pendiente y continuar con los ajustes reales de ejecución (RAM inicial 6,5 GB y minimizar al iniciar Minecraft) cuando se integre el lanzamiento; después avanzar en la sincronización incremental de modpacks. No añadir controles de RAM que todavía no afecten al proceso real.
