@@ -1582,3 +1582,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La Build Windows del commit `5172a904597a078f8c135800c67c75803d473e42` superó el error de `HttpClient` y señaló un segundo import ausente: `System.IO` para `InvalidDataException`.
 - Se añade el import explícito. La implementación sigue limitando el tamaño del JSON de GitHub antes de procesarlo.
 - CI de la corrección pendiente.
+
+
+### 2026-12-27 — CI de interfaz incluye el nuevo comprobador
+- Se amplían los filtros de `.github/workflows/ui-smoke.yml` para que los cambios en `LauncherUpdateService` y `LauncherUpdateWindow` ejecuten WPF UI smoke.
+- Antes, el workflow no observaba directamente esos archivos; aunque la prueba se ejecutó al cambiar el test, los arreglos posteriores del servicio podían no volver a ejecutar la prueba visual.
+- Archivos modificados: workflow UI smoke y este documento. Build y paquete ya se disparan por cambios en el proyecto; la nueva CI de interfaz queda pendiente.

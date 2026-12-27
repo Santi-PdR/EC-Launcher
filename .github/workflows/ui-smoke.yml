@@ -26,6 +26,9 @@ on:
       - "src/ECLauncher/ModpackUpdateWindow.xaml.cs"
       - "src/ECLauncher/Services/ModpackUpdateCoordinator.cs"
       - "src/ECLauncher/Services/ModpackManifestClient.cs"
+      - "src/ECLauncher/Services/LauncherUpdateService.cs"
+      - "src/ECLauncher/LauncherUpdateWindow.xaml"
+      - "src/ECLauncher/LauncherUpdateWindow.xaml.cs"
       - "tests/ECLauncher.UiSmoke/**"
   workflow_dispatch:
 
