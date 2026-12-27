@@ -80,7 +80,7 @@ Anota qué botón pulsaste, qué esperabas y qué ocurrió. Si envías capturas,
 - El inicio de sesión Microsoft mediante navegador externo está integrado, pero todavía necesita una prueba real con una cuenta que tenga Minecraft Java.
 - La prueba automática de Windows instancia la interfaz, pero no reemplaza la prueba visual y manual.
 - La instalación de loaders se ha probado en CI; no significa que el juego se haya iniciado.
-- El comprobador consulta releases estables y muestra changelog/enlace oficial. La descarga e instalación automática y su rollback todavía no están implementados.
+- El comprobador consulta releases estables, descarga el ZIP oficial, verifica su SHA-256 y prepara la actualización. Al confirmar «Instalar y reiniciar», se cierra el launcher, se guarda una copia de la carpeta actual y se copian los archivos nuevos. Si la copia falla, el script intenta restaurar la copia anterior. La actualización aún requiere una release real para probar el flujo completo de punta a punta.
 - Esta versión de pruebas todavía no contiene el panel de administración.
 
 ## Datos locales

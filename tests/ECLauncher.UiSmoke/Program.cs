@@ -1,4 +1,8 @@
 using System.IO;
+using System.IO.Compression;
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
 using System.Net.Http;
 using System.Reflection;
 using System.Windows;
@@ -514,8 +518,8 @@ internal static class Program
           "prerelease": false,
           "published_at": "2026-12-27T12:00:00Z",
           "assets": [
-            { "name": "EternalCraftLauncher-win-x64.zip" },
-            { "name": "EternalCraftLauncher-win-x64.zip.sha256" }
+            { "name": "EternalCraftLauncher-win-x64.zip", "browser_download_url": "https://github.com/Santi-PdR/EC-Launcher/releases/download/v0.2.0/EternalCraftLauncher-win-x64.zip" },
+            { "name": "EternalCraftLauncher-win-x64.zip.sha256", "browser_download_url": "https://github.com/Santi-PdR/EC-Launcher/releases/download/v0.2.0/EternalCraftLauncher-win-x64.zip.sha256" }
           ]
         }
         """;
@@ -551,14 +555,63 @@ internal static class Program
         if (LauncherUpdateService.ParseLatestRelease(externalUrlJson) is not null)
             throw new InvalidOperationException("El comprobador debe rechazar enlaces de publicación fuera del repositorio oficial.");
 
+
+        string temporaryRoot = Path.Combine(Path.GetTempPath(), "ECLauncher-UpdateDownload-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(temporaryRoot);
+        try
+        {
+            byte[] validArchive = CreateTestUpdateArchive("ECLauncher.exe");
+            string validHash = Convert.ToHexString(SHA256.HashData(validArchive)).ToLowerInvariant();
+            using var validHandler = new StubHttpMessageHandler(request =>
+            {
+                string url = request.RequestUri?.AbsoluteUri ?? string.Empty;
+                if (url.EndsWith(".sha256", StringComparison.Ordinal))
+                    return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(validHash + "  EternalCraftLauncher-win-x64.zip") };
+                if (url.EndsWith(".zip", StringComparison.Ordinal))
+                    return new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(validArchive) };
+                return new HttpResponseMessage(HttpStatusCode.NotFound);
+            });
+            using var validClient = new HttpClient(validHandler);
+            var downloadService = new LauncherUpdateService(validClient, Path.Combine(temporaryRoot, "valid"));
+            string staged = downloadService.DownloadAndStageAsync(release).GetAwaiter().GetResult();
+            if (!File.Exists(Path.Combine(staged, "ECLauncher.exe")))
+                throw new InvalidOperationException("La descarga verificada no dejó el ejecutable en la carpeta preparada.");
+
+            byte[] maliciousArchive = CreateTestUpdateArchive("../escape.txt");
+            string maliciousHash = Convert.ToHexString(SHA256.HashData(maliciousArchive)).ToLowerInvariant();
+            using var maliciousHandler = new StubHttpMessageHandler(request =>
+            {
+                string url = request.RequestUri?.AbsoluteUri ?? string.Empty;
+                if (url.EndsWith(".sha256", StringComparison.Ordinal))
+                    return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(maliciousHash) };
+                if (url.EndsWith(".zip", StringComparison.Ordinal))
+                    return new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(maliciousArchive) };
+                return new HttpResponseMessage(HttpStatusCode.NotFound);
+            });
+            using var maliciousClient = new HttpClient(maliciousHandler);
+            var maliciousService = new LauncherUpdateService(maliciousClient, Path.Combine(temporaryRoot, "malicious"));
+            bool traversalRejected = false;
+            try { maliciousService.DownloadAndStageAsync(release).GetAwaiter().GetResult(); }
+            catch (InvalidDataException) { traversalRejected = true; }
+            if (!traversalRejected || File.Exists(Path.Combine(temporaryRoot, "escape.txt")))
+                throw new InvalidOperationException("El extractor debe rechazar rutas ZIP que intentan salir de la carpeta de actualización.");
+        }
+        finally
+        {
+            if (Directory.Exists(temporaryRoot))
+                Directory.Delete(temporaryRoot, recursive: true);
+        }
+
         var window = new LauncherUpdateWindow();
         try
         {
             Button check = Require<Button>(window, "CheckButton");
             Button open = Require<Button>(window, "OpenReleaseButton");
+            Button download = Require<Button>(window, "DownloadButton");
+            Button installUpdate = Require<Button>(window, "InstallUpdateButton");
             TextBlock installed = Require<TextBlock>(window, "InstalledVersionText");
             TextBlock status = Require<TextBlock>(window, "UpdateStatusText");
-            if (!check.IsEnabled || open.IsEnabled ||
+            if (!check.IsEnabled || open.IsEnabled || download.IsEnabled || installUpdate.IsEnabled ||
                 !installed.Text.Contains("0.1.0", StringComparison.Ordinal) ||
                 string.IsNullOrWhiteSpace(status.Text))
                 throw new InvalidOperationException("La ventana de actualizaciones no inicia en un estado seguro.");
@@ -717,6 +770,27 @@ internal static class Program
             methodName, BindingFlags.Instance | BindingFlags.NonPublic)
             ?? throw new MissingMethodException(instance.GetType().Name, methodName);
         method.Invoke(instance, [instance, new RoutedEventArgs()]);
+    }
+
+
+    private static byte[] CreateTestUpdateArchive(string entryName)
+    {
+        using var memory = new MemoryStream();
+        using (var archive = new ZipArchive(memory, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            ZipArchiveEntry entry = archive.CreateEntry(entryName);
+            using Stream stream = entry.Open();
+            stream.Write(new byte[] { 0x4D, 0x5A, 0x01, 0x02 });
+        }
+        return memory.ToArray();
+    }
+
+    private sealed class StubHttpMessageHandler(
+        Func<HttpRequestMessage, HttpResponseMessage> responseFactory) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(responseFactory(request));
     }
 
     private static T Require<T>(FrameworkElement root, string name) where T : class =>

@@ -1606,3 +1606,13 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Funcionalidad actual: consulta versiones estables y abre la página oficial con el changelog. La descarga, validación SHA-256 local, aplicación al cerrar y rollback del propio launcher todavía no están implementados.
 - `main` permanece intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; rama de trabajo en `5b8566846c01264e6ac9bcdcc9ec4c5b87454072`.
 - Siguiente: completar el flujo seguro de actualización del launcher; después, continuar con los bloqueos externos de OAuth real, juego en escritorio Windows y backend/panel owner.
+
+
+### 2026-12-27 — Descarga verificada y aplicación diferida del launcher
+- El comprobador ahora obtiene los dos assets oficiales de cada release: ZIP Windows x64 y archivo SHA-256. Solo acepta URLs HTTPS de assets bajo `github.com/Santi-PdR/EC-Launcher/releases/download/<tag>/`.
+- Se añade descarga con límites de tamaño, comprobación SHA-256 en tiempo constante y extracción segura del ZIP. Se rechazan rutas absolutas, recorridos `..`, rutas alternativas, enlaces simbólicos, archivos sobredimensionados, demasiadas entradas y paquetes sin `ECLauncher.exe` en la raíz.
+- La ventana permite descargar/preparar y luego confirmar «Instalar y reiniciar». La instalación se delega a PowerShell tras cerrar el proceso actual; se guarda una copia de la carpeta del launcher y, si falla la copia de los archivos nuevos, se intenta restaurar esa copia.
+- WPF UI smoke incorpora un ZIP simulado con hash correcto y otro malicioso con recorrido de carpetas; verifica que el primero se prepara y el segundo se rechaza sin escribir fuera del staging.
+- Límite de validación: todavía no existe una GitHub Release estable real, así que la descarga desde los assets reales y el reinicio posterior no se han probado de punta a punta. El script de instalación tampoco se ha ejecutado sobre una instalación real de usuario.
+- Archivos modificados: `LauncherUpdateService.cs`, `LauncherUpdateWindow.xaml(.cs)`, pruebas WPF, README y este documento.
+- Build Windows, WPF UI smoke y Windows test package pendientes de CI.
