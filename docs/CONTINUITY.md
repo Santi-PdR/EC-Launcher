@@ -1228,3 +1228,10 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La aplicación principal compiló correctamente; el fallo estaba limitado al nuevo archivo de pruebas.
 - Evidencia: WPF UI smoke [52068562255](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52068562255) falló con CS0246 en las líneas 337–338 de `Program.cs`. El commit actual vuelve a ejecutar Build y UI smoke.
 - Archivos modificados: `tests/ECLauncher.UiSmoke/Program.cs` y este documento.
+
+### 2026-12-27 — Prueba de caché independiente del tipo interno de MSAL
+- La segunda ejecución del WPF smoke confirmó que `JEGameAccount` no está expuesto por el namespace importado en el proyecto de pruebas. Para no acoplar el test a tipos internos de la biblioteca Microsoft, `ReadSavedAccountSafely` pasa a ser un método genérico con restricción de referencia; MainWindow infiere el tipo real de la cuenta al llamarlo.
+- La prueba simula la lectura fallida usando `object`, sin depender del namespace ni de constructores de MSAL. El comportamiento en producción no cambia.
+- Evidencia: WPF UI smoke [52068684402](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52068684402) falló por CS0246 al compilar el test. Build Windows [52068684328](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52068684328) pasó.
+- Archivos modificados: `src/ECLauncher/MainWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs` y este documento.
+- Siguiente paso: ejecutar Build y WPF UI smoke otra vez; no dar por aprobada la recuperación de caché hasta ver `WPF UI SMOKE OK`.

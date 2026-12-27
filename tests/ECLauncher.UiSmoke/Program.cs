@@ -1,5 +1,4 @@
 using System.IO;
-using CmlLib.Core.Auth.Microsoft;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
@@ -327,7 +326,7 @@ internal static class Program
     private static void AssertSavedAccountCacheFailureRecovery()
     {
         bool failureWasReported = false;
-        JEGameAccount? result = InvokeSavedAccountReader(
+        object? result = InvokeSavedAccountReader(
             () => throw new IOException("Simulated damaged account cache."),
             () => failureWasReported = true);
 
@@ -335,14 +334,14 @@ internal static class Program
             throw new InvalidOperationException("Una caché de cuenta dañada debe notificarse sin bloquear el inicio del launcher.");
     }
 
-    private static JEGameAccount? InvokeSavedAccountReader(
-        Func<JEGameAccount?> readAccount,
+    private static object? InvokeSavedAccountReader(
+        Func<object?> readAccount,
         Action onFailure)
     {
         MethodInfo method = typeof(MainWindow).GetMethod(
             "ReadSavedAccountSafely", BindingFlags.Static | BindingFlags.NonPublic)
             ?? throw new MissingMethodException(nameof(MainWindow), "ReadSavedAccountSafely");
-        return (JEGameAccount?)method.Invoke(null, [readAccount, onFailure]);
+        return method.MakeGenericMethod(typeof(object)).Invoke(null, [readAccount, onFailure]);
     }
 
     private static void AssertSeasonalBranding()

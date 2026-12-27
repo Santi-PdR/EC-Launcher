@@ -123,9 +123,9 @@ public partial class MainWindow : Window
         }
     }
 
-    private static JEGameAccount? ReadSavedAccountSafely(
-        Func<JEGameAccount?> readAccount,
-        Action onReadFailure)
+    private static T? ReadSavedAccountSafely<T>(
+        Func<T?> readAccount,
+        Action onReadFailure) where T : class
     {
         try
         {
