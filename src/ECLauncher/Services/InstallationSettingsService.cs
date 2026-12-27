@@ -9,9 +9,15 @@ public sealed class InstallationSettingsService
     private readonly string _settingsPath;
     private readonly InstallationDiscoveryService _discoveryService;
 
-    public InstallationSettingsService(InstallationDiscoveryService discoveryService)
+    public InstallationSettingsService(InstallationDiscoveryService discoveryService, string? settingsPathOverride = null)
     {
         _discoveryService = discoveryService;
+        if (!string.IsNullOrWhiteSpace(settingsPathOverride))
+        {
+            _settingsPath = Path.GetFullPath(settingsPathOverride);
+            return;
+        }
+
         string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         _settingsPath = Path.Combine(localAppData, "EternalCraft", "launcher-settings.json");
     }

@@ -69,6 +69,23 @@ try
     if (legacySettings is null || legacySettings.SelectedServerId is not null)
         throw new InvalidOperationException("Las preferencias antiguas sin servidor seleccionado no se pudieron leer.");
 
+
+    string settingsFile = Path.Combine(root, "settings", "launcher-settings.json");
+    var settingsStore = new InstallationSettingsService(new InstallationDiscoveryService(), settingsFile);
+    string externalJavaPath = Path.Combine(root, "external-java", "bin", "java.exe");
+    settingsStore.Save(Array.Empty<MinecraftInstallation>(), null, "siege", externalJavaPath);
+    LauncherSettings persistedSettings = settingsStore.Load();
+    if (!string.Equals(
+            persistedSettings.SelectedJavaPath,
+            Path.GetFullPath(externalJavaPath),
+            StringComparison.OrdinalIgnoreCase))
+        throw new InvalidOperationException("La ruta Java externa no sobrevivió a Save/Load de las preferencias.");
+
+    settingsStore.Save(Array.Empty<MinecraftInstallation>(), null, "siege", null);
+    LauncherSettings clearedJavaSettings = settingsStore.Load();
+    if (clearedJavaSettings.SelectedJavaPath is not null)
+        throw new InvalidOperationException("La preferencia Java externa no se limpió al volver al runtime administrado.");
+
     Console.WriteLine("Preferencias: servidor y Java externo seleccionados; formato anterior compatible.");
 
     Console.WriteLine("Comprobando creación de sesión offline local...");
