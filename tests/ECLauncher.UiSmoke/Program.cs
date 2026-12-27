@@ -15,6 +15,9 @@ internal static class Program
         application.InitializeComponent();
 
         string unavailableJavaPath = Path.Combine(Path.GetTempPath(), "ECLauncher-UiSmoke-missing-java.exe");
+        string settingsDirectory = Path.Combine(
+            Path.GetTempPath(), "ECLauncher-UiSmoke-" + Guid.NewGuid().ToString("N"));
+        string settingsFile = Path.Combine(settingsDirectory, "launcher-settings.json");
         var window = new InstallationsWindow(
             Array.Empty<MinecraftInstallation>(),
             selectedInstallation: null,
@@ -64,6 +67,20 @@ internal static class Program
                 throw new InvalidOperationException("La opción Java de Minecraft no restableció el runtime administrado.");
             if (readiness.Text is null || javaStatus.Text is null || loaderHint.Text is null)
                 throw new InvalidOperationException("Faltan textos de estado de la ventana.");
+
+            var settingsStore = new InstallationSettingsService(new InstallationDiscoveryService(), settingsFile);
+            settingsStore.Save(Array.Empty<MinecraftInstallation>(), null, "siege", unavailableJavaPath);
+            LauncherSettings restoredSettings = settingsStore.Load();
+            if (!string.Equals(
+                    restoredSettings.SelectedJavaPath,
+                    Path.GetFullPath(unavailableJavaPath),
+                    StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("La ruta Java externa no se restauró desde el archivo de preferencias.");
+
+            settingsStore.Save(Array.Empty<MinecraftInstallation>(), null, "siege", window.SelectedJavaPath);
+            LauncherSettings clearedSettings = settingsStore.Load();
+            if (clearedSettings.SelectedJavaPath is not null)
+                throw new InvalidOperationException("La preferencia Java no se limpió al guardar el runtime administrado.");
 
             AssertLoaderVisibility(forgeVersions, fabricVersions, neoForgeVersions, "vanilla");
             AssertButtonState(install, false, "estado inicial");
@@ -132,6 +149,7 @@ internal static class Program
             Console.WriteLine($"Loaders presentes: {string.Join(", ", loaderIds)}");
             Console.WriteLine("Instancia WPF y controles Java disponibles.");
             Console.WriteLine("La acción Java de Minecraft limpia la selección externa y actualiza el estado.");
+            Console.WriteLine("La ruta Java externa se guarda/restaura y se limpia mediante InstallationSettingsService.");
             Console.WriteLine("Cambios de loader, selectores visibles y textos de ayuda verificados.");
             Console.WriteLine("Instalar habilitado/bloqueado correctamente para Vanilla, Forge, Fabric y NeoForge.");
             Console.WriteLine("No se mostró la ventana, no se hicieron consultas de red ni instalaciones.");
@@ -141,6 +159,8 @@ internal static class Program
         {
             window.Close();
             application.Shutdown();
+            if (Directory.Exists(settingsDirectory))
+                Directory.Delete(settingsDirectory, recursive: true);
         }
     }
 
