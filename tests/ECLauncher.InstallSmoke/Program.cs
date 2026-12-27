@@ -314,15 +314,6 @@ try
         requiresMicrosoftAuthentication: false,
         launchProfile: new ServerLaunchProfile(
             neoForgeMinecraftVersion, MinecraftLoader.NeoForge, neoForgeVersion.VersionName, neoForgeProfile));
-    using (JsonDocument neoForgeMetadata = JsonDocument.Parse(await File.ReadAllTextAsync(neoForgeProfileJson)))
-    {
-        string[] neoForgeLibraries = neoForgeMetadata.RootElement.GetProperty("libraries")
-            .EnumerateArray()
-            .Select(item => item.TryGetProperty("name", out JsonElement name) ? name.GetString() : null)
-            .Where(name => name?.Contains("neoforged", StringComparison.OrdinalIgnoreCase) == true)
-            .ToArray()!;
-        Console.WriteLine("Bibliotecas NeoForge del perfil real: " + string.Join(" | ", neoForgeLibraries));
-    }
     var neoForgeReadiness = readinessService.Check(
         new MinecraftInstallation("Smoke", root, false, true), neoForgeServer);
     if (!neoForgeReadiness.IsReadyForSelectedServer)

@@ -46,11 +46,24 @@ internal static class MinecraftProfileValidator
             if (!string.Equals(ReadString(root, "inheritsFrom"), profile.MinecraftVersion, StringComparison.Ordinal))
                 return "El perfil del loader no hereda de la versión de Minecraft requerida.";
 
+            if (profile.Loader == MinecraftLoader.NeoForge)
+            {
+                string expectedProfileId = $"neoforge-{profile.LoaderVersion}";
+                if (!string.Equals(profile.InstalledProfileId, expectedProfileId, StringComparison.Ordinal))
+                    return "El identificador del perfil NeoForge no coincide con la versión solicitada.";
+
+                bool hasNeoForgeLoaderLibrary = libraries.EnumerateArray().Any(item =>
+                    ReadString(item, "name")?.StartsWith(
+                        "net.neoforged.fancymodloader:loader:", StringComparison.Ordinal) == true);
+                if (!hasNeoForgeLoaderLibrary)
+                    return "El perfil no contiene la biblioteca principal del cargador NeoForge.";
+                return null;
+            }
+
             string expectedLibrary = profile.Loader switch
             {
                 MinecraftLoader.Forge => $"net.minecraftforge:fmlloader:{profile.MinecraftVersion}-{profile.LoaderVersion}",
                 MinecraftLoader.Fabric => $"net.fabricmc:fabric-loader:{profile.LoaderVersion}",
-                MinecraftLoader.NeoForge => $"net.neoforged:neoforge:{profile.LoaderVersion}",
                 _ => string.Empty
             };
             if (string.IsNullOrEmpty(expectedLibrary) ||
