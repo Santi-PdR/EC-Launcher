@@ -1,0 +1,44 @@
+name: Windows test package
+
+on:
+  push:
+    branches:
+      - work/**
+    paths:
+      - ".github/workflows/test-package.yml"
+      - "src/ECLauncher/**"
+      - "README.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Publish self-contained Windows x64 build
+        run: dotnet publish src/ECLauncher/ECLauncher.csproj --configuration Release --runtime win-x64 --self-contained true --output ./publish /p:PublishSingleFile=false /p:DebugType=None /p:DebugSymbols=false
+
+      - name: Include test instructions and create ZIP
+        shell: pwsh
+        run: |
+          Copy-Item README.md ./publish/LEEME.md
+          Compress-Archive -Path ./publish/* -DestinationPath ./EternalCraftLauncher-test-win-x64.zip -Force
+
+      - name: Upload test package
+        uses: actions/upload-artifact@v4
+        with:
+          name: EternalCraftLauncher-test-win-x64
+          path: EternalCraftLauncher-test-win-x64.zip
+          if-no-files-found: error
+          retention-days: 14

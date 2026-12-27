@@ -875,3 +875,18 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Límite: las pruebas de WPF instancian controles pero no muestran la ventana. No se probó selección manual de java.exe ni ejecución/validación de un runtime externo real desde la interfaz. Tampoco se probó reiniciar el launcher para verificar persistencia visual.
 - main sigue intacta en 3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc.
 - Siguiente paso: preparar pruebas aisladas del traspaso MainWindow → InstallationsWindow → SaveSettings o continuar con la validación de interacción real en un escritorio Windows. No habilitar Jugar: OAuth real y arranque real siguen pendientes.
+
+
+## Estado actualizado — 27 de diciembre de 2026 (paquete para prueba del usuario)
+
+- HEAD de partida comprobado: `6bb9bd3be65a467e659261c58562ba8e50e58828`; rama `work/launcher-foundation`. Build Windows del commit de partida pasó (run [52042428598](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52042428598)).
+- `main` continúa en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no se modifica.
+- El usuario indicó que probará el launcher en la próxima actualización. Esta etapa prepara un paquete de prueba descargable para Windows x64, sin publicar un release final.
+- Se añade `.github/workflows/test-package.yml`: publica la aplicación como build self-contained para Windows x64, empaqueta todos los archivos en ZIP y sube el ZIP como artefacto de GitHub Actions durante 14 días. Se ejecuta al cambiar la aplicación/README en la rama de trabajo y también manualmente.
+- Se actualiza README con instrucciones para descargar y extraer el ZIP, qué puede probarse y límites actuales. Se deja explícito que **Jugar sigue deshabilitado**; no se presenta como launcher final.
+- El paquete incluye .NET 10, por lo que no requiere instalar .NET aparte. Microsoft Edge WebView2 Runtime continúa siendo un requisito separado para el login Microsoft.
+- Archivos cambiados en esta etapa: `.github/workflows/test-package.yml` (nuevo), `README.md`, `docs/CONTINUITY.md`.
+- Resultado del workflow de paquete para este commit: pendiente de CI. No entregar el ZIP como disponible hasta que el artefacto aparezca en Actions.
+- Lo que el usuario podrá probar: abrir la interfaz, tarjetas/selección de servidores, sesión offline local, gestión de instalaciones, consulta e instalación de Vanilla/Forge/Fabric/NeoForge y selección/validación de Java externo. La prueba manual del login Microsoft es opcional y depende de WebView2.
+- No se habilita Jugar ni se configuran perfiles de servidores sin datos confirmados. No se afirma que Minecraft se haya iniciado.
+- Siguiente paso tras generar el artefacto: revisar que el workflow termine, comprobar que el ZIP se haya subido y ofrecerlo al usuario con instrucciones de prueba. Después recoger los errores observados en su PC y corregirlos en esta misma rama.
