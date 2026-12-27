@@ -1322,3 +1322,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Evidencia: Build Windows [52071119739](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52071119739), fallo de compilación en `ModpackSyncService.cs` por `HttpClient` no encontrado.
 - Archivos modificados: `src/ECLauncher/Services/ModpackSyncService.cs` y este documento.
 - Volver a ejecutar Build, smoke de instalación y paquete; el test transaccional aún no está aprobado.
+
+
+### 2026-12-27 — El smoke de instalación también cubre el servicio transaccional
+- Se añade `ModpackSyncService.cs` a los filtros del workflow de instalación para que los cambios de descarga, aplicación y rollback ejecuten las pruebas locales del planificador.
+- Archivos modificados: `.github/workflows/vanilla-install-smoke.yml` y este documento.
+- Build y paquete de la corrección de `HttpClient`: en ejecución. El smoke transaccional se ejecutará en este nuevo push.
