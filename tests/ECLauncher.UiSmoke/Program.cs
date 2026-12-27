@@ -281,6 +281,7 @@ internal static class Program
         Directory.CreateDirectory(temporaryDirectory);
         string invalidImagePath = Path.Combine(temporaryDirectory, "damaged-background.png");
         File.WriteAllText(invalidImagePath, "This is deliberately not an image.");
+        string missingImagePath = Path.Combine(temporaryDirectory, "removed-background.png");
 
         var window = new AppearanceWindow("dark", "#55B8FF", "siege", "SIEGE", invalidImagePath);
         try
@@ -299,10 +300,23 @@ internal static class Program
                 throw new InvalidOperationException("Los controles de fondo deben estar disponibles para un servidor seleccionado.");
             if (preview.Source is not null || placeholder.Visibility != Visibility.Visible)
                 throw new InvalidOperationException("Una imagen personalizada dañada debe mostrar el estado de vista previa predeterminada.");
+            if (!window.ResetBackground || window.SelectedBackgroundPath is not null)
+                throw new InvalidOperationException("Guardar una personalización con una imagen dañada debe limpiar la ruta antigua.");
         }
         finally
         {
             window.Close();
+        }
+
+        var missingWindow = new AppearanceWindow("dark", "#55B8FF", "siege", "SIEGE", missingImagePath);
+        try
+        {
+            if (!missingWindow.ResetBackground || missingWindow.SelectedBackgroundPath is not null)
+                throw new InvalidOperationException("Una ruta de fondo eliminada debe limpiarse al guardar la personalización.");
+        }
+        finally
+        {
+            missingWindow.Close();
             Directory.Delete(temporaryDirectory, recursive: true);
         }
     }

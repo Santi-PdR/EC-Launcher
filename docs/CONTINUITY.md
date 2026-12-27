@@ -1132,3 +1132,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Incidencia corregida: dos primeras ejecuciones WPF fallaron por el uso de `await` en el punto de entrada síncrono del test. El commit `70467b3` reemplaza esa escritura temporal por `File.WriteAllText`; la ejecución posterior pasó. Los fallos anteriores no fueron fallos del launcher.
 - Rama activa `work/launcher-foundation` en `70467b3`; `main` continúa en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`, sin modificaciones.
 - Siguiente paso: revisar el flujo de personalización cuando el archivo de fondo se elimina o cambia después de haber sido elegido, y pulir la experiencia de la ventana de ajustes. No habilitar Jugar hasta confirmar perfil, autenticación y arranque real en Windows.
+
+### 2026-12-27 — Limpieza de rutas de fondos que ya no sirven
+- Se corrigió un detalle de persistencia: si el jugador borraba o dañaba la imagen personalizada, la vista previa mostraba el fondo predeterminado, pero la ruta antigua podía seguir guardada. Ahora `AppearanceWindow` marca el fondo para restaurar y limpia la ruta cuando el archivo falta o no se puede decodificar. Al guardar cambios, MainWindow elimina la preferencia de ese servidor y vuelve al recurso integrado (Siege) o al fondo estándar.
+- El WPF UI smoke comprueba ambos casos por separado: archivo existente con contenido inválido y ruta a un archivo eliminado. En ambos exige que `ResetBackground` esté activo y `SelectedBackgroundPath` sea null. Las pruebas usan archivos temporales y no modifican preferencias reales.
+- Archivos modificados: `src/ECLauncher/AppearanceWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs` y este documento.
+- Build y WPF UI smoke de este cambio: pendientes de CI.
+- Evidencia anterior: Build [52067373202](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067373202) y WPF UI smoke [52067373196](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067373196) success para la recuperación visual de fondos dañados. Paquete [52067317811](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067317811) success, artefacto `17958977231` (77.1 MB).
+- Siguiente paso: validar esta limpieza y continuar con una revisión de guardado/cancelación de la ventana de personalización.

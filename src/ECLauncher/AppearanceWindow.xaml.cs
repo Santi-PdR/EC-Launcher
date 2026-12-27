@@ -78,24 +78,35 @@ public partial class AppearanceWindow : Window
     private void UpdateBackgroundPreview()
     {
         BitmapImage? preview = null;
-        if (!string.IsNullOrWhiteSpace(_backgroundPath) && File.Exists(_backgroundPath))
+        if (!string.IsNullOrWhiteSpace(_backgroundPath))
         {
-            try
+            if (File.Exists(_backgroundPath))
             {
-                preview = new BitmapImage();
-                preview.BeginInit();
-                preview.CacheOption = BitmapCacheOption.OnLoad;
-                preview.DecodePixelWidth = 720;
-                preview.UriSource = new Uri(Path.GetFullPath(_backgroundPath), UriKind.Absolute);
-                preview.EndInit();
-                preview.Freeze();
+                try
+                {
+                    preview = new BitmapImage();
+                    preview.BeginInit();
+                    preview.CacheOption = BitmapCacheOption.OnLoad;
+                    preview.DecodePixelWidth = 720;
+                    preview.UriSource = new Uri(Path.GetFullPath(_backgroundPath), UriKind.Absolute);
+                    preview.EndInit();
+                    preview.Freeze();
+                }
+                catch (Exception exception) when (
+                    exception is IOException or UnauthorizedAccessException or NotSupportedException or
+                        FormatException or InvalidOperationException or ArgumentException or System.Security.SecurityException)
+                {
+                    // A damaged image is treated like a removed one. Saving the dialog clears the stale path.
+                    preview = null;
+                    _backgroundPath = null;
+                    ResetBackground = true;
+                }
             }
-            catch (Exception exception) when (
-                exception is IOException or UnauthorizedAccessException or NotSupportedException or
-                    FormatException or InvalidOperationException or ArgumentException or System.Security.SecurityException)
+            else
             {
-                // An invalid preview is non-fatal; keep the default preview and allow the dialog to remain usable.
-                preview = null;
+                // Do not keep a path that no longer points to a file.
+                _backgroundPath = null;
+                ResetBackground = true;
             }
         }
 
