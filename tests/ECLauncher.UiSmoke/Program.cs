@@ -17,8 +17,24 @@ using ECLauncher.Services;
 internal static class Program
 {
     [STAThread]
-    private static int Main()
+    private static int Main(string[] args)
     {
+        if (args.Length > 0 && args[0] == "--schedule-update")
+        {
+            if (args.Length != 4)
+                return 2;
+            try
+            {
+                var updater = new LauncherUpdateService(updateRootOverride: args[3]);
+                updater.ScheduleApplyOnExit(args[2], args[1], Environment.ProcessId);
+                return 0;
+            }
+            catch (Exception)
+            {
+                return 3;
+            }
+        }
+
         var application = new App();
         application.InitializeComponent();
         AssertMicrosoftInteractiveLoginCancellation();
@@ -608,6 +624,8 @@ internal static class Program
                 Directory.Delete(temporaryRoot, recursive: true);
         }
 
+        AssertLauncherApplyScript();
+
         var window = new LauncherUpdateWindow();
         try
         {
@@ -778,6 +796,109 @@ internal static class Program
         method.Invoke(instance, [instance, new RoutedEventArgs()]);
     }
 
+
+
+    private static void AssertLauncherApplyScript()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "ECLauncher-ApplySmoke-" + Guid.NewGuid().ToString("N"));
+        string systemWhere = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "where.exe");
+        if (!File.Exists(systemWhere))
+            throw new InvalidOperationException("No se encontró where.exe para la prueba del actualizador.");
+
+        string successInstall = Path.Combine(root, "success-install");
+        string successUpdateRoot = Path.Combine(root, "success-updates");
+        string successStage = Path.Combine(successUpdateRoot, "staged", "0.2.0");
+        Directory.CreateDirectory(successInstall);
+        Directory.CreateDirectory(successStage);
+        try
+        {
+            File.Copy(systemWhere, Path.Combine(successInstall, "ECLauncher.exe"));
+            File.WriteAllText(Path.Combine(successInstall, "original.txt"), "versión anterior");
+            File.Copy(systemWhere, Path.Combine(successStage, "ECLauncher.exe"));
+            File.WriteAllText(Path.Combine(successStage, "updated.marker"), "versión nueva");
+
+            RunScheduledUpdateChild(successInstall, successStage, successUpdateRoot);
+            (string successBackup, string successResult) = WaitForUpdateResult(successUpdateRoot);
+            if (successResult != "updated" ||
+                !File.Exists(Path.Combine(successInstall, "updated.marker")) ||
+                !File.Exists(Path.Combine(successInstall, "original.txt")) ||
+                !File.Exists(Path.Combine(successBackup, "original.txt")))
+                throw new InvalidOperationException("La aplicación diferida no copió la nueva versión y conservó el backup anterior.");
+
+            string rollbackInstall = Path.Combine(root, "rollback-install");
+            string rollbackUpdateRoot = Path.Combine(root, "rollback-updates");
+            string rollbackStage = Path.Combine(rollbackUpdateRoot, "staged", "0.3.0");
+            Directory.CreateDirectory(rollbackInstall);
+            Directory.CreateDirectory(rollbackStage);
+            File.Copy(systemWhere, Path.Combine(rollbackInstall, "ECLauncher.exe"));
+            File.WriteAllText(Path.Combine(rollbackInstall, "original.txt"), "versión anterior");
+            File.WriteAllText(Path.Combine(rollbackInstall, "z-conflict"), "archivo anterior");
+            File.Copy(systemWhere, Path.Combine(rollbackStage, "ECLauncher.exe"));
+            File.WriteAllText(Path.Combine(rollbackStage, "a-new.txt"), "archivo nuevo");
+            Directory.CreateDirectory(Path.Combine(rollbackStage, "z-conflict"));
+            File.WriteAllText(Path.Combine(rollbackStage, "z-conflict", "new.txt"), "carpeta incompatible");
+
+            RunScheduledUpdateChild(rollbackInstall, rollbackStage, rollbackUpdateRoot);
+            (string rollbackBackup, string rollbackResult) = WaitForUpdateResult(rollbackUpdateRoot);
+            if (rollbackResult != "rolled-back" ||
+                File.Exists(Path.Combine(rollbackInstall, "a-new.txt")) ||
+                Directory.Exists(Path.Combine(rollbackInstall, "z-conflict")) ||
+                !File.Exists(Path.Combine(rollbackInstall, "z-conflict")) ||
+                File.ReadAllText(Path.Combine(rollbackInstall, "z-conflict")) != "archivo anterior" ||
+                File.ReadAllText(Path.Combine(rollbackInstall, "original.txt")) != "versión anterior" ||
+                !File.Exists(Path.Combine(rollbackBackup, "original.txt")))
+                throw new InvalidOperationException("El actualizador no restauró la copia anterior tras un error de copia inducido.");
+        }
+        finally
+        {
+            Thread.Sleep(500);
+            if (Directory.Exists(root))
+                Directory.Delete(root, recursive: true);
+        }
+    }
+
+    private static void RunScheduledUpdateChild(string install, string stage, string updateRoot)
+    {
+        var start = new ProcessStartInfo("dotnet")
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            WorkingDirectory = Environment.CurrentDirectory
+        };
+        start.ArgumentList.Add(Assembly.GetExecutingAssembly().Location);
+        start.ArgumentList.Add("--schedule-update");
+        start.ArgumentList.Add(install);
+        start.ArgumentList.Add(stage);
+        start.ArgumentList.Add(updateRoot);
+
+        using Process child = Process.Start(start)
+            ?? throw new InvalidOperationException("No se pudo iniciar el proceso de prueba del actualizador.");
+        if (!child.WaitForExit(20000))
+        {
+            child.Kill(entireProcessTree: true);
+            throw new InvalidOperationException("El proceso de prueba del actualizador no terminó a tiempo.");
+        }
+        if (child.ExitCode != 0)
+            throw new InvalidOperationException($"El proceso de prueba no pudo programar la actualización: {child.ExitCode}.");
+    }
+
+    private static (string BackupDirectory, string Result) WaitForUpdateResult(string updateRoot)
+    {
+        string rollbackRoot = Path.Combine(updateRoot, "rollback");
+        DateTime deadline = DateTime.UtcNow.AddSeconds(25);
+        while (DateTime.UtcNow < deadline)
+        {
+            string[] backups = Directory.Exists(rollbackRoot) ? Directory.GetDirectories(rollbackRoot) : [];
+            foreach (string backup in backups)
+            {
+                string resultPath = Path.Combine(backup, "update-result.txt");
+                if (File.Exists(resultPath))
+                    return (backup, File.ReadAllText(resultPath).Trim());
+            }
+            Thread.Sleep(200);
+        }
+        throw new InvalidOperationException("El script de actualización no terminó dentro del tiempo esperado.");
+    }
 
     private static byte[] CreateTestUpdateArchive(string entryName)
     {

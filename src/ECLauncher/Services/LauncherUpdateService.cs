@@ -372,11 +372,12 @@ try {
         Copy-Item -LiteralPath $_.FullName -Destination $BackupDirectory -Recurse -Force
     }
     $backupComplete = $true
-    Get-ChildItem -LiteralPath $StagedDirectory -Force | ForEach-Object {
+    Get-ChildItem -LiteralPath $StagedDirectory -Force | Sort-Object Name | ForEach-Object {
         Copy-Item -LiteralPath $_.FullName -Destination $InstallDirectory -Recurse -Force
     }
     if (!(Test-Path -LiteralPath $executable -PathType Leaf)) { throw 'No se encontró el ejecutable después de actualizar.' }
     Start-Process -FilePath $executable
+    'updated' | Set-Content -LiteralPath (Join-Path $BackupDirectory 'update-result.txt') -Encoding ascii
 }
 catch {
     $restored = !$backupComplete
@@ -396,6 +397,10 @@ catch {
     }
     if ($restored -and (Test-Path -LiteralPath $executable -PathType Leaf)) {
         Start-Process -FilePath $executable
+        'rolled-back' | Set-Content -LiteralPath (Join-Path $BackupDirectory 'update-result.txt') -Encoding ascii
+    }
+    else {
+        'restore-failed' | Set-Content -LiteralPath (Join-Path $BackupDirectory 'update-result.txt') -Encoding ascii
     }
     exit 1
 }

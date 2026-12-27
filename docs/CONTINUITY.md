@@ -1678,3 +1678,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - El paquete de prueba más reciente contiene comprobación en segundo plano, descarga SHA-256 verificada, extracción segura y aplicación diferida con backup. Aún no hay release estable publicada para probar la descarga real de GitHub.
 - `main` sigue intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; rama de trabajo `work/launcher-foundation`, commit `33779be73031feff396df9a6e00f0d994378462b`.
 - Siguiente bloque: revisar la seguridad/recuperación del auto-updater con fallos inducidos, y después cerrar las dependencias externas de OAuth real, perfiles de servidores, inicio gráfico real y panel owner/backend.
+
+
+### 2026-12-27 — Corrección de trazabilidad y prueba inducida de rollback del actualizador
+- Auditoría posterior detectó que una actualización del archivo de pruebas había reemplazado accidentalmente el escenario de ejecución del script. La entrada anterior que afirmaba que ese escenario se había ejecutado no estaba respaldada por el contenido de test del commit; se corrige la trazabilidad aquí.
+- Se reintroduce el proceso hijo de prueba y se añaden marcadores de resultado del script (`updated`, `rolled-back`, `restore-failed`) dentro de la carpeta de backup para verificar su finalización.
+- La prueba cubre dos casos en Windows: aplicación correcta con backup conservado y error inducido al copiar una carpeta sobre un archivo, tras haber empezado a copiar otros archivos. El segundo caso debe restaurar la versión anterior y quitar los archivos parciales.
+- La copia de archivos del paquete se ordena por nombre para que el fallo inducido sea determinista.
+- Build Windows, WPF UI smoke y Windows test package pendientes de CI.
