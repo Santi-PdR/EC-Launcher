@@ -364,6 +364,23 @@ internal static class ModpackPlannerSmoke
         Assert((await sync.ListRollbackPointsAsync(root, "ghouls")).Count == 0,
             "Una instalación no debe mostrar recuperaciones pertenecientes a otro servidor.");
 
+        string incompleteId = Guid.NewGuid().ToString("N");
+        string incompleteRoot = Path.Combine(root, ".ec-launcher", "rollback", incompleteId);
+        Directory.CreateDirectory(incompleteRoot);
+        await File.WriteAllTextAsync(
+            Path.Combine(incompleteRoot, "transaction.json"),
+            JsonSerializer.Serialize(new
+            {
+                BackupId = incompleteId,
+                ServerId = "siege",
+                TargetVersion = "9.9.9",
+                Completed = false,
+                RolledBack = false,
+                Changes = Array.Empty<object>()
+            }));
+        Assert((await sync.ListRollbackPointsAsync(root, "siege")).Count == 1,
+            "La lista debe ocultar transacciones incompletas y conservar solo respaldos aplicados correctamente.");
+
         bool wrongServerRollbackRejected = false;
         try
         {

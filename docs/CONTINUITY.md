@@ -1435,3 +1435,12 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Archivos modificados/nuevos: `ModpackSyncService.cs`, `ModpackManifest.cs`, `MainWindow.xaml(.cs)`, `ModpackRecoveryWindow.xaml(.cs)`, pruebas de instalación/WPF y workflows.
 - CI pendiente: Build Windows, WPF UI smoke y Vanilla installation smoke. No afirmar aprobada la recuperación visible hasta revisar sus logs.
 - No se modificó `main`; se mantiene `work/launcher-foundation`.
+
+
+### 2026-12-27 — Refuerzo de seguridad de recuperación
+- La primera revisión del nuevo acceso a recuperaciones encontró dos casos que debían endurecerse antes de exponer la acción: la carpeta padre `rollback` y el archivo `transaction.json` también deben rechazarse si son enlaces; además, los registros deben tener un límite de tamaño.
+- La restauración vuelve a validar que la carpeta `rollback` sea interna y no un enlace, comprueba el registro de transacción y limita su lectura a 1 MB. También se verifica que la carpeta raíz de archivos respaldados no sea un enlace.
+- El smoke crea una transacción incompleta de prueba y comprueba que no aparezca en la lista de recuperaciones disponibles.
+- Se garantiza que el acceso de recuperación se actualice cuando cambia el servidor o la instalación seleccionada.
+- Archivos modificados: `ModpackSyncService.cs`, `ModpackPlannerSmoke.cs`, `MainWindow.xaml.cs` y este documento.
+- CI pendiente para el refuerzo y la nueva ventana.

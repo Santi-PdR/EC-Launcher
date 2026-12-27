@@ -239,7 +239,7 @@ public sealed class ModpackSyncService
         string installationDirectory,
         string backupId,
         CancellationToken cancellationToken = default) =>
-        RollbackAsync(installationDirectory, backupId, expectedServerId: null, cancellationToken);
+        RollbackAsync(installationDirectory, backupId, expectedServerId: null, cancellationToken: cancellationToken);
 
     public async Task<IReadOnlyList<ModpackRollbackPoint>> ListRollbackPointsAsync(
         string installationDirectory,
@@ -326,18 +326,25 @@ public sealed class ModpackSyncService
         string root = Path.GetFullPath(installationDirectory);
         string metadataRoot = Path.Combine(root, ".ec-launcher");
         EnsureSafeDirectory(root, metadataRoot);
-        string backupRoot = Path.Combine(metadataRoot, "rollback", backupId);
+        string rollbackRoot = Path.Combine(metadataRoot, "rollback");
+        EnsureSafeDirectory(metadataRoot, rollbackRoot);
+        string backupRoot = Path.Combine(rollbackRoot, backupId);
         if (!Directory.Exists(backupRoot))
             throw new DirectoryNotFoundException("No se encontró esa copia de recuperación.");
         if ((File.GetAttributes(backupRoot) & FileAttributes.ReparsePoint) != 0)
             throw new InvalidDataException("La copia de recuperación no puede ser un enlace.");
 
         string journalPath = Path.Combine(backupRoot, "transaction.json");
-        if (!File.Exists(journalPath))
-            throw new InvalidDataException("La copia de recuperación no contiene un registro válido.");
+        if (!File.Exists(journalPath) ||
+            (File.GetAttributes(journalPath) & FileAttributes.ReparsePoint) != 0)
+            throw new InvalidDataException("La copia de recuperación no contiene un registro válido o utiliza un enlace.");
+
+        if (new FileInfo(journalPath).Length > 1024 * 1024)
+            throw new InvalidDataException("El registro de recuperación supera el tamaño permitido.");
 
         ModpackTransactionJournal? journal =
-            JsonSerializer.Deserialize<ModpackTransactionJournal>(await File.ReadAllTextAsync(journalPath, cancellationToken), JsonOptions);
+            JsonSerializer.Deserialize<ModpackTransactionJournal>(
+                await File.ReadAllTextAsync(journalPath, cancellationToken), JsonOptions);
         if (journal is null ||
             !IsRecoverableJournal(root, backupRoot, backupId, expectedServerId, journal))
             throw new InvalidDataException("La copia no está completa, no corresponde a este servidor o ya se utilizó.");
@@ -398,6 +405,10 @@ public sealed class ModpackSyncService
             + Path.DirectorySeparatorChar;
         if (!candidate.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("La ruta de recuperación sale de su carpeta.");
+
+        if (Directory.Exists(filesRoot) &&
+            (File.GetAttributes(filesRoot) & FileAttributes.ReparsePoint) != 0)
+            throw new InvalidDataException("La carpeta de archivos recuperados no puede ser un enlace.");
 
         string current = filesRoot;
         foreach (string segment in relativePath.Split('/'))
