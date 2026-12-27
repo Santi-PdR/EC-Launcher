@@ -1723,3 +1723,10 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - El smoke confirmó explícitamente el nuevo bloqueo de puerto cero, además de sesiones offline en Siege, sesiones Microsoft sin cuenta asociada, tokens que no coinciden, Java incompatible, perfiles inválidos, perfil secreto, RAM fuera de límites y validaciones de Forge/Fabric/NeoForge.
 - El proceso Minecraft real se preparó y se comprobó para loaders; CI no ejecuta una sesión gráfica interactiva del juego.
 - Rama actual `work/launcher-foundation`, commit `ff73117b4ab3a4122561b2f7988b00be280f9f3d`. `main` sigue intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
+
+
+### 2026-12-27 — Arquitectura del panel owner investigada
+- Se documenta una opción sin coste mensual y sin exigir GitHub al owner: Cloudflare Workers/Pages Free para panel y API, Workers KV para punteros pequeños y GitHub Release assets para binarios públicos versionados.
+- Se evita R2 para no introducir activación de almacenamiento con facturación. Los archivos de release serían públicos, apropiados solo si los modpacks deben ser descargables por todos los jugadores.
+- Cada publicación sería una release independiente; el panel compara hashes de carpeta completa, permite cambios individuales, reutiliza URLs de archivos sin cambios y actualiza el manifiesto activo por servidor.
+- La arquitectura está documentada en docs/OWNER_PANEL_ARCHITECTURE.md. No se creó cuenta, Worker, KV, GitHub App ni secreto; la infraestructura requiere autorización explícita.
