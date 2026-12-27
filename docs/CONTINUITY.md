@@ -1019,3 +1019,12 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Archivo modificado: `tests/ECLauncher.UiSmoke/Program.cs`; este documento se actualiza en el mismo commit.
 - Build Windows y WPF UI smoke: pendientes de CI. No considerar la comprobación aprobada hasta que ambos terminen correctamente.
 - Próximo paso: revisar CI y después continuar con validaciones que no requieran que el usuario introduzca sus credenciales. La prueba de login real y el arranque de Minecraft siguen siendo manuales.
+
+
+### 2026-12-27 — Build y comprobación de controles Microsoft aprobados
+- Commit de pruebas: `e81d657e82daa7c2175beb94ab53924d117dc94c`.
+- Build Windows [52064395209](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52064395209): success. El log confirma `Build succeeded`, 0 warnings y 0 errores.
+- Windows WPF UI smoke [52064395109](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52064395109): success. El log termina con `WPF UI SMOKE OK` y confirma que el acceso Microsoft está visible/disponible, que Salir permanece bloqueado sin sesión y que no se abrió navegador ni se realizaron consultas de red o instalaciones.
+- Se verificó de nuevo que `work/launcher-foundation` apunta a `e81d657e82daa7c2175beb94ab53924d117dc94c` y que `main` permanece en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
+- Esta evidencia solo cubre compilación e inspección de interfaz. No valida OAuth Microsoft/Xbox/Minecraft real ni el inicio del juego. Jugar sigue deshabilitado.
+- Próximo paso: continuar revisión aislada del servicio de autenticación y añadir comprobaciones automatizadas que no requieran credenciales, sin tocar cuentas reales ni declarar el login interactivo aprobado.
