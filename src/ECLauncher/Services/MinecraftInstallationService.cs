@@ -146,8 +146,9 @@ public sealed class MinecraftInstallationService
                 $"La ruta de Java indicada para Minecraft {versionId} no existe.",
                 fullJavaPath);
 
-        _ = await javaRuntimeService.ValidateAsync(fullJavaPath, requiredMajor, cancellationToken);
-        return fullJavaPath;
+        JavaRuntimeInfo validatedRuntime = await javaRuntimeService.ValidateAsync(
+            fullJavaPath, requiredMajor, cancellationToken);
+        return validatedRuntime.ExecutablePath;
     }
 
     private static int? ReadRequiredJavaMajor(string gameDirectory, string versionId)

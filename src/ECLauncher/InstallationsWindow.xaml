@@ -72,9 +72,14 @@
                             Padding="9,5" Click="BrowseJavaButton_Click"/>
                 </Grid>
                 <Grid Margin="0,6,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
                     <TextBlock x:Name="JavaStatusText" Foreground="{StaticResource MutedBrush}"
-                               FontSize="10" TextWrapping="Wrap" VerticalAlignment="Center"/>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                               FontSize="10" TextWrapping="Wrap" VerticalAlignment="Center"
+                               Margin="0,0,10,0"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button Content="Comprobar y usar" Padding="9,5"
                                 Click="UseSelectedJavaButton_Click"/>
                         <Button Content="Java de Minecraft" Padding="9,5" Margin="6,0,0,0"
