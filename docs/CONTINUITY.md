@@ -1588,3 +1588,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se amplían los filtros de `.github/workflows/ui-smoke.yml` para que los cambios en `LauncherUpdateService` y `LauncherUpdateWindow` ejecuten WPF UI smoke.
 - Antes, el workflow no observaba directamente esos archivos; aunque la prueba se ejecutó al cambiar el test, los arreglos posteriores del servicio podían no volver a ejecutar la prueba visual.
 - Archivos modificados: workflow UI smoke y este documento. Build y paquete ya se disparan por cambios en el proyecto; la nueva CI de interfaz queda pendiente.
+
+
+### 2026-12-27 — La versión se lee del ensamblado del launcher, no del ejecutable de prueba
+- WPF UI smoke detectó que `Assembly.GetEntryAssembly()` devuelve el ejecutable de pruebas cuando el comprobador se instancia desde el smoke, por lo que el número se interpretaba como la versión del test en lugar de la aplicación.
+- Se cambia la fuente a `typeof(LauncherUpdateService).Assembly`, que siempre corresponde al ensamblado ECLauncher aunque el servicio se ejecute desde otra aplicación.
+- Build Windows y Windows test package para el código del comprobador pasaron en el commit `15b5ded28e3774b88888e84a67007304f411e8ba`. La prueba WPF reveló este problema de versión y queda pendiente de repetirse con la corrección.

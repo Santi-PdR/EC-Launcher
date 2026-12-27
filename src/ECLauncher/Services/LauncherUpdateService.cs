@@ -24,7 +24,7 @@ public sealed class LauncherUpdateService
     private readonly HttpClient _httpClient;
 
     public static Version CurrentVersion =>
-        Assembly.GetEntryAssembly()?.GetName().Version is Version version
+        typeof(LauncherUpdateService).Assembly.GetName().Version is Version version
             ? new Version(version.Major, version.Minor, Math.Max(0, version.Build))
             : new Version(0, 1, 0);
 
