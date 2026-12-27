@@ -13,6 +13,8 @@ on:
       - "src/ECLauncher/ECLauncher.csproj"
       - "src/ECLauncher/InstallationsWindow.xaml"
       - "src/ECLauncher/InstallationsWindow.xaml.cs"
+      - "src/ECLauncher/AppearanceWindow.xaml"
+      - "src/ECLauncher/AppearanceWindow.xaml.cs"
       - "tests/ECLauncher.UiSmoke/**"
   workflow_dispatch:
 

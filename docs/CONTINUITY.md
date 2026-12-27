@@ -1296,3 +1296,10 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Evidencia del fallo: Vanilla installation smoke [52070566783](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52070566783), error CS0246/CS0103 en `ModpackManifestValidator.cs`. El fallo ocurrió durante compilación; todavía no llegó a ejecutar el planificador.
 - Archivos modificados: `src/ECLauncher/Services/ModpackManifestValidator.cs` y este documento.
 - La corrección vuelve a someterse a Build Windows, Vanilla installation smoke y paquete. No declarar el planificador aprobado hasta que el smoke muestre sus comprobaciones y termine en success.
+
+
+### 2026-12-27 — CI disparadores para nuevas áreas de prueba
+- Se amplían los filtros del smoke de instalación para que cualquier cambio en el manifiesto y planificador de modpacks ejecute sus pruebas locales, además de las pruebas de instalación Minecraft ya existentes.
+- Se amplían los filtros del WPF UI smoke para que los cambios en la ventana de personalización también ejecuten su prueba, sin depender de que se modifique MainWindow o el archivo de test.
+- Archivos modificados: `.github/workflows/vanilla-install-smoke.yml`, `.github/workflows/ui-smoke.yml` y este documento.
+- Build y smoke de la rama actual: en ejecución; el siguiente push volverá a ejecutar los workflows con los nuevos filtros.
