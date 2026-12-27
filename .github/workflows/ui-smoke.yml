@@ -7,6 +7,10 @@ on:
     paths:
       - ".github/workflows/ui-smoke.yml"
       - "src/ECLauncher/App.xaml"
+      - "src/ECLauncher/MainWindow.xaml"
+      - "src/ECLauncher/MainWindow.xaml.cs"
+      - "src/ECLauncher/Services/MicrosoftAuthenticationService.cs"
+      - "src/ECLauncher/ECLauncher.csproj"
       - "src/ECLauncher/InstallationsWindow.xaml"
       - "src/ECLauncher/InstallationsWindow.xaml.cs"
       - "tests/ECLauncher.UiSmoke/**"

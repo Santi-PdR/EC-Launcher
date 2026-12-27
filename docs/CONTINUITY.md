@@ -14,6 +14,7 @@ Rama principal: `main` (no modificar directamente)
 - Rama activa: `work/launcher-foundation`; HEAD verificado al registrar esta entrada: `6574af7c5df7ff137a86be664f9a6a2c083d6904`.
 - `main` permanece intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
 - El inicio de sesión Microsoft está integrado con MSAL y `SystemBrowser()`: abre el navegador predeterminado de Windows. Se retiró la dependencia de WebView2 del launcher, la interfaz, el proyecto y las pruebas.
+- El workflow WPF UI smoke ahora también se dispara cuando cambian `MainWindow.xaml`, `MainWindow.xaml.cs`, `MicrosoftAuthenticationService.cs` o el `.csproj`; así la interfaz principal y el arranque del servicio de autenticación quedan cubiertos por la prueba de instanciación en cambios futuros.
 - Build Windows [52063208460](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52063208460): success.
 - Vanilla installation smoke [52063208472](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52063208472): success. El log termina con `SMOKE TEST OK`; consultó la versión estable oficial, comprobó almacenamiento DPAPI, preferencias, sesión offline, cancelación y reintento, y descargó/verificó los archivos reales de Minecraft. No inició el juego ni probó OAuth real.
 - Windows test package del mismo código de aplicación: [52062993980](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52062993980), artefacto `EternalCraftLauncher-test-win-x64`, ID `17950234764`. El commit `6574af7` solo cambia pruebas/workflow/documentación, no el binario de la aplicación; ese paquete sigue representando el mismo código ejecutable.
@@ -998,7 +999,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - El commit `6574af7c5df7ff137a86be664f9a6a2c083d6904` pasó Build Windows [52063208460](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52063208460).
 - Vanilla installation smoke [52063208472](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52063208472) terminó en success. El log final contiene `SMOKE TEST OK`.
 - La prueba consultó la versión estable oficial (26.4.1), validó cifrado/lectura y recuperación de archivo DPAPI, preferencias de servidor y Java externo, compatibilidad del formato anterior, sesión offline y cancelación/reintento. Después descargó y verificó los archivos de una instalación vanilla real. No inició Minecraft ni realizó OAuth interactivo.
-- El job completo y todos sus pasos terminaron en success. El texto de prueba confirma que el login Microsoft usa el navegador predeterminado y no requiere WebView2.
-- Se verificó que `work/launcher-foundation` sigue en `6574af7c5df7ff137a86be664f9a6a2c083d6904`, y `main` sigue en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
-- No se creó un paquete nuevo porque este commit solo modifica pruebas y el filtro de rutas del workflow; el binario de aplicación no cambió respecto al paquete Windows x64 existente.
-- Próximo paso: retomar la prueba interactiva del inicio de sesión Microsoft cuando el usuario pueda probarla en Windows. Mantener Jugar deshabilitado hasta validar autenticación y arranque real.
+
+### 2026-12-27 — Ampliación de los disparadores de la prueba WPF
+- Se amplió `.github/workflows/ui-smoke.yml` para que el smoke WPF se ejecute también cuando cambien `src/ECLauncher/MainWindow.xaml`, `MainWindow.xaml.cs`, `Services/MicrosoftAuthenticationService.cs` o `ECLauncher.csproj`.
+- Motivo: el test `ECLauncher.UiSmoke` instancia MainWindow y comprueba controles/estado; antes, cambios en la ventana principal o el servicio Microsoft podían compilar sin ejecutar esta prueba.
+- No se modificó el test ni el comportamiento del launcher. El cambio solo mejora cuándo se ejecuta una validación existente.
+- Archivos modificados: `.github/workflows/ui-smoke.yml` y `docs/CONTINUITY.md`.
+- Build Windows y WPF UI smoke del nuevo commit: pendientes. No declarar la cobertura aprobada hasta revisar ambos resultados.
+- Próximo paso: revisar CI; mantener OAuth real pendiente de prueba interactiva y no habilitar Jugar.
