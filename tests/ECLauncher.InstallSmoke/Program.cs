@@ -471,7 +471,7 @@ try
     Console.WriteLine($"Bibliotecas .jar: {libraryJars.Length}");
     Console.WriteLine($"Índice de recursos: {assetId}");
     Console.WriteLine($"Forge probado: {forgeProfile}");
-    Console.WriteLine($"Java de Forge (se exige 17): {forgeJavaVersion}");
+    Console.WriteLine($"Java de Forge (se exige 17): {forgeJava.MajorVersion}");
     Console.WriteLine("Comando de inicio Forge: generado y validado, no ejecutado");
     Console.WriteLine("Cancelación y reintento en la misma carpeta: correctos");
     Console.WriteLine("Almacenamiento cifrado de cuentas Microsoft: correcto");
