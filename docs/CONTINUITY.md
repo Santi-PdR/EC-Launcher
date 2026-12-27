@@ -1036,3 +1036,13 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Motivo: comprobar de forma automática que una cancelación temprana no deja el flujo de inicio de sesión arrancado. Esto no sustituye una prueba OAuth real.
 - Build Windows y WPF UI smoke: pendientes para este cambio.
 - Próximo paso: revisar CI y confirmar que la nueva comprobación se ejecuta sin afectar el resto del smoke.
+
+
+### 2026-12-27 — Build y cancelación previa Microsoft aprobados
+- Commit probado: `019e91e69b45ba1a65e41a4272d22ad99fc9328e`.
+- Build Windows [52064614499](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52064614499): success. Log: `Build succeeded`, 0 warnings, 0 errors.
+- WPF UI smoke [52064614464](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52064614464): success. Log: `WPF UI SMOKE OK`; la nueva comprobación informa que la autenticación Microsoft respeta la cancelación previa antes de abrir el navegador.
+- El smoke sigue siendo no interactivo: no muestra la ventana, no abre navegador, no realiza consultas de red, no instala Minecraft y no modifica cuentas guardadas.
+- La revisión del servicio confirma que los flujos interactivo, silencioso y cierre de sesión están diferenciados y usan el mismo cliente MSAL/cache protegido; esta inspección de código no demuestra la validez de OAuth real.
+- Rama activa: `work/launcher-foundation` en `019e91e69b45ba1a65e41a4272d22ad99fc9328e`. `main` permanece en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
+- Próximo paso: revisar el tratamiento de errores/cancelaciones durante las etapas posteriores de Xbox y Minecraft, y ampliar pruebas seguras sin credenciales. El login real y el arranque de juego siguen pendientes.
