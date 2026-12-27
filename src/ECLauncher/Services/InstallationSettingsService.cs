@@ -39,7 +39,7 @@ public sealed class InstallationSettingsService
             settings.AccentColor = IsAllowedAccent(settings.AccentColor) ? settings.AccentColor : "#55B8FF";
             settings.ServerBackgroundPaths ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             settings.ServerBackgroundPaths = settings.ServerBackgroundPaths
-                .Where(pair => pair.Key is "siege" or "ghouls" or "jobs" && !string.IsNullOrWhiteSpace(pair.Value))
+                .Where(pair => ((pair.Key is "siege" or "ghouls" or "jobs") && !string.IsNullOrWhiteSpace(pair.Value)))
                 .ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.OrdinalIgnoreCase);
             settings.Installations = settings.Installations
                 .Where(IsStillAvailable)

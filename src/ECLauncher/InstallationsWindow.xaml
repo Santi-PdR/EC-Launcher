@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Instalaciones de Minecraft" Width="820" Height="780"
         MinWidth="700" MinHeight="640" WindowStartupLocation="CenterOwner"
-        Background="{StaticResource WindowBrush}" Foreground="{StaticResource TextBrush}">
+        Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}">
     <Grid Margin="26">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -16,21 +16,21 @@
         <StackPanel Grid.Row="0" Margin="0,0,0,16">
             <TextBlock Text="Tus instalaciones" FontSize="23" FontWeight="SemiBold"/>
             <TextBlock Text="Elige dónde instalar Minecraft. Las carpetas existentes solo se modificarán después de confirmar."
-                       Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,7,0,0"/>
+                       Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,7,0,0"/>
         </StackPanel>
 
         <ListBox x:Name="InstallationsList" Grid.Row="1"
-                 Background="{StaticResource PanelBrush}" Foreground="{StaticResource TextBrush}"
-                 BorderBrush="#26394D" BorderThickness="1" Padding="8"
+                 Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}"
+                 BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="8"
                  SelectedValuePath="GameDirectory" SelectionChanged="InstallationsList_SelectionChanged">
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <Border Padding="10" Margin="0,2" Background="#172536" CornerRadius="7">
+                    <Border Padding="10" Margin="0,2" Background="{DynamicResource PanelSoftBrush}" CornerRadius="7">
                         <StackPanel>
                             <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14"/>
-                            <TextBlock Text="{Binding GameDirectory}" Foreground="{StaticResource MutedBrush}"
+                            <TextBlock Text="{Binding GameDirectory}" Foreground="{DynamicResource MutedBrush}"
                                        FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                            <TextBlock Text="Carpeta creada por Eternal Craft" Foreground="#8CCFFF"
+                            <TextBlock Text="Carpeta creada por Eternal Craft" Foreground="{DynamicResource AccentBrush}"
                                        FontSize="10" Margin="0,4,0,0">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
@@ -49,13 +49,13 @@
             </ListBox.ItemTemplate>
         </ListBox>
 
-        <Border Grid.Row="2" Background="#101A26" BorderBrush="#26394D" BorderThickness="1"
+        <Border Grid.Row="2" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
                 CornerRadius="10" Padding="14" Margin="0,14,0,0">
             <StackPanel>
-                <TextBlock x:Name="ReadinessText" Foreground="{StaticResource MutedBrush}"
+                <TextBlock x:Name="ReadinessText" Foreground="{DynamicResource MutedBrush}"
                            FontSize="11" TextWrapping="Wrap" Margin="0,0,0,12"/>
                 <TextBlock Text="JAVA EXTERNO (OPCIONAL)" FontSize="10" FontWeight="Bold"
-                           Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6"/>
+                           Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,6"/>
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -63,8 +63,8 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <ComboBox x:Name="JavaRuntimeComboBox" Height="36"
-                              Background="#121B28" Foreground="{StaticResource TextBrush}"
-                              BorderBrush="#2B4057" Padding="8" VerticalContentAlignment="Center"
+                              Background="{DynamicResource InputBrush}" Foreground="{DynamicResource TextBrush}"
+                              BorderBrush="{DynamicResource InputBorderBrush}" Padding="8" VerticalContentAlignment="Center"
                               DisplayMemberPath="DisplayName"/>
                     <Button Grid.Column="1" Content="Detectar" Margin="7,0,0,0"
                             Padding="9,5" Click="DetectJavaButton_Click"/>
@@ -76,7 +76,7 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock x:Name="JavaStatusText" Foreground="{StaticResource MutedBrush}"
+                    <TextBlock x:Name="JavaStatusText" Foreground="{DynamicResource MutedBrush}"
                                FontSize="10" TextWrapping="Wrap" VerticalAlignment="Center"
                                Margin="0,0,10,0"/>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
@@ -87,15 +87,15 @@
                     </StackPanel>
                 </Grid>
                 <TextBlock Text="INSTALAR MINECRAFT JAVA" FontSize="10" FontWeight="Bold"
-                           Foreground="{StaticResource MutedBrush}"/>
+                           Foreground="{DynamicResource MutedBrush}"/>
                 <Grid Margin="0,10,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <ComboBox x:Name="LoaderComboBox" Height="38"
-                              Background="#121B28" Foreground="{StaticResource TextBrush}"
-                              BorderBrush="#2B4057" Padding="8" VerticalContentAlignment="Center"
+                              Background="{DynamicResource InputBrush}" Foreground="{DynamicResource TextBrush}"
+                              BorderBrush="{DynamicResource InputBorderBrush}" Padding="8" VerticalContentAlignment="Center"
                               SelectionChanged="LoaderComboBox_SelectionChanged">
                         <ComboBoxItem Content="Minecraft sin mods (Vanilla)" Tag="vanilla" IsSelected="True"/>
                         <ComboBoxItem Content="Forge (mods)" Tag="forge"/>
@@ -111,34 +111,34 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <ComboBox x:Name="VersionComboBox" Height="38" IsEnabled="False"
-                              Background="#121B28" Foreground="{StaticResource TextBrush}"
-                              BorderBrush="#2B4057" Padding="8" VerticalContentAlignment="Center"
+                              Background="{DynamicResource InputBrush}" Foreground="{DynamicResource TextBrush}"
+                              BorderBrush="{DynamicResource InputBorderBrush}" Padding="8" VerticalContentAlignment="Center"
                               DisplayMemberPath="DisplayName"
                               SelectionChanged="VersionComboBox_SelectionChanged"/>
                     <ComboBox x:Name="ForgeVersionComboBox" Grid.Column="1" Width="190" Height="38"
                               Visibility="Collapsed" IsEnabled="False"
-                              Background="#121B28" Foreground="{StaticResource TextBrush}"
-                              BorderBrush="#2B4057" Padding="8" VerticalContentAlignment="Center"
+                              Background="{DynamicResource InputBrush}" Foreground="{DynamicResource TextBrush}"
+                              BorderBrush="{DynamicResource InputBorderBrush}" Padding="8" VerticalContentAlignment="Center"
                               DisplayMemberPath="DisplayName"/>
                     <ComboBox x:Name="FabricVersionComboBox" Grid.Column="1" Width="190" Height="38"
                               Visibility="Collapsed" IsEnabled="False"
-                              Background="#121B28" Foreground="{StaticResource TextBrush}"
-                              BorderBrush="#2B4057" Padding="8" VerticalContentAlignment="Center"
+                              Background="{DynamicResource InputBrush}" Foreground="{DynamicResource TextBrush}"
+                              BorderBrush="{DynamicResource InputBorderBrush}" Padding="8" VerticalContentAlignment="Center"
                               DisplayMemberPath="DisplayName"/>
                     <ComboBox x:Name="NeoForgeVersionComboBox" Grid.Column="1" Width="190" Height="38"
                               Visibility="Collapsed" IsEnabled="False"
-                              Background="#121B28" Foreground="{StaticResource TextBrush}"
-                              BorderBrush="#2B4057" Padding="8" VerticalContentAlignment="Center"
+                              Background="{DynamicResource InputBrush}" Foreground="{DynamicResource TextBrush}"
+                              BorderBrush="{DynamicResource InputBorderBrush}" Padding="8" VerticalContentAlignment="Center"
                               DisplayMemberPath="DisplayName"/>
                 </Grid>
                 <TextBlock x:Name="LoaderHintText" Text="Se instalará una versión estable oficial de Minecraft."
-                           Foreground="{StaticResource MutedBrush}" FontSize="10" TextWrapping="Wrap" Margin="0,7,0,0"/>
+                           Foreground="{DynamicResource MutedBrush}" FontSize="10" TextWrapping="Wrap" Margin="0,7,0,0"/>
                 <Button x:Name="InstallVersionButton" Content="Instalar" HorizontalAlignment="Right"
                         Margin="0,10,0,0" IsEnabled="False" Click="InstallVersionButton_Click"/>
                 <ProgressBar x:Name="InstallProgressBar" Height="7" Margin="0,12,0,0"
                              Minimum="0" Maximum="100" Value="0" Visibility="Collapsed"/>
                 <Grid Margin="0,8,0,0">
-                    <TextBlock x:Name="InstallStatusText" Foreground="{StaticResource MutedBrush}"
+                    <TextBlock x:Name="InstallStatusText" Foreground="{DynamicResource MutedBrush}"
                                FontSize="11" TextWrapping="Wrap" VerticalAlignment="Center"/>
                     <Button x:Name="CancelInstallButton" Content="Cancelar" HorizontalAlignment="Right"
                             Padding="10,5" Visibility="Collapsed" Click="CancelInstallButton_Click"/>
@@ -153,8 +153,8 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <TextBox x:Name="NewInstallationName" Height="40" VerticalContentAlignment="Center"
-                     Background="#121B28" Foreground="{StaticResource TextBrush}"
-                     BorderBrush="#2B4057" Padding="10" FontSize="13"
+                     Background="{DynamicResource InputBrush}" Foreground="{DynamicResource TextBrush}"
+                     BorderBrush="{DynamicResource InputBorderBrush}" Padding="10" FontSize="13"
                      Text="Eternal Craft"/>
             <Button Grid.Column="1" Content="Crear nueva" Margin="10,0,0,0"
                     Click="CreateNewButton_Click"/>
@@ -163,12 +163,12 @@
         </Grid>
 
         <Grid Grid.Row="4" Margin="0,16,0,0">
-            <TextBlock x:Name="FeedbackText" Foreground="#F0C879" FontSize="11"
+            <TextBlock x:Name="FeedbackText" Foreground="{DynamicResource WarningBrush}" FontSize="11"
                        VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="Cancelar" Background="Transparent" Click="CancelButton_Click"/>
                 <Button Content="Usar seleccionada" Margin="10,0,0,0"
-                        Background="#1C4665" BorderBrush="#3979A5"
+                        Background="{DynamicResource SelectedBrush}" BorderBrush="{DynamicResource AccentBrush}"
                         Click="UseSelectedButton_Click"/>
             </StackPanel>
         </Grid>

@@ -1071,3 +1071,12 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Límite: los ajustes de RAM y minimizar al iniciar Minecraft no se muestran todavía, porque el botón Jugar sigue bloqueado y no hay ejecución real de Minecraft. Se implementarán conectados al flujo real, no como preferencias sin efecto. No se ha iniciado Minecraft ni se ha probado OAuth real.
 - No se modificó `main`; todo este trabajo se prepara sobre `work/launcher-foundation`.
 - Siguiente paso: revisar la CI de esta etapa y corregir cualquier fallo. Después, completar los ajustes de ejecución (RAM inicial 6,5 GB y minimizar al abrir el juego) cuando se conecte el lanzamiento real, y continuar el sistema incremental de modpacks.
+
+### 2026-12-27 — Cobertura de tema y fondo de Siege
+- La primera ejecución de CI de personalización terminó correctamente: Build Windows [52066519866](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52066519866) y WPF UI smoke [52066519863](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52066519863) pasaron. El paquete de prueba [52066519867](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52066519867) se generó; la instalación vanilla [52066519862](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52066519862) también completó su descarga/verificación.
+- Se amplía el UI smoke para comprobar el tema claro y el acento ámbar tras guardar/restaurar preferencias, así como el título/descripción de Siege y que su imagen incluida se cargue como un bitmap congelado. También se verifica que la ruta de fondo por servidor sobrevive al guardado de otras preferencias.
+- Se añadieron estilos globales para TextBox y ComboBox y se sustituyeron colores fijos en la ventana de instalaciones por recursos de tema. Así, el tema claro/oscuro se mantiene coherente también en esa ventana y los campos de texto no dependen del fondo predeterminado de Windows.
+- Se ajustó la condición que filtra los fondos guardados para dejar explícita la validación de IDs de servidor permitidos.
+- Pruebas de este refinamiento: pendientes de CI. El test ahora verifica el recurso pack URI de Siege en el runner Windows; si la ruta del recurso no es correcta, la prueba lo detectará.
+- No se modificó `main`; el trabajo continúa en `work/launcher-foundation`.
+- Siguiente paso: revisar Build, WPF UI smoke, vanilla install smoke y paquete. Si pasan, seguir con ajustes de ejecución conectados al arranque real y sincronización incremental del modpack.

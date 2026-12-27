@@ -2,6 +2,8 @@ using System.IO;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using ECLauncher;
 using ECLauncher.Models;
 using ECLauncher.Services;
@@ -72,7 +74,9 @@ internal static class Program
                 throw new InvalidOperationException("Faltan textos de estado de la ventana.");
 
             var settingsStore = new InstallationSettingsService(new InstallationDiscoveryService(), settingsFile);
-            settingsStore.Save(Array.Empty<MinecraftInstallation>(), null, "siege", unavailableJavaPath);
+            string customBackgroundPath = Path.Combine(settingsDirectory, "custom-siege-background.png");
+            var customBackgrounds = new Dictionary<string, string> { ["siege"] = customBackgroundPath };
+            settingsStore.Save(Array.Empty<MinecraftInstallation>(), null, "siege", unavailableJavaPath, "light", "#D7A85A", customBackgrounds);
             LauncherSettings restoredSettings = settingsStore.Load();
             if (!string.Equals(
                     restoredSettings.SelectedJavaPath,
@@ -80,10 +84,15 @@ internal static class Program
                     StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("La ruta Java externa no se restauró desde el archivo de preferencias.");
 
-            settingsStore.Save(Array.Empty<MinecraftInstallation>(), null, "siege", window.SelectedJavaPath);
+            settingsStore.Save(Array.Empty<MinecraftInstallation>(), null, "siege", window.SelectedJavaPath, "light", "#D7A85A", customBackgrounds);
             LauncherSettings clearedSettings = settingsStore.Load();
             if (clearedSettings.SelectedJavaPath is not null)
                 throw new InvalidOperationException("La preferencia Java no se limpió al guardar el runtime administrado.");
+
+            if (clearedSettings.ThemeMode != "light" || clearedSettings.AccentColor != "#D7A85A" ||
+                !clearedSettings.ServerBackgroundPaths.TryGetValue("siege", out string? savedBackground) ||
+                !string.Equals(savedBackground, customBackgroundPath, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Las preferencias visuales no se conservaron al guardar otros ajustes.");
 
             AssertLoaderVisibility(forgeVersions, fabricVersions, neoForgeVersions, "vanilla");
             AssertButtonState(install, false, "estado inicial");
@@ -211,6 +220,21 @@ internal static class Program
                     throw new InvalidOperationException("MainWindow no restauró la instalación elegida al volver a abrirse.");
                 if (restoredServer is null || restoredServer.Id != "siege" || !restoredServer.IsSelected)
                     throw new InvalidOperationException("MainWindow no restauró el servidor seleccionado.");
+                Image heroImage = Require<Image>(reopenedMainWindow, "ServerHeroImage");
+                TextBlock heroTitle = Require<TextBlock>(reopenedMainWindow, "ServerHeroTitleText");
+                TextBlock heroDescription = Require<TextBlock>(reopenedMainWindow, "ServerHeroDescriptionText");
+                if (heroTitle.Text != "SIEGE" ||
+                    !heroDescription.Text.Contains("Dummies vs Noobs", StringComparison.Ordinal) ||
+                    heroImage.Visibility != Visibility.Visible ||
+                    heroImage.Source is not BitmapSource { IsFrozen: true })
+                    throw new InvalidOperationException("La cabecera táctica de Siege o su fondo optimizado no se cargaron correctamente.");
+
+                var accentBrush = Application.Current.Resources["AccentBrush"] as SolidColorBrush;
+                var windowBrush = Application.Current.Resources["WindowBrush"] as SolidColorBrush;
+                if (accentBrush?.Color != Color.FromRgb(215, 168, 90) ||
+                    windowBrush?.Color != Color.FromRgb(237, 242, 247))
+                    throw new InvalidOperationException("El tema claro o el color de acento no se aplicaron al launcher.");
+
                 if (!string.Equals(
                         restoredJavaPath,
                         Path.GetFullPath(unavailableJavaPath),
