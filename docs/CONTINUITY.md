@@ -1160,3 +1160,12 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Build y WPF UI smoke: pendientes de CI.
 - No se modificó `main`; la rama de trabajo sigue siendo `work/launcher-foundation`.
 - Siguiente paso: validar las fechas estacionales en CI y continuar con la revisión de guardado/cancelación de la personalización.
+
+### 2026-12-27 — Identidad estacional automática: Build y UI aprobados
+- Build Windows [52067804341](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067804341): success para `d6366f378b7bee0606b5a2ddde14c3b7a5c20196`.
+- WPF UI smoke [52067804326](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067804326): success. El log termina en `WPF UI SMOKE OK` y ejecuta comprobaciones para el 28, 29 y 31 de diciembre y el 1 de enero, además de verificar que la ventana principal muestra la edición y subtítulo correctos para la fecha local.
+- Paquete Windows [52067804323](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067804323): success. Artefacto `EternalCraftLauncher-test-win-x64`, ID `17958489993`, 77,120,184 bytes (aprox. 77.1 MB), expira el 10 de enero de 2027. Incluye la identidad estacional automática.
+- Vanilla installation smoke [52067804350](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52067804350): seguía ejecutándose al registrar esta entrada; no se declara terminado. Esta etapa no cambia la lógica de instalación.
+- La edición estacional se calcula al abrir el launcher con la fecha local. El cambio de identidad no modifica el acento elegido por el usuario para el resto de controles.
+- No se modificó `main`; rama de trabajo `work/launcher-foundation`.
+- Siguiente paso: cerrar el smoke vanilla pendiente y revisar el guardado/cancelación de la personalización.
