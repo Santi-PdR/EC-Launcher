@@ -454,6 +454,8 @@ public partial class MainWindow : Window
         label.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
         glyph.Visibility = _isSidebarCollapsed ? Visibility.Visible : Visibility.Collapsed;
         button.Padding = _isSidebarCollapsed ? new Thickness(0) : new Thickness(12, 6, 12, 6);
+        if (label.Parent is Grid navigationGrid)
+            navigationGrid.Width = _isSidebarCollapsed ? 40 : 164;
         button.HorizontalContentAlignment = _isSidebarCollapsed
             ? HorizontalAlignment.Center
             : HorizontalAlignment.Stretch;
