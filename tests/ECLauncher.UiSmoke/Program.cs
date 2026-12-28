@@ -237,7 +237,9 @@ internal static class Program
                     activeBrush.Color != accent.Color)
                     throw new InvalidOperationException("La marca EC y el indicador de navegación deben reflejar el azul de Eternal Craft.");
                 Image fallbackHeroImage = Require<Image>(mainWindow, "ServerHeroImage");
-                if (fallbackHeroImage.Visibility != Visibility.Visible ||
+                Border heroBanner = Require<Border>(mainWindow, "ServerHeroBorder");
+                if (heroBanner.Height != 330 || fallbackHeroImage.Opacity < 0.9 ||
+                    fallbackHeroImage.Visibility != Visibility.Visible ||
                     fallbackHeroImage.Source is not BitmapSource { IsFrozen: true })
                     throw new InvalidOperationException("Un fondo personalizado dañado impidió recuperar el fondo Siege incluido.");
 
@@ -250,7 +252,7 @@ internal static class Program
 
                 Button launcherUpdateButton = Require<Button>(mainWindow, "LauncherUpdateButton");
                 if (!launcherUpdateButton.IsEnabled ||
-                    launcherUpdateButton.Content?.ToString()?.Contains("Buscar actualizaciones", StringComparison.Ordinal) != true)
+                    Require<TextBlock>(mainWindow, "UpdateNavLabel").Text != "Buscar actualizaciones")
                     throw new InvalidOperationException("El acceso al comprobador de versiones debe estar disponible al abrir el launcher.");
 
                 Button microsoftAccountButton = Require<Button>(mainWindow, "MicrosoftAccountButton");
