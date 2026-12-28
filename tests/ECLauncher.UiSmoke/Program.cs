@@ -210,13 +210,26 @@ internal static class Program
                 if (Application.Current.Resources["SidebarBrush"] is not SolidColorBrush sidebar ||
                     sidebar.Color != (Color)ColorConverter.ConvertFromString("#0A2038"))
                     throw new InvalidOperationException("La barra lateral debe usar el nuevo tono azul marino.");
-                ItemsControl sidebarExperiences = Require<ItemsControl>(mainWindow, "SidebarServerList");
-                if (!ReferenceEquals(sidebarExperiences.ItemsSource, mainWindow.Servers) ||
+                ItemsControl serverChoices = Require<ItemsControl>(mainWindow, "ServerSelectionList");
+                if (!ReferenceEquals(serverChoices.ItemsSource, mainWindow.PublicServers) ||
                     mainWindow.Servers.FirstOrDefault(server => server.Id == "siege")?.IsSelected != true ||
-                    !mainWindow.Servers.Any(server => server.Id == "eternal-season-3" &&
+                    !mainWindow.PublicServers.Any(server => server.Id == "eternal-season-3" &&
                         server.Name == "ETERNAL · SEASON 3") ||
-                    mainWindow.Servers.Any(server => server.IsSecret && server.CanSelect))
-                    throw new InvalidOperationException("La barra lateral debe listar las experiencias públicas y abrir Siege seleccionado por defecto, sin mostrar el servidor secreto.");
+                    mainWindow.PublicServers.Count != 4 ||
+                    mainWindow.PublicServers.Any(server => server.IsSecret))
+                    throw new InvalidOperationException("La portada debe mostrar las cuatro experiencias públicas, iniciar en Siege y mantener oculta la experiencia reservada.");
+
+                ColumnDefinition sidebarColumn = Require<ColumnDefinition>(mainWindow, "SidebarColumn");
+                TextBlock brandText = Require<TextBlock>(mainWindow, "BrandEditionText");
+                TextBlock serverGlyph = Require<TextBlock>(mainWindow, "ServersNavGlyph");
+                InvokePrivateEvent(mainWindow, "SidebarToggleButton_Click");
+                if (sidebarColumn.Width.Value != 76 || brandText.Visibility != Visibility.Collapsed ||
+                    serverGlyph.Visibility != Visibility.Visible)
+                    throw new InvalidOperationException("El panel lateral debe poder contraerse y dejar visibles los accesos compactos.");
+                InvokePrivateEvent(mainWindow, "SidebarToggleButton_Click");
+                if (sidebarColumn.Width.Value != 220 || brandText.Visibility != Visibility.Visible ||
+                    serverGlyph.Visibility != Visibility.Collapsed)
+                    throw new InvalidOperationException("El panel lateral debe poder expandirse y recuperar sus etiquetas.");
                 Border launcherLogo = Require<Border>(mainWindow, "LauncherLogoMark");
                 Border activeNavigation = Require<Border>(mainWindow, "SidebarActiveIndicator");
                 if (launcherLogo.Width != 44 || launcherLogo.Height != 44 ||
