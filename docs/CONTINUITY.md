@@ -2126,3 +2126,6 @@ No saltar directamente a despliegue/instalador si la base no compila.
 
 - Se amplían los smoke tests para guardar/restaurar una temporada manual (`autumn`), volver al modo automático y comprobar que la ventana de personalización restaura una elección manual como Halloween. La preferencia queda cubierta tanto en el selector como en el archivo local de ajustes.
 - Archivo adicional: `tests/ECLauncher.UiSmoke/Program.cs`. Commit: `14f0bf6ee975f66b8de5d9ae0d3d560a4de9e3d4`. Validación CI en curso.
+
+- La siguiente entrega de capturas incluirá también la ventana «Personalizar», con la temporada Halloween seleccionada y la vista previa DvN, además de las capturas existentes de portada, selector de experiencias y ejecución. La ventana se muestra durante el WPF smoke y se captura con render real, no mediante una maqueta.
+- Archivo: `tests/ECLauncher.UiSmoke/Program.cs`. Commit: `7474495e2d475e40074ac555970b04cbb3431031`. Pendiente: validar el smoke actualizado y descargar el artefacto de capturas.
