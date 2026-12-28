@@ -1118,15 +1118,17 @@ internal static class Program
                 otherWindow.WindowState = WindowState.Minimized;
         }
 
+        System.Drawing.Rectangle bounds = System.Windows.Forms.Screen.PrimaryScreen?.Bounds
+            ?? throw new InvalidOperationException("No se pudo detectar el escritorio de Windows.");
+        window.Width = Math.Min(window.Width, bounds.Width - 56);
+        window.Height = Math.Min(window.Height, bounds.Height - 100);
+        window.WindowStartupLocation = WindowStartupLocation.CenterScreen;
         if (!window.IsVisible)
             window.Show();
         window.WindowState = WindowState.Normal;
         window.Activate();
         window.Dispatcher.Invoke(DispatcherPriority.Render, new Action(() => { }));
         Thread.Sleep(350);
-
-        System.Drawing.Rectangle bounds = System.Windows.Forms.Screen.PrimaryScreen?.Bounds
-            ?? throw new InvalidOperationException("No se pudo detectar el escritorio de Windows.");
         using var bitmap = new System.Drawing.Bitmap(bounds.Width, bounds.Height,
             System.Drawing.Imaging.PixelFormat.Format24bppRgb);
         using (System.Drawing.Graphics graphics = System.Drawing.Graphics.FromImage(bitmap))
