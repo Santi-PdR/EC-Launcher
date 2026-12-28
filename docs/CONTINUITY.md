@@ -1864,3 +1864,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La prueba WPF comprueba que la lista lateral usa el catálogo real, que Siege es la selección inicial y que Eternal Season 3 existe. Se generarán de nuevo `launcher-main.png` y `execution-settings.png` para inspección.
 - Estado previo verificado: rama `work/launcher-foundation`; Build Windows, WPF UI smoke y Vanilla installation smoke anteriores en verde. `main` no se modifica. Esta etapa no habilita Jugar ni asigna datos técnicos no confirmados a los nuevos perfiles.
 - Resultado de CI y revisión visual: pendiente.
+
+
+### 2026-12-28 — Estado seleccionado visible en la lista lateral
+- Se completa el indicador de selección de cada experiencia: el elemento activo ahora tiene fondo azul de selección, borde sutil y una línea vertical de acento. Los demás conservan el fondo transparente.
+- La línea y el fondo se enlazan directamente a `ServerInfo.IsSelected`, por lo que el selector lateral y las tarjetas centrales comparten el mismo estado y no pueden quedar desincronizados.
+- Archivo modificado: `src/ECLauncher/MainWindow.xaml` y este documento. Nueva Build y WPF UI smoke pendientes.
