@@ -969,7 +969,7 @@ public partial class MainWindow : Window
             ["ButtonPressedBrush"] = light ? "#C6DDED" : "#1C4770",
             ["WarningBrush"] = light ? "#986A1B" : "#F0C879",
             ["AccentBrush"] = _accentColor,
-            ["EditionBrush"] = SeasonalBrandingService.GetBrandColor(DateOnly.FromDateTime(DateTime.Now), _accentColor)
+            ["EditionBrush"] = SeasonalBrandingService.GetBrandColor(DateOnly.FromDateTime(DateTime.Now), _accentColor, _seasonThemeMode)
         };
         foreach ((string key, string value) in colors)
         {
