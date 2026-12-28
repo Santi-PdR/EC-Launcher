@@ -1831,3 +1831,8 @@ No saltar directamente a despliegue/instalador si la base no compila.
   - Vanilla installation smoke [52229203714](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52229203714): pendiente al momento de esta anotación; no se modificó el flujo de instalación ni ejecución Minecraft en esta etapa.
 - Se inspeccionaron las capturas finales: la pantalla principal muestra tema navy/azul, avatar y nombre en la esquina superior derecha, banner Siege compacto, cuatro tarjetas completas y panel inferior fijo; la ventana de ajustes conserva el tema oscuro. La skin real se carga al iniciar sesión en uso normal; el smoke usa inicial de respaldo para evitar llamadas externas.
 - HEAD de trabajo después de esta actualización documental: se mantiene exclusivamente en `work/launcher-foundation`; `main` sigue intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
+
+### 2026-12-28 — Identidad azul en la barra lateral
+- Se reorganiza la cabecera de la barra lateral: ahora incluye un monograma EC en un bloque azul degradado, el nombre del launcher y la edición estacional. Se agrega una línea superior de acento y separadores para ordenar la navegación y el pie.
+- La sección activa «Servidores» recibe un indicador vertical azul y un fondo diferenciado; el resto de las opciones conserva sus acciones y no se muestran controles nuevos.
+- Archivo modificado: `src/ECLauncher/MainWindow.xaml`. La captura WPF y la prueba de interfaz deben confirmar que la composición entra correctamente en la ventana de 1180×760.
