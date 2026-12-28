@@ -269,7 +269,7 @@ internal static class Program
                     throw new InvalidOperationException("La portada debe mostrar el nombre de la experiencia sin emblemas ni paneles de escenarios.");
                 Button openFolderButton = Require<Button>(mainWindow, "OpenInstallationFolderButton");
                 Button ramQuickButton = Require<Button>(mainWindow, "RamQuickButton");
-                if (openFolderButton.IsEnabled || !ramQuickButton.Content?.ToString()?.StartsWith("RAM ·", StringComparison.Ordinal) == true)
+                if (openFolderButton.IsEnabled || ramQuickButton.Content?.ToString()?.StartsWith("RAM ·", StringComparison.Ordinal) != true)
                     throw new InvalidOperationException("Las acciones rápidas deben mostrar RAM y mantener deshabilitada la carpeta si no hay instalación.");
 
                 TextBlock editionLabel = Require<TextBlock>(mainWindow, "BrandEditionText");
