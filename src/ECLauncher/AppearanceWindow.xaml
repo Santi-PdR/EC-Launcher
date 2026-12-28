@@ -107,7 +107,7 @@
                 <Border Grid.Row="3" Background="{DynamicResource PanelSoftBrush}" BorderBrush="{DynamicResource BorderBrush}"
                         BorderThickness="1" CornerRadius="9" ClipToBounds="True">
                     <Grid>
-                        <Image x:Name="BackgroundPreviewImage" Stretch="UniformToFill" Opacity="0.8"/>
+                        <Image x:Name="BackgroundPreviewImage" Stretch="UniformToFill" Opacity="1" RenderOptions.BitmapScalingMode="Fant" SnapsToDevicePixels="True"/>
                         <TextBlock x:Name="BackgroundPreviewPlaceholder" Text="VISTA PREVIA DEL FONDO"
                                    Foreground="{DynamicResource MutedBrush}" FontSize="10" FontWeight="Bold"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
