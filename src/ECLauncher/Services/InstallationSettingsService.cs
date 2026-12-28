@@ -37,6 +37,7 @@ public sealed class InstallationSettingsService
             settings.Installations ??= [];
             settings.ThemeMode = string.Equals(settings.ThemeMode, "light", StringComparison.OrdinalIgnoreCase) ? "light" : "dark";
             settings.AccentColor = IsAllowedAccent(settings.AccentColor) ? settings.AccentColor : "#258BFF";
+            settings.SeasonThemeMode = IsAllowedSeason(settings.SeasonThemeMode) ? settings.SeasonThemeMode : "auto";
             if (settings.MaximumRamMb < MinecraftExecutionSettings.MinimumRamMb ||
                 settings.MaximumRamMb > MinecraftExecutionSettings.MaximumRamMbLimit ||
                 settings.MaximumRamMb % MinecraftExecutionSettings.RamStepMb != 0)
@@ -89,7 +90,8 @@ public sealed class InstallationSettingsService
         string themeMode = "dark",
         string accentColor = "#258BFF",
         IReadOnlyDictionary<string, string>? serverBackgroundPaths = null,
-        MinecraftExecutionSettings? executionSettings = null)
+        MinecraftExecutionSettings? executionSettings = null,
+        string seasonThemeMode = "auto")
     {
         string directory = Path.GetDirectoryName(_settingsPath)!;
         Directory.CreateDirectory(directory);
@@ -111,6 +113,7 @@ public sealed class InstallationSettingsService
             MinimizeOnGameStart = effectiveExecutionSettings.MinimizeOnGameStart,
             ThemeMode = string.Equals(themeMode, "light", StringComparison.OrdinalIgnoreCase) ? "light" : "dark",
             AccentColor = IsAllowedAccent(accentColor) ? accentColor : "#55B8FF",
+            SeasonThemeMode = IsAllowedSeason(seasonThemeMode) ? seasonThemeMode : "auto",
             ServerBackgroundPaths = (serverBackgroundPaths ?? new Dictionary<string, string>())
                 .Where(pair => ((pair.Key is "siege" or "ghouls" or "jobs") && !string.IsNullOrWhiteSpace(pair.Value)))
                 .ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.OrdinalIgnoreCase)
@@ -130,6 +133,9 @@ public sealed class InstallationSettingsService
                 File.Delete(temporaryPath);
         }
     }
+
+    private static bool IsAllowedSeason(string? mode) =>
+        mode is "auto" or "spring" or "summer" or "autumn" or "winter" or "christmas" or "halloween" or "endofyear";
 
     private static bool IsAllowedAccent(string? color) =>
         color is "#258BFF" or "#55B8FF" or "#8CCFFF" or "#D7A85A" or "#C65C52" or "#8CA66B";
