@@ -2049,3 +2049,6 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se permite pasar una fecha de prueba a `UpdateEditionBranding` sin alterar el calendario real de inicio. El WPF UI smoke ahora fuerza 28 y 30 de diciembre para comprobar que WINTERS muestra la nieve y oculta los fuegos artificiales, y que fin de año hace lo contrario; después restaura la fecha real antes de capturar.
 - Archivos modificados: `MainWindow.xaml.cs` y `tests/ECLauncher.UiSmoke/Program.cs`. Commits: `d12f69ce0d922697709e4643ec01ac86908baeaf` y `33bd975047da7334212a4feb0a25585ef622b168`.
 - Pendiente: Build y WPF UI smoke del HEAD actual.
+
+- La corrección anterior del tipo `Ellipse` introdujo una ambigüedad con `System.IO.Path` al importar todo `System.Windows.Shapes`. El Build de `d12f69ce...` detectó los errores de compilación. Se reemplaza el using general por el alias específico `Ellipse = System.Windows.Shapes.Ellipse`, sin afectar las llamadas existentes a `Path`.
+- Archivo: `src/ECLauncher/MainWindow.xaml.cs`. Commit correctivo: `7848ded45e9ff6b52d1f39cf92fa91ff4a115d66`. Build y WPF UI smoke pendientes.
