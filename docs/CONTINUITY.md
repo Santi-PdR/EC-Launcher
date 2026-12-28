@@ -1998,3 +1998,10 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se retiró una propiedad de espaciado de caracteres que no pertenece a WPF; la versión final usa solo propiedades compatibles con WPF.
 - Archivo modificado: `src/ECLauncher/MainWindow.xaml`. Commits: `8d58cafc2627733b0b0bc6af1bb66660e5d64c62` y `b85eb36f706212dcce962dc49afb77362ab04a71`.
 - Pendiente: compilar y ejecutar el WPF UI smoke sobre el HEAD actual; validar que los glifos se representen correctamente en el runner Windows.
+
+### 2026-12-28 — Identidad visual de fin de año
+- La edición de fin de año (29–31 de diciembre, según `SeasonalBrandingService`) ahora muestra una composición de fuegos artificiales vectoriales en la esquina superior derecha del hero. Usa acentos dorados y azules para acompañar la identidad ámbar ya existente.
+- El conjunto tiene una variación suave de opacidad en bucle; no captura clics ni tapa el título. Fuera de esas fechas permanece oculto. No requiere imágenes externas ni descargas.
+- Archivos modificados: `src/ECLauncher/MainWindow.xaml` y `src/ECLauncher/MainWindow.xaml.cs`.
+- Commits: `fde237745b3e22a18c4e02ef6b6c6f53c3f83517` (arte vectorial) y `58af5b5` (activación por calendario y animación).
+- Pendiente: Build y WPF UI smoke para validar XAML, animación y visibilidad por fecha; las pruebas existentes de calendario verifican el cambio de edición, pero aún debe añadirse una aserción visual de la capa de fuegos artificiales.
