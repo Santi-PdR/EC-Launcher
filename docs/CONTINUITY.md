@@ -2063,3 +2063,8 @@ No saltar directamente a despliegue/instalador si la base no compila.
 
 - El WPF smoke del commit `7848ded45e9ff6b52d1f39cf92fa91ff4a115d66` ya compila, pero al capturar la ventana falló durante `UpdateLayout` después de alternar varias veces los efectos estacionales para probar el calendario. Se ajusta el ciclo: la animación real empieza al terminar de cargar la ventana; las fechas de prueba cambian la visibilidad sin iniciar animaciones infinitas. En la aplicación normal, la nieve y los fuegos artificiales siguen animándose después de Loaded.
 - Archivo modificado: `src/ECLauncher/MainWindow.xaml.cs`. Commit: `4fa6b31155fd39cd6b069d83af377b9a7a66c15e`. Pendiente: repetir WPF smoke y comprobar la captura de la portada.
+
+### 2026-12-28 — Selector de color con muestras reales
+- Las seis opciones de acento en Personalizar ahora muestran una pequeña muestra del color junto al nombre. Se conserva el mismo `Tag` hexadecimal que usa la lógica de guardado, por lo que no cambia la preferencia ni el comportamiento.
+- Archivo modificado: `src/ECLauncher/AppearanceWindow.xaml`. Commit: `a1ad3c2bdaa96b40d17b4bc09165fcd5fa99cc89`.
+- Pendiente: Build y WPF UI smoke.
