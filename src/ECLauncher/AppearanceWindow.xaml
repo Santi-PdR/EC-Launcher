@@ -33,7 +33,8 @@
                     </StackPanel>
                     <StackPanel Grid.Column="1" Margin="8,0,0,0">
                         <TextBlock Text="Color de acento" FontSize="12" Margin="0,0,0,5"/>
-                        <ComboBox x:Name="AccentColorComboBox" Height="36" Padding="8" VerticalContentAlignment="Center">
+                        <ComboBox x:Name="AccentColorComboBox" Height="36" Padding="8" VerticalContentAlignment="Center"
+                                  SelectionChanged="AccentColorComboBox_SelectionChanged">
                             <ComboBoxItem Tag="#258BFF" Padding="8,5">
                             <StackPanel Orientation="Horizontal">
                                 <Border Width="14" Height="14" CornerRadius="4" Background="#258BFF"
