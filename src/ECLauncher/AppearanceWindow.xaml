@@ -130,7 +130,7 @@
                         <ComboBoxItem Content="Canyon Engagement" Tag="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/canyon_engagement.png"/>
                         <ComboBoxItem Content="Last Stand" Tag="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/last_stand.png"/>
                     </ComboBox>
-                    <UniformGrid Columns="4" Rows="1" Margin="0,5,0,0">
+                    <UniformGrid x:Name="DvnBackgroundGallery" Columns="4" Rows="1" Margin="0,5,0,0">
                         <Button x:Name="DvnPreset0" Tag="0" Click="DvnBackgroundPresetButton_Click" Padding="0" Margin="0,0,3,0" Height="72" BorderThickness="2" BorderBrush="Transparent">
                             <Grid ClipToBounds="True">
                                 <Image Source="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/night_operation.png" Stretch="UniformToFill"/>
