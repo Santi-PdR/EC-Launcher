@@ -1,3 +1,15 @@
+## Estado de interfaz actual — 28 de diciembre de 2026
+
+La revisión actual de interfaz está en `work/launcher-foundation` (cambios más recientes: [c498e89](https://github.com/Santi-PdR/EC-Launcher/commit/c498e893e92c2c688da1a0fbb7ee0292283c73c8)).
+
+- La portada usa navegación lateral expandida y etiquetada, una cabecera estable con marca Eternal Craft y una tarjeta inferior clara para instalación activa, RAM, carpeta e inicio.
+- Se retiraron los adornos estacionales, la selección de tema claro/oscuro, la temporada y los fondos elegibles por servidor. La cabecera usa una superficie oscura fija con marca propia.
+- La ventana visual mantiene solo color de acento y reducción de animaciones. Las preferencias antiguas de temporada y fondo ya no se escriben.
+- Se actualizaron los recursos, el almacenamiento de preferencias, la guía de prueba y las comprobaciones de interfaz para que reflejen el diseño actual.
+- Pruebas automáticas no ejecutadas en esta revisión.
+
+---
+
 ## Revisión visual y segundo ajuste — 28 de diciembre de 2026
 
 - La compilación y los dos paquetes de prueba del commit `2d22e46edb9279e58057268bfbe52e6e16127a73` finalizaron correctamente: Build run [52346589914](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52346589914), WPF UI smoke run [52346589955](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52346589955), paquete Windows run [52346590039](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52346590039).
@@ -106,13 +118,10 @@ El desarrollo debe priorizar estabilidad, facilidad de uso, buen diseño y servi
 - Una actualización del propio launcher sí puede requerir reinicio.
 
 ### Diseño
-- Nombre: Eternal Craft Launcher.
-- Interfaz limpia, moderna, en español, con personalización sin saturación.
-- Modo claro y oscuro.
-- Colores y fondos personalizables dentro de los recursos incluidos por el launcher.
-- Fondos/identidad por servidor.
-- Siege inspirado en Dummies vs Noobs y en los recursos reales del proyecto Siege; no copiar literalmente otros launchers.
-- Eternal Craft debe aparecer actualmente como **Eternal Craft WINTERS**, con estética navideña. Después: edición de fin de año para 29/30–31 de diciembre y luego diseño normal. Debe ser configurable por fechas.
+- Interfaz limpia, moderna, en español, con identidad propia de Eternal Craft.
+- Tema oscuro fijo; no hay selector de tema ni de temporada.
+- Se puede elegir el color de acento y reducir animaciones.
+- No hay controles para elegir fondos por servidor. La portada mantiene una cabecera limpia con marca propia.
 - El cuarto servidor no debe revelar su identidad.
 - Animaciones discretas, sin molestar ni afectar fluidez.
 
