@@ -220,7 +220,7 @@ internal static class Program
                     throw new InvalidOperationException("La portada debe mostrar las cuatro experiencias públicas, iniciar en Siege y mantener oculta la experiencia reservada.");
 
                 ColumnDefinition sidebarColumn = Require<ColumnDefinition>(mainWindow, "SidebarColumn");
-                TextBlock brandText = Require<TextBlock>(mainWindow, "BrandEditionText");
+                StackPanel brandText = Require<StackPanel>(mainWindow, "BrandTextPanel");
                 TextBlock serverGlyph = Require<TextBlock>(mainWindow, "ServersNavGlyph");
                 InvokePrivateEvent(mainWindow, "SidebarToggleButton_Click");
                 if (sidebarColumn.Width.Value != 76 || brandText.Visibility != Visibility.Collapsed ||
