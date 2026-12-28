@@ -1,6 +1,6 @@
 ## Estado de interfaz actual — 28 de diciembre de 2026
 
-La revisión actual de interfaz está en `work/launcher-foundation` (cambios más recientes: [c498e89](https://github.com/Santi-PdR/EC-Launcher/commit/c498e893e92c2c688da1a0fbb7ee0292283c73c8)).
+La revisión actual de interfaz está en `work/launcher-foundation`.
 
 - La portada usa navegación lateral expandida y etiquetada, una cabecera estable con marca Eternal Craft y una tarjeta inferior clara para instalación activa, RAM, carpeta e inicio.
 - Se retiraron los adornos estacionales, la selección de tema claro/oscuro, la temporada y los fondos elegibles por servidor. La cabecera usa una superficie oscura fija con marca propia.
