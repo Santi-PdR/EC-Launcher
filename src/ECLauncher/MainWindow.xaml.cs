@@ -813,13 +813,13 @@ public partial class MainWindow : Window
     {
         var colors = new Dictionary<string, string>
         {
-            ["WindowBrush"] = "#071321",
-            ["PanelBrush"] = "#101F32",
-            ["PanelSoftBrush"] = "#172B43",
+            ["WindowBrush"] = "#081321",
+            ["PanelBrush"] = "#0E1D2E",
+            ["PanelSoftBrush"] = "#14283E",
             ["TextBrush"] = "#F4F8FF",
             ["MutedBrush"] = "#9DB0C7",
-            ["SidebarBrush"] = "#09182A",
-            ["BorderBrush"] = "#203A56",
+            ["SidebarBrush"] = "#091727",
+            ["BorderBrush"] = "#1D344B",
             ["InputBrush"] = "#121B28",
             ["InputBorderBrush"] = "#294A6A",
             ["SelectedBrush"] = "#153B60",
