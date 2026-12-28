@@ -2242,3 +2242,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La franja inferior queda dedicada a la instalación seleccionada y accesos secundarios RAM/Abrir carpeta; JUGAR pasa a ser el control dominante (190×58), separado visualmente de los secundarios y ubicado abajo a la derecha.
 - El smoke se actualiza para comprobar el nuevo ancho del rail, expansión/contracción, tamaño del hero y dimensiones/texto del botón principal. El botón continúa deshabilitado hasta que las condiciones reales de inicio estén verificadas.
 - Archivos modificados: MainWindow.xaml, MainWindow.xaml.cs, tests/ECLauncher.UiSmoke/Program.cs y este documento. Pendiente: Build Windows, WPF UI smoke y revisión de las capturas de escritorio antes de declarar aprobada la apariencia.
+
+### Corrección de distribución y rail lateral — 2026-12-28
+- En la primera edición del XAML se detectó durante la revisión estática que la columna principal había quedado con ancho cero por una sustitución demasiado amplia. Se corrigió antes de aceptar la ronda: la columna del contenido vuelve a ocupar el espacio restante y la columna de texto del encabezado de marca inicia en cero dentro del rail compacto.
+- Los iconos de navegación quedan visibles desde el primer inicio. El rail conserva el avatar en la parte inferior incluso en modo compacto; al expandirlo aparecen el nombre/estado del perfil y la versión del launcher.
+- La franja inferior usa ahora el botón «JUGAR» de 190×58 px, con mayor tamaño y separación respecto a RAM y Abrir carpeta. El botón sigue deshabilitado por las reglas actuales de seguridad y validación.
+- El smoke test comprueba el comportamiento real de contraer/expandir después de abrir el selector de experiencias, el tamaño del botón y el estado visual de JUGAR.
+- Commits de esta ronda: 2c4fa23, 97e4971, b51bc1a, 8d70c8f, 6c39d58, cac6492, a360b9e, 58437da, 7d8f66d, 42f47e4 (rama work/launcher-foundation).
+- Build Windows y WPF UI smoke del commit 42f47e4 están en cola al registrar esta actualización; no se afirma todavía que la ronda compile ni que la apariencia esté validada. Revisar el escritorio real de CI y publicar las capturas solo después de que el smoke completo pase.
