@@ -2135,3 +2135,12 @@ No saltar directamente a despliegue/instalador si la base no compila.
 
 - Se corrige la aplicación inmediata del cambio: al guardar una temporada manual, la etiqueta, los efectos (nieve/fuegos artificiales) y los colores de la portada se actualizan en la misma sesión, sin cerrar y volver a abrir el launcher.
 - Archivo: `src/ECLauncher/MainWindow.xaml.cs`. Commit: `fe88aeff46d4e4d288d2d884ec10c34fe74184ae`. Pendiente: validar build y WPF smoke del HEAD actual.
+
+### Validación de personalización estacional — 2026-12-28
+- Build Windows [52249101256](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52249101256): success para `fe88aeff46d4e4d288d2d884ec10c34fe74184ae`.
+- Windows test package [52249101297](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52249101297): success para el mismo commit.
+- Windows WPF UI smoke [52249101359](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52249101359): success; log `WPF UI SMOKE OK`. El smoke verificó el selector de temporada, la vista previa Halloween, la persistencia de selección manual y la vuelta a automático. También generó capturas WPF reales.
+- Artefacto de capturas: `EternalCraftLauncher-Windows-Screenshots`, ID `18031760681`, tamaño 494395 bytes. Descarga: https://github.com/Santi-PdR/EC-Launcher/actions/runs/52249101359/artifacts/18031760681. Incluye portada, selector de experiencias, ajustes de ejecución y la nueva ventana «Personalizar».
+- La identidad estacional se actualiza al guardar, sin reiniciar. Invierno y WINTERS muestran nieve; fin de año conserva los fuegos artificiales.
+- El workflow Vanilla installation smoke del commit `fe88aeff46d4e4d288d2d884ec10c34fe74184ae` seguía en curso en la última consulta; no se declara aprobado en esta etapa.
+- Último Build Windows para el HEAD documental `84891d8de3c73ffac0272359bc31cde3815b738a`: success (run [52249116861](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52249116861)).
