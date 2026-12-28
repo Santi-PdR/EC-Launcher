@@ -2079,3 +2079,6 @@ No saltar directamente a despliegue/instalador si la base no compila.
 
 - La captura WPF siguió fallando en `FrameworkElement.UpdateLayout()` incluso con la nieve estática. Como la prueba ya llama a `Measure` y `Arrange` explícitamente y espera el turno de render del Dispatcher, se elimina la llamada redundante a `UpdateLayout` y se conserva la captura real con `RenderTargetBitmap`. Esto modifica solo el arnés de captura, no el launcher.
 - Archivo: `tests/ECLauncher.UiSmoke/Program.cs`. Commit: `81592701eb7ad16ead0c198ed986dd3bc2051f16`. Pendiente: repetir el smoke; si falla, inspeccionar el siguiente frame de stack y no declarar capturas aprobadas.
+
+- La captura de la portada ya superó el punto que fallaba en `UpdateLayout` tras quitar esa llamada redundante. El smoke avanzó hasta las ventanas secundarias y encontró que cerrar la ventana de Personalizar apagaba la instancia `App` por el modo predeterminado `OnLastWindowClose`, antes de probar Recuperación. Se fija `ShutdownMode.OnExplicitShutdown` en el arnés de prueba para que pueda abrir y cerrar varias ventanas en una sola ejecución.
+- Archivo: `tests/ECLauncher.UiSmoke/Program.cs`. Commit: `ebe045246729a5f74041c5858737811268717ee3`. Pendiente: repetir el smoke completo.
