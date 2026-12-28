@@ -2042,3 +2042,6 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Resultado del primer smoke tras empaquetar los fondos como archivos junto al ejecutable: el error de carga local desapareció; la prueba avanzó hasta las comprobaciones de color del tema. Falló después con `NullReferenceException` en la comparación de colores del propio test (`Program.cs:224`), no en la carga del fondo. Se sustituyen las conversiones de texto a Color por comparaciones directas con `Color.FromRgb`, más simples y sin conversiones innecesarias.
 - Archivo modificado: `tests/ECLauncher.UiSmoke/Program.cs`. Commit: `c42c49ff3a38fd0f4f7c5a0c35754e85be5a3a1c`.
 - Evidencia parcial: la carga de los fondos incluidos ya superó la aserción del smoke. Pendiente: volver a ejecutar el smoke completo y revisar el resto de capturas.
+
+- El primer Build del efecto de nieve detectó un import faltante: `Ellipse` pertenece a `System.Windows.Shapes`. Se incorpora el espacio de nombres en `MainWindow.xaml.cs`. La lógica de nieve no llegó a ejecutarse en ese intento; no se declara validada.
+- Commit correctivo: `c4fcff0cb3ebe8f3876af3ae9abc2a97250823fb`. Build y WPF UI smoke pendientes.
