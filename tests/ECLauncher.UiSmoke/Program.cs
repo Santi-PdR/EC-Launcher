@@ -200,6 +200,18 @@ internal static class Program
             {
                 mainWindow.Show();
                 mainWindow.Dispatcher.Invoke(DispatcherPriority.Loaded, new Action(() => { }));
+                MethodInfo updateSeasonalBranding = typeof(MainWindow).GetMethod(
+                    "UpdateEditionBranding", BindingFlags.Instance | BindingFlags.NonPublic)
+                    ?? throw new MissingMethodException(nameof(MainWindow), "UpdateEditionBranding");
+                updateSeasonalBranding.Invoke(mainWindow, [new DateOnly(2026, 12, 28)]);
+                if (Require<Canvas>(mainWindow, "WinterSnowOverlay").Visibility != Visibility.Visible ||
+                    Require<Viewbox>(mainWindow, "YearEndFireworksOverlay").Visibility != Visibility.Collapsed)
+                    throw new InvalidOperationException("La edición WINTERS debe mostrar nieve y ocultar los fuegos artificiales.");
+                updateSeasonalBranding.Invoke(mainWindow, [new DateOnly(2026, 12, 30)]);
+                if (Require<Canvas>(mainWindow, "WinterSnowOverlay").Visibility != Visibility.Collapsed ||
+                    Require<Viewbox>(mainWindow, "YearEndFireworksOverlay").Visibility != Visibility.Visible)
+                    throw new InvalidOperationException("La edición de fin de año debe mostrar fuegos artificiales y ocultar la nieve.");
+                updateSeasonalBranding.Invoke(mainWindow, [DateOnly.FromDateTime(DateTime.Now)]);
                 MethodInfo loadDefaultBackground = typeof(MainWindow).GetMethod(
                     "ShowSiegeBackgroundAsync", BindingFlags.Instance | BindingFlags.NonPublic)
                     ?? throw new MissingMethodException(nameof(MainWindow), "ShowSiegeBackgroundAsync");
