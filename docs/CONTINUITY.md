@@ -2175,3 +2175,5 @@ No saltar directamente a despliegue/instalador si la base no compila.
 ### Corrección de compilación del capturador de escritorio — 2026-12-28
 - El primer WPF smoke posterior al cambio de captura falló antes de ejecutar las pruebas por nombres ambiguos entre WPF y Windows Forms (`Application`, `Button`, `ComboBox`). No fue un fallo de la interfaz ni de la captura: el compilador no llegó a ejecutar el test.
 - Se añadieron alias explícitos para mantener los controles WPF y dejar Windows Forms solo para leer la pantalla y copiar el escritorio. Se vuelve a ejecutar CI.
+
+- La segunda compilación del smoke encontró colisiones adicionales de nombres con Windows Forms (`ListBox`, `CheckBox`, `Control`). Se añadieron alias explícitos también para esos tipos WPF; se vuelve a ejecutar.
