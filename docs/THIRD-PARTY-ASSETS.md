@@ -34,7 +34,7 @@ Las tres últimas imágenes son miniaturas creadas por sus respectivos autores, 
 - Modo Siege y mapas: https://www.speedrun.com/dvn
 - Referencias de mapas Siege: https://namu.moe/w/Dummies%20vs%20Noobs/%EB%A7%B5
 
-Se probaron seis imágenes de Namu Wiki, pero su CDN devolvió `503 text/html` incluso con cabeceras de navegador y Referer. No se utilizan en la versión final. Las seis fuentes elegidas se comprobaron desde Windows CI y respondieron con HTTP 200 y tipo de contenido de imagen.
+Se probaron seis imágenes de Namu Wiki, pero su CDN devolvió `503 text/html` incluso con cabeceras de navegador y Referer. No se utilizan en la versión final. Las seis fuentes elegidas se comprobaron desde Windows CI: se descargaron, decodificaron como `BitmapImage` de WPF y superaron el mínimo de 320×180 píxeles. Se usan variantes PNG/JPEG, no WebP, para mantener compatibilidad con el decodificador incluido en Windows.
 
 ## Comportamiento de descarga
 
