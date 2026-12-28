@@ -1024,7 +1024,7 @@ public partial class MainWindow : Window
         ServerHeroTitleText.Text = _selectedServer?.Name ?? "Eternal Craft";
         ServerHeroDescriptionText.Text = _selectedServer?.Description ?? string.Empty;
         ServerHeroTitleText.Foreground = isSiege
-            ? new SolidColorBrush(Color.FromRgb(230, 198, 132))
+            ? (Brush)Application.Current.Resources["EditionBrush"]
             : (Brush)Application.Current.Resources["TextBrush"];
         ServerHeroImage.Opacity = 1;
         ServerHeroScrim.Opacity = _themeMode == "light" ? 0.78 : 1;
