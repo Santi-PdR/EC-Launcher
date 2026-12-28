@@ -1813,3 +1813,7 @@ No saltar directamente a despliegue/instalador si la base no compila.
 ### 2026-12-28 — Desplazamiento seguro de la lista de servidores
 - La zona de servidores ahora está dentro de un ScrollViewer: en la altura normal se espera que las cuatro tarjetas entren completas; si la ventana se reduce o el texto crece, la lista puede desplazarse sin ocultar el panel inferior de instalación y juego.
 - Archivo modificado: src/ECLauncher/MainWindow.xaml y este documento. CI y captura actualizada pendientes.
+
+### 2026-12-28 — Actualizar la verificación de tema persistido
+- La WPF UI smoke confirmó la restauración de la cabecera y del tema al reabrir, pero una segunda aserción todavía esperaba el color de fondo navy anterior (`#0B1018`). Se actualiza a la nueva base `#071321`.
+- No se detectó un fallo de persistencia en la aplicación; el error era una expectativa obsoleta del test. Nueva CI pendiente.
