@@ -1840,3 +1840,8 @@ No saltar directamente a despliegue/instalador si la base no compila.
 ### 2026-12-28 — Tinte azul coherente en temas claro y oscuro
 - El color de fondo de la barra lateral se actualiza en `ApplyTheme`: azul marino más visible en tema oscuro (`#0A2038`) y azul hielo suave en tema claro (`#DCEAF7`). El cambio se aplica también al alternar el tema desde Personalizar, sin fijar el resto de la interfaz a un único modo.
 - Archivo modificado: `src/ECLauncher/MainWindow.xaml.cs`. La prueba visual debe verificar el valor en el tema oscuro inicial y conservar las pruebas existentes de cambio de tema.
+
+### 2026-12-28 — Prueba visual de la nueva barra lateral
+- WPF UI smoke comprueba ahora que el tema inicial usa el azul marino `#0A2038`, que el monograma EC tiene el tamaño previsto y que el indicador de la sección activa usa el mismo azul de acento (`#258BFF`).
+- Archivo modificado: `tests/ECLauncher.UiSmoke/Program.cs`. La prueba también genera `launcher-main.png` y `execution-settings.png` mediante el render WPF existente.
+- Build Windows, WPF UI smoke y revisión de ambas capturas pendientes. No se considera terminado el rediseño hasta inspeccionar el PNG resultante.
