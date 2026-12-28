@@ -800,7 +800,12 @@ public partial class MainWindow : Window
     private void AppearanceButton_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new AppearanceWindow(_accentColor, _reduceMotion) { Owner = this };
-        if (dialog.ShowDialog() != true)
+        ApplyAppearanceDialogResult(dialog, dialog.ShowDialog() == true);
+    }
+
+    private void ApplyAppearanceDialogResult(AppearanceWindow dialog, bool accepted)
+    {
+        if (!accepted)
             return;
 
         _accentColor = dialog.SelectedAccentColor;
