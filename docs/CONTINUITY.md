@@ -2206,3 +2206,7 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Al revisar las capturas reales se detectó que los ComboBox de Personalizar seguían usando el fondo blanco del tema nativo de Windows, con texto claro de bajo contraste. Se reemplazó el estilo nativo por un control oscuro coherente con el resto del launcher: fondo de entrada, borde sutil, flecha discreta y lista desplegable oscura con resaltado de selección.
 - El capturador ahora ajusta el tamaño de cada ventana al escritorio antes de mostrarla y centrarla. La ventana de Personalizar había quedado cortada en la parte inferior; con el nuevo límite debe entrar completa sin perder la barra de tareas ni el entorno de Windows.
 - La ronda anterior del UI smoke pasó completa y publicó capturas en la rama. Esta nueva ronda vuelve a validar los estilos y el encuadre.
+
+### Galería compacta en una sola fila — 2026-12-28
+- La captura real confirmó que la ventana de Personalizar quedaba visualmente cargada: el panel de temporada ocupaba bastante alto y la galería de cuatro fondos requería dos filas, dejando el segundo par fuera del encuadre.
+- Se reorganizaron los cuatro fondos en una única fila de tarjetas panorámicas. Se mantiene el tamaño de miniatura y el nombre de cada fondo; el espacio recuperado permite mostrar la galería completa y deja más área para la vista previa.
