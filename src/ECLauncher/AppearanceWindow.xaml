@@ -103,6 +103,10 @@
                         <TextBlock Text="Automática sigue las estaciones de Uruguay y activa las fechas especiales. También puedes elegir una para mantenerla todo el año."
                                    Foreground="{DynamicResource MutedBrush}" FontSize="10" TextWrapping="Wrap" Margin="0,7,0,0"/>
                     </StackPanel>
+                    <CheckBox x:Name="ReduceMotionCheckBox" Grid.Row="2" Grid.ColumnSpan="2"
+                              Content="Reducir animaciones y efectos en movimiento"
+                              Margin="0,13,0,0" FontSize="11"
+                              ToolTip="Desactiva la nieve animada, los destellos y los fundidos al cambiar de fondo."/>
                 </Grid>
             </StackPanel>
         </Border>
