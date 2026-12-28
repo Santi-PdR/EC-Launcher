@@ -2015,3 +2015,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Archivos modificados: `src/ECLauncher/MainWindow.xaml` y `src/ECLauncher/MainWindow.xaml.cs`.
 - Commits: `c245372990295fedfe5a102d504d2921847f3921` y `d9dea2ee42ac1ab9a2038ca26d83006246dd2c54`.
 - Pendiente: WPF UI smoke y Build del HEAD actual; comprobar que el tamaño nuevo no desborda la barra lateral.
+
+### 2026-12-28 — Coherencia tipográfica entre ventanas
+- Se aplica la misma familia tipográfica de la ventana principal (`Segoe UI Variable`, con fallback de Windows) y el mismo modo de renderizado Display/ClearType a las ventanas de Personalizar, Ejecución, Instalaciones, Actualización del launcher, Recuperación y Actualización de modpack.
+- El objetivo es evitar que las ventanas secundarias parezcan aplicaciones distintas al abrirlas desde el launcher. No se cambia su contenido ni su comportamiento.
+- Archivos modificados: `AppearanceWindow.xaml`, `ExecutionSettingsWindow.xaml`, `InstallationsWindow.xaml`, `LauncherUpdateWindow.xaml`, `ModpackRecoveryWindow.xaml` y `ModpackUpdateWindow.xaml` dentro de `src/ECLauncher`.
+- Build y WPF UI smoke del conjunto de cambios siguen pendientes.
