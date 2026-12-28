@@ -5,7 +5,7 @@
         Title="Eternal Craft Launcher" Height="760" Width="1180"
         MinHeight="680" MinWidth="980" WindowStartupLocation="CenterScreen"
         Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}">
-    <Grid>
+    <Grid Background="{DynamicResource WindowBrush}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="220"/>
             <ColumnDefinition Width="*"/>
