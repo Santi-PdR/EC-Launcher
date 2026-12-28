@@ -2025,3 +2025,10 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Tras tres intentos fallidos con URI pack (el Build pasaba, pero WPF no encontraba el primer recurso local), se elimina la dependencia de resolver esos fondos por URI dentro del ensamblado. Se conservan como recursos WPF y, además, se copian a `Resources/ServerBackgrounds/Dvn` junto al ejecutable. `LoadBundledSiegeBackground` los abre desde `AppContext.BaseDirectory` con el mismo decodificador de alta calidad que las imágenes personalizadas.
 - Archivos: `MainWindow.xaml.cs` y `ECLauncher.csproj`. Commits: `72359fb5177f57650731ca44f699cfba7daaee0d` y `3222a44f3fd0c2751841ce91b69ecd156967caef`.
 - Esta estrategia también deja los cuatro fondos disponibles en una distribución portable sin depender de la caché ni de Internet. La validación definitiva queda pendiente del WPF UI smoke y del paquete Windows.
+
+### 2026-12-28 — Nieve sutil para WINTERS
+- Se añade una capa de copos pequeños sobre el hero durante la edición WINTERS. Los copos caen a distintas velocidades y con desfases, con baja opacidad para no competir con el fondo ni dificultar la lectura.
+- La capa solo se activa del 1 al 28 de diciembre según el calendario actual; queda oculta en fin de año y en el tema normal. No modifica ni sustituye los fondos de DvN.
+- Archivos modificados: `MainWindow.xaml` y `MainWindow.xaml.cs`.
+- Commits: `a33d0b4c13530e268c96bfc6d9f528ddb82e1354` (capa visual) y `a7542a96b36eb82f3aab9e4d5e2d053a5a8b3b33` (animación por fecha).
+- Pendiente: compilar y revisar el efecto en captura WPF; comprobar que los copos no se dibujen sobre el título de forma molesta.
