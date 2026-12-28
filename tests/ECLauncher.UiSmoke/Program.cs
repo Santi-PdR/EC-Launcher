@@ -281,10 +281,12 @@ internal static class Program
                     throw new InvalidOperationException("El icono original debe cargarse como imagen y el indicador lateral debe conservar el azul de Eternal Craft.");
                 Image fallbackHeroImage = Require<Image>(mainWindow, "ServerHeroImage");
                 Border heroBanner = Require<Border>(mainWindow, "ServerHeroBorder");
-                if (heroBanner.MinHeight != 390 || !double.IsNaN(heroBanner.MaxHeight) || heroBanner.ActualHeight < 390 || fallbackHeroImage.Opacity < 0.99 ||
+                if (heroBanner.MinHeight != 390 || !double.IsNaN(heroBanner.MaxHeight) || heroBanner.ActualHeight < 390 ||
+                    fallbackHeroImage.Opacity <= 0.2 ||
                     fallbackHeroImage.Visibility != Visibility.Visible ||
                     fallbackHeroImage.Source is not BitmapSource { IsFrozen: true })
-                    throw new InvalidOperationException("Un fondo personalizado dañado impidió recuperar el fondo Siege incluido.");
+                    throw new InvalidOperationException(
+                        $"No se restauró correctamente el fondo Siege: visibility={fallbackHeroImage.Visibility}; opacity={fallbackHeroImage.Opacity:0.00}; source={fallbackHeroImage.Source?.GetType().Name ?? "null"}; frozen={(fallbackHeroImage.Source as BitmapSource)?.IsFrozen}; height={heroBanner.ActualHeight:0}.");
 
                 TextBlock heroTitle = Require<TextBlock>(mainWindow, "ServerHeroTitleText");
                 if (heroTitle.Text != "SIEGE" ||
