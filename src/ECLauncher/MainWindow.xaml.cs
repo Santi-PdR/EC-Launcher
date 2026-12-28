@@ -999,8 +999,10 @@ public partial class MainWindow : Window
         LauncherEdition edition = SeasonalBrandingService.GetEdition(today, _seasonThemeMode);
         BrandEditionText.Text = SeasonalBrandingService.GetBrandLabel(today, _seasonThemeMode);
 
-        bool showSnowfall = !_reduceMotion && (edition is LauncherEdition.Winters or LauncherEdition.Winter);
-        WinterSnowOverlay.Visibility = showSnowfall ? Visibility.Visible : Visibility.Collapsed;
+        bool winterEdition = edition is LauncherEdition.Winters or LauncherEdition.Winter;
+        // Seasonal identity remains visible when reduced motion is enabled; only animation is suppressed.
+        WinterSnowOverlay.Visibility = winterEdition ? Visibility.Visible : Visibility.Collapsed;
+        WinterHolidayBadge.Visibility = edition == LauncherEdition.Winters ? Visibility.Visible : Visibility.Collapsed;
         SpringPetalsOverlay.Visibility = edition == LauncherEdition.Spring ? Visibility.Visible : Visibility.Collapsed;
         SummerSunOverlay.Visibility = edition == LauncherEdition.Summer ? Visibility.Visible : Visibility.Collapsed;
         AutumnLeavesOverlay.Visibility = edition == LauncherEdition.Autumn ? Visibility.Visible : Visibility.Collapsed;
