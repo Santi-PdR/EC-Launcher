@@ -336,7 +336,7 @@ internal static class Program
                     throw new InvalidOperationException("El icono original debe cargarse como imagen y el indicador lateral debe conservar el azul de Eternal Craft.");
                 Image fallbackHeroImage = Require<Image>(mainWindow, "ServerHeroImage");
                 Border heroBanner = Require<Border>(mainWindow, "ServerHeroBorder");
-                if (heroBanner.MinHeight != 460 || !double.IsPositiveInfinity(heroBanner.MaxHeight) || heroBanner.ActualHeight < 460 ||
+                if (heroBanner.MinHeight != 390 || !double.IsPositiveInfinity(heroBanner.MaxHeight) || heroBanner.ActualHeight < 390 ||
                     fallbackHeroImage.Opacity <= 0.2 ||
                     fallbackHeroImage.Visibility != Visibility.Visible ||
                     fallbackHeroImage.Source is not BitmapSource { IsFrozen: true })
@@ -393,7 +393,7 @@ internal static class Program
                 StackPanel heroCopy = Require<StackPanel>(mainWindow, "ServerHeroCopy");
                 if (heroCopy.VerticalAlignment != System.Windows.VerticalAlignment.Top || heroCopy.HorizontalAlignment != System.Windows.HorizontalAlignment.Left)
                     throw new InvalidOperationException("El título de Siege debe quedar en la zona superior izquierda, sin competir con marcas o elementos del fondo en la parte inferior.");
-                if (playButton.Width != 190 || playButton.Height != 58 || playButton.FontSize != 18 || playButton.Content?.ToString() != "JUGAR" ||
+                if (playButton.Width != 166 || playButton.Height != 52 || playButton.FontSize != 15 || playButton.Content?.ToString() != "JUGAR" ||
                     playButton.IsEnabled || disabledPlayBorder?.Background is not SolidColorBrush disabledPlayBrush ||
                     disabledPlayBrush.Color != (Color)ColorConverter.ConvertFromString("#274968"))
                     throw new InvalidOperationException("Jugar debe conservar su jerarquía principal y permanecer deshabilitado hasta validar el inicio real de Minecraft.");
