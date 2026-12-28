@@ -1,7 +1,9 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using ECLauncher.Services;
 using Microsoft.Win32;
 
 namespace ECLauncher;
@@ -58,6 +60,25 @@ public partial class AppearanceWindow : Window
         }
         _suppressBackgroundSelection = false;
         UpdateBackgroundPreview();
+        UpdateSeasonPreview();
+    }
+
+
+    private void SeasonThemeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e) =>
+        UpdateSeasonPreview();
+
+    private void UpdateSeasonPreview()
+    {
+        if (SeasonPreviewColor is null || SeasonPreviewText is null || SeasonThemeComboBox.SelectedItem is null)
+            return;
+
+        DateOnly today = DateOnly.FromDateTime(DateTime.Now);
+        string mode = SelectedSeasonThemeMode;
+        LauncherEdition edition = SeasonalBrandingService.GetEdition(today, mode);
+        string color = SeasonalBrandingService.GetBrandColor(today, SelectedAccentColor, mode);
+        SeasonPreviewColor.Background = new SolidColorBrush(
+            (Color)ColorConverter.ConvertFromString(color));
+        SeasonPreviewText.Text = $"{SeasonalBrandingService.GetBrandLabel(today, mode)} · {SeasonalBrandingService.GetWelcomeSubtitle(today, mode)}";
     }
 
     private void DvnBackgroundComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
