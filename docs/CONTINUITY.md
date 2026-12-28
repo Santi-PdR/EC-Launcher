@@ -1767,3 +1767,13 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se descargó y revisó el artefacto: launcher-main.png muestra la pantalla principal sin transparencias negras; execution-settings.png muestra la ventana de ajustes completa con fondo continuo. La captura principal usa el recurso real de Dummies vs Noobs incluido para Siege.
 - Se cierra el bloque de capturas. Las imágenes son capturas WPF renderizadas por CI, no una prueba manual de interacción en escritorio físico.
 - La interfaz y los tests de captura quedan compilando en verde. `main` no se modificó; la rama de trabajo sigue siendo `work/launcher-foundation`.
+
+### 2026-12-28 — Rediseño visual inicial y cabecera de jugador
+- Se toma la observación del usuario sobre la captura: el aspecto claro/blanco no representa la identidad que debe tener el launcher. El tema de inicio y la captura de referencia pasan a ser oscuros, con azul Eternal Craft (#258BFF) como acento principal y paneles azul marino de distintos tonos.
+- Se reorganizan los controles de cuenta: la cabecera principal muestra únicamente la cabeza de la skin y el nombre del jugador. Las acciones existentes de Microsoft, cerrar sesión y modo offline se conservan dentro de un pequeño menú desplegable al pulsar el avatar; no se eliminan funciones.
+- La cabeza se solicita a Minotar usando el nombre de jugador activo. Si no hay sesión, la consulta falla o tarda más de seis segundos, se mantiene un avatar de respaldo con inicial; el fallo de un servicio externo no bloquea el launcher.
+- Se mejora la jerarquía visual de tarjetas y la acción principal Jugar, manteniendo Jugar deshabilitado hasta completar las verificaciones reales de cuenta, perfil y arranque.
+- El test de interfaz prepara ahora la captura principal con el tema oscuro y azul predeterminado, y comprueba el nombre inicial «Invitado», el menú cerrado y el color de acento. La prueba de preferencias claras continúa separada para no perder cobertura del tema claro.
+- Archivos modificados: src/ECLauncher/MainWindow.xaml, src/ECLauncher/MainWindow.xaml.cs, src/ECLauncher/App.xaml, src/ECLauncher/Models/LauncherSettings.cs, src/ECLauncher/Services/InstallationSettingsService.cs, src/ECLauncher/AppearanceWindow.xaml, tests/ECLauncher.UiSmoke/Program.cs y este documento.
+- Validaciones pendientes de CI: Build Windows, WPF UI smoke y nuevas capturas PNG. La consulta real de skin depende de Minotar y no se considera validada por el smoke visual.
+- main permanece intacta; esta etapa continúa exclusivamente en work/launcher-foundation.
