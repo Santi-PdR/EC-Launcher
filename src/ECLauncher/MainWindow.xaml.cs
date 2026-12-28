@@ -453,15 +453,15 @@ public partial class MainWindow : Window
         SidebarContent.Margin = _isSidebarCollapsed
             ? new Thickness(8, 16, 8, 14)
             : new Thickness(16, 16, 16, 14);
-        BrandHeaderGrid.ColumnDefinitions[0].Width = new GridLength(_isSidebarCollapsed ? 48 : 48);
+        BrandHeaderGrid.ColumnDefinitions[0].Width = new GridLength(_isSidebarCollapsed ? 38 : 48);
         BrandHeaderGrid.ColumnDefinitions[1].Width = new GridLength(_isSidebarCollapsed ? 0 : 1, GridUnitType.Star);
         BrandHeaderGrid.ColumnDefinitions[2].Width = new GridLength(28);
         SidebarAccountButton.HorizontalContentAlignment = _isSidebarCollapsed ? HorizontalAlignment.Center : HorizontalAlignment.Stretch;
         SidebarAccountButton.Padding = _isSidebarCollapsed ? new Thickness(5) : new Thickness(8);
         if (SidebarAccountButton.Content is Grid accountGrid && accountGrid.ColumnDefinitions.Count > 1)
             accountGrid.ColumnDefinitions[1].Width = new GridLength(_isSidebarCollapsed ? 0 : 1, GridUnitType.Star);
-        LauncherLogoMark.Width = _isSidebarCollapsed ? 40 : 44;
-        LauncherLogoMark.Height = _isSidebarCollapsed ? 40 : 44;
+        LauncherLogoMark.Width = _isSidebarCollapsed ? 34 : 44;
+        LauncherLogoMark.Height = _isSidebarCollapsed ? 34 : 44;
         BrandTextPanel.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
         SidebarToggleButton.Content = _isSidebarCollapsed ? "›" : "‹";
         SidebarToggleButton.ToolTip = _isSidebarCollapsed ? "Expandir panel lateral" : "Contraer panel lateral";
