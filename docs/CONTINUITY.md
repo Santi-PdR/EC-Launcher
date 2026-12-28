@@ -2045,3 +2045,7 @@ No saltar directamente a despliegue/instalador si la base no compila.
 
 - El primer Build del efecto de nieve detectó un import faltante: `Ellipse` pertenece a `System.Windows.Shapes`. Se incorpora el espacio de nombres en `MainWindow.xaml.cs`. La lógica de nieve no llegó a ejecutarse en ese intento; no se declara validada.
 - Commit correctivo: `c4fcff0cb3ebe8f3876af3ae9abc2a97250823fb`. Build y WPF UI smoke pendientes.
+
+- Se permite pasar una fecha de prueba a `UpdateEditionBranding` sin alterar el calendario real de inicio. El WPF UI smoke ahora fuerza 28 y 30 de diciembre para comprobar que WINTERS muestra la nieve y oculta los fuegos artificiales, y que fin de año hace lo contrario; después restaura la fecha real antes de capturar.
+- Archivos modificados: `MainWindow.xaml.cs` y `tests/ECLauncher.UiSmoke/Program.cs`. Commits: `d12f69ce0d922697709e4643ec01ac86908baeaf` y `33bd975047da7334212a4feb0a25585ef622b168`.
+- Pendiente: Build y WPF UI smoke del HEAD actual.
