@@ -230,6 +230,10 @@ internal static class Program
                 mainWindow.WindowStartupLocation = WindowStartupLocation.CenterScreen;
                 mainWindow.Show();
                 mainWindow.Dispatcher.Invoke(DispatcherPriority.Loaded, new Action(() => { }));
+                if (Require<ColumnDefinition>(mainWindow, "SidebarColumn").Width.Value != 84 ||
+                    Require<StackPanel>(mainWindow, "BrandTextPanel").Visibility != Visibility.Collapsed ||
+                    Require<TextBlock>(mainWindow, "ServersNavGlyph").Visibility != Visibility.Visible)
+                    throw new InvalidOperationException("La portada debe arrancar con navegación compacta.");
                 CaptureWindowContent(mainWindow, "launcher-main.png");
                 CaptureWindowContent(mainWindow, "launcher-main.png");
                 InvokePrivateEvent(mainWindow, "ServersNavigationButton_Click");
@@ -274,21 +278,21 @@ internal static class Program
                 ColumnDefinition sidebarColumn = Require<ColumnDefinition>(mainWindow, "SidebarColumn");
                 StackPanel brandText = Require<StackPanel>(mainWindow, "BrandTextPanel");
                 TextBlock serverGlyph = Require<TextBlock>(mainWindow, "ServersNavGlyph");
+                if (sidebarColumn.Width.Value != 220 || brandText.Visibility != Visibility.Visible ||
+                    serverGlyph.Visibility != Visibility.Collapsed)
+                    throw new InvalidOperationException("Abrir el selector de experiencias debe expandir el rail.");
+                InvokePrivateEvent(mainWindow, "SidebarToggleButton_Click");
                 if (sidebarColumn.Width.Value != 84 || brandText.Visibility != Visibility.Collapsed ||
                     serverGlyph.Visibility != Visibility.Visible)
-                    throw new InvalidOperationException("El launcher debe iniciar con el rail compacto y sus iconos visibles.");
+                    throw new InvalidOperationException("El rail debe volver a la vista compacta.");
                 InvokePrivateEvent(mainWindow, "SidebarToggleButton_Click");
                 if (sidebarColumn.Width.Value != 220 || brandText.Visibility != Visibility.Visible ||
                     serverGlyph.Visibility != Visibility.Collapsed)
-                    throw new InvalidOperationException("El rail debe poder expandirse y mostrar sus etiquetas.");
-                InvokePrivateEvent(mainWindow, "SidebarToggleButton_Click");
-                if (sidebarColumn.Width.Value != 84 || brandText.Visibility != Visibility.Collapsed ||
-                    serverGlyph.Visibility != Visibility.Visible)
-                    throw new InvalidOperationException("El panel lateral debe volver a su estado compacto.");
+                    throw new InvalidOperationException("El rail debe poder expandirse para mostrar sus etiquetas.");
                 Border launcherLogo = Require<Border>(mainWindow, "LauncherLogoMark");
                 Image launcherLogoImage = Require<Image>(mainWindow, "LauncherLogoImage");
                 Border activeNavigation = Require<Border>(mainWindow, "SidebarActiveIndicator");
-                if (launcherLogo.Width != 34 || launcherLogo.Height != 34 ||
+                if (launcherLogo.Width != 44 || launcherLogo.Height != 44 ||
                     launcherLogoImage.Source is not BitmapSource { PixelWidth: >= 90, PixelHeight: >= 80 } ||
                     activeNavigation.Background is not SolidColorBrush activeBrush ||
                     activeBrush.Color != accent.Color)
