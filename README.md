@@ -93,7 +93,7 @@ Anota qué botón pulsaste, qué esperabas y qué ocurrió. Si envías capturas,
 
 ## Capturas de la interfaz
 
-Las capturas más recientes se publican como imágenes normales en esta rama para poder verlas directamente en GitHub, sin descargar un ZIP.
+Las capturas más recientes muestran el escritorio completo de Windows, con el marco real de la ventana y la barra de tareas. Se publican como imágenes normales en esta rama para poder verlas directamente en GitHub, sin descargar un ZIP.
 
 ![Portada principal](docs/screenshots/launcher-main.png)
 
