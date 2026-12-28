@@ -958,7 +958,7 @@ public partial class MainWindow : Window
             ["InputBorderBrush"] = light ? "#B8C9DA" : "#294A6A",
             ["SelectedBrush"] = light ? "#D6E8F8" : "#153B60",
             ["HeroBrush"] = light ? "#DCEAF7" : "#102C49",
-            ["HeroBorderBrush"] = light ? "#B3CBE0" : "#23669A",
+            ["HeroBorderBrush"] = light ? "#B3CBE0" : SeasonalBrandingService.GetBrandColor(DateOnly.FromDateTime(DateTime.Now), _accentColor),
             ["HeroTextBrush"] = light ? "#31475B" : "#BBD4EB",
             ["ButtonPressedBrush"] = light ? "#C6DDED" : "#1C4770",
             ["WarningBrush"] = light ? "#986A1B" : "#F0C879",
