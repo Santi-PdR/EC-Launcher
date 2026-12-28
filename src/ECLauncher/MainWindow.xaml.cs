@@ -51,7 +51,6 @@ public partial class MainWindow : Window
         var client = new HttpClient { Timeout = TimeSpan.FromSeconds(9) };
         client.DefaultRequestHeaders.UserAgent.ParseAdd(
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36");
-        client.DefaultRequestHeaders.Referrer = new Uri("https://namu.moe/");
         return client;
     }
     private int _siegeBackgroundIndex;
@@ -64,12 +63,12 @@ public partial class MainWindow : Window
         ("Última defensa", "last_stand.png", false),
         ("Asalto de Dummies", "dummies_assault.png", false),
         ("Combate en el cañón", "canyon_engagement.png", false),
-        ("Dune · Siege", "https://file.namu.moe/file/6a3e497af0a792355e7a2fce58dc95b9812916a1f67287ffd2c978d8d6ac1616", true),
-        ("Hydro · Siege", "https://file.namu.moe/file/0e6976d82c3953807dd095d9bf4b333070d92b507cbc4caf448966afa890f3f5", true),
-        ("Swamp · Siege", "https://file.namu.moe/file/10973d0599e982b40fc0484a3020387a7389f8f924ff43e22adb59607cfbb46b", true),
-        ("Urban · Siege", "https://file.namu.moe/file/6a3e497af0a792355e7a2fce58dc95b9af798d10e81955f7c6416161183503ac", true),
-        ("Archipelago · Siege", "https://file.namu.moe/file/4eb103f904b0454d2032040bb560fe638d6b14c6a71b6fa09c6221890aa12f15", true),
-        ("Mansion · Siege", "https://file.namu.moe/file/8106580eda1e6fcecff0347a7501a8cd5443794872014e5c9f89a7e85dcb71b38790c12c9a3a957cd0d8375288443ab6", true)
+        ("Dummies vs Noobs · portada oficial", "https://tr.rbxcdn.com/180DAY-6a17ee5959013e267311573792301e04/768/432/Image/Png/noFilter", true),
+        ("Dummies vs Noobs · combate", "https://tr.rbxcdn.com/180DAY-436fbbe5a341fdb4293653da659ebe0a/768/432/Image/Webp/noFilter", true),
+        ("Dummies vs Noobs · defensa", "https://tr.rbxcdn.com/180DAY-7dfaac86ba73f94ba298a0bb6000f2e8/768/432/Image/Webp/noFilter", true),
+        ("Garden · Siege", "https://i.ytimg.com/vi/LqaM33B5lHQ/maxresdefault.jpg", true),
+        ("Siege · combate", "https://i.ytimg.com/vi/Wevv6M-CJR0/maxresdefault.jpg", true),
+        ("Mapas de Siege", "https://i.ytimg.com/vi/WT5X134EBGY/maxresdefault.jpg", true)
     ];
 
     public ObservableCollection<ServerInfo> Servers { get; } =
