@@ -19,8 +19,8 @@ Estos cuatro archivos se conservan sin modificación.
    https://tr.rbxcdn.com/180DAY-436fbbe5a341fdb4293653da659ebe0a/768/432/Image/Webp/noFilter
 3. **Imagen de defensa de Dummies vs Noobs**, Roblox CDN:
    https://tr.rbxcdn.com/180DAY-7dfaac86ba73f94ba298a0bb6000f2e8/768/432/Image/Webp/noFilter
-4. **Garden · Siege**, miniatura del video de Wings Of Fire:
-   https://www.youtube.com/watch?v=LqaM33B5lHQ
+4. **Dune · Siege**, miniatura del video de Commando:
+   https://www.youtube.com/watch?v=O7wMQSagXws
 5. **The Siege**, miniatura del video de Jon07:
    https://www.youtube.com/watch?v=Wevv6M-CJR0
 6. **Mapas de Siege**, miniatura del video de Leonite:
