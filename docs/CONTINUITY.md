@@ -2095,3 +2095,6 @@ No saltar directamente a despliegue/instalador si la base no compila.
 
 - La limpieza de la prueba del actualizador continuó recibiendo `UnauthorizedAccessException` sobre el ejecutable temporal, aun después de normalizar atributos de archivos. Se amplía a directorios y, si el sistema mantiene un bloqueo externo, la prueba registra la limpieza pendiente sin convertirla en un fallo funcional del actualizador. El directorio solo contiene archivos temporales del smoke.
 - Archivo: `tests/ECLauncher.UiSmoke/Program.cs`. Commit: `d2ef69ff2c77f6a1e70222ecd28b1de3fa165e0b`. Pendiente: repetir la prueba.
+
+- El WPF smoke superó el arranque, la captura de ventanas y la prueba del actualizador; falló más adelante al verificar que la portada conservaba un bitmap local visible tras las interacciones. Se refuerza el arranque visual de Siege: al activar el servidor, se carga sincrónicamente el primer fondo local incluido antes de iniciar la rotación asíncrona. Así el hero tiene una imagen válida desde el primer frame y no depende de que termine una tarea de carga en segundo plano.
+- Archivo: `src/ECLauncher/MainWindow.xaml.cs`. Commit: `db2aaf1b6dcece223b514d6c34d4f7880e60cab6`. Pendiente: Build y WPF UI smoke.
