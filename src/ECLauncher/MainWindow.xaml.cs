@@ -1049,31 +1049,15 @@ public partial class MainWindow : Window
 
     private static BitmapImage? LoadBundledSiegeBackground(string resourceName)
     {
-        try
-        {
-            var resourceUri = new Uri(
-                $"pack://application:,,,/Resources/ServerBackgrounds/Dvn/{resourceName}",
-                UriKind.Absolute);
-            StreamResourceInfo? resource = Application.GetResourceStream(resourceUri);
-            if (resource is null)
-                return null;
-
-            using Stream stream = resource.Stream;
-            var image = new BitmapImage();
-            image.BeginInit();
-            image.CacheOption = BitmapCacheOption.OnLoad;
-            image.DecodePixelWidth = 1600;
-            image.StreamSource = stream;
-            image.EndInit();
-            image.Freeze();
-            return image;
-        }
-        catch (Exception exception) when (
-            exception is IOException or UnauthorizedAccessException or NotSupportedException or
-                FormatException or InvalidOperationException or ArgumentException or System.Security.SecurityException)
-        {
-            return null;
-        }
+        string imagePath = Path.Combine(
+            AppContext.BaseDirectory,
+            "Resources",
+            "ServerBackgrounds",
+            "Dvn",
+            resourceName);
+        return File.Exists(imagePath)
+            ? LoadBackgroundImage(new Uri(imagePath, UriKind.Absolute))
+            : null;
     }
 
     private static BitmapImage? LoadBackgroundImage(Uri uri)
