@@ -2144,3 +2144,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La identidad estacional se actualiza al guardar, sin reiniciar. Invierno y WINTERS muestran nieve; fin de año conserva los fuegos artificiales.
 - El workflow Vanilla installation smoke del commit `fe88aeff46d4e4d288d2d884ec10c34fe74184ae` seguía en curso en la última consulta; no se declara aprobado en esta etapa.
 - Último Build Windows para el HEAD documental `84891d8de3c73ffac0272359bc31cde3815b738a`: success (run [52249116861](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52249116861)).
+
+### Galería de capturas visibles en GitHub — 2026-12-28
+- El workflow WPF ahora publica los PNG reales de las ventanas en `docs/screenshots/` en la misma rama después de ejecutar el smoke correctamente, además de conservar el ZIP de artefacto. Se usa el token de Actions con `contents: write`; solo se hace commit cuando las imágenes cambian.
+- `README.md` incorpora una galería Markdown con las cuatro capturas. Al abrir el README en GitHub se ven directamente, sin descargar el ZIP.
+- El push de las capturas no vuelve a ejecutar el smoke porque `.github/workflows/ui-smoke.yml` no incluye `docs/screenshots/**` en sus rutas de activación.
+- Archivos modificados: `.github/workflows/ui-smoke.yml`, `README.md`. Próxima validación: ejecutar WPF smoke y confirmar el commit de imágenes.
