@@ -175,44 +175,34 @@
                 <Grid ClipToBounds="True">
                     <Image x:Name="ServerHeroImage" Stretch="UniformToFill" Opacity="1" IsHitTestVisible="False"
                            RenderOptions.BitmapScalingMode="Fant" SnapsToDevicePixels="True"/>
-                    <Canvas x:Name="WinterSnowOverlay" Visibility="Collapsed" IsHitTestVisible="False" ClipToBounds="True" Opacity="0.55">
-                        <Ellipse Width="4" Height="4" Fill="#EAF7FF" Canvas.Left="72" Canvas.Top="18"/>
-                        <Ellipse Width="6" Height="6" Fill="#D9EEFF" Canvas.Left="154" Canvas.Top="74" Opacity="0.8"/>
-                        <Ellipse Width="3" Height="3" Fill="#FFFFFF" Canvas.Left="238" Canvas.Top="28"/>
-                        <Ellipse Width="5" Height="5" Fill="#D9EEFF" Canvas.Left="322" Canvas.Top="110" Opacity="0.75"/>
-                        <Ellipse Width="4" Height="4" Fill="#FFFFFF" Canvas.Left="420" Canvas.Top="45"/>
-                        <Ellipse Width="7" Height="7" Fill="#EAF7FF" Canvas.Left="508" Canvas.Top="160" Opacity="0.7"/>
-                        <Ellipse Width="3" Height="3" Fill="#FFFFFF" Canvas.Left="610" Canvas.Top="60"/>
-                        <Ellipse Width="5" Height="5" Fill="#D9EEFF" Canvas.Left="704" Canvas.Top="130" Opacity="0.8"/>
-                        <Ellipse Width="4" Height="4" Fill="#FFFFFF" Canvas.Left="820" Canvas.Top="35"/>
-                        <Ellipse Width="6" Height="6" Fill="#EAF7FF" Canvas.Left="900" Canvas.Top="190" Opacity="0.75"/>
-                        <Ellipse Width="3" Height="3" Fill="#FFFFFF" Canvas.Left="112" Canvas.Top="230"/>
-                        <Ellipse Width="5" Height="5" Fill="#D9EEFF" Canvas.Left="270" Canvas.Top="300" Opacity="0.7"/>
-                        <Ellipse Width="4" Height="4" Fill="#FFFFFF" Canvas.Left="390" Canvas.Top="220"/>
-                        <Ellipse Width="6" Height="6" Fill="#EAF7FF" Canvas.Left="560" Canvas.Top="350" Opacity="0.8"/>
-                        <Ellipse Width="3" Height="3" Fill="#FFFFFF" Canvas.Left="740" Canvas.Top="260"/>
-                        <Ellipse Width="5" Height="5" Fill="#D9EEFF" Canvas.Left="860" Canvas.Top="390" Opacity="0.75"/>
-                        <Ellipse Width="4" Height="4" Fill="#FFFFFF" Canvas.Left="475" Canvas.Top="430"/>
-                        <Ellipse Width="3" Height="3" Fill="#EAF7FF" Canvas.Left="40" Canvas.Top="380"/>
+                    <Canvas x:Name="WinterSnowOverlay" Visibility="Collapsed" IsHitTestVisible="False" ClipToBounds="True" Opacity="0.32">
+                        <Ellipse Width="4" Height="4" Fill="#EAF7FF" Canvas.Left="930" Canvas.Top="34"/>
+                        <Ellipse Width="6" Height="6" Fill="#D9EEFF" Canvas.Left="1040" Canvas.Top="92" Opacity="0.8"/>
+                        <Ellipse Width="3" Height="3" Fill="#FFFFFF" Canvas.Left="1150" Canvas.Top="48"/>
+                        <Ellipse Width="5" Height="5" Fill="#D9EEFF" Canvas.Left="990" Canvas.Top="178" Opacity="0.75"/>
+                        <Ellipse Width="4" Height="4" Fill="#FFFFFF" Canvas.Left="1210" Canvas.Top="160"/>
+                        <Ellipse Width="7" Height="7" Fill="#EAF7FF" Canvas.Left="1080" Canvas.Top="286" Opacity="0.7"/>
+                        <Ellipse Width="3" Height="3" Fill="#FFFFFF" Canvas.Left="900" Canvas.Top="360"/>
+                        <Ellipse Width="5" Height="5" Fill="#D9EEFF" Canvas.Left="1170" Canvas.Top="390" Opacity="0.75"/>
                     </Canvas>
-                    <Canvas x:Name="SpringPetalsOverlay" Visibility="Collapsed" IsHitTestVisible="False" Opacity="0.22">
-                        <Ellipse Width="17" Height="8" Fill="#F6B6D0" Canvas.Left="95" Canvas.Top="92" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><RotateTransform Angle="-28"/></Ellipse.RenderTransform></Ellipse>
-                        <Ellipse Width="15" Height="7" Fill="#F8D6E4" Canvas.Left="126" Canvas.Top="126"><Ellipse.RenderTransform><RotateTransform Angle="34"/></Ellipse.RenderTransform></Ellipse>
-                        <Ellipse Width="18" Height="8" Fill="#E9B8F2" Canvas.Left="810" Canvas.Top="78"><Ellipse.RenderTransform><RotateTransform Angle="22"/></Ellipse.RenderTransform></Ellipse>
-                        <Ellipse Width="14" Height="7" Fill="#F8D6E4" Canvas.Left="860" Canvas.Top="148"><Ellipse.RenderTransform><RotateTransform Angle="-38"/></Ellipse.RenderTransform></Ellipse>
+                    <Canvas x:Name="SpringPetalsOverlay" Visibility="Collapsed" IsHitTestVisible="False" Opacity="0.16">
+                        <Ellipse Width="17" Height="8" Fill="#F6B6D0" Canvas.Left="930" Canvas.Top="105" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><RotateTransform Angle="-28"/></Ellipse.RenderTransform></Ellipse>
+                        <Ellipse Width="15" Height="7" Fill="#F8D6E4" Canvas.Left="1040" Canvas.Top="176"><Ellipse.RenderTransform><RotateTransform Angle="34"/></Ellipse.RenderTransform></Ellipse>
+                        <Ellipse Width="18" Height="8" Fill="#E9B8F2" Canvas.Left="1120" Canvas.Top="82"><Ellipse.RenderTransform><RotateTransform Angle="22"/></Ellipse.RenderTransform></Ellipse>
+                        <Ellipse Width="14" Height="7" Fill="#F8D6E4" Canvas.Left="1180" Canvas.Top="242"><Ellipse.RenderTransform><RotateTransform Angle="-38"/></Ellipse.RenderTransform></Ellipse>
                     </Canvas>
-                    <Canvas x:Name="SummerSunOverlay" Visibility="Collapsed" IsHitTestVisible="False" Opacity="0.16">
-                        <Ellipse Width="170" Height="170" Canvas.Left="690" Canvas.Top="-78" Fill="#FFD36B"/>
-                        <Ellipse Width="220" Height="220" Canvas.Left="665" Canvas.Top="-103" Stroke="#FFE7A3" StrokeThickness="3"/>
+                    <Canvas x:Name="SummerSunOverlay" Visibility="Collapsed" IsHitTestVisible="False" Opacity="0.12">
+                        <Ellipse Width="170" Height="170" Canvas.Left="1010" Canvas.Top="-88" Fill="#FFD36B"/>
+                        <Ellipse Width="220" Height="220" Canvas.Left="985" Canvas.Top="-113" Stroke="#FFE7A3" StrokeThickness="3"/>
                     </Canvas>
-                    <Canvas x:Name="AutumnLeavesOverlay" Visibility="Collapsed" IsHitTestVisible="False" Opacity="0.32">
-                        <Path Data="M0,0 C20,-10 38,8 25,28 C18,42 -2,38 -8,18 Z" Fill="#D9894B" Canvas.Left="92" Canvas.Top="88"/>
-                        <Path Data="M0,0 C20,-10 38,8 25,28 C18,42 -2,38 -8,18 Z" Fill="#E7B05B" Canvas.Left="830" Canvas.Top="126"><Path.RenderTransform><RotateTransform Angle="72"/></Path.RenderTransform></Path>
-                        <Path Data="M0,0 C20,-10 38,8 25,28 C18,42 -2,38 -8,18 Z" Fill="#B95F43" Canvas.Left="740" Canvas.Top="230"><Path.RenderTransform><RotateTransform Angle="-35"/></Path.RenderTransform></Path>
+                    <Canvas x:Name="AutumnLeavesOverlay" Visibility="Collapsed" IsHitTestVisible="False" Opacity="0.22">
+                        <Path Data="M0,0 C20,-10 38,8 25,28 C18,42 -2,38 -8,18 Z" Fill="#D9894B" Canvas.Left="930" Canvas.Top="88"/>
+                        <Path Data="M0,0 C20,-10 38,8 25,28 C18,42 -2,38 -8,18 Z" Fill="#E7B05B" Canvas.Left="1100" Canvas.Top="156"><Path.RenderTransform><RotateTransform Angle="72"/></Path.RenderTransform></Path>
+                        <Path Data="M0,0 C20,-10 38,8 25,28 C18,42 -2,38 -8,18 Z" Fill="#B95F43" Canvas.Left="1020" Canvas.Top="270"><Path.RenderTransform><RotateTransform Angle="-35"/></Path.RenderTransform></Path>
                     </Canvas>
-                    <Canvas x:Name="HalloweenAtmosphereOverlay" Visibility="Collapsed" IsHitTestVisible="False" Opacity="0.2">
-                        <Ellipse Width="230" Height="150" Canvas.Left="720" Canvas.Top="-65" Fill="#9B59D0"/>
-                        <Ellipse Width="130" Height="90" Canvas.Left="70" Canvas.Top="280" Fill="#6D3B91"/>
+                    <Canvas x:Name="HalloweenAtmosphereOverlay" Visibility="Collapsed" IsHitTestVisible="False" Opacity="0.12">
+                        <Ellipse Width="230" Height="150" Canvas.Left="990" Canvas.Top="-65" Fill="#9B59D0"/>
+                        <Ellipse Width="130" Height="90" Canvas.Left="1100" Canvas.Top="290" Fill="#6D3B91"/>
                     </Canvas>
                     <Viewbox x:Name="YearEndFireworksOverlay" Width="430" Height="290"
                              HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,18,0"
@@ -234,14 +224,14 @@
                     </Viewbox>
                     <Border x:Name="ServerHeroScrim" IsHitTestVisible="False">
                         <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="#0807111F" Offset="0"/>
-                                <GradientStop Color="#1807111F" Offset="0.38"/>
-                                <GradientStop Color="#C807111F" Offset="1"/>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#7807111F" Offset="0"/>
+                                <GradientStop Color="#3007111F" Offset="0.42"/>
+                                <GradientStop Color="#0007111F" Offset="1"/>
                             </LinearGradientBrush>
                         </Border.Background>
                     </Border>
-                    <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="48,42" MaxWidth="700">
+                    <StackPanel x:Name="ServerHeroCopy" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="48,42" MaxWidth="700">
                         <TextBlock x:Name="ServerHeroTitleText" Text="SIEGE" FontSize="46" FontWeight="Bold"
                                    Foreground="#FFFFFF" Margin="0,0,0,8"/>
                         <TextBlock x:Name="ServerHeroDescriptionText" Text="Supervivencia táctica en Dummies vs Noobs."
@@ -291,9 +281,9 @@
                                                 </Border>
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsEnabled" Value="False">
-                                                        <Setter TargetName="PlayButtonBorder" Property="Background" Value="#20364D"/>
-                                                        <Setter TargetName="PlayButtonBorder" Property="BorderBrush" Value="#29445F"/>
-                                                        <Setter Property="Foreground" Value="#8196AC"/>
+                                                        <Setter TargetName="PlayButtonBorder" Property="Background" Value="#274968"/>
+                                                        <Setter TargetName="PlayButtonBorder" Property="BorderBrush" Value="#426B8C"/>
+                                                        <Setter Property="Foreground" Value="#BCD1E4"/>
                                                     </Trigger>
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
