@@ -2054,3 +2054,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Archivo: `src/ECLauncher/MainWindow.xaml.cs`. Commit correctivo: `7848ded45e9ff6b52d1f39cf92fa91ff4a115d66`. Build y WPF UI smoke pendientes.
 
 - La revisión de CI del commit `d12f69ce0d922697709e4643ec01ac86908baeaf` mostró que importar `System.Windows.Shapes` generaba colisión con `System.IO.Path`. El commit `7848ded45e9ff6b52d1f39cf92fa91ff4a115d66` sustituye el using por un alias exclusivo para `Ellipse`. La CI del commit corregido está en curso.
+
+### 2026-12-28 — Acentos estacionales en marca y portada
+- El marco del icono original de Eternal Craft ahora usa el color de edición, en lugar de un azul fijo. El título de Siege también toma el pincel estacional: azul hielo en WINTERS, ámbar en fin de año y el acento elegido en la edición normal.
+- El símbolo enviado por el usuario no se altera; solo cambian los marcos y acentos que lo rodean.
+- Archivos modificados: `MainWindow.xaml` y `MainWindow.xaml.cs`. Commits: `e317f28e66652698ef4daf1cf1b9e44f18b83ec7` y `c34e1257fa4dcb18c946821c6e3dcef1cd7dff06`.
+- Pendiente: Build y WPF UI smoke del HEAD posterior.
