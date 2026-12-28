@@ -2216,3 +2216,14 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se inspeccionaron las capturas de escritorio: la portada ya aparece con el escritorio y la barra de tareas; Personalizar también entra completa, y los selectores ya no son blancos.
 - Después se compactó la galería de Siege a cuatro tarjetas en una sola fila y se añadió una comprobación de que el fondo seleccionado queda marcado con el color de acento.
 - El build Windows del commit de galería y pruebas `c4d2d6f6374a66653ac35b3a8929147fc0992dce` terminó correctamente: [run 52321168056](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52321168056). El WPF UI smoke de ese commit seguía ejecutándose al registrar esta nota; no afirmar publicación de nuevas capturas hasta que termine.
+
+### Ambientación visual de las cuatro estaciones y Halloween — 2026-12-28
+- Se amplió la identidad estacional más allá del color de acento:
+  - Primavera: pétalos discretos.
+  - Verano: halo solar suave.
+  - Otoño: hojas cálidas.
+  - Halloween: atmósfera violeta tenue.
+  - Invierno/Navidad conserva la nieve; fin de año conserva los fuegos artificiales.
+- Los elementos se muestran dentro del hero, detrás de la capa de contraste, sin tapar títulos ni botones. No se agregaron efectos en movimiento para estas cuatro temporadas; son detalles estáticos y ligeros.
+- El WPF UI smoke ahora comprueba que primavera, verano, otoño y Halloween muestren su ambientación correspondiente. Se mantienen las comprobaciones previas de nieve y fuegos artificiales.
+- Próximo paso: compilar, ejecutar el smoke y revisar capturas. No declarar esta ronda validada hasta que CI termine.
