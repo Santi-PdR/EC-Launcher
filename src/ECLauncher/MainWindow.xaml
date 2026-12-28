@@ -19,7 +19,6 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="48"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="28"/>
                             </Grid.ColumnDefinitions>
                             <Border x:Name="LauncherLogoMark" Width="44" Height="44" CornerRadius="12"
                                     BorderBrush="#69B8FF" BorderThickness="1" VerticalAlignment="Center">
@@ -37,11 +36,12 @@
                                 <TextBlock x:Name="BrandEditionText" Text="WINTERS · LAUNCHER" FontSize="9"
                                            FontWeight="SemiBold" Foreground="{DynamicResource EditionBrush}" Margin="0,4,0,0"/>
                             </StackPanel>
-                            <Button x:Name="SidebarToggleButton" Grid.Column="2" Content="‹" Width="26" Height="30"
-                                    Padding="0" FontSize="20" Background="Transparent" BorderBrush="Transparent"
-                                    ToolTip="Contraer panel lateral" Click="SidebarToggleButton_Click"/>
                         </Grid>
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,14"/>
+                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,8"/>
+                        <Button x:Name="SidebarToggleButton" Content="‹" Width="26" Height="26"
+                                Padding="0" FontSize="19" HorizontalAlignment="Right"
+                                Background="Transparent" BorderBrush="Transparent"
+                                ToolTip="Contraer panel lateral" Click="SidebarToggleButton_Click"/>
                         <Button x:Name="ServersNavigationButton" Height="42" Padding="11,7"
                                 HorizontalContentAlignment="Stretch"
                                 Background="{DynamicResource SelectedBrush}" BorderBrush="{DynamicResource HeroBorderBrush}"
