@@ -2070,3 +2070,6 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Pendiente: Build y WPF UI smoke.
 
 - Se mejora la vista previa de fondos en Personalizar: deja de atenuar la imagen al 80 % y usa escalado Fant con ajuste a píxeles, para que la previsualización represente mejor el fondo real. Archivo: `AppearanceWindow.xaml`. Commit: `d7880a7fcaba53ebca979b360a771c2e8a3ffbae`. Validación pendiente.
+
+- El WPF smoke del commit `4fa6b31155fd39cd6b069d83af377b9a7a66c15e` volvió a fallar en `UpdateLayout` durante la captura, incluso después de detener y reiniciar las animaciones de las partículas. Para priorizar estabilidad visual, la nieve de WINTERS queda como una capa estática, ligera y distribuida sobre el fondo; se conserva la animación de fuegos artificiales de fin de año, que usa una sola propiedad de opacidad. La nieve sigue siendo estacional y no requiere recursos externos.
+- Archivo: `src/ECLauncher/MainWindow.xaml.cs`. Commit: `631424d834b6a80020acf9f954f48b4a9b7c4350`. Pendiente: repetir el WPF smoke.
