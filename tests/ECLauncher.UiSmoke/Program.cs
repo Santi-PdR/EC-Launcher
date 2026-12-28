@@ -203,7 +203,7 @@ internal static class Program
                 Button sidebarAccountButton = Require<Button>(mainWindow, "SidebarAccountButton");
                 TextBlock profileStatus = Require<TextBlock>(mainWindow, "PlayerProfileStatusText");
                 if (playerName.Text != "Santi PDR" || accountPopup.IsOpen ||
-                    profileStatus.Text != "Perfil del launcher · Sin conectar")
+                    profileStatus.Text != "Perfil local · Sin sesión")
                     throw new InvalidOperationException("La barra lateral debe mostrar el perfil Santi PDR sin fingir una sesión Microsoft.");
                 if (!sidebarAccountButton.IsEnabled || accountButton.Visibility != Visibility.Collapsed)
                     throw new InvalidOperationException("El acceso a la cuenta debe estar integrado en el panel lateral.");
@@ -250,7 +250,7 @@ internal static class Program
                     throw new InvalidOperationException("La marca EC y el indicador de navegación deben reflejar el azul de Eternal Craft.");
                 Image fallbackHeroImage = Require<Image>(mainWindow, "ServerHeroImage");
                 Border heroBanner = Require<Border>(mainWindow, "ServerHeroBorder");
-                if (heroBanner.Height != 380 || fallbackHeroImage.Opacity < 0.99 ||
+                if (heroBanner.MinHeight != 340 || heroBanner.MaxHeight != 500 || heroBanner.ActualHeight < 380 || fallbackHeroImage.Opacity < 0.99 ||
                     fallbackHeroImage.Visibility != Visibility.Visible ||
                     fallbackHeroImage.Source is not BitmapSource { IsFrozen: true })
                     throw new InvalidOperationException("Un fondo personalizado dañado impidió recuperar el fondo Siege incluido.");
