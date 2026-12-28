@@ -2021,3 +2021,7 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - El objetivo es evitar que las ventanas secundarias parezcan aplicaciones distintas al abrirlas desde el launcher. No se cambia su contenido ni su comportamiento.
 - Archivos modificados: `AppearanceWindow.xaml`, `ExecutionSettingsWindow.xaml`, `InstallationsWindow.xaml`, `LauncherUpdateWindow.xaml`, `ModpackRecoveryWindow.xaml` y `ModpackUpdateWindow.xaml` dentro de `src/ECLauncher`.
 - Build y WPF UI smoke del conjunto de cambios siguen pendientes.
+
+- Tras tres intentos fallidos con URI pack (el Build pasaba, pero WPF no encontraba el primer recurso local), se elimina la dependencia de resolver esos fondos por URI dentro del ensamblado. Se conservan como recursos WPF y, además, se copian a `Resources/ServerBackgrounds/Dvn` junto al ejecutable. `LoadBundledSiegeBackground` los abre desde `AppContext.BaseDirectory` con el mismo decodificador de alta calidad que las imágenes personalizadas.
+- Archivos: `MainWindow.xaml.cs` y `ECLauncher.csproj`. Commits: `72359fb5177f57650731ca44f699cfba7daaee0d` y `3222a44f3fd0c2751841ce91b69ecd156967caef`.
+- Esta estrategia también deja los cuatro fondos disponibles en una distribución portable sin depender de la caché ni de Internet. La validación definitiva queda pendiente del WPF UI smoke y del paquete Windows.
