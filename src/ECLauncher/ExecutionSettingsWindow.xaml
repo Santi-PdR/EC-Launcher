@@ -30,13 +30,12 @@
                     <TextBlock Text="12 GB" Foreground="{DynamicResource MutedBrush}" FontSize="10"
                                HorizontalAlignment="Right"/>
                 </Grid>
-                <TextBlock Text="No asignes toda la memoria del equipo: Windows y otros programas también la necesitan."
+                <TextBlock Text="Reserva memoria para Windows y otras apps."
                            Foreground="{DynamicResource MutedBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,7,0,10"/>
-                <Separator Background="{DynamicResource BorderBrush}"/>
+                <Separator Background="{DynamicResource BorderBrush}" Margin="0,7,0,7"/>
                 <CheckBox x:Name="MinimizeCheckBox" Content="Minimizar el launcher al iniciar Minecraft"
-                          IsChecked="True" Margin="0,8,0,0" FontSize="12"/>
-                <TextBlock Text="El juego solo se habilitará cuando la cuenta, la instalación y el perfil del servidor estén verificados."
-                           Foreground="{DynamicResource MutedBrush}" FontSize="9" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                          IsChecked="True" Margin="0" FontSize="12"/>
+
             </StackPanel>
         </Border>
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
