@@ -454,7 +454,7 @@ public partial class MainWindow : Window
             ? new Thickness(8, 24, 8, 18)
             : new Thickness(15, 20, 15, 15);
         BrandHeaderGrid.ColumnDefinitions[0].Width = new GridLength(_isSidebarCollapsed ? 48 : 48);
-        BrandHeaderGrid.ColumnDefinitions[1].Width = new GridLength(_isSidebarCollapsed ? 0 : 1, GridUnitType.Star);
+        BrandHeaderGrid.ColumnDefinitions[1].Width = new GridLength(_isSidebarCollapsed ? 0 : 1, GridUnitType.Star);\n        SidebarAccountButton.HorizontalContentAlignment = _isSidebarCollapsed ? HorizontalAlignment.Center : HorizontalAlignment.Stretch;\n        SidebarAccountButton.Padding = _isSidebarCollapsed ? new Thickness(5) : new Thickness(8);\n        SidebarAccountButtonGridColumnFix();
         LauncherLogoMark.Width = _isSidebarCollapsed ? 40 : 44;
         LauncherLogoMark.Height = _isSidebarCollapsed ? 40 : 44;
         BrandTextPanel.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
@@ -469,7 +469,7 @@ public partial class MainWindow : Window
         SetSidebarNavigationCollapsed(ExecutionNavLabel, ExecutionNavGlyph, ExecutionNavigationButton);
         SetSidebarNavigationCollapsed(UpdateNavLabel, UpdateNavGlyph, LauncherUpdateButton);
         SetSidebarNavigationCollapsed(RecoveryNavLabel, RecoveryNavGlyph, RecoveryButton);
-        SidebarVersionPanel.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        SidebarVersionPanel.Visibility = Visibility.Visible;\n        PlayerNameText.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;\n        PlayerProfileStatusText.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;\n        SidebarVersionLabel.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;\n        LauncherVersionText.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
         if (_isSidebarCollapsed)
             SidebarServerChoicesPanel.Visibility = Visibility.Collapsed;
     }
