@@ -87,7 +87,8 @@ public partial class MainWindow : Window
         }
 
         _selectedServer = Servers.FirstOrDefault(server =>
-            server.CanSelect && string.Equals(server.Id, savedSettings.SelectedServerId, StringComparison.Ordinal));
+            server.CanSelect && string.Equals(server.Id, savedSettings.SelectedServerId, StringComparison.Ordinal))
+            ?? Servers.FirstOrDefault(server => server.Id == "siege" && server.CanSelect);
         _selectedServer?.SetSelected(true);
 
         UpdateInstallationLabel();
