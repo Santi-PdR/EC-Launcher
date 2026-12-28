@@ -1845,3 +1845,12 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - WPF UI smoke comprueba ahora que el tema inicial usa el azul marino `#0A2038`, que el monograma EC tiene el tamaño previsto y que el indicador de la sección activa usa el mismo azul de acento (`#258BFF`).
 - Archivo modificado: `tests/ECLauncher.UiSmoke/Program.cs`. La prueba también genera `launcher-main.png` y `execution-settings.png` mediante el render WPF existente.
 - Build Windows, WPF UI smoke y revisión de ambas capturas pendientes. No se considera terminado el rediseño hasta inspeccionar el PNG resultante.
+
+### 2026-12-28 — Barra lateral azul y capturas revisadas
+- Se revisaron las dos capturas WPF generadas desde la aplicación. La pantalla principal muestra el monograma EC azul, la cabecera estacional, la navegación con indicador activo, el banner de Siege, las cuatro tarjetas y el panel inferior sin recortes. La ventana de ejecución conserva su composición y controles.
+- CI del código de interfaz (commit `eaebe8cdb6bafa800bef7370b5b66c4f48b53ada`): Build Windows [52231393296](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52231393296): success; WPF UI smoke [52231393394](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52231393394): success; Windows test package [52231393286](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52231393286): success.
+- La cobertura adicional de la marca, el color lateral y el indicador de navegación pasó en el commit de pruebas `b5db202334332174a84295d4f947874434ff9d1d`: Build Windows [52231418689](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52231418689): success; WPF UI smoke [52231419178](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52231419178): success.
+- Capturas verificadas: artefacto `EternalCraftLauncher-Windows-Screenshots`, ID `18022884489`, incluye `launcher-main.png` y `execution-settings.png`; expiración 11-01-2027. Se descargó e inspeccionó el contenido de ambos PNG.
+- Vanilla installation smoke [52231393232](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52231393232) seguía en ejecución al registrar esta entrada; no se declara su resultado. El bloque es visual y no cambia instalación/ejecución de Minecraft.
+- La marca EC es un monograma vectorial definido en XAML con degradado azul; no se afirma que sea el archivo del icono oficial, ya que el repositorio no contiene un recurso de logo separado.
+- Rama de trabajo: `work/launcher-foundation`. `main` permanece intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
