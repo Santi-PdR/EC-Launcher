@@ -973,9 +973,9 @@ public partial class MainWindow : Window
         }
     }
 
-    private void UpdateEditionBranding()
+    private void UpdateEditionBranding(DateOnly? dateOverride = null)
     {
-        DateOnly today = DateOnly.FromDateTime(DateTime.Now);
+        DateOnly today = dateOverride ?? DateOnly.FromDateTime(DateTime.Now);
         LauncherEdition edition = SeasonalBrandingService.GetEdition(today);
         BrandEditionText.Text = SeasonalBrandingService.GetBrandLabel(today);
 
