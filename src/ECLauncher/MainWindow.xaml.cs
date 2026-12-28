@@ -7,7 +7,6 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Resources;
-using Ellipse = System.Windows.Shapes.Ellipse;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using CmlLib.Core.Auth;
@@ -981,31 +980,8 @@ public partial class MainWindow : Window
         BrandEditionText.Text = SeasonalBrandingService.GetBrandLabel(today);
 
         bool showSnowfall = edition == LauncherEdition.Winters;
-        bool animateEffects = dateOverride is null && IsLoaded;
         WinterSnowOverlay.Visibility = showSnowfall ? Visibility.Visible : Visibility.Collapsed;
-        for (int index = 0; index < WinterSnowOverlay.Children.Count; index++)
-        {
-            if (WinterSnowOverlay.Children[index] is not Ellipse snowflake)
-                continue;
-
-            if (!showSnowfall || !animateEffects)
-            {
-                if (snowflake.RenderTransform is TranslateTransform previousTransform)
-                    previousTransform.BeginAnimation(TranslateTransform.YProperty, null);
-                snowflake.RenderTransform = Transform.Identity;
-                continue;
-            }
-
-            var drift = new TranslateTransform();
-            snowflake.RenderTransform = drift;
-            drift.BeginAnimation(
-                TranslateTransform.YProperty,
-                new DoubleAnimation(-70, 500, TimeSpan.FromSeconds(7 + index % 5))
-                {
-                    BeginTime = TimeSpan.FromSeconds(index * 0.37),
-                    RepeatBehavior = RepeatBehavior.Forever
-                });
-        }
+        bool animateEffects = dateOverride is null && IsLoaded;
 
         bool showFireworks = edition == LauncherEdition.EndOfYear;
         YearEndFireworksOverlay.Visibility = showFireworks ? Visibility.Visible : Visibility.Collapsed;
