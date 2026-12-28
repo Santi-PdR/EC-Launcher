@@ -2305,3 +2305,5 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se actualizan las comprobaciones WPF para la nueva escala del hero y el botón principal. No se cambió la lógica de instalaciones, memoria, carpetas ni lanzamiento.
 - Archivos modificados: `src/ECLauncher/MainWindow.xaml`, `src/ECLauncher/MainWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs`, `docs/CONTINUITY.md`.
 - Pendiente: confirmar compilación y WPF UI smoke en GitHub Actions; revisar capturas nuevas antes de dar por cerrado el rediseño.
+
+- Ajuste adicional de la misma ronda: el encabezado compacto reserva ahora 38 px para el logo y 28 px para la flecha, de modo que ambos caben dentro del rail de 84 px sin pisarse. Se retiraron dos propiedades de texto no compatibles con WPF antes de validar la compilación.
