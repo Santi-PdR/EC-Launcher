@@ -2104,3 +2104,6 @@ No saltar directamente a despliegue/instalador si la base no compila.
 
 - La corrección de recarga idéntica no eliminó la falla de la aserción del hero. Se detectó que el test exigía `Opacity >= 0.99`, aunque la portada puede estar legítimamente dentro de un crossfade entre escenas. La comprobación ahora acepta la opacidad visible mínima (>0.2), mantiene las exigencias de visibilidad, bitmap congelado y tamaño del hero, y si falla imprime los valores concretos para diagnosticarlo.
 - Archivo: `tests/ECLauncher.UiSmoke/Program.cs`. Commit: `6a5ffdc8350f660f6e0aed3d663bbad5e6783430`. Pendiente: repetir WPF UI smoke.
+
+- El smoke del commit `6a5ffdc8350f660f6e0aed3d663bbad5e6783430` confirmó que el fondo está visible y congelado, con opacidad 1 y altura real 602 px. La única condición que falló era la expectativa de `MaxHeight`: WPF representa un máximo no fijado como `PositiveInfinity`, no como `NaN`. Se corrige la aserción para exigir que no exista un máximo finito.
+- Archivo: `tests/ECLauncher.UiSmoke/Program.cs`. Commit: `06a8fda99a480dd76aa767d2faf1a5e4b747fe7e`. Pendiente: repetir WPF UI smoke.
