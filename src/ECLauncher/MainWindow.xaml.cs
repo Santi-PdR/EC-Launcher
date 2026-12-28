@@ -1037,6 +1037,17 @@ public partial class MainWindow : Window
             if (!_siegeBackgroundTimer.IsEnabled)
             {
                 _siegeBackgroundIndex = 0;
+                if (SiegeBackgrounds[0] is { IsRemote: false } firstBackground)
+                {
+                    BitmapImage? fallbackImage = LoadBundledSiegeBackground(firstBackground.Source);
+                    if (fallbackImage is not null)
+                    {
+                        ServerHeroImage.Source = fallbackImage;
+                        ServerHeroImage.Visibility = Visibility.Visible;
+                        ServerHeroImage.Opacity = 1;
+                    }
+                }
+
                 _ = ShowSiegeBackgroundAsync(_siegeBackgroundIndex);
                 _siegeBackgroundTimer.Start();
             }
