@@ -11,24 +11,69 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
         <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
-            <DockPanel Margin="20">
-                <StackPanel DockPanel.Dock="Top">
-                    <TextBlock Text="ETERNAL CRAFT" FontSize="17" FontWeight="Bold"/>
-                    <TextBlock x:Name="BrandEditionText" Text="WINTERS · LAUNCHER" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource EditionBrush}" Margin="1,4,0,30"/>
-                    <Button Content="  Servidores" HorizontalContentAlignment="Left" Background="{DynamicResource SelectedBrush}" BorderBrush="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
-                    <Button Content="  Instalaciones" HorizontalContentAlignment="Left" Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,8" Click="InstallationsButton_Click"/>
-                    <Button Content="  Personalizar" HorizontalContentAlignment="Left" Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,8" Click="AppearanceButton_Click"/>
-                    <Button Content="  Ejecución" HorizontalContentAlignment="Left" Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,8" Click="ExecutionButton_Click"/>
-                    <Button x:Name="LauncherUpdateButton" Content="  Buscar actualizaciones" ToolTip="Consultar versiones nuevas del launcher." HorizontalContentAlignment="Left" Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,8" Click="LauncherUpdateButton_Click"/>
-                    <Button x:Name="RecoveryButton" Content="  Recuperar modpack" HorizontalContentAlignment="Left"
-                            Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,8"
-                            IsEnabled="False" Click="RecoveryButton_Click"/>
-                </StackPanel>
-                <StackPanel DockPanel.Dock="Bottom">
-                    <TextBlock Text="EC-LAUNCHER" Foreground="{DynamicResource MutedBrush}" FontSize="10"/>
-                    <TextBlock x:Name="LauncherVersionText" Text="Versión 0.1.0" Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,2,0,0"/>
-                </StackPanel>
-            </DockPanel>
+            <Grid>
+                <Border Height="3" VerticalAlignment="Top" Background="{DynamicResource AccentBrush}"/>
+                <DockPanel Margin="18,24,18,18">
+                    <StackPanel DockPanel.Dock="Top">
+                        <Grid Margin="0,0,0,22">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="48"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="LauncherLogoMark" Width="44" Height="44" CornerRadius="12"
+                                    BorderBrush="#69B8FF" BorderThickness="1" VerticalAlignment="Center">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#36A0FF" Offset="0"/>
+                                        <GradientStop Color="#14518E" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <TextBlock Text="EC" FontSize="18" FontWeight="ExtraBold" Foreground="#FFFFFF"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0">
+                                <TextBlock Text="ETERNAL CRAFT" FontSize="14" FontWeight="Bold"/>
+                                <TextBlock x:Name="BrandEditionText" Text="WINTERS · LAUNCHER" FontSize="9"
+                                           FontWeight="SemiBold" Foreground="{DynamicResource EditionBrush}" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,18"/>
+                        <Button Height="42" Padding="11,7" HorizontalContentAlignment="Stretch"
+                                Background="{DynamicResource SelectedBrush}" BorderBrush="{DynamicResource HeroBorderBrush}"
+                                Margin="0,0,0,7">
+                            <Grid>
+                                <Border x:Name="SidebarActiveIndicator" Width="3" Height="22" CornerRadius="2"
+                                        Background="{DynamicResource AccentBrush}" HorizontalAlignment="Left"/>
+                                <TextBlock Text="Servidores" FontSize="12" FontWeight="SemiBold"
+                                           Margin="13,0,0,0" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Button>
+                        <Button Content="Instalaciones" Height="42" Padding="14,7" HorizontalContentAlignment="Left"
+                                Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,7"
+                                Click="InstallationsButton_Click"/>
+                        <Button Content="Personalizar" Height="42" Padding="14,7" HorizontalContentAlignment="Left"
+                                Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,7"
+                                Click="AppearanceButton_Click"/>
+                        <Button Content="Ejecución" Height="42" Padding="14,7" HorizontalContentAlignment="Left"
+                                Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,7"
+                                Click="ExecutionButton_Click"/>
+                        <Button x:Name="LauncherUpdateButton" Content="Buscar actualizaciones" Height="42"
+                                Padding="14,7" ToolTip="Consultar versiones nuevas del launcher."
+                                HorizontalContentAlignment="Left" Background="Transparent" BorderBrush="Transparent"
+                                Margin="0,0,0,7" Click="LauncherUpdateButton_Click"/>
+                        <Button x:Name="RecoveryButton" Content="Recuperar modpack" Height="42" Padding="14,7"
+                                HorizontalContentAlignment="Left" Background="Transparent" BorderBrush="Transparent"
+                                Margin="0,0,0,7" IsEnabled="False" Click="RecoveryButton_Click"/>
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Bottom">
+                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,13"/>
+                        <TextBlock Text="EC-LAUNCHER" Foreground="{DynamicResource MutedBrush}" FontSize="9"
+                                   FontWeight="Bold"/>
+                        <TextBlock x:Name="LauncherVersionText" Text="Versión 0.1.0"
+                                   Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,3,0,0"/>
+                    </StackPanel>
+                </DockPanel>
+            </Grid>
         </Border>
         <Grid Grid.Column="1" Margin="30,20,30,16">
             <Grid.RowDefinitions>
