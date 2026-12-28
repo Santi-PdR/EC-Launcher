@@ -677,6 +677,7 @@ internal static class Program
         var window = new ExecutionSettingsWindow();
         try
         {
+            CaptureWindowContent(window, "execution-settings.png");
             Slider ram = Require<Slider>(window, "RamSlider");
             CheckBox minimize = Require<CheckBox>(window, "MinimizeCheckBox");
             TextBlock ramValue = Require<TextBlock>(window, "RamValueText");
