@@ -2196,3 +2196,8 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se detectó que varias ejecuciones del UI smoke coincidieron con commits nuevos en la rama y el paso automático de publicación de capturas fue rechazado por non-fast-forward. La prueba visual había llegado a capturar imágenes, pero el push de la galería falló por concurrencia.
 - El workflow ahora serializa ejecuciones por rama y cancela las anteriores cuando llega una versión nueva. Antes de publicar, también obtiene el último estado remoto y hace rebase para evitar perder commits recientes.
 - Se mantiene el ZIP de capturas como artefacto incluso si falla una comprobación posterior; solo se actualiza la galería visible en GitHub cuando el smoke completo termina correctamente.
+
+### Limpieza del escritorio en las capturas — 2026-12-28
+- Se inspeccionó el ZIP de capturas del smoke: la barra de tareas y el escritorio de Windows ya aparecen, pero se veían ventanas anteriores detrás de la ventana fotografiada.
+- El capturador ahora minimiza las demás ventanas WPF del proceso, muestra la ventana objetivo si aún no estaba abierta y la activa antes de copiar el escritorio. Esto también corrige la captura de Ajustes de ejecución, que antes se tomaba antes de mostrar la ventana.
+- Se conserva el escritorio completo y la barra de tareas; se evita la superposición de ventanas del propio launcher.
