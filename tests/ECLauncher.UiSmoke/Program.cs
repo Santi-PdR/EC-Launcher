@@ -194,6 +194,7 @@ internal static class Program
             var mainWindow = new MainWindow(settingsFile);
             try
             {
+                CaptureWindowContent(mainWindow, "launcher-main.png");
                 Image fallbackHeroImage = Require<Image>(mainWindow, "ServerHeroImage");
                 if (fallbackHeroImage.Visibility != Visibility.Visible ||
                     fallbackHeroImage.Source is not BitmapSource { IsFrozen: true })
@@ -919,6 +920,37 @@ internal static class Program
         protected override Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request, CancellationToken cancellationToken) =>
             Task.FromResult(responseFactory(request));
+    }
+
+    private static void CaptureWindowContent(Window window, string fileName)
+    {
+        const double dpi = 96d;
+        double width = double.IsNaN(window.Width) ? 1180 : window.Width;
+        double height = double.IsNaN(window.Height) ? 760 : window.Height;
+        if (window.Content is not FrameworkElement content)
+            throw new InvalidOperationException($"La ventana {window.Title} no tiene contenido visual para capturar.");
+
+        content.Measure(new Size(width, height));
+        content.Arrange(new Rect(0, 0, width, height));
+        content.UpdateLayout();
+
+        int pixelWidth = Math.Max(1, (int)Math.Ceiling(width * dpi / 96d));
+        int pixelHeight = Math.Max(1, (int)Math.Ceiling(height * dpi / 96d));
+        var bitmap = new RenderTargetBitmap(
+            pixelWidth, pixelHeight, dpi, dpi, PixelFormats.Pbgra32);
+        bitmap.Render(content);
+
+        string outputDirectory = Path.Combine(
+            Environment.CurrentDirectory, "artifacts", "screenshots");
+        Directory.CreateDirectory(outputDirectory);
+        string outputPath = Path.Combine(outputDirectory, fileName);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using (FileStream stream = File.Create(outputPath))
+            encoder.Save(stream);
+
+        if (!File.Exists(outputPath) || new FileInfo(outputPath).Length < 10_000)
+            throw new InvalidOperationException($"La captura {fileName} quedó vacía o incompleta.");
     }
 
     private static T Require<T>(FrameworkElement root, string name) where T : class =>

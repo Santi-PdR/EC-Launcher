@@ -1730,3 +1730,13 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se evita R2 para no introducir activación de almacenamiento con facturación. Los archivos de release serían públicos, apropiados solo si los modpacks deben ser descargables por todos los jugadores.
 - Cada publicación sería una release independiente; el panel compara hashes de carpeta completa, permite cambios individuales, reutiliza URLs de archivos sin cambios y actualiza el manifiesto activo por servidor.
 - La arquitectura está documentada en docs/OWNER_PANEL_ARCHITECTURE.md. No se creó cuenta, Worker, KV, GitHub App ni secreto; la infraestructura requiere autorización explícita.
+
+
+### 2026-12-28 — Capturas reales de la interfaz WPF
+- El usuario pidió capturas del launcher. Se comprobó que los artefactos anteriores de CI no contenían imágenes: el paquete Windows era un ZIP de publicación y el workflow WPF solo publicaba el resultado del test en los logs.
+- Se amplía el WPF UI smoke para renderizar el contenido real de `MainWindow` y `ExecutionSettingsWindow` con WPF `RenderTargetBitmap`, guardando PNG en `artifacts/screenshots/`.
+- El workflow `ui-smoke.yml` sube esas imágenes como artefacto independiente `EternalCraftLauncher-Windows-Screenshots` (retención 14 días). El paso se ejecuta incluso si falla la prueba para poder inspeccionar cualquier captura que se haya alcanzado a generar; el job fallará si no se produce ningún PNG.
+- Las capturas se generan a partir de los controles XAML y recursos de la aplicación, no son mockups ni ilustraciones. La principal conserva el estado de prueba de Siege guardado por el smoke, incluido el recurso DvN integrado cuando se activa su fallback; la segunda muestra los ajustes de ejecución.
+- Archivos modificados: `tests/ECLauncher.UiSmoke/Program.cs`, `.github/workflows/ui-smoke.yml` y este documento.
+- CI pendiente. No se entregan capturas hasta que el workflow confirme que los PNG fueron generados y el artefacto esté disponible.
+- `main` permanece intacta; todo el trabajo se realiza en `work/launcher-foundation`.

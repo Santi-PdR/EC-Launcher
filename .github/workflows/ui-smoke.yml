@@ -47,5 +47,14 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Instantiate and inspect the installations window
+      - name: Instantiate, inspect and capture the launcher windows
         run: dotnet run --project tests/ECLauncher.UiSmoke/ECLauncher.UiSmoke.csproj --configuration Release
+
+      - name: Upload real WPF screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: EternalCraftLauncher-Windows-Screenshots
+          path: artifacts/screenshots/*.png
+          if-no-files-found: error
+          retention-days: 14
