@@ -18,7 +18,7 @@
         <SolidColorBrush x:Key="HeroTextBrush" Color="#BBD4EB"/>
         <SolidColorBrush x:Key="ButtonPressedBrush" Color="#1C4770"/>
         <SolidColorBrush x:Key="WarningBrush" Color="#F0C879"/>
-        <SolidColorBrush x:Key="AccentBrush" Color="#3AA5FF"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#258BFF"/>
         <Style TargetType="Button">
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
             <Setter Property="Background" Value="{DynamicResource PanelSoftBrush}"/>
