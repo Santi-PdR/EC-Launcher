@@ -17,12 +17,12 @@
                             <Image x:Name="LauncherLogoImage" Source="pack://application:,,,/ECLauncher;component/Resources/Brand/eternal-craft-mark.jpg" Stretch="Uniform" RenderOptions.BitmapScalingMode="Fant"/>
                         </Border>
                         <StackPanel x:Name="BrandTextPanel" Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="ETERNAL CRAFT" FontSize="12" FontWeight="Bold" CharacterSpacing="40"/>
-                            <TextBlock x:Name="BrandProductText" Text="GAME LAUNCHER" FontSize="9" Margin="0,4,0,0" Foreground="{DynamicResource MutedBrush}" CharacterSpacing="70"/>
+                            <TextBlock Text="ETERNAL CRAFT" FontSize="12" FontWeight="Bold"/>
+                            <TextBlock x:Name="BrandProductText" Text="GAME LAUNCHER" FontSize="9" Margin="0,4,0,0" Foreground="{DynamicResource MutedBrush}"/>
                         </StackPanel>
                         <Button x:Name="SidebarToggleButton" Grid.Column="2" Content="‹" Width="28" Height="28" Padding="0" FontSize="17" Background="Transparent" BorderBrush="Transparent" Click="SidebarToggleButton_Click" ToolTip="Contraer navegación"/>
                     </Grid>
-                    <TextBlock Text="MENÚ" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" Margin="11,0,0,8" CharacterSpacing="110"/>
+                    <TextBlock Text="MENÚ" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" Margin="11,0,0,8"/>
                     <Button x:Name="ServersNavigationButton" Height="43" Padding="12,0" HorizontalContentAlignment="Stretch" Background="{DynamicResource SelectedBrush}" BorderBrush="Transparent" Margin="0,0,0,3" Click="ServersNavigationButton_Click" ToolTip="Explorar experiencias">
                         <Grid><Border x:Name="SidebarActiveIndicator" Width="3" Height="20" CornerRadius="2" Background="{DynamicResource AccentBrush}" HorizontalAlignment="Left"/>
                             <TextBlock x:Name="ServersNavGlyph" Text="◈" FontSize="16" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="13,0,0,0"/>
@@ -36,7 +36,7 @@
                     <Button x:Name="InstallationsNavigationButton" Height="43" Padding="12,0" HorizontalContentAlignment="Stretch" Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,3" Click="InstallationsButton_Click" ToolTip="Administrar instalaciones">
                         <Grid><TextBlock x:Name="InstallationsNavGlyph" Text="▦" FontSize="16" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="13,0,0,0"/><TextBlock x:Name="InstallationsNavLabel" Text="Instalaciones" FontSize="12" VerticalAlignment="Center" Margin="39,0,0,0"/></Grid>
                     </Button>
-                    <TextBlock Text="AJUSTES" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" Margin="11,19,0,8" CharacterSpacing="110"/>
+                    <TextBlock Text="AJUSTES" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" Margin="11,19,0,8"/>
                     <Button x:Name="AppearanceNavigationButton" Height="41" Padding="12,0" HorizontalContentAlignment="Stretch" Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,2" Click="AppearanceButton_Click" ToolTip="Color y accesibilidad">
                         <Grid><TextBlock x:Name="AppearanceNavGlyph" Text="◐" FontSize="16" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="13,0,0,0"/><TextBlock x:Name="AppearanceNavLabel" Text="Apariencia" FontSize="12" VerticalAlignment="Center" Margin="39,0,0,0"/></Grid>
                     </Button>
@@ -63,7 +63,7 @@
                             </StackPanel>
                         </Grid>
                     </Button>
-                    <TextBlock x:Name="SidebarVersionLabel" Text="ETERNAL CRAFT" Foreground="{DynamicResource MutedBrush}" FontSize="9" FontWeight="Bold" Margin="4,12,0,0" CharacterSpacing="80"/>
+                    <TextBlock x:Name="SidebarVersionLabel" Text="ETERNAL CRAFT" Foreground="{DynamicResource MutedBrush}" FontSize="9" FontWeight="Bold" Margin="4,12,0,0"/>
                     <TextBlock x:Name="LauncherVersionText" Text="Versión 0.1.0" Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="4,3,0,0"/>
                 </StackPanel>
             </DockPanel>
@@ -72,7 +72,7 @@
             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
             <Grid Grid.Row="0" Margin="0,0,0,23">
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="CENTRO DE JUEGO" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" CharacterSpacing="125"/>
+                    <TextBlock Text="CENTRO DE JUEGO" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                     <TextBlock Text="Tu mundo, a tu manera." FontSize="25" FontWeight="SemiBold" Margin="0,5,0,0"/>
                 </StackPanel>
                 <Button Grid.Column="1" Content="Cuenta" Click="AccountButton_Click" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="14,9" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"/>
@@ -87,7 +87,7 @@
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="180"/></Grid.ColumnDefinitions>
                             <StackPanel x:Name="ServerHeroCopy" VerticalAlignment="Center" Margin="34,30,0,20">
                                 <Border Background="{DynamicResource SelectedBrush}" CornerRadius="12" Padding="10,5" HorizontalAlignment="Left">
-                                    <TextBlock Text="SERVIDOR DESTACADO" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" CharacterSpacing="65"/>
+                                    <TextBlock Text="SERVIDOR DESTACADO" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                                 </Border>
                                 <TextBlock x:Name="ServerHeroTitleText" Text="SIEGE" FontSize="36" FontWeight="Bold" Margin="0,22,0,8"/>
                                 <TextBlock x:Name="ServerHeroDescriptionText" Text="Supervivencia táctica en Dummies vs Noobs." FontSize="14" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" MaxWidth="440"/>
@@ -99,7 +99,7 @@
                         </Grid>
                         <Border Grid.Row="1" Background="{DynamicResource PanelSoftBrush}" Padding="22,16">
                             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                <StackPanel><TextBlock x:Name="SelectedServerText" Text="SIEGE · ESTADO" FontSize="11" FontWeight="Bold" CharacterSpacing="35"/>
+                                <StackPanel><TextBlock x:Name="SelectedServerText" Text="SIEGE · ESTADO" FontSize="11" FontWeight="Bold"/>
                                     <TextBlock x:Name="SelectedServerDetailsText" Text="Preparando experiencia…" FontSize="10" Foreground="{DynamicResource MutedBrush}" Margin="0,5,0,0"/></StackPanel>
                                 <TextBlock Grid.Column="1" Text="●" FontSize="10" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="12,0,0,0"/>
                             </Grid>
@@ -110,7 +110,7 @@
                     <Grid>
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                         <StackPanel>
-                            <TextBlock Text="TU INSTALACIÓN" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" CharacterSpacing="100"/>
+                            <TextBlock Text="TU INSTALACIÓN" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}"/>
                             <TextBlock x:Name="SelectedInstallationNameText" Text="Sin instalación seleccionada" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,9,0,0"/>
                             <TextBlock x:Name="InstallationReadinessText" Text="Elige o añade una instalación para continuar." FontSize="11" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,7,0,0"/>
                         </StackPanel>
@@ -132,7 +132,7 @@
             </Grid>
             <Border Grid.Row="2" Margin="0,20,0,0" Background="Transparent">
                 <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                    <TextBlock Text="ETERNAL CRAFT  /  MINECRAFT JAVA" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" CharacterSpacing="60" VerticalAlignment="Center"/>
+                    <TextBlock Text="ETERNAL CRAFT  /  MINECRAFT JAVA" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"/>
                     <TextBlock Grid.Column="1" Text="Tu biblioteca de juego" FontSize="10" Foreground="{DynamicResource MutedBrush}"/>
                 </Grid>
             </Border>
@@ -142,11 +142,11 @@
         <primitives:Popup x:Name="AccountPopup" PlacementTarget="{Binding ElementName=SidebarAccountButton}" Placement="Bottom" HorizontalOffset="-145" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
             <Border Width="310" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="14" Padding="18">
                 <StackPanel>
-                    <TextBlock Text="CUENTA DEL JUGADOR" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" CharacterSpacing="80"/>
+                    <TextBlock Text="CUENTA DEL JUGADOR" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                     <TextBlock x:Name="AccountStatusText" Text="Sin iniciar sesión" FontSize="12" FontWeight="SemiBold" Margin="0,8,0,14"/>
                     <StackPanel Orientation="Horizontal"><Button x:Name="MicrosoftAccountButton" Content="Conectar cuenta" Padding="11,8" Click="MicrosoftAccountButton_Click"/><Button x:Name="SignOutButton" Content="Salir" Padding="11,8" Margin="8,0,0,0" IsEnabled="False" Click="SignOutButton_Click"/></StackPanel>
                     <Separator Margin="0,15,0,13" Background="{DynamicResource BorderBrush}"/>
-                    <TextBlock Text="PERFIL LOCAL" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" CharacterSpacing="80"/>
+                    <TextBlock Text="PERFIL LOCAL" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}"/>
                     <TextBox x:Name="OfflineUsernameTextBox" Text="SantiPDR" MaxLength="16" Padding="9,7" Margin="0,8,0,9" ToolTip="Nombre local de 3 a 16 letras, números o guion bajo."/>
                     <Button x:Name="OfflineSessionButton" Content="Usar modo offline" HorizontalAlignment="Left" Padding="11,8" Click="OfflineSessionButton_Click"/>
                     <TextBlock Text="El modo offline crea un perfil local y no permite entrar a servidores que exigen cuenta Microsoft." Foreground="{DynamicResource MutedBrush}" FontSize="10" TextWrapping="Wrap" Margin="0,10,0,0"/>
