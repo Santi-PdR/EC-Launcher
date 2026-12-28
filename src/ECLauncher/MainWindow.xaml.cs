@@ -556,10 +556,7 @@ public partial class MainWindow : Window
         (string Name, string Source, bool IsRemote) item)
     {
         if (!item.IsRemote)
-        {
-            string resource = $"pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/{item.Source}";
-            return LoadBackgroundImage(new Uri(resource, UriKind.Absolute));
-        }
+            return LoadBundledSiegeBackground(item.Source);
 
         string cacheDirectory = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -1033,6 +1030,35 @@ public partial class MainWindow : Window
             ServerHeroImage.Opacity = 1;
             ServerHeroImage.Source = null;
             ServerHeroImage.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private static BitmapImage? LoadBundledSiegeBackground(string resourceName)
+    {
+        try
+        {
+            var resourceUri = new Uri(
+                $"/ECLauncher;component/Resources/ServerBackgrounds/Dvn/{resourceName}",
+                UriKind.Relative);
+            StreamResourceInfo? resource = Application.GetResourceStream(resourceUri);
+            if (resource is null)
+                return null;
+
+            using Stream stream = resource.Stream;
+            var image = new BitmapImage();
+            image.BeginInit();
+            image.CacheOption = BitmapCacheOption.OnLoad;
+            image.DecodePixelWidth = 1600;
+            image.StreamSource = stream;
+            image.EndInit();
+            image.Freeze();
+            return image;
+        }
+        catch (Exception exception) when (
+            exception is IOException or UnauthorizedAccessException or NotSupportedException or
+                FormatException or InvalidOperationException or ArgumentException or System.Security.SecurityException)
+        {
+            return null;
         }
     }
 
