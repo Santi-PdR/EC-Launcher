@@ -40,7 +40,7 @@
                         <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,8"/>
                         <Button x:Name="SidebarToggleButton" Content="‹" Width="26" Height="26"
                                 Padding="0" FontSize="19" HorizontalAlignment="Right"
-                                Background="Transparent" BorderBrush="Transparent"
+                                Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource HeroBorderBrush}"
                                 ToolTip="Contraer panel lateral" Click="SidebarToggleButton_Click"/>
                         <Button x:Name="ServersNavigationButton" Height="42" Padding="11,7"
                                 HorizontalContentAlignment="Stretch"
@@ -249,9 +249,23 @@
                         <Button x:Name="UpdateModpackButton" Content="Revisar modpack" Padding="12,9"
                                 Margin="0,0,8,0" Visibility="Collapsed" IsEnabled="False"
                                 Click="UpdateModpackButton_Click"/>
-                        <Button x:Name="PlayButton" Content="Jugar" Width="130" Background="{DynamicResource AccentBrush}" Foreground="#071321" FontWeight="Bold"
-                                IsEnabled="False" ToolTip="El inicio se habilitará cuando el servidor tenga un perfil verificado."
-                                Click="PlayButton_Click"/>
+                        <Button x:Name="PlayButton" Content="Jugar" Width="130" FontWeight="Bold"
+                                IsEnabled="False" ToolTip="Se habilitará cuando la cuenta, la instalación y el perfil estén listos."
+                                Click="PlayButton_Click">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                    <Setter Property="Foreground" Value="#071321"/>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsEnabled" Value="False">
+                                            <Setter Property="Background" Value="#20364D"/>
+                                            <Setter Property="Foreground" Value="#8196AC"/>
+                                            <Setter Property="BorderBrush" Value="#29445F"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
                     </StackPanel>
                 </Grid>
             </Border>
