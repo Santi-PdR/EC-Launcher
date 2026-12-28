@@ -15,6 +15,9 @@ using System.Windows.Threading;
 using ECLauncher;
 using ECLauncher.Models;
 using ECLauncher.Services;
+using Application = System.Windows.Application;
+using Button = System.Windows.Controls.Button;
+using ComboBox = System.Windows.Controls.ComboBox;
 
 internal static class Program
 {
