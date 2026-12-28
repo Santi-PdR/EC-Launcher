@@ -944,6 +944,7 @@ public partial class MainWindow : Window
         }
 
         ApplyTheme();
+        UpdateEditionBranding();
         UpdateServerHero();
         SaveSettings();
     }
