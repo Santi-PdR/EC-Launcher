@@ -90,6 +90,19 @@ Anota qué botón pulsaste, qué esperabas y qué ocurrió. Si envías capturas,
 - El comprobador consulta releases estables, descarga el ZIP oficial, verifica su SHA-256 y prepara la actualización. Al confirmar «Instalar y reiniciar», se cierra el launcher, se guarda una copia de la carpeta actual y se copian los archivos nuevos. Si la copia falla, el script intenta restaurar la copia anterior. La actualización aún requiere una release real para probar el flujo completo de punta a punta.
 - Esta versión de pruebas todavía no contiene el panel de administración.
 
+
+## Capturas de la interfaz
+
+Las capturas más recientes se publican como imágenes normales en esta rama para poder verlas directamente en GitHub, sin descargar un ZIP.
+
+![Portada principal](docs/screenshots/launcher-main.png)
+
+![Selector de experiencias](docs/screenshots/experience-picker.png)
+
+![Personalización y temporadas](docs/screenshots/appearance-settings.png)
+
+![Ajustes de ejecución](docs/screenshots/execution-settings.png)
+
 ## Datos locales
 
 Las preferencias se guardan en `%LOCALAPPDATA%\EternalCraft\launcher-settings.json`. Las cuentas Microsoft se almacenan por separado, protegidas para el usuario actual de Windows. No compartas esos archivos ni capturas que muestren datos de cuenta.
