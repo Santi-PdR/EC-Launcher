@@ -226,7 +226,22 @@ internal static class Program
                 if (Require<Canvas>(mainWindow, "WinterSnowOverlay").Visibility != Visibility.Visible ||
                     Require<Viewbox>(mainWindow, "YearEndFireworksOverlay").Visibility != Visibility.Collapsed)
                     throw new InvalidOperationException("La edición WINTERS debe mostrar nieve y ocultar los fuegos artificiales.");
-                updateSeasonalBranding.Invoke(mainWindow, [new DateOnly(2026, 12, 30)]);
+                updateSeasonalBranding.Invoke(mainWindow, [new DateOnly(2026, 3, 20)]);
+                if (Require<Canvas>(mainWindow, "SpringPetalsOverlay").Visibility != Visibility.Visible ||
+                    Require<Canvas>(mainWindow, "SummerSunOverlay").Visibility != Visibility.Collapsed ||
+                    Require<Canvas>(mainWindow, "AutumnLeavesOverlay").Visibility != Visibility.Collapsed)
+                    throw new InvalidOperationException("La primavera debe mostrar solo su ambientación floral.");
+                updateSeasonalBranding.Invoke(mainWindow, [new DateOnly(2026, 1, 15)]);
+                if (Require<Canvas>(mainWindow, "SummerSunOverlay").Visibility != Visibility.Visible)
+                    throw new InvalidOperationException("El verano debe mostrar su ambientación solar.");
+                updateSeasonalBranding.Invoke(mainWindow, [new DateOnly(2026, 4, 15)]);
+                if (Require<Canvas>(mainWindow, "AutumnLeavesOverlay").Visibility != Visibility.Visible)
+                    throw new InvalidOperationException("El otoño debe mostrar sus hojas.");
+                updateSeasonalBranding.Invoke(mainWindow, [new DateOnly(2026, 10, 31)]);
+                if (Require<Canvas>(mainWindow, "HalloweenAtmosphereOverlay").Visibility != Visibility.Visible)
+                    throw new InvalidOperationException("Halloween debe mostrar su ambientación especial.");
+                updateSeasonalBranding.Invoke(mainWindow, [new DateOnly(2026, 12, 28)]);
+
                 if (Require<Canvas>(mainWindow, "WinterSnowOverlay").Visibility != Visibility.Collapsed ||
                     Require<Viewbox>(mainWindow, "YearEndFireworksOverlay").Visibility != Visibility.Visible)
                     throw new InvalidOperationException("La edición de fin de año debe mostrar fuegos artificiales y ocultar la nieve.");
