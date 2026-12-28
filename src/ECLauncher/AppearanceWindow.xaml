@@ -113,12 +113,12 @@
         <Border Grid.Row="2" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="1" CornerRadius="12" Padding="9">
             <Grid>
-                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*" MinHeight="54"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*" MinHeight="80"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                 <StackPanel>
                     <TextBlock Text="FONDO DEL SERVIDOR" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}"/>
                     <TextBlock x:Name="ServerNameText" Text="Sin servidor seleccionado" FontSize="16" FontWeight="SemiBold" Margin="0,5,0,0"/>
-                    <TextBlock Text="Siege utiliza fondos reales de Dummies vs Noobs. También puedes elegir una imagen propia."
-                               Foreground="{DynamicResource MutedBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                    <TextBlock Text="Fondos reales de Dummies vs Noobs · También puedes usar una imagen propia."
+                               Foreground="{DynamicResource MutedBrush}" FontSize="10" TextWrapping="Wrap" Margin="0,3,0,0"/>
                 </StackPanel>
                 <StackPanel x:Name="DvnBackgroundPanel" Grid.Row="1" Margin="0,5,0,0">
                     <TextBlock Text="FONDO DE DUMMIES VS NOOBS" FontSize="9" FontWeight="Bold"
@@ -179,7 +179,9 @@
                 <Border Grid.Row="3" Background="{DynamicResource PanelSoftBrush}" BorderBrush="{DynamicResource BorderBrush}"
                         BorderThickness="1" CornerRadius="9" ClipToBounds="True">
                     <Grid>
-                        <Image x:Name="BackgroundPreviewImage" Stretch="UniformToFill" Opacity="1" RenderOptions.BitmapScalingMode="Fant" SnapsToDevicePixels="True"/>
+                        <Image x:Name="BackgroundPreviewImage" Stretch="Uniform" HorizontalAlignment="Center"
+                               VerticalAlignment="Center" Opacity="1" RenderOptions.BitmapScalingMode="Fant"
+                               SnapsToDevicePixels="True"/>
                         <TextBlock x:Name="BackgroundPreviewPlaceholder" Text="VISTA PREVIA DEL FONDO"
                                    Foreground="{DynamicResource MutedBrush}" FontSize="10" FontWeight="Bold"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
