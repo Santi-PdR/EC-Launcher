@@ -25,6 +25,7 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Resources\ServerBackgrounds\Dvn\*.png" />
+    <Content Include="Resources\ServerBackgrounds\Dvn\*.png" CopyToOutputDirectory="PreserveNewest" />
     <Resource Include="Resources\Brand\eternal-craft-mark.jpg" />
   </ItemGroup>
 </Project>
