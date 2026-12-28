@@ -103,8 +103,8 @@ public sealed class InstallationSettingsService
             SelectedJavaPath = string.IsNullOrWhiteSpace(selectedJavaPath) ? null : Path.GetFullPath(selectedJavaPath),
             MaximumRamMb = effectiveExecutionSettings.MaximumRamMb,
             MinimizeOnGameStart = effectiveExecutionSettings.MinimizeOnGameStart,
-            AccentColor = IsAllowedAccent(accentColor) ? accentColor : "#55B8FF",
-            ReduceMotion = reduceMotion,
+            AccentColor = IsAllowedAccent(accentColor) ? accentColor : "#258BFF",
+            ReduceMotion = reduceMotion
         };
 
         string temporaryPath = _settingsPath + ".tmp";
