@@ -2265,3 +2265,10 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - El WPF UI smoke verifica la posición superior izquierda del título y que JUGAR conserve 190×58 px, tipografía de 18 px y el nuevo estado deshabilitado.
 - Archivos modificados: `MainWindow.xaml`, `tests/ECLauncher.UiSmoke/Program.cs`, `docs/CONTINUITY.md`.
 - Pendiente: validar Build y WPF UI smoke en el HEAD actual; revisar la captura nueva del escritorio Windows para confirmar que el fondo, el título y la franja inferior no se pisan.
+
+
+### Corrección de la fecha estacional en WPF smoke — 2026-12-28
+- El WPF UI smoke del commit `0e53fdfd` llegó a instanciar la aplicación y falló en la aserción de primavera porque el escenario usaba el 20 de marzo. En Uruguay, el calendario configurado en `SeasonalBrandingService` es el del hemisferio sur: marzo es otoño y septiembre es primavera.
+- Se cambió el escenario de prueba a `2026-09-22` en el commit `5ddec910`; no se modificó la lógica estacional de la aplicación.
+- Build Windows y WPF UI smoke del commit `5ddec910` están ejecutándose (runs `52324378840` y `52324378786`). El artefacto anterior contenía solo capturas previas a la prueba de portada; no se publica como galería de la nueva interfaz.
+- Pendiente: confirmar el smoke completo, revisar la captura principal del escritorio Windows y publicar la galería solo después de que la prueba pase.
