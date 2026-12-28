@@ -1749,3 +1749,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Archivos modificados: src/ECLauncher/MainWindow.xaml, src/ECLauncher/ExecutionSettingsWindow.xaml, tests/ECLauncher.UiSmoke/Program.cs y este documento.
 - Build Windows y WPF UI smoke pendientes de CI. Revisar los PNG generados antes de considerar cerrada esta tarea.
 - No se modifica main; el trabajo continúa exclusivamente en work/launcher-foundation.
+
+
+### 2026-12-28 — Capturas WPF verificadas y acabado del marco de ajustes
+- Build Windows del commit de UI smoke `de82c9fc65da947255b697d6379099f4d0d068d2`: run 52227588547, success.
+- WPF UI smoke: run 52227588557, success. El artefacto `EternalCraftLauncher-Windows-Screenshots` (ID 18022891536) se generó correctamente e incluye launcher-main.png y execution-settings.png.
+- La inspección visual de los PNG confirmó que el fondo principal ya no queda negro. También detectó que el margen exterior de la ventana de ajustes seguía transparente porque estaba aplicado como Margin al Grid, no como Padding de un contenedor con fondo.
+- Se reemplaza ese margen por un Border exterior con WindowBrush y Padding, para que la captura de ajustes también tenga un fondo continuo. Se repetirá WPF UI smoke y se revisará el nuevo artefacto.
+- Archivos de este ajuste: src/ECLauncher/ExecutionSettingsWindow.xaml y este documento. No se modifica main.
