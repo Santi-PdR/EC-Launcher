@@ -34,6 +34,17 @@ internal static class Program
     [DllImport("user32.dll")]
     private static extern bool ShowWindow(IntPtr handle, int command);
 
+    [DllImport("user32.dll")]
+    private static extern bool IsWindowVisible(IntPtr handle);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetClassName(IntPtr handle, System.Text.StringBuilder className, int maxCount);
+
+    [DllImport("user32.dll")]
+    private static extern bool EnumWindows(EnumWindowsCallback callback, IntPtr lParam);
+
+    private delegate bool EnumWindowsCallback(IntPtr handle, IntPtr lParam);
+
     [STAThread]
     private static int Main(string[] args)
     {
@@ -1153,12 +1164,6 @@ internal static class Program
 
     private static void CaptureWindowContent(Window window, string fileName)
     {
-        foreach (Window otherWindow in Application.Current.Windows)
-        {
-            if (otherWindow != window && otherWindow.IsVisible)
-                otherWindow.WindowState = WindowState.Minimized;
-        }
-
         System.Drawing.Rectangle bounds = System.Windows.Forms.Screen.PrimaryScreen?.Bounds
             ?? throw new InvalidOperationException("No se pudo detectar el escritorio de Windows.");
         window.Width = Math.Min(window.Width, bounds.Width - 56);
@@ -1167,6 +1172,22 @@ internal static class Program
         if (!window.IsVisible)
             window.Show();
         window.WindowState = WindowState.Normal;
+
+        IntPtr targetHandle = new System.Windows.Interop.WindowInteropHelper(window).Handle;
+        EnumWindows((handle, _) =>
+        {
+            if (handle == targetHandle || !IsWindowVisible(handle))
+                return true;
+
+            var className = new System.Text.StringBuilder(256);
+            GetClassName(handle, className, className.Capacity);
+            if (className.ToString() is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd")
+                return true;
+
+            ShowWindow(handle, 6);
+            return true;
+        }, IntPtr.Zero);
+
         window.Activate();
         window.Dispatcher.Invoke(DispatcherPriority.Render, new Action(() => { }));
         Thread.Sleep(350);
