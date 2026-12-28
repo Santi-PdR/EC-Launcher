@@ -579,6 +579,10 @@ internal static class Program
         }
 
         var dvnWindow = new AppearanceWindow("dark", "#55B8FF", "siege", "SIEGE", null, "halloween", true);
+            if (dvnWindow.FindName("DvnBackgroundPresetButton_Click") is not null)
+                throw new InvalidOperationException("El manejador de galería no debe ser un control visual.");
+            if (dvnWindow.FindName("DvnBackgroundComboBox") is not ComboBox { Items.Count: 4, Visibility: Visibility.Collapsed })
+                throw new InvalidOperationException("Los cuatro fondos DvN deben permanecer disponibles como presets internos.");
         try
         {
             dvnWindow.Show();
