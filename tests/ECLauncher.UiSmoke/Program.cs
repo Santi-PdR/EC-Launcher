@@ -318,7 +318,7 @@ internal static class Program
                 Border launcherLogo = Require<Border>(mainWindow, "LauncherLogoMark");
                 Image launcherLogoImage = Require<Image>(mainWindow, "LauncherLogoImage");
                 Border activeNavigation = Require<Border>(mainWindow, "SidebarActiveIndicator");
-                if (launcherLogo.Width != 40 || launcherLogo.Height != 40 ||
+                if (launcherLogo.Width != 44 || launcherLogo.Height != 44 ||
                     launcherLogoImage.Source is not BitmapSource { PixelWidth: >= 90, PixelHeight: >= 80 } ||
                     activeNavigation.Background is not SolidColorBrush activeBrush ||
                     activeBrush.Color != accent.Color)
