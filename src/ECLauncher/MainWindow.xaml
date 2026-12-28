@@ -120,11 +120,11 @@
                                 BorderThickness="1" Padding="8" HorizontalContentAlignment="Stretch"
                                 ToolTip="Opciones de cuenta y perfil">
                             <Grid>
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="38"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <Border Width="34" Height="34" CornerRadius="8" Background="{DynamicResource SelectedBrush}"
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="44"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <Border Width="40" Height="40" CornerRadius="10" Background="{DynamicResource SelectedBrush}"
                                         BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" ClipToBounds="True">
                                     <Grid>
-                                        <Image x:Name="PlayerHeadImage" Stretch="Fill" Visibility="Collapsed"/>
+                                        <Image x:Name="PlayerHeadImage" Stretch="UniformToFill" Visibility="Collapsed" RenderOptions.BitmapScalingMode="Fant" SnapsToDevicePixels="True"/>
                                         <TextBlock x:Name="PlayerHeadFallbackText" Text="S" FontSize="17" FontWeight="Bold"
                                                    Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"
                                                    VerticalAlignment="Center"/>
