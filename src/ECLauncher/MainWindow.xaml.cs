@@ -42,6 +42,7 @@ public partial class MainWindow : Window
     private Process? _gameProcess;
     private string _themeMode = "dark";
     private string _accentColor = "#258BFF";
+    private string _seasonThemeMode = "auto";
     private string? _playerAvatarUsername;
     private readonly bool _allowRemotePlayerAvatar;
     private Dictionary<string, string> _serverBackgroundPaths = new(StringComparer.OrdinalIgnoreCase);
@@ -102,6 +103,7 @@ public partial class MainWindow : Window
             savedSettings.MaximumRamMb, savedSettings.MinimizeOnGameStart);
         _themeMode = savedSettings.ThemeMode;
         _accentColor = savedSettings.AccentColor;
+        _seasonThemeMode = savedSettings.SeasonThemeMode;
         _serverBackgroundPaths = new Dictionary<string, string>(savedSettings.ServerBackgroundPaths, StringComparer.OrdinalIgnoreCase);
         ApplyTheme();
         UpdateEditionBranding();
@@ -682,7 +684,7 @@ public partial class MainWindow : Window
         {
             _settingsService.Save(
                 Installations, _selectedInstallation, _selectedServer?.Id, _selectedJavaPath,
-                _themeMode, _accentColor, _serverBackgroundPaths, _executionSettings);
+                _themeMode, _accentColor, _serverBackgroundPaths, _executionSettings, _seasonThemeMode);
         }
         catch (IOException)
         {
@@ -916,7 +918,8 @@ public partial class MainWindow : Window
             _accentColor,
             _selectedServer?.Id,
             _selectedServer?.Name,
-            backgroundPath)
+            backgroundPath,
+            _seasonThemeMode)
         {
             Owner = this
         };
@@ -931,6 +934,7 @@ public partial class MainWindow : Window
 
         _themeMode = dialog.SelectedThemeMode;
         _accentColor = dialog.SelectedAccentColor;
+        _seasonThemeMode = dialog.SelectedSeasonThemeMode;
         if (_selectedServer is not null)
         {
             if (dialog.ResetBackground)
@@ -960,7 +964,7 @@ public partial class MainWindow : Window
             ["InputBorderBrush"] = light ? "#B8C9DA" : "#294A6A",
             ["SelectedBrush"] = light ? "#D6E8F8" : "#153B60",
             ["HeroBrush"] = light ? "#DCEAF7" : "#102C49",
-            ["HeroBorderBrush"] = light ? "#B3CBE0" : SeasonalBrandingService.GetBrandColor(DateOnly.FromDateTime(DateTime.Now), _accentColor),
+            ["HeroBorderBrush"] = light ? "#B3CBE0" : SeasonalBrandingService.GetBrandColor(DateOnly.FromDateTime(DateTime.Now), _accentColor, _seasonThemeMode),
             ["HeroTextBrush"] = light ? "#31475B" : "#BBD4EB",
             ["ButtonPressedBrush"] = light ? "#C6DDED" : "#1C4770",
             ["WarningBrush"] = light ? "#986A1B" : "#F0C879",
@@ -978,10 +982,10 @@ public partial class MainWindow : Window
     private void UpdateEditionBranding(DateOnly? dateOverride = null)
     {
         DateOnly today = dateOverride ?? DateOnly.FromDateTime(DateTime.Now);
-        LauncherEdition edition = SeasonalBrandingService.GetEdition(today);
-        BrandEditionText.Text = SeasonalBrandingService.GetBrandLabel(today);
+        LauncherEdition edition = SeasonalBrandingService.GetEdition(today, _seasonThemeMode);
+        BrandEditionText.Text = SeasonalBrandingService.GetBrandLabel(today, _seasonThemeMode);
 
-        bool showSnowfall = edition == LauncherEdition.Winters;
+        bool showSnowfall = edition is LauncherEdition.Winters or LauncherEdition.Winter;
         WinterSnowOverlay.Visibility = showSnowfall ? Visibility.Visible : Visibility.Collapsed;
         bool animateEffects = dateOverride is null && IsLoaded;
 
