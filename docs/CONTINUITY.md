@@ -2082,3 +2082,6 @@ No saltar directamente a despliegue/instalador si la base no compila.
 
 - La captura de la portada ya superó el punto que fallaba en `UpdateLayout` tras quitar esa llamada redundante. El smoke avanzó hasta las ventanas secundarias y encontró que cerrar la ventana de Personalizar apagaba la instancia `App` por el modo predeterminado `OnLastWindowClose`, antes de probar Recuperación. Se fija `ShutdownMode.OnExplicitShutdown` en el arnés de prueba para que pueda abrir y cerrar varias ventanas en una sola ejecución.
 - Archivo: `tests/ECLauncher.UiSmoke/Program.cs`. Commit: `ebe045246729a5f74041c5858737811268717ee3`. Pendiente: repetir el smoke completo.
+
+- Con `OnExplicitShutdown` el smoke pudo probar Recuperación y avanzar a Ejecución, pero el turno de render intentó abrir además el `StartupUri` configurado en `App.xaml`, creando una instancia automática de `MainWindow` sin el constructor requerido. El arnés ahora anula `Application.StartupUri` después de cargar recursos; el propio test crea explícitamente las ventanas que necesita. No se modifica el inicio normal de la aplicación.
+- Archivo: `tests/ECLauncher.UiSmoke/Program.cs`. Commit: `be628f3b18d575946b3c52eca6931f87f75d6cd9`. Pendiente: repetir el WPF smoke.
