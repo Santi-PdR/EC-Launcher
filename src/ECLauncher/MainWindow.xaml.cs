@@ -804,10 +804,10 @@ public partial class MainWindow : Window
 
         ServerHeroImage.Source = background;
         ServerHeroImage.Visibility = background is null ? Visibility.Collapsed : Visibility.Visible;
-        ServerHeroImage.Opacity = _themeMode == "light" ? 0.23 : 0.42;
+        ServerHeroImage.Opacity = _themeMode == "light" ? 0.30 : 0.62;
         ServerHeroScrim.Background = new SolidColorBrush(_themeMode == "light"
             ? Color.FromArgb(105, 238, 244, 249)
-            : Color.FromArgb(178, 7, 12, 17));
+            : Color.FromArgb(145, 7, 14, 24));
         ServerHeroMark.Background = (Brush)Application.Current.Resources["SelectedBrush"];
         ServerHeroBorder.BorderBrush = (Brush)Application.Current.Resources["HeroBorderBrush"];
     }
