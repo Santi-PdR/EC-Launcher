@@ -2286,3 +2286,13 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - El Build Windows del commit `5ddec910` terminó correctamente. El smoke generó un artefacto de capturas, pero no actualizó la galería por la aserción incorrecta.
 - Archivo modificado: `tests/ECLauncher.UiSmoke/Program.cs`.
 - Pendiente: repetir WPF UI smoke, revisar la captura de portada y publicar las imágenes tras una suite completa aprobada.
+
+### Revisión visual final de portada y capturas Windows — 2026-12-28
+- Se aplicó la referencia de SKLauncher como guía de composición: navegación vertical compacta a la izquierda, experiencia principal amplia y una acción primaria muy clara al pie. No se copiaron paneles de noticias ni funciones ajenas al alcance.
+- La ventana principal queda en 1280×820 por defecto, con mínimo adaptable de 900×640 para no recortar la interfaz en escritorios 1024×768. El rail inicia en 84 px y puede expandirse a 220 px; el icono original se centra y escala con Uniform, sin recortarlo. El indicador de selección no tapa los iconos en modo compacto.
+- El hero ocupa la zona central con mínimo de 460 px, título/descripcion en la esquina superior izquierda, degradado horizontal de contraste y adornos estacionales de menor opacidad desplazados a la derecha para no competir con el texto.
+- La franja inferior separa claramente la instalación seleccionada y los accesos secundarios RAM/Abrir carpeta del botón JUGAR, que queda en 190×58 px. JUGAR conserva el bloqueo actual hasta que exista una instalación y el inicio real esté validado.
+- AppearanceWindow se ajustó a 680×630 mínimo y se redujeron márgenes internos para que la galería de cuatro fondos y los botones Cancelar/Guardar se vean completos sin scroll ni recortes en un escritorio estándar.
+- El capturador WPF ahora oculta ventanas superiores ajenas a la ventana objetivo, conserva el escritorio, los iconos y la barra de tareas, y adapta el tamaño por tipo de ventana. Las capturas muestran el entorno Windows del runner de GitHub (Windows Server 2025), no el escritorio personal del usuario.
+- Validación final: Build Windows run 52326484906 SUCCESS; Windows WPF UI smoke run 52326484834 SUCCESS. La prueba generó y publicó los cuatro PNG en docs/screenshots; se revisaron visualmente la portada, Personalizar y Ejecución.
+- Capturas visibles sin descargar: docs/screenshots/launcher-main.png, appearance-settings.png, execution-settings.png y experience-picker.png. Rama de trabajo work/launcher-foundation; main permanece intacta.
