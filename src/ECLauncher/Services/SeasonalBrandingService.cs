@@ -35,7 +35,7 @@ public static class SeasonalBrandingService
     public static string GetWelcomeSubtitle(DateOnly date) =>
         GetEdition(date) == LauncherEdition.EndOfYear
             ? "Cerramos el año con nuevas aventuras."
-            : "Elige un servidor y prepárate para entrar.";
+            : "Tus experiencias de Eternal Craft, en un solo lugar.";
 
     public static string GetBrandColor(DateOnly date, string accentColor) =>
         GetEdition(date) switch
