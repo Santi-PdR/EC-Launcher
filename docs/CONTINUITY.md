@@ -2333,3 +2333,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Archivo modificado: `src/ECLauncher/AppearanceWindow.xaml`. No se cambió ninguna lógica de preferencias ni de selección de fondos.
 - Commit: `a6423f1f` (`Fit appearance settings window on standard desktop heights`).
 - Pendiente: validar captura completa en el próximo WPF UI smoke y confirmar que ambos botones quedan por encima de la barra de tareas.
+
+
+### Segunda revisión visual de Personalizar — 2026-12-28
+- El WPF UI smoke y la compilación Windows pasaron para el ajuste anterior. La captura real de `appearance-settings.png` confirmó que los botones inferiores ya entran en la ventana, pero también mostró que la vista previa del fondo quedaba sin espacio visible y que los rótulos de la galería se cortaban.
+- Se amplía la ventana a 700×650 (mínimo 620×610), conservando el margen exterior de 18 px. La fila flexible de la vista previa ahora tiene un mínimo de 100 px. Los cuatro botones de fondos suben a 72 px y sus rótulos pueden envolver y centrarse en dos líneas.
+- Se mantiene la galería de cuatro fondos reales DvN, el selector de temporada y la lógica de guardado sin cambios.
+- Commit: `72486d6b` (`Restore visible background preview in appearance settings`).
+- Pendiente: nueva captura WPF para confirmar que la vista previa aparece y que Guardar/Cancelar siguen visibles en el escritorio de 768 px.
