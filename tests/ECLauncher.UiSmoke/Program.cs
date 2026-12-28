@@ -210,6 +210,13 @@ internal static class Program
                 if (Application.Current.Resources["SidebarBrush"] is not SolidColorBrush sidebar ||
                     sidebar.Color != (Color)ColorConverter.ConvertFromString("#0A2038"))
                     throw new InvalidOperationException("La barra lateral debe usar el nuevo tono azul marino.");
+                ItemsControl sidebarExperiences = Require<ItemsControl>(mainWindow, "SidebarServerList");
+                if (!ReferenceEquals(sidebarExperiences.ItemsSource, mainWindow.Servers) ||
+                    mainWindow.Servers.FirstOrDefault(server => server.Id == "siege")?.IsSelected != true ||
+                    !mainWindow.Servers.Any(server => server.Id == "eternal-season-3" &&
+                        server.Name == "ETERNAL · SEASON 3") ||
+                    mainWindow.Servers.Any(server => server.IsSecret && server.CanSelect))
+                    throw new InvalidOperationException("La barra lateral debe listar las experiencias públicas y abrir Siege seleccionado por defecto, sin mostrar el servidor secreto.");
                 Border launcherLogo = Require<Border>(mainWindow, "LauncherLogoMark");
                 Border activeNavigation = Require<Border>(mainWindow, "SidebarActiveIndicator");
                 if (launcherLogo.Width != 44 || launcherLogo.Height != 44 ||
