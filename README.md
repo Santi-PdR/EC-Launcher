@@ -29,7 +29,8 @@ Haz estas comprobaciones en este orden. La versión es de pruebas y todavía no 
 ### Pruebas de interfaz
 - [ ] El launcher abre y muestra Siege, Ghouls, Jobs y la tarjeta misteriosa sin revelar su identidad.
 - [ ] Seleccionar cada servidor actualiza la cabecera. Siege debe mostrar un fondo real de Dummies vs Noobs y permitir elegir entre sus fondos incluidos.
-- [ ] Cambiar entre tema claro y oscuro y probar los colores de acento.
+- [ ] Cambiar entre tema claro y oscuro, colores de acento y temporadas automáticas/manuales.
+- [ ] En «Personalizar», probar temporada automática y seleccionar manualmente primavera, verano, otoño, invierno, Navidad, Halloween y fin de año; cerrar y abrir para verificar que se conserve.
 - [ ] Abrir «Personalizar», cambiar varias opciones y pulsar «Cancelar»: no debe guardar los cambios.
 - [ ] Repetir los cambios y pulsar «Guardar»: deben aplicarse y mantenerse al cerrar y volver a abrir.
 - [ ] En Siege, comprobar que el fondo ocupa la portada y que el título de la experiencia aparece directamente sobre la imagen, sin una insignia con inicial.
