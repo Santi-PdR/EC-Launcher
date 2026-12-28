@@ -153,8 +153,8 @@
         <Grid Grid.Column="1" Margin="26,18,26,16">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             <Grid Grid.Row="0" Margin="0,0,0,14">
@@ -196,7 +196,7 @@
                     </Border>
                 </primitives:Popup>
             </Grid>
-            <Border x:Name="ServerHeroBorder" Grid.Row="1" Height="380" MinHeight="340" MaxHeight="410" Background="{DynamicResource HeroBrush}" BorderBrush="{DynamicResource HeroBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="0" Margin="0,0,0,12" ClipToBounds="True">
+            <Border x:Name="ServerHeroBorder" Grid.Row="1" MinHeight="340" MaxHeight="500" Background="{DynamicResource HeroBrush}" BorderBrush="{DynamicResource HeroBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="0" Margin="0,0,0,12" ClipToBounds="True">
                 <Grid ClipToBounds="True">
                     <Image x:Name="ServerHeroImage" Stretch="UniformToFill" Opacity="1" IsHitTestVisible="False"/>
                     <Border x:Name="ServerHeroScrim" IsHitTestVisible="False">
