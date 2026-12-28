@@ -1876,3 +1876,16 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se corrige el estado inicial de la aplicación: si las preferencias no contienen una experiencia elegida o el ID guardado ya no existe, se selecciona Siege automáticamente. Una selección válida guardada por el usuario sigue teniendo prioridad.
 - WPF UI smoke ahora crea preferencias sin `SelectedServerId` (en vez de forzar Siege en el archivo de prueba) y comprueba que la aplicación lo selecciona por sí misma antes de capturar la pantalla. Esto verifica el comportamiento real de primera apertura.
 - Archivos modificados: `src/ECLauncher/MainWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs` y este documento. CI de la revisión completa pendiente.
+
+
+### 2026-12-28 — Reorganización de la portada y navegación lateral (revisión solicitada)
+- Se revierte el enfoque de mostrar las experiencias como una segunda navegación permanente dentro del panel lateral. «Servidores» queda como sección principal; las cuatro experiencias públicas se eligen dentro de esa pantalla.
+- La portada pasa a dar protagonismo a la experiencia seleccionada: el banner Siege aumenta a 330 px y muestra el fondo real DvN integrado con mucha más presencia. Se conserva el recurso original del proyecto Siege; no se sustituye por imágenes generadas ni por fondos meramente inspirados.
+- Las opciones Siege, Ghouls, Eternal Season 3 y Jobs quedan en una fila de selección debajo del banner. El selector usa una lista pública separada, por lo que la experiencia reservada no se muestra en la portada ni en la navegación.
+- Se añade un control para contraer/expandir el panel lateral. En modo compacto mantiene accesos con iniciales, y oculta el nombre de marca, etiquetas y pie para liberar espacio.
+- Se simplifica el lenguaje de la portada y del resumen inferior: se priorizan instrucciones claras y se evita exponer IP, nombres internos o mensajes técnicos como primera información al jugador. Los estados siguen siendo honestos y no presentan como listo un perfil que aún no está confirmado.
+- Referencias de experiencia consultadas: Prism Launcher para separar y seleccionar instancias con claridad; Modrinth App para presentar el contenido de cada instancia sin saturar la pantalla. Se usan como criterios de organización, sin copiar su interfaz ni incorporar sus marcas o recursos.
+- Archivos modificados: `src/ECLauncher/MainWindow.xaml`, `src/ECLauncher/MainWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs` y este documento.
+- El smoke WPF se amplía para verificar la lista de cuatro experiencias públicas, la selección inicial Siege y el plegado/desplegado del panel lateral. La compilación detectó inicialmente la falta de `using System.Windows.Controls` en el nuevo método; se corrigió en el commit `84b5f23089a930ac07ee90de5559c915ae91c302`.
+- CI de la revisión final: Build Windows, WPF UI smoke, Vanilla installation smoke y paquete Windows disparados para el commit `84b5f23089a930ac07ee90de5559c915ae91c302`; resultados pendientes al registrar esta entrada. No se declara aprobada la interfaz hasta revisar los resultados y las capturas.
+- Rama de trabajo: `work/launcher-foundation`. `main` permanece intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
