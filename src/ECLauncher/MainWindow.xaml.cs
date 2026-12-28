@@ -544,7 +544,7 @@ public partial class MainWindow : Window
         ServerHeroImage.BeginAnimation(UIElement.OpacityProperty, null);
         ServerHeroImage.Source = image;
         ServerHeroImage.Visibility = Visibility.Visible;
-        if (hasPreviousBackground)
+        if (hasPreviousBackground && !_reduceMotion)
         {
             var fade = new DoubleAnimation(0.35, 1, TimeSpan.FromMilliseconds(700))
             {
