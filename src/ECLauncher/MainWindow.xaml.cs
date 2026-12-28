@@ -141,6 +141,7 @@ public partial class MainWindow : Window
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
+        UpdateEditionBranding();
         _ = CheckForLauncherUpdateQuietlyAsync();
         JEGameAccount? savedAccount = ReadSavedAccountSafely(
             () => _authenticationService.GetMostRecentAccount(),
@@ -980,13 +981,14 @@ public partial class MainWindow : Window
         BrandEditionText.Text = SeasonalBrandingService.GetBrandLabel(today);
 
         bool showSnowfall = edition == LauncherEdition.Winters;
+        bool animateEffects = dateOverride is null && IsLoaded;
         WinterSnowOverlay.Visibility = showSnowfall ? Visibility.Visible : Visibility.Collapsed;
         for (int index = 0; index < WinterSnowOverlay.Children.Count; index++)
         {
             if (WinterSnowOverlay.Children[index] is not Ellipse snowflake)
                 continue;
 
-            if (!showSnowfall)
+            if (!showSnowfall || !animateEffects)
             {
                 if (snowflake.RenderTransform is TranslateTransform previousTransform)
                     previousTransform.BeginAnimation(TranslateTransform.YProperty, null);
@@ -1009,7 +1011,7 @@ public partial class MainWindow : Window
         YearEndFireworksOverlay.Visibility = showFireworks ? Visibility.Visible : Visibility.Collapsed;
         YearEndFireworksOverlay.BeginAnimation(
             UIElement.OpacityProperty,
-            showFireworks
+            showFireworks && animateEffects
                 ? new DoubleAnimation(0.58, 0.92, TimeSpan.FromSeconds(1.9))
                 {
                     AutoReverse = true,
