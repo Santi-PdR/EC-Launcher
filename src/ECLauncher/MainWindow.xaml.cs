@@ -416,7 +416,6 @@ public partial class MainWindow : Window
             : new Thickness(18, 24, 18, 18);
         BrandHeaderGrid.ColumnDefinitions[0].Width = new GridLength(_isSidebarCollapsed ? 40 : 48);
         BrandHeaderGrid.ColumnDefinitions[1].Width = new GridLength(_isSidebarCollapsed ? 0 : 1, GridUnitType.Star);
-        BrandHeaderGrid.ColumnDefinitions[2].Width = new GridLength(_isSidebarCollapsed ? 24 : 28);
         LauncherLogoMark.Width = _isSidebarCollapsed ? 36 : 44;
         LauncherLogoMark.Height = _isSidebarCollapsed ? 36 : 44;
         BrandTextPanel.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
@@ -567,7 +566,7 @@ public partial class MainWindow : Window
     private void UpdateInstallationLabel()
     {
         InstallationPathText.Text = _selectedInstallation is null
-            ? "No se detectó una instalación. Puedes elegir una carpeta existente o crear una nueva."
+            ? "Elige una instalación de Minecraft para continuar."
             : $"Instalación seleccionada: {_selectedInstallation.Name} · {_selectedInstallation.GameDirectory}";
     }
 
