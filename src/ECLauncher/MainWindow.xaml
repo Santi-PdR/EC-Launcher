@@ -95,7 +95,7 @@
                         </Button>
                         <Button x:Name="AppearanceNavigationButton" Height="48" Padding="4" HorizontalContentAlignment="Stretch"
                                 Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,7"
-                                Click="AppearanceButton_Click" ToolTip="Cambiar aspecto y fondos">
+                                Click="AppearanceButton_Click" ToolTip="Ajustar color y movimiento">
                             <Grid>
                                 <TextBlock x:Name="AppearanceNavLabel" Text="Preferencias visuales" FontSize="12" VerticalAlignment="Center" Visibility="Visible"/>
                                 <TextBlock x:Name="AppearanceNavGlyph" Text="" FontSize="15" FontWeight="Bold"
