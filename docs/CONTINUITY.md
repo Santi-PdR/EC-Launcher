@@ -1777,3 +1777,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Archivos modificados: src/ECLauncher/MainWindow.xaml, src/ECLauncher/MainWindow.xaml.cs, src/ECLauncher/App.xaml, src/ECLauncher/Models/LauncherSettings.cs, src/ECLauncher/Services/InstallationSettingsService.cs, src/ECLauncher/AppearanceWindow.xaml, tests/ECLauncher.UiSmoke/Program.cs y este documento.
 - Validaciones pendientes de CI: Build Windows, WPF UI smoke y nuevas capturas PNG. La consulta real de skin depende de Minotar y no se considera validada por el smoke visual.
 - main permanece intacta; esta etapa continúa exclusivamente en work/launcher-foundation.
+
+### 2026-12-28 — Ajuste de compatibilidad en el estado offline
+- La primera WPF UI smoke del rediseño generó las dos capturas, pero falló en una comprobación existente: el texto de estado de la sesión offline había cambiado de «Offline (local)» a «Sesión local».
+- Se restaura el texto ya establecido «Offline (local)» dentro del menú de cuenta. No cambia el comportamiento de autenticación ni el nombre visible en la cabecera.
+- El Build Windows del commit de código anterior `67e0c1cd662513deef615153c4a512edb545ad09` terminó correctamente. La WPF UI smoke quedó fallida solo por esa expectativa de texto; el artefacto de captura `18023690895` se generó igualmente. Nueva CI pendiente para la corrección.
+- No se considera cerrada la etapa hasta que Build y WPF UI smoke queden verdes y se inspeccionen las nuevas capturas.
