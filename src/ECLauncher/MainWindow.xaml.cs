@@ -39,7 +39,7 @@ public partial class MainWindow : Window
     private string? _selectedJavaPath;
     private MinecraftExecutionSettings _executionSettings = new();
     private Process? _gameProcess;
-    private string _accentColor = "#79D7B0";
+    private string _accentColor = "#258BFF";
     private bool _reduceMotion;
     private string? _playerAvatarUsername;
     private readonly bool _allowRemotePlayerAvatar;
