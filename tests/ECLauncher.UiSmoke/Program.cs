@@ -274,24 +274,27 @@ internal static class Program
                 ColumnDefinition sidebarColumn = Require<ColumnDefinition>(mainWindow, "SidebarColumn");
                 StackPanel brandText = Require<StackPanel>(mainWindow, "BrandTextPanel");
                 TextBlock serverGlyph = Require<TextBlock>(mainWindow, "ServersNavGlyph");
-                InvokePrivateEvent(mainWindow, "SidebarToggleButton_Click");
                 if (sidebarColumn.Width.Value != 84 || brandText.Visibility != Visibility.Collapsed ||
                     serverGlyph.Visibility != Visibility.Visible)
-                    throw new InvalidOperationException("El rail lateral debe poder mantenerse compacto con sus iconos visibles.");
+                    throw new InvalidOperationException("El launcher debe iniciar con el rail compacto y sus iconos visibles.");
                 InvokePrivateEvent(mainWindow, "SidebarToggleButton_Click");
                 if (sidebarColumn.Width.Value != 220 || brandText.Visibility != Visibility.Visible ||
                     serverGlyph.Visibility != Visibility.Collapsed)
-                    throw new InvalidOperationException("El panel lateral debe poder expandirse y recuperar sus etiquetas.");
+                    throw new InvalidOperationException("El rail debe poder expandirse y mostrar sus etiquetas.");
+                InvokePrivateEvent(mainWindow, "SidebarToggleButton_Click");
+                if (sidebarColumn.Width.Value != 84 || brandText.Visibility != Visibility.Collapsed ||
+                    serverGlyph.Visibility != Visibility.Visible)
+                    throw new InvalidOperationException("El panel lateral debe volver a su estado compacto.");
                 Border launcherLogo = Require<Border>(mainWindow, "LauncherLogoMark");
                 Image launcherLogoImage = Require<Image>(mainWindow, "LauncherLogoImage");
                 Border activeNavigation = Require<Border>(mainWindow, "SidebarActiveIndicator");
-                if (launcherLogo.Width != 44 || launcherLogo.Height != 44 ||
+                if (launcherLogo.Width != 34 || launcherLogo.Height != 34 ||
                     launcherLogoImage.Source is not BitmapSource { PixelWidth: >= 90, PixelHeight: >= 80 } ||
                     activeNavigation.Background is not SolidColorBrush activeBrush ||
                     activeBrush.Color != accent.Color)
                     throw new InvalidOperationException("El icono original debe cargarse como imagen y el indicador lateral debe conservar el azul de Eternal Craft.");
                 Border heroBanner = Require<Border>(mainWindow, "ServerHeroBorder");
-                if (heroBanner.MinHeight != 390 || !double.IsPositiveInfinity(heroBanner.MaxHeight) || heroBanner.ActualHeight < 390)
+                if (heroBanner.MinHeight != 300 || !double.IsPositiveInfinity(heroBanner.MaxHeight) || heroBanner.ActualHeight < 300)
                     throw new InvalidOperationException("La portada debe conservar su panel principal y adaptarse al espacio disponible.");
 
                 TextBlock heroTitle = Require<TextBlock>(mainWindow, "ServerHeroTitleText");
