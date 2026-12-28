@@ -123,14 +123,47 @@
                 <StackPanel x:Name="DvnBackgroundPanel" Grid.Row="1" Margin="0,12,0,0">
                     <TextBlock Text="FONDO DE DUMMIES VS NOOBS" FontSize="9" FontWeight="Bold"
                                Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,5"/>
-                    <ComboBox x:Name="DvnBackgroundComboBox" Height="34" Padding="8"
-                              VerticalContentAlignment="Center"
+                    <ComboBox x:Name="DvnBackgroundComboBox" Visibility="Collapsed"
                               SelectionChanged="DvnBackgroundComboBox_SelectionChanged">
                         <ComboBoxItem Content="Night Operation" Tag="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/night_operation.png"/>
                         <ComboBoxItem Content="Dummies Assault" Tag="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/dummies_assault.png"/>
                         <ComboBoxItem Content="Canyon Engagement" Tag="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/canyon_engagement.png"/>
                         <ComboBoxItem Content="Last Stand" Tag="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/last_stand.png"/>
                     </ComboBox>
+                    <UniformGrid Columns="2" Rows="2" Margin="0,5,0,0">
+                        <Button Tag="0" Click="DvnBackgroundPresetButton_Click" Padding="0" Margin="0,0,6,6" Height="72">
+                            <Grid ClipToBounds="True">
+                                <Image Source="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/night_operation.png" Stretch="UniformToFill"/>
+                                <Border Background="#9907111F" VerticalAlignment="Bottom" Padding="7,4">
+                                    <TextBlock Text="Night Operation" Foreground="White" FontSize="10" FontWeight="SemiBold"/>
+                                </Border>
+                            </Grid>
+                        </Button>
+                        <Button Tag="1" Click="DvnBackgroundPresetButton_Click" Padding="0" Margin="6,0,0,6" Height="72">
+                            <Grid ClipToBounds="True">
+                                <Image Source="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/dummies_assault.png" Stretch="UniformToFill"/>
+                                <Border Background="#9907111F" VerticalAlignment="Bottom" Padding="7,4">
+                                    <TextBlock Text="Dummies Assault" Foreground="White" FontSize="10" FontWeight="SemiBold"/>
+                                </Border>
+                            </Grid>
+                        </Button>
+                        <Button Tag="2" Click="DvnBackgroundPresetButton_Click" Padding="0" Margin="0,0,6,0" Height="72">
+                            <Grid ClipToBounds="True">
+                                <Image Source="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/canyon_engagement.png" Stretch="UniformToFill"/>
+                                <Border Background="#9907111F" VerticalAlignment="Bottom" Padding="7,4">
+                                    <TextBlock Text="Canyon Engagement" Foreground="White" FontSize="10" FontWeight="SemiBold"/>
+                                </Border>
+                            </Grid>
+                        </Button>
+                        <Button Tag="3" Click="DvnBackgroundPresetButton_Click" Padding="0" Margin="6,0,0,0" Height="72">
+                            <Grid ClipToBounds="True">
+                                <Image Source="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/last_stand.png" Stretch="UniformToFill"/>
+                                <Border Background="#9907111F" VerticalAlignment="Bottom" Padding="7,4">
+                                    <TextBlock Text="Last Stand" Foreground="White" FontSize="10" FontWeight="SemiBold"/>
+                                </Border>
+                            </Grid>
+                        </Button>
+                    </UniformGrid>
                 </StackPanel>
                 <TextBlock x:Name="BackgroundPathText" Grid.Row="2" Text="Fondo predeterminado"
                            Foreground="{DynamicResource MutedBrush}" FontSize="11" Margin="0,12,0,10"/>
