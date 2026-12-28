@@ -80,7 +80,8 @@
                     </StackPanel>
                     <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,13,0,0">
                         <TextBlock Text="Temporada" FontSize="12" Margin="0,0,0,5"/>
-                        <ComboBox x:Name="SeasonThemeComboBox" Height="36" Padding="8" VerticalContentAlignment="Center">
+                        <ComboBox x:Name="SeasonThemeComboBox" Height="36" Padding="8" VerticalContentAlignment="Center"
+                                  SelectionChanged="SeasonThemeComboBox_SelectionChanged">
                             <ComboBoxItem Content="Automática · calendario local" Tag="auto"/>
                             <ComboBoxItem Content="Primavera" Tag="spring"/>
                             <ComboBoxItem Content="Verano" Tag="summer"/>
@@ -90,8 +91,16 @@
                             <ComboBoxItem Content="Halloween" Tag="halloween"/>
                             <ComboBoxItem Content="Fin de año" Tag="endofyear"/>
                         </ComboBox>
+                        <Border Background="{DynamicResource PanelSoftBrush}" CornerRadius="8" Padding="9" Margin="0,8,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <Border x:Name="SeasonPreviewColor" Width="12" Height="12" CornerRadius="4" Background="#8CCFFF"
+                                        VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock x:Name="SeasonPreviewText" Text="Vista previa de temporada"
+                                           Foreground="{DynamicResource MutedBrush}" FontSize="10" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
                         <TextBlock Text="Automática sigue las estaciones de Uruguay y activa las fechas especiales. También puedes elegir una para mantenerla todo el año."
-                                   Foreground="{DynamicResource MutedBrush}" FontSize="10" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                                   Foreground="{DynamicResource MutedBrush}" FontSize="10" TextWrapping="Wrap" Margin="0,7,0,0"/>
                     </StackPanel>
                 </Grid>
             </StackPanel>
