@@ -7,18 +7,18 @@
         Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}" FontFamily="Segoe UI Variable" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType">
     <Grid Background="{DynamicResource WindowBrush}">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition x:Name="SidebarColumn" Width="84"/>
+            <ColumnDefinition x:Name="SidebarColumn" Width="220"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
         <Border x:Name="SidebarPanel" Grid.Column="0" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
             <Grid>
                 <Border Height="3" VerticalAlignment="Top" Background="{DynamicResource AccentBrush}"/>
-                <DockPanel x:Name="SidebarContent" Margin="8,16,8,14">
+                <DockPanel x:Name="SidebarContent" Margin="16,16,16,14">
                     <StackPanel DockPanel.Dock="Top">
                         <Grid x:Name="BrandHeaderGrid" Margin="0,0,0,16">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="38"/>
-                                <ColumnDefinition Width="0"/>
+                                <ColumnDefinition Width="48"/>
+                                <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="28"/>
                             </Grid.ColumnDefinitions>
                             <Border x:Name="LauncherLogoMark" Width="34" Height="34" CornerRadius="12"
@@ -29,7 +29,7 @@
                                        Stretch="Uniform" SnapsToDevicePixels="True"
                                        RenderOptions.BitmapScalingMode="Fant"/>
                             </Border>
-                            <StackPanel x:Name="BrandTextPanel" Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0" Visibility="Collapsed">
+                            <StackPanel x:Name="BrandTextPanel" Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0" Visibility="Visible">
                                 <TextBlock Text="ETERNAL CRAFT" FontSize="14" FontWeight="Bold"/>
                                 <TextBlock x:Name="BrandEditionText" Text="MINECRAFT LAUNCHER" FontSize="9"
                                            FontWeight="SemiBold" Foreground="{DynamicResource EditionBrush}" Margin="0,4,0,0"/>
@@ -45,9 +45,9 @@
                                 Background="{DynamicResource SelectedBrush}" BorderBrush="{DynamicResource HeroBorderBrush}"
                                 Margin="0,0,0,4" ToolTip="Ver experiencias disponibles" Click="ServersNavigationButton_Click">
                             <Grid>
-                                <Border x:Name="SidebarActiveIndicator" Width="3" Height="22" CornerRadius="2" Visibility="Collapsed"
+                                <Border x:Name="SidebarActiveIndicator" Width="3" Height="22" CornerRadius="2" Visibility="Visible"
                                         Background="{DynamicResource AccentBrush}" HorizontalAlignment="Left"/>
-                                <TextBlock x:Name="ServersNavLabel" Text="Servidores" FontSize="12" FontWeight="SemiBold" Visibility="Collapsed"
+                                <TextBlock x:Name="ServersNavLabel" Text="Servidores" FontSize="12" FontWeight="SemiBold" Visibility="Visible"
                                            Margin="13,0,0,0" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="ServersNavGlyph" Text="" FontSize="15" FontWeight="Bold"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Visible" FontFamily="Segoe MDL2 Assets"/>
@@ -88,7 +88,7 @@
                                 Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,4"
                                 Click="InstallationsButton_Click" ToolTip="Administrar instalaciones">
                             <Grid>
-                                <TextBlock x:Name="InstallationsNavLabel" Text="Instalaciones" FontSize="12" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                <TextBlock x:Name="InstallationsNavLabel" Text="Instalaciones" FontSize="12" VerticalAlignment="Center" Visibility="Visible"/>
                                 <TextBlock x:Name="InstallationsNavGlyph" Text="" FontSize="15" FontWeight="Bold"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Visible" FontFamily="Segoe MDL2 Assets"/>
                             </Grid>
@@ -97,7 +97,7 @@
                                 Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,7"
                                 Click="AppearanceButton_Click" ToolTip="Cambiar aspecto y fondos">
                             <Grid>
-                                <TextBlock x:Name="AppearanceNavLabel" Text="Personalizar" FontSize="12" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                <TextBlock x:Name="AppearanceNavLabel" Text="Preferencias visuales" FontSize="12" VerticalAlignment="Center" Visibility="Visible"/>
                                 <TextBlock x:Name="AppearanceNavGlyph" Text="" FontSize="15" FontWeight="Bold"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Visible" FontFamily="Segoe MDL2 Assets"/>
                             </Grid>
@@ -106,7 +106,7 @@
                                 Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,7"
                                 Click="ExecutionButton_Click" ToolTip="Ajustes de ejecución">
                             <Grid>
-                                <TextBlock x:Name="ExecutionNavLabel" Text="Ejecución" FontSize="12" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                <TextBlock x:Name="ExecutionNavLabel" Text="Ejecución" FontSize="12" VerticalAlignment="Center" Visibility="Visible"/>
                                 <TextBlock x:Name="ExecutionNavGlyph" Text="" FontSize="15" FontWeight="Bold"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Visible" FontFamily="Segoe MDL2 Assets"/>
                             </Grid>
@@ -116,7 +116,7 @@
                                 HorizontalContentAlignment="Stretch" Background="Transparent" BorderBrush="Transparent"
                                 Margin="0,0,0,7" Click="LauncherUpdateButton_Click">
                             <Grid>
-                                <TextBlock x:Name="UpdateNavLabel" Text="Buscar actualizaciones" FontSize="11" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                <TextBlock x:Name="UpdateNavLabel" Text="Actualizaciones" FontSize="11" VerticalAlignment="Center" Visibility="Visible"/>
                                 <TextBlock x:Name="UpdateNavGlyph" Text="" FontSize="16" FontWeight="Bold"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Visible" FontFamily="Segoe MDL2 Assets"/>
                             </Grid>
@@ -125,7 +125,7 @@
                                 HorizontalContentAlignment="Stretch" Background="Transparent" BorderBrush="Transparent"
                                 Margin="0,0,0,7" IsEnabled="False" Click="RecoveryButton_Click" ToolTip="Recuperar una versión anterior">
                             <Grid>
-                                <TextBlock x:Name="RecoveryNavLabel" Text="Recuperar modpack" FontSize="11" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                <TextBlock x:Name="RecoveryNavLabel" Text="Recuperar modpack" FontSize="11" VerticalAlignment="Center" Visibility="Visible"/>
                                 <TextBlock x:Name="RecoveryNavGlyph" Text="" FontSize="15" FontWeight="Bold"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Visible" FontFamily="Segoe MDL2 Assets"/>
                             </Grid>
@@ -137,7 +137,7 @@
                                 BorderThickness="1" Padding="5" HorizontalContentAlignment="Center"
                                 ToolTip="Opciones de cuenta y perfil">
                             <Grid>
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="44"/><ColumnDefinition Width="0"/></Grid.ColumnDefinitions>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="44"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                 <Border Width="40" Height="40" CornerRadius="10" Background="{DynamicResource SelectedBrush}"
                                         BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" ClipToBounds="True">
                                     <Grid>
@@ -148,17 +148,17 @@
                                     </Grid>
                                 </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="9,0,0,0">
-                                    <TextBlock x:Name="PlayerNameText" Text="Santi PDR" FontSize="12" FontWeight="SemiBold" Visibility="Collapsed"
+                                    <TextBlock x:Name="PlayerNameText" Text="Santi PDR" FontSize="12" FontWeight="SemiBold" Visibility="Visible"
                                                Foreground="{DynamicResource TextBrush}"/>
-                                    <TextBlock x:Name="PlayerProfileStatusText" Text="Perfil del launcher" FontSize="9" Visibility="Collapsed"
+                                    <TextBlock x:Name="PlayerProfileStatusText" Text="Perfil del launcher" FontSize="9" Visibility="Visible"
                                                Foreground="{DynamicResource MutedBrush}" Margin="0,3,0,0"/>
                                 </StackPanel>
                             </Grid>
                         </Button>
                         <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,12,0,13"/>
-                        <TextBlock x:Name="SidebarVersionLabel" Text="EC-LAUNCHER" Foreground="{DynamicResource MutedBrush}" FontSize="9" Visibility="Collapsed"
+                        <TextBlock x:Name="SidebarVersionLabel" Text="EC-LAUNCHER" Foreground="{DynamicResource MutedBrush}" FontSize="9" Visibility="Visible"
                                    FontWeight="Bold"/>
-                        <TextBlock x:Name="LauncherVersionText" Text="Versión 0.1.0" Visibility="Collapsed"
+                        <TextBlock x:Name="LauncherVersionText" Text="Versión 0.1.0" Visibility="Visible"
                                    Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,3,0,0"/>
                     </StackPanel>
                 </DockPanel>
@@ -280,7 +280,7 @@
                 <TextBlock x:Name="SelectedServerText"/>
                 <TextBlock x:Name="InstallationPathText"/>
                 <TextBlock x:Name="SelectedServerDetailsText"/>
-                <TextBlock x:Name="InstallationReadinessText"/>
+                
                 <Button x:Name="UpdateModpackButton"/>
             </Grid>
         </Grid>
