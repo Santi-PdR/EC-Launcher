@@ -36,7 +36,7 @@ public sealed class InstallationSettingsService
 
             settings.Installations ??= [];
             settings.ThemeMode = string.Equals(settings.ThemeMode, "light", StringComparison.OrdinalIgnoreCase) ? "light" : "dark";
-            settings.AccentColor = IsAllowedAccent(settings.AccentColor) ? settings.AccentColor : "#55B8FF";
+            settings.AccentColor = IsAllowedAccent(settings.AccentColor) ? settings.AccentColor : "#258BFF";
             if (settings.MaximumRamMb < MinecraftExecutionSettings.MinimumRamMb ||
                 settings.MaximumRamMb > MinecraftExecutionSettings.MaximumRamMbLimit ||
                 settings.MaximumRamMb % MinecraftExecutionSettings.RamStepMb != 0)
@@ -87,7 +87,7 @@ public sealed class InstallationSettingsService
         string? selectedServerId = null,
         string? selectedJavaPath = null,
         string themeMode = "dark",
-        string accentColor = "#55B8FF",
+        string accentColor = "#258BFF",
         IReadOnlyDictionary<string, string>? serverBackgroundPaths = null,
         MinecraftExecutionSettings? executionSettings = null)
     {
@@ -132,7 +132,7 @@ public sealed class InstallationSettingsService
     }
 
     private static bool IsAllowedAccent(string? color) =>
-        color is "#55B8FF" or "#8CCFFF" or "#D7A85A" or "#C65C52" or "#8CA66B";
+        color is "#258BFF" or "#55B8FF" or "#8CCFFF" or "#D7A85A" or "#C65C52" or "#8CA66B";
 
     private bool IsStillAvailable(MinecraftInstallation installation)
     {
