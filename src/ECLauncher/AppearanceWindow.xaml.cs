@@ -20,10 +20,13 @@ public partial class AppearanceWindow : Window
     public string SelectedAccentColor =>
         (AccentColorComboBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "#55B8FF";
 
+    public string SelectedSeasonThemeMode =>
+        (SeasonThemeComboBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "auto";
+
     public string? SelectedBackgroundPath => _backgroundPath;
     public bool ResetBackground { get; private set; }
 
-    public AppearanceWindow(string themeMode, string accentColor, string? serverId, string? serverName, string? backgroundPath)
+    public AppearanceWindow(string themeMode, string accentColor, string? serverId, string? serverName, string? backgroundPath, string seasonThemeMode = "auto")
     {
         InitializeComponent();
         _serverId = serverId;
@@ -35,6 +38,9 @@ public partial class AppearanceWindow : Window
         AccentColorComboBox.SelectedItem = AccentColorComboBox.Items.OfType<ComboBoxItem>()
             .FirstOrDefault(item => string.Equals(item.Tag as string, accentColor, StringComparison.OrdinalIgnoreCase))
             ?? AccentColorComboBox.Items[0];
+        SeasonThemeComboBox.SelectedItem = SeasonThemeComboBox.Items.OfType<ComboBoxItem>()
+            .FirstOrDefault(item => string.Equals(item.Tag as string, seasonThemeMode, StringComparison.OrdinalIgnoreCase))
+            ?? SeasonThemeComboBox.Items[0];
 
         ServerNameText.Text = serverName ?? "Ningún servidor seleccionado";
         DvnBackgroundPanel.Visibility = serverId == "siege" ? Visibility.Visible : Visibility.Collapsed;
