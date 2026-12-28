@@ -33,12 +33,48 @@
                     <StackPanel Grid.Column="1" Margin="8,0,0,0">
                         <TextBlock Text="Color de acento" FontSize="12" Margin="0,0,0,5"/>
                         <ComboBox x:Name="AccentColorComboBox" Height="36" Padding="8" VerticalContentAlignment="Center">
-                            <ComboBoxItem Content="Azul Eternal Craft" Tag="#258BFF"/>
-                            <ComboBoxItem Content="Azul eléctrico" Tag="#55B8FF"/>
-                            <ComboBoxItem Content="Hielo" Tag="#8CCFFF"/>
-                            <ComboBoxItem Content="Ámbar táctico" Tag="#D7A85A"/>
-                            <ComboBoxItem Content="Rojo" Tag="#C65C52"/>
-                            <ComboBoxItem Content="Verde militar" Tag="#8CA66B"/>
+                            <ComboBoxItem Tag="#258BFF" Padding="8,5">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="14" Height="14" CornerRadius="4" Background="#258BFF"
+                                        BorderBrush="#668AA8" BorderThickness="1" Margin="0,0,9,0"/>
+                                <TextBlock Text="Azul Eternal Craft" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </ComboBoxItem>
+                            <ComboBoxItem Tag="#55B8FF" Padding="8,5">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="14" Height="14" CornerRadius="4" Background="#55B8FF"
+                                        BorderBrush="#668AA8" BorderThickness="1" Margin="0,0,9,0"/>
+                                <TextBlock Text="Azul eléctrico" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </ComboBoxItem>
+                            <ComboBoxItem Tag="#8CCFFF" Padding="8,5">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="14" Height="14" CornerRadius="4" Background="#8CCFFF"
+                                        BorderBrush="#668AA8" BorderThickness="1" Margin="0,0,9,0"/>
+                                <TextBlock Text="Hielo" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </ComboBoxItem>
+                            <ComboBoxItem Tag="#D7A85A" Padding="8,5">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="14" Height="14" CornerRadius="4" Background="#D7A85A"
+                                        BorderBrush="#668AA8" BorderThickness="1" Margin="0,0,9,0"/>
+                                <TextBlock Text="Ámbar táctico" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </ComboBoxItem>
+                            <ComboBoxItem Tag="#C65C52" Padding="8,5">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="14" Height="14" CornerRadius="4" Background="#C65C52"
+                                        BorderBrush="#668AA8" BorderThickness="1" Margin="0,0,9,0"/>
+                                <TextBlock Text="Rojo" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </ComboBoxItem>
+                            <ComboBoxItem Tag="#8CA66B" Padding="8,5">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="14" Height="14" CornerRadius="4" Background="#8CA66B"
+                                        BorderBrush="#668AA8" BorderThickness="1" Margin="0,0,9,0"/>
+                                <TextBlock Text="Verde militar" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </ComboBoxItem>
                         </ComboBox>
                     </StackPanel>
                 </Grid>
