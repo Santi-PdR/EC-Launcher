@@ -741,6 +741,7 @@ public partial class MainWindow : Window
             return;
 
         _executionSettings = dialog.SelectedSettings;
+        UpdateInstallationLabel();
         SaveSettings();
     }
 
