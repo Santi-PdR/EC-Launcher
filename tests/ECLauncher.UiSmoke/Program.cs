@@ -11,6 +11,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using ECLauncher;
 using ECLauncher.Models;
 using ECLauncher.Services;
@@ -197,6 +198,10 @@ internal static class Program
             var mainWindow = new MainWindow(settingsFile);
             try
             {
+                mainWindow.Show();
+                mainWindow.Dispatcher.Invoke(DispatcherPriority.Loaded, new Action(() => { }));
+                InvokePrivate(mainWindow, "UpdateServerHero");
+                mainWindow.Dispatcher.Invoke(DispatcherPriority.Render, new Action(() => { }));
                 CaptureWindowContent(mainWindow, "launcher-main.png");
                 InvokePrivateEvent(mainWindow, "ServersNavigationButton_Click");
                 CaptureWindowContent(mainWindow, "experience-picker.png");
@@ -249,11 +254,13 @@ internal static class Program
                     serverGlyph.Visibility != Visibility.Collapsed)
                     throw new InvalidOperationException("El panel lateral debe poder expandirse y recuperar sus etiquetas.");
                 Border launcherLogo = Require<Border>(mainWindow, "LauncherLogoMark");
+                Image launcherLogoImage = Require<Image>(mainWindow, "LauncherLogoImage");
                 Border activeNavigation = Require<Border>(mainWindow, "SidebarActiveIndicator");
                 if (launcherLogo.Width != 44 || launcherLogo.Height != 44 ||
+                    launcherLogoImage.Source is not BitmapSource { PixelWidth: >= 90, PixelHeight: >= 80 } ||
                     activeNavigation.Background is not SolidColorBrush activeBrush ||
                     activeBrush.Color != accent.Color)
-                    throw new InvalidOperationException("La marca EC y el indicador de navegación deben reflejar el azul de Eternal Craft.");
+                    throw new InvalidOperationException("El icono original debe cargarse como imagen y el indicador lateral debe conservar el azul de Eternal Craft.");
                 Image fallbackHeroImage = Require<Image>(mainWindow, "ServerHeroImage");
                 Border heroBanner = Require<Border>(mainWindow, "ServerHeroBorder");
                 if (heroBanner.MinHeight != 390 || !double.IsNaN(heroBanner.MaxHeight) || heroBanner.ActualHeight < 390 || fallbackHeroImage.Opacity < 0.99 ||

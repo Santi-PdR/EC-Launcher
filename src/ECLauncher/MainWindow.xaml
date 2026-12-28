@@ -21,15 +21,12 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <Border x:Name="LauncherLogoMark" Width="44" Height="44" CornerRadius="12"
-                                    BorderBrush="#69B8FF" BorderThickness="1" VerticalAlignment="Center">
-                                <Border.Background>
-                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                        <GradientStop Color="#36A0FF" Offset="0"/>
-                                        <GradientStop Color="#14518E" Offset="1"/>
-                                    </LinearGradientBrush>
-                                </Border.Background>
-                                <TextBlock Text="EC" FontSize="18" FontWeight="ExtraBold" Foreground="#FFFFFF"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    BorderBrush="#69B8FF" BorderThickness="1" VerticalAlignment="Center"
+                                    Background="#071321" ClipToBounds="True">
+                                <Image x:Name="LauncherLogoImage"
+                                       Source="pack://application:,,,/ECLauncher;component/Resources/Brand/eternal-craft-mark.jpg"
+                                       Stretch="UniformToFill" SnapsToDevicePixels="True"
+                                       RenderOptions.BitmapScalingMode="Fant"/>
                             </Border>
                             <StackPanel x:Name="BrandTextPanel" Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0">
                                 <TextBlock Text="ETERNAL CRAFT" FontSize="14" FontWeight="Bold"/>
