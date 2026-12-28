@@ -74,6 +74,7 @@ Anota qué botón pulsaste, qué esperabas y qué ocurrió. Si envías capturas,
 - Modo offline local y flujo de conexión Microsoft.
 - Detección, selección y validación de Java externo.
 - Preferencias locales para instalaciones, servidor seleccionado, Java, RAM y minimización.
+- Personalización estacional automática para Uruguay o selección manual de primavera, verano, otoño, invierno, Navidad/WINTERS, Halloween y fin de año, con vista previa y colores propios.
 - Ventana de recuperación para copias de actualizaciones de modpacks.
 - Ventana de revisión/aplicación de modpacks preparada para endpoints HTTPS configurados por el owner.
 - Comprobador silencioso al iniciar y consulta manual de publicaciones estables de GitHub Releases.
