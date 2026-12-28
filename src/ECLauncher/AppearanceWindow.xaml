@@ -130,8 +130,8 @@
                         <ComboBoxItem Content="Canyon Engagement" Tag="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/canyon_engagement.png"/>
                         <ComboBoxItem Content="Last Stand" Tag="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/last_stand.png"/>
                     </ComboBox>
-                    <UniformGrid Columns="2" Rows="2" Margin="0,5,0,0">
-                        <Button x:Name="DvnPreset0" Tag="0" Click="DvnBackgroundPresetButton_Click" Padding="0" Margin="0,0,6,6" Height="72" BorderThickness="2" BorderBrush="Transparent">
+                    <UniformGrid Columns="4" Rows="1" Margin="0,5,0,0">
+                        <Button x:Name="DvnPreset0" Tag="0" Click="DvnBackgroundPresetButton_Click" Padding="0" Margin="0,0,3,0" Height="72" BorderThickness="2" BorderBrush="Transparent">
                             <Grid ClipToBounds="True">
                                 <Image Source="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/night_operation.png" Stretch="UniformToFill"/>
                                 <Border Background="#9907111F" VerticalAlignment="Bottom" Padding="7,4">
@@ -139,7 +139,7 @@
                                 </Border>
                             </Grid>
                         </Button>
-                        <Button x:Name="DvnPreset1" Tag="1" Click="DvnBackgroundPresetButton_Click" Padding="0" Margin="6,0,0,6" Height="72" BorderThickness="2" BorderBrush="Transparent">
+                        <Button x:Name="DvnPreset1" Tag="1" Click="DvnBackgroundPresetButton_Click" Padding="0" Margin="3,0,3,0" Height="72" BorderThickness="2" BorderBrush="Transparent">
                             <Grid ClipToBounds="True">
                                 <Image Source="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/dummies_assault.png" Stretch="UniformToFill"/>
                                 <Border Background="#9907111F" VerticalAlignment="Bottom" Padding="7,4">
@@ -147,7 +147,7 @@
                                 </Border>
                             </Grid>
                         </Button>
-                        <Button x:Name="DvnPreset2" Tag="2" Click="DvnBackgroundPresetButton_Click" Padding="0" Margin="0,0,6,0" Height="72" BorderThickness="2" BorderBrush="Transparent">
+                        <Button x:Name="DvnPreset2" Tag="2" Click="DvnBackgroundPresetButton_Click" Padding="0" Margin="3,0,3,0" Height="72" BorderThickness="2" BorderBrush="Transparent">
                             <Grid ClipToBounds="True">
                                 <Image Source="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/canyon_engagement.png" Stretch="UniformToFill"/>
                                 <Border Background="#9907111F" VerticalAlignment="Bottom" Padding="7,4">
@@ -155,7 +155,7 @@
                                 </Border>
                             </Grid>
                         </Button>
-                        <Button x:Name="DvnPreset3" Tag="3" Click="DvnBackgroundPresetButton_Click" Padding="0" Margin="6,0,0,0" Height="72" BorderThickness="2" BorderBrush="Transparent">
+                        <Button x:Name="DvnPreset3" Tag="3" Click="DvnBackgroundPresetButton_Click" Padding="0" Margin="3,0,0,0" Height="72" BorderThickness="2" BorderBrush="Transparent">
                             <Grid ClipToBounds="True">
                                 <Image Source="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/last_stand.png" Stretch="UniformToFill"/>
                                 <Border Background="#9907111F" VerticalAlignment="Bottom" Padding="7,4">
