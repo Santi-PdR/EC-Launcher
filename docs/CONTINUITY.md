@@ -2191,3 +2191,8 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La captura de escritorio completa ya se ejecutó y generó cuatro PNG; el test llegó hasta comprobaciones posteriores de la portada. Falló por expectativas antiguas del smoke: todavía esperaba un panel expandido de 220 px y hero mínimo de 390 px, aunque el nuevo diseño los define en 196 px y 330 px.
 - Se sincronizó el comportamiento del botón de contraer/expandir con los 196 px del XAML y se actualizaron las expectativas del test a las nuevas medidas. No fue un fallo de la captura ni de la compilación.
 - El artefacto de esa ejecución contiene capturas, pero no se publica en README porque la prueba completa no terminó correctamente. Se repetirá el smoke para validar la galería completa y publicar solo resultados aprobados.
+
+### Robustez de publicación de capturas — 2026-12-28
+- Se detectó que varias ejecuciones del UI smoke coincidieron con commits nuevos en la rama y el paso automático de publicación de capturas fue rechazado por non-fast-forward. La prueba visual había llegado a capturar imágenes, pero el push de la galería falló por concurrencia.
+- El workflow ahora serializa ejecuciones por rama y cancela las anteriores cuando llega una versión nueva. Antes de publicar, también obtiene el último estado remoto y hace rebase para evitar perder commits recientes.
+- Se mantiene el ZIP de capturas como artefacto incluso si falla una comprobación posterior; solo se actualiza la galería visible en GitHub cuando el smoke completo termina correctamente.
