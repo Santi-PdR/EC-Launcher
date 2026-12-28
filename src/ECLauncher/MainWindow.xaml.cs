@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using CmlLib.Core.Auth;
 using ECLauncher.Models;
 using ECLauncher.Services;
@@ -42,6 +43,25 @@ public partial class MainWindow : Window
     private string? _playerAvatarUsername;
     private readonly bool _allowRemotePlayerAvatar;
     private Dictionary<string, string> _serverBackgroundPaths = new(StringComparer.OrdinalIgnoreCase);
+    private readonly DispatcherTimer _siegeBackgroundTimer = new() { Interval = TimeSpan.FromSeconds(14) };
+    private static readonly HttpClient BackgroundHttpClient = new() { Timeout = TimeSpan.FromSeconds(9) };
+    private int _siegeBackgroundIndex;
+    private int _heroImageRequestVersion;
+    private bool _hasCustomSiegeBackground;
+
+    private static readonly (string Name, string Source, bool IsRemote)[] SiegeBackgrounds =
+    [
+        ("Operación nocturna", "night_operation.png", false),
+        ("Última defensa", "last_stand.png", false),
+        ("Asalto de Dummies", "dummies_assault.png", false),
+        ("Combate en el cañón", "canyon_engagement.png", false),
+        ("Dummies vs Noobs · portada", "https://tr.rbxcdn.com/180DAY-77e316e611d421353fe0fed777690bd6/500/280/Image/Jpeg/noFilter", true),
+        ("Arctic · escuadrón", "https://tr.rbxcdn.com/180DAY-f57d526d7c860645d35d5f1f6ac81be3/768/432/Image/Webp/noFilter", true),
+        ("Última defensa · portal", "https://tr.rbxcdn.com/180DAY-7dfaac86ba73f94ba298a0bb6000f2e8/768/432/Image/Webp/noFilter", true),
+        ("Dune · Siege", "https://file.namu.moe/file/6a3e497af0a792355e7a2fce58dc95b9812916a1f67287ffd2c978d8d6ac1616", true),
+        ("Hydro · Siege", "https://file.namu.moe/file/0e6976d82c3953807dd095d9bf4b333070d92b507cbc4caf448966afa890f3f5", true),
+        ("Swamp · Siege", "https://file.namu.moe/file/10973d0599e982b40fc0484a3020387a7389f8f924ff43e22adb59607cfbb46b", true)
+    ];
 
     public ObservableCollection<ServerInfo> Servers { get; } =
         new(ServerCatalog.CreateDefault());
@@ -56,6 +76,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         PublicServers = Servers.Where(server => !server.IsSecret).ToArray();
         DataContext = this;
+        _siegeBackgroundTimer.Tick += async (_, _) => await NavigateSiegeBackgroundAsync(1);
 
         _settingsService = new InstallationSettingsService(_installationService, settingsPathOverride);
         _launcherUpdateService = new LauncherUpdateService(_launcherUpdateHttpClient);
@@ -339,13 +360,16 @@ public partial class MainWindow : Window
             SignOutButton.IsEnabled = _authenticatedAccount is not null;
         }
 
-        PlayerNameText.Text = string.IsNullOrWhiteSpace(playerName) ? "Invitado" : playerName;
+        PlayerNameText.Text = string.IsNullOrWhiteSpace(playerName) ? "Santi PDR" : playerName;
+        PlayerProfileStatusText.Text = _authenticatedSession is null
+            ? "Perfil del launcher · Sin conectar"
+            : _isOfflineSession ? "Sesión local" : "Cuenta Microsoft";
         if (string.IsNullOrWhiteSpace(playerName))
         {
             _playerAvatarUsername = null;
             PlayerHeadImage.Source = null;
             PlayerHeadImage.Visibility = Visibility.Collapsed;
-            PlayerHeadFallbackText.Text = "?";
+            PlayerHeadFallbackText.Text = "S";
             PlayerHeadFallbackText.Visibility = Visibility.Visible;
         }
         else if (!_allowRemotePlayerAvatar)
@@ -431,6 +455,8 @@ public partial class MainWindow : Window
         SetSidebarNavigationCollapsed(UpdateNavLabel, UpdateNavGlyph, LauncherUpdateButton);
         SetSidebarNavigationCollapsed(RecoveryNavLabel, RecoveryNavGlyph, RecoveryButton);
         SidebarVersionPanel.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        if (_isSidebarCollapsed)
+            SidebarServerChoicesPanel.Visibility = Visibility.Collapsed;
     }
 
     private void SetSidebarNavigationCollapsed(
@@ -446,6 +472,96 @@ public partial class MainWindow : Window
             : HorizontalAlignment.Stretch;
     }
 
+    private void ServersNavigationButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isSidebarCollapsed)
+            SidebarToggleButton_Click(sender, e);
+        SidebarServerChoicesPanel.Visibility =
+            SidebarServerChoicesPanel.Visibility == Visibility.Visible
+                ? Visibility.Collapsed
+                : Visibility.Visible;
+    }
+
+    private void ChangeExperience_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isSidebarCollapsed)
+            SidebarToggleButton_Click(sender, e);
+        SidebarServerChoicesPanel.Visibility = Visibility.Visible;
+    }
+
+    private async void PreviousSiegeBackground_Click(object sender, RoutedEventArgs e) =>
+        await NavigateSiegeBackgroundAsync(-1);
+
+    private async void NextSiegeBackground_Click(object sender, RoutedEventArgs e) =>
+        await NavigateSiegeBackgroundAsync(1);
+
+    private async Task NavigateSiegeBackgroundAsync(int direction)
+    {
+        if (_selectedServer?.Id != "siege" || _hasCustomSiegeBackground)
+            return;
+
+        for (int attempt = 0; attempt < SiegeBackgrounds.Length; attempt++)
+        {
+            int next = (_siegeBackgroundIndex + direction + SiegeBackgrounds.Length) % SiegeBackgrounds.Length;
+            if (await ShowSiegeBackgroundAsync(next))
+                return;
+            _siegeBackgroundIndex = next;
+        }
+    }
+
+    private async Task<bool> ShowSiegeBackgroundAsync(int index)
+    {
+        if (_selectedServer?.Id != "siege")
+            return false;
+
+        int requestVersion = ++_heroImageRequestVersion;
+        var item = SiegeBackgrounds[index];
+        BitmapImage? image = await LoadSiegeBackgroundAsync(index, item);
+        if (requestVersion != _heroImageRequestVersion || _selectedServer?.Id != "siege")
+            return false;
+        if (image is null)
+            return false;
+
+        _siegeBackgroundIndex = index;
+        ServerHeroImage.Source = image;
+        ServerHeroImage.Visibility = Visibility.Visible;
+        BackgroundSceneText.Text = item.Name;
+        BackgroundCounterText.Text = $"{index + 1:00} / {SiegeBackgrounds.Length:00}";
+        return true;
+    }
+
+    private static async Task<BitmapImage?> LoadSiegeBackgroundAsync(
+        int index,
+        (string Name, string Source, bool IsRemote) item)
+    {
+        if (!item.IsRemote)
+        {
+            string resource = $"pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/{item.Source}";
+            return LoadBackgroundImage(new Uri(resource, UriKind.Absolute));
+        }
+
+        string cacheDirectory = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "EternalCraft", "LauncherCache", "SiegeBackgrounds");
+        string cachePath = Path.Combine(cacheDirectory, $"siege-{index + 1:00}.img");
+        try
+        {
+            if (!File.Exists(cachePath))
+            {
+                byte[] bytes = await BackgroundHttpClient.GetByteArrayAsync(item.Source);
+                Directory.CreateDirectory(cacheDirectory);
+                await File.WriteAllBytesAsync(cachePath, bytes);
+            }
+            return LoadBackgroundImage(new Uri(Path.GetFullPath(cachePath), UriKind.Absolute));
+        }
+        catch (Exception exception) when (
+            exception is HttpRequestException or TaskCanceledException or IOException or
+                UnauthorizedAccessException or NotSupportedException or InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
     private void SelectServer_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { DataContext: ServerInfo server } || !server.CanSelect)
@@ -454,6 +570,7 @@ public partial class MainWindow : Window
         _selectedServer?.SetSelected(false);
         _selectedServer = server;
         _selectedServer.SetSelected(true);
+        SidebarServerChoicesPanel.Visibility = Visibility.Collapsed;
         UpdateSelectedServerLabel();
         UpdateServerHero();
         UpdateInstallationReadinessLabel();
@@ -826,45 +943,64 @@ public partial class MainWindow : Window
     {
         bool isSiege = _selectedServer?.Id == "siege";
         ServerHeroEyebrowText.Text = isSiege
-            ? "EXPERIENCIA  /  SUPERVIVENCIA TÁCTICA"
-            : _selectedServer is null ? "BIENVENIDO A ETERNAL CRAFT" : $"ETERNAL CRAFT  //  {_selectedServer.Name}";
+            ? "ETERNAL CRAFT  /  DUMMIES VS NOOBS"
+            : _selectedServer is null ? "BIENVENIDO A ETERNAL CRAFT" : $"ETERNAL CRAFT  /  {_selectedServer.Name}";
         ServerHeroTitleText.Text = isSiege
             ? "SIEGE"
             : _selectedServer?.Name ?? "Una comunidad. Distintas aventuras.";
         ServerHeroDescriptionText.Text = isSiege
-            ? "Sobrevive, coordina a tu equipo y resiste en Dummies vs Noobs."
-            : _selectedServer?.Description ?? "Selecciona tu experiencia y continúa donde quieras.";
+            ? "Defiende la fortaleza. Sobrevive a cada oleada."
+            : _selectedServer?.Description ?? "Elige una experiencia para continuar.";
         ServerHeroMarkText.Text = isSiege ? "S" : _selectedServer?.Name.FirstOrDefault().ToString() ?? "EC";
         ServerHeroTitleText.Foreground = isSiege
             ? new SolidColorBrush(Color.FromRgb(230, 198, 132))
             : (Brush)Application.Current.Resources["TextBrush"];
+        ServerHeroImage.Opacity = 1;
+        ServerHeroScrim.Opacity = _themeMode == "light" ? 0.78 : 1;
+        ServerHeroMark.Background = new SolidColorBrush(Color.FromArgb(220, 20, 45, 73));
+        ServerHeroBorder.BorderBrush = (Brush)Application.Current.Resources["HeroBorderBrush"];
+        SiegeGalleryBar.Visibility = isSiege ? Visibility.Visible : Visibility.Collapsed;
 
-        ImageSource? background = null;
+        _hasCustomSiegeBackground = false;
         if (_selectedServer is not null &&
             _serverBackgroundPaths.TryGetValue(_selectedServer.Id, out string? customPath) &&
             !string.IsNullOrWhiteSpace(customPath))
         {
+            ImageSource? customBackground = null;
             if (customPath.StartsWith("pack://application:,,,/", StringComparison.OrdinalIgnoreCase))
-                background = LoadBackgroundImage(new Uri(customPath, UriKind.Absolute));
+                customBackground = LoadBackgroundImage(new Uri(customPath, UriKind.Absolute));
             else if (File.Exists(customPath))
-                background = LoadBackgroundImage(new Uri(Path.GetFullPath(customPath), UriKind.Absolute));
+                customBackground = LoadBackgroundImage(new Uri(Path.GetFullPath(customPath), UriKind.Absolute));
+
+            if (customBackground is not null)
+            {
+                _hasCustomSiegeBackground = isSiege;
+                _siegeBackgroundTimer.Stop();
+                _heroImageRequestVersion++;
+                ServerHeroImage.Source = customBackground;
+                ServerHeroImage.Visibility = Visibility.Visible;
+                BackgroundSceneText.Text = "Fondo personalizado";
+                BackgroundCounterText.Text = "PERSONALIZADO";
+                return;
+            }
         }
 
-        if (background is null && isSiege)
+        if (isSiege)
         {
-            background = LoadBackgroundImage(new Uri(
-                "pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/night_operation.png",
-                UriKind.Absolute));
+            if (!_siegeBackgroundTimer.IsEnabled)
+            {
+                _siegeBackgroundIndex = 0;
+                _ = ShowSiegeBackgroundAsync(_siegeBackgroundIndex);
+                _siegeBackgroundTimer.Start();
+            }
         }
-
-        ServerHeroImage.Source = background;
-        ServerHeroImage.Visibility = background is null ? Visibility.Collapsed : Visibility.Visible;
-        ServerHeroImage.Opacity = _themeMode == "light" ? 0.78 : 0.94;
-        ServerHeroScrim.Background = new SolidColorBrush(_themeMode == "light"
-            ? Color.FromArgb(105, 238, 244, 249)
-            : Color.FromArgb(82, 7, 14, 24));
-        ServerHeroMark.Background = (Brush)Application.Current.Resources["SelectedBrush"];
-        ServerHeroBorder.BorderBrush = (Brush)Application.Current.Resources["HeroBorderBrush"];
+        else
+        {
+            _siegeBackgroundTimer.Stop();
+            _heroImageRequestVersion++;
+            ServerHeroImage.Source = null;
+            ServerHeroImage.Visibility = Visibility.Collapsed;
+        }
     }
 
     private static BitmapImage? LoadBackgroundImage(Uri uri)
