@@ -1836,3 +1836,7 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se reorganiza la cabecera de la barra lateral: ahora incluye un monograma EC en un bloque azul degradado, el nombre del launcher y la edición estacional. Se agrega una línea superior de acento y separadores para ordenar la navegación y el pie.
 - La sección activa «Servidores» recibe un indicador vertical azul y un fondo diferenciado; el resto de las opciones conserva sus acciones y no se muestran controles nuevos.
 - Archivo modificado: `src/ECLauncher/MainWindow.xaml`. La captura WPF y la prueba de interfaz deben confirmar que la composición entra correctamente en la ventana de 1180×760.
+
+### 2026-12-28 — Tinte azul coherente en temas claro y oscuro
+- El color de fondo de la barra lateral se actualiza en `ApplyTheme`: azul marino más visible en tema oscuro (`#0A2038`) y azul hielo suave en tema claro (`#DCEAF7`). El cambio se aplica también al alternar el tema desde Personalizar, sin fijar el resto de la interfaz a un único modo.
+- Archivo modificado: `src/ECLauncher/MainWindow.xaml.cs`. La prueba visual debe verificar el valor en el tema oscuro inicial y conservar las pruebas existentes de cambio de tema.
