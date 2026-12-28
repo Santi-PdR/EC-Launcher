@@ -2227,3 +2227,8 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Los elementos se muestran dentro del hero, detrás de la capa de contraste, sin tapar títulos ni botones. No se agregaron efectos en movimiento para estas cuatro temporadas; son detalles estáticos y ligeros.
 - El WPF UI smoke ahora comprueba que primavera, verano, otoño y Halloween muestren su ambientación correspondiente. Se mantienen las comprobaciones previas de nieve y fuegos artificiales.
 - Próximo paso: compilar, ejecutar el smoke y revisar capturas. No declarar esta ronda validada hasta que CI termine.
+
+### Limpieza final del escritorio en capturas — 2026-12-28
+- La revisión de la captura real de portada mostró una ventana de consola del propio proceso de pruebas detrás del launcher. No era parte del launcher, sino la consola de la aplicación de smoke.
+- El smoke ahora oculta esa consola antes de abrir las ventanas WPF. La captura seguirá incluyendo el marco de Windows, el escritorio y la barra de tareas, pero sin la consola que distraía detrás.
+- Las capturas de CI corresponden al escritorio Windows del runner, no a una captura del equipo personal del usuario. Esta diferencia queda explícita para no confundirlas.
