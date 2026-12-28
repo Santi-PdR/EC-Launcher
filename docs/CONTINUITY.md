@@ -2171,3 +2171,7 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se habilita Windows Forms en el proyecto de smoke únicamente para usar la captura del escritorio y su resolución; no se agrega dependencia al launcher distribuido.
 - README aclara el contenido real de las capturas. Próxima validación: build, WPF UI smoke y revisión de imágenes publicadas. No declarar capturas nuevas hasta que el workflow termine.
 - Archivos: `MainWindow.xaml`, `AppearanceWindow.xaml`, `AppearanceWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs`, `tests/ECLauncher.UiSmoke/ECLauncher.UiSmoke.csproj`, `README.md`.
+
+### Corrección de compilación del capturador de escritorio — 2026-12-28
+- El primer WPF smoke posterior al cambio de captura falló antes de ejecutar las pruebas por nombres ambiguos entre WPF y Windows Forms (`Application`, `Button`, `ComboBox`). No fue un fallo de la interfaz ni de la captura: el compilador no llegó a ejecutar el test.
+- Se añadieron alias explícitos para mantener los controles WPF y dejar Windows Forms solo para leer la pantalla y copiar el escritorio. Se vuelve a ejecutar CI.
