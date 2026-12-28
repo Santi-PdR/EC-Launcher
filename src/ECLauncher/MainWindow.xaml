@@ -60,9 +60,25 @@
                                     <DataTemplate>
                                         <Button Content="{Binding Name}" Click="SelectServer_Click"
                                                 IsEnabled="{Binding CanSelect}" HorizontalContentAlignment="Left"
-                                                Background="Transparent" BorderBrush="Transparent"
-                                                Foreground="{DynamicResource TextBrush}" FontSize="10"
-                                                Padding="10,7" Margin="0,1"/>
+                                                Foreground="{DynamicResource TextBrush}" FontSize="11"
+                                                Padding="12,8" Margin="0,2">
+                                            <Button.Style>
+                                                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                    <Setter Property="Background" Value="Transparent"/>
+                                                    <Setter Property="BorderBrush" Value="Transparent"/>
+                                                    <Setter Property="BorderThickness" Value="1"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource SelectedBrush}"/>
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                        </DataTrigger>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                        </Trigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
