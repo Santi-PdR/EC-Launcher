@@ -358,7 +358,8 @@ public partial class MainWindow : Window
         try
         {
             string url = $"https://minotar.net/helm/{Uri.EscapeDataString(playerName)}/64.png";
-            byte[] imageBytes = await _modpackHttpClient.GetByteArrayAsync(url);
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(6));
+            byte[] imageBytes = await _modpackHttpClient.GetByteArrayAsync(url, timeout.Token);
             using var stream = new MemoryStream(imageBytes);
             var bitmap = new BitmapImage();
             bitmap.BeginInit();
