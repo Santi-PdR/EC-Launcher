@@ -1939,3 +1939,17 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Validación del commit de código `de4b14a2cdb5b31f77b7a63e6f41de8391dcf79d`: Build Windows success; WPF UI smoke success; Windows test package success. La prueba WPF también descargó y decodificó las seis imágenes remotas como bitmaps compatibles. El Vanilla installation smoke seguía en ejecución al registrar este punto; no se da por aprobado.
 - Capturas revisadas del run `52238025638`, artefacto `18027605605`: portada principal sin tarjetas duplicadas, selector lateral abierto con las cuatro experiencias, y ajustes de ejecución.
 - HEAD de trabajo al momento de esta entrada: `de4b14a2cdb5b31f77b7a63e6f41de8391dcf79d`. `main` sigue intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
+
+
+### 2026-12-28 — Portada limpia centrada en la experiencia
+- Se reemplaza la cabecera de bienvenida y la composición con varios paneles por una portada más limpia: un único fondo grande, título de la experiencia y una descripción breve sobre la imagen.
+- Se retira de la portada el emblema con la inicial de la experiencia. El nombre visible del servidor pasa a ser el título principal, sin repetir una inicial decorativa.
+- Se elimina visualmente la galería «Escenarios de Siege», el contador, los botones de cambiar experiencia y el bloque de «preparación pendiente». Las experiencias siguen seleccionándose desde «Servidores» en la barra lateral.
+- La franja inferior ahora concentra acciones útiles: nombre de la instalación seleccionada, botón «Abrir carpeta», acceso rápido a la RAM y botón «Jugar» (que conserva su bloqueo real hasta completar las validaciones pendientes).
+- «Abrir carpeta» abre en el Explorador la carpeta de la instalación seleccionada. Se deshabilita si no hay una instalación seleccionada o si la ruta ya no existe.
+- El acceso rápido de RAM muestra el valor actualmente guardado y abre la ventana de «Ejecución» para modificarlo. Tras guardar, la cifra se actualiza sin reiniciar el launcher.
+- Se conserva el cambio automático de fondos y la preferencia de fondo personalizado de Siege, pero ya no se muestran controles ni textos de galería en la portada. Los recursos visuales y la caché siguen descritos en docs/THIRD-PARTY-ASSETS.md.
+- Archivos modificados: src/ECLauncher/MainWindow.xaml, src/ECLauncher/MainWindow.xaml.cs, tests/ECLauncher.UiSmoke/Program.cs y este documento.
+- El smoke WPF se actualizó para comprobar que no se renderizan el emblema ni la galería, que el título corresponde a Siege, que la RAM se muestra y que «Abrir carpeta» permanece deshabilitado cuando no existe una instalación elegida. También se conserva la comprobación del fondo de respaldo.
+- Build Windows y WPF UI smoke todavía no se han ejecutado para esta revisión. No se declara compilada ni validada visualmente.
+- Rama: work/launcher-foundation. main permanece intacta.
