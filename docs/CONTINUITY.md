@@ -2201,3 +2201,8 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se inspeccionó el ZIP de capturas del smoke: la barra de tareas y el escritorio de Windows ya aparecen, pero se veían ventanas anteriores detrás de la ventana fotografiada.
 - El capturador ahora minimiza las demás ventanas WPF del proceso, muestra la ventana objetivo si aún no estaba abierta y la activa antes de copiar el escritorio. Esto también corrige la captura de Ajustes de ejecución, que antes se tomaba antes de mostrar la ventana.
 - Se conserva el escritorio completo y la barra de tareas; se evita la superposición de ventanas del propio launcher.
+
+### Consistencia visual de controles y capturas completas — 2026-12-28
+- Al revisar las capturas reales se detectó que los ComboBox de Personalizar seguían usando el fondo blanco del tema nativo de Windows, con texto claro de bajo contraste. Se reemplazó el estilo nativo por un control oscuro coherente con el resto del launcher: fondo de entrada, borde sutil, flecha discreta y lista desplegable oscura con resaltado de selección.
+- El capturador ahora ajusta el tamaño de cada ventana al escritorio antes de mostrarla y centrarla. La ventana de Personalizar había quedado cortada en la parte inferior; con el nuevo límite debe entrar completa sin perder la barra de tareas ni el entorno de Windows.
+- La ronda anterior del UI smoke pasó completa y publicó capturas en la rama. Esta nueva ronda vuelve a validar los estilos y el encuadre.
