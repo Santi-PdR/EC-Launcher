@@ -2150,3 +2150,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - `README.md` incorpora una galería Markdown con las cuatro capturas. Al abrir el README en GitHub se ven directamente, sin descargar el ZIP.
 - El push de las capturas no vuelve a ejecutar el smoke porque `.github/workflows/ui-smoke.yml` no incluye `docs/screenshots/**` en sus rutas de activación.
 - Archivos modificados: `.github/workflows/ui-smoke.yml`, `README.md`. Próxima validación: ejecutar WPF smoke y confirmar el commit de imágenes.
+
+### Accesibilidad — movimiento reducido — 2026-12-28
+- Se incorpora «Reducir animaciones y efectos en movimiento» en Personalizar. Al activarlo se desactiva la nieve animada, el pulso de fuegos artificiales y el fundido al cambiar de fondo; se conserva la identidad visual estática de la temporada.
+- La preferencia se guarda en `launcher-settings.json` y se restaura al iniciar. Las instalaciones previas usan el valor seguro predeterminado (desactivado).
+- Se amplían los smoke tests para comprobar persistencia y exposición del control. Pendiente validar en CI.
+- Archivos: `LauncherSettings.cs`, `InstallationSettingsService.cs`, `AppearanceWindow.xaml`, `AppearanceWindow.xaml.cs`, `MainWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs`, `README.md`.
