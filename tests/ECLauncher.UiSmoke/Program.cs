@@ -39,7 +39,6 @@ internal static class Program
 
         var application = new App();
         application.InitializeComponent();
-        application.StartupUri = null;
         application.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         AssertMicrosoftInteractiveLoginCancellation();
         ReportRemoteSiegeAssetAvailability();
