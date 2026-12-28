@@ -174,7 +174,7 @@
                     BorderBrush="{DynamicResource HeroBorderBrush}" BorderThickness="1" CornerRadius="16"
                     Padding="0" Margin="0,0,0,16" ClipToBounds="True">
                 <Grid ClipToBounds="True">
-                    <Image x:Name="ServerHeroImage" Stretch="UniformToFill" Opacity="1" IsHitTestVisible="False"
+                    <Image x:Name="ServerHeroImage" Stretch="UniformToFill" Margin="0,-26,0,0" Opacity="1" IsHitTestVisible="False"
                            RenderOptions.BitmapScalingMode="Fant" SnapsToDevicePixels="True"/>
                     <Viewbox x:Name="WinterSnowOverlay" Width="470" Height="430"
                              HorizontalAlignment="Right" VerticalAlignment="Stretch"
