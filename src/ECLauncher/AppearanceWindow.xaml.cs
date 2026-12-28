@@ -85,6 +85,16 @@ public partial class AppearanceWindow : Window
         SeasonPreviewText.Text = $"{SeasonalBrandingService.GetBrandLabel(today, mode)} · {SeasonalBrandingService.GetWelcomeSubtitle(today, mode)}";
     }
 
+    private void DvnBackgroundPresetButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_serverId != "siege" || sender is not Button { Tag: string indexText } ||
+            !int.TryParse(indexText, out int index) ||
+            index < 0 || index >= DvnBackgroundComboBox.Items.Count)
+            return;
+
+        DvnBackgroundComboBox.SelectedIndex = index;
+    }
+
     private void DvnBackgroundComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_suppressBackgroundSelection || _serverId != "siege")
