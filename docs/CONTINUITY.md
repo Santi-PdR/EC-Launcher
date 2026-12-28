@@ -1870,3 +1870,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se completa el indicador de selección de cada experiencia: el elemento activo ahora tiene fondo azul de selección, borde sutil y una línea vertical de acento. Los demás conservan el fondo transparente.
 - La línea y el fondo se enlazan directamente a `ServerInfo.IsSelected`, por lo que el selector lateral y las tarjetas centrales comparten el mismo estado y no pueden quedar desincronizados.
 - Archivo modificado: `src/ECLauncher/MainWindow.xaml` y este documento. Nueva Build y WPF UI smoke pendientes.
+
+
+### 2026-12-28 — Siege como experiencia inicial real
+- Se corrige el estado inicial de la aplicación: si las preferencias no contienen una experiencia elegida o el ID guardado ya no existe, se selecciona Siege automáticamente. Una selección válida guardada por el usuario sigue teniendo prioridad.
+- WPF UI smoke ahora crea preferencias sin `SelectedServerId` (en vez de forzar Siege en el archivo de prueba) y comprueba que la aplicación lo selecciona por sí misma antes de capturar la pantalla. Esto verifica el comportamiento real de primera apertura.
+- Archivos modificados: `src/ECLauncher/MainWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs` y este documento. CI de la revisión completa pendiente.
