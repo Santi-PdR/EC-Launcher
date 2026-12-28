@@ -27,8 +27,9 @@ public partial class AppearanceWindow : Window
 
     public string? SelectedBackgroundPath => _backgroundPath;
     public bool ResetBackground { get; private set; }
+    public bool ReduceMotion => ReduceMotionCheckBox.IsChecked == true;
 
-    public AppearanceWindow(string themeMode, string accentColor, string? serverId, string? serverName, string? backgroundPath, string seasonThemeMode = "auto")
+    public AppearanceWindow(string themeMode, string accentColor, string? serverId, string? serverName, string? backgroundPath, string seasonThemeMode = "auto", bool reduceMotion = false)
     {
         InitializeComponent();
         _serverId = serverId;
@@ -59,6 +60,7 @@ public partial class AppearanceWindow : Window
                 .FirstOrDefault(item => string.Equals(item.Tag as string, savedPreset, StringComparison.OrdinalIgnoreCase));
         }
         _suppressBackgroundSelection = false;
+        ReduceMotionCheckBox.IsChecked = reduceMotion;
         UpdateBackgroundPreview();
         UpdateSeasonPreview();
     }
