@@ -102,7 +102,7 @@
                             </Grid>
                         </Button>
                     </StackPanel>
-                    <StackPanel DockPanel.Dock="Bottom">
+                    <StackPanel x:Name="SidebarVersionPanel" DockPanel.Dock="Bottom">
                         <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,13"/>
                         <TextBlock Text="EC-LAUNCHER" Foreground="{DynamicResource MutedBrush}" FontSize="9"
                                    FontWeight="Bold"/>
