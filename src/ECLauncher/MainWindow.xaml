@@ -137,7 +137,7 @@
                 </Grid>
             </Border>
         </Grid>
-        <Grid Visibility="Collapsed"><Button x:Name="UpdateModpackButton"/><TextBlock x:Name="SelectedServerTextProxy"/></Grid>
+        <Grid Visibility="Collapsed"><Button x:Name="UpdateModpackButton"/><TextBlock Text="La interfaz sigue organizada por experiencia y perfil activo."/></Grid>
         <Button x:Name="AccountButton" Visibility="Collapsed" IsEnabled="True"/>
         <primitives:Popup x:Name="AccountPopup" PlacementTarget="{Binding ElementName=SidebarAccountButton}" Placement="Bottom" HorizontalOffset="-145" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
             <Border Width="310" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="14" Padding="18">
