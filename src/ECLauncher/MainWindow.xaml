@@ -160,7 +160,8 @@
                     BorderBrush="{DynamicResource HeroBorderBrush}" BorderThickness="1" CornerRadius="16"
                     Padding="0" Margin="0,0,0,16" ClipToBounds="True">
                 <Grid ClipToBounds="True">
-                    <Image x:Name="ServerHeroImage" Stretch="UniformToFill" Opacity="1" IsHitTestVisible="False"/>
+                    <Image x:Name="ServerHeroImage" Stretch="UniformToFill" Opacity="1" IsHitTestVisible="False"
+                           RenderOptions.BitmapScalingMode="Fant" SnapsToDevicePixels="True"/>
                     <Border x:Name="ServerHeroScrim" IsHitTestVisible="False">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
