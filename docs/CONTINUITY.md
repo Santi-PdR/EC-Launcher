@@ -2052,3 +2052,5 @@ No saltar directamente a despliegue/instalador si la base no compila.
 
 - La corrección anterior del tipo `Ellipse` introdujo una ambigüedad con `System.IO.Path` al importar todo `System.Windows.Shapes`. El Build de `d12f69ce...` detectó los errores de compilación. Se reemplaza el using general por el alias específico `Ellipse = System.Windows.Shapes.Ellipse`, sin afectar las llamadas existentes a `Path`.
 - Archivo: `src/ECLauncher/MainWindow.xaml.cs`. Commit correctivo: `7848ded45e9ff6b52d1f39cf92fa91ff4a115d66`. Build y WPF UI smoke pendientes.
+
+- La revisión de CI del commit `d12f69ce0d922697709e4643ec01ac86908baeaf` mostró que importar `System.Windows.Shapes` generaba colisión con `System.IO.Path`. El commit `7848ded45e9ff6b52d1f39cf92fa91ff4a115d66` sustituye el using por un alias exclusivo para `Ellipse`. La CI del commit corregido está en curso.
