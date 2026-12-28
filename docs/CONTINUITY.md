@@ -1757,3 +1757,13 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La inspección visual de los PNG confirmó que el fondo principal ya no queda negro. También detectó que el margen exterior de la ventana de ajustes seguía transparente porque estaba aplicado como Margin al Grid, no como Padding de un contenedor con fondo.
 - Se reemplaza ese margen por un Border exterior con WindowBrush y Padding, para que la captura de ajustes también tenga un fondo continuo. Se repetirá WPF UI smoke y se revisará el nuevo artefacto.
 - Archivos de este ajuste: src/ECLauncher/ExecutionSettingsWindow.xaml y este documento. No se modifica main.
+
+
+### 2026-12-28 — Capturas finales verificadas y CI verde
+- La corrección del marco de ajustes se validó en el commit de código `910ecc42a59d0fb95f22cb404def3eeb97a69441`:
+  - Build Windows [52227759970](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52227759970): success.
+  - WPF UI smoke [52227759980](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52227759980): success; ambos PNG se generaron y se subieron en el artefacto `EternalCraftLauncher-Windows-Screenshots` (ID `18021928572`, retención hasta 11-01-2027).
+  - Windows test package [52227759975](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52227759975): success.
+- Se descargó y revisó el artefacto: launcher-main.png muestra la pantalla principal sin transparencias negras; execution-settings.png muestra la ventana de ajustes completa con fondo continuo. La captura principal usa el recurso real de Dummies vs Noobs incluido para Siege.
+- Se cierra el bloque de capturas. Las imágenes son capturas WPF renderizadas por CI, no una prueba manual de interacción en escritorio físico.
+- La interfaz y los tests de captura quedan compilando en verde. `main` no se modificó; la rama de trabajo sigue siendo `work/launcher-foundation`.
