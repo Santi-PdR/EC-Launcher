@@ -1740,3 +1740,12 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Archivos modificados: `tests/ECLauncher.UiSmoke/Program.cs`, `.github/workflows/ui-smoke.yml` y este documento.
 - CI pendiente. No se entregan capturas hasta que el workflow confirme que los PNG fueron generados y el artefacto esté disponible.
 - `main` permanece intacta; todo el trabajo se realiza en `work/launcher-foundation`.
+
+
+### 2026-12-28 — Corrección de capturas WPF y segunda pantalla
+- La primera captura generada por CI permitió inspeccionar la interfaz real y reveló que el contenido WPF renderizado fuera de la ventana quedaba transparente: el fondo de Window no forma parte del árbol visual capturado. Al abrir el PNG, las zonas transparentes se veían negras.
+- Se asigna explícitamente WindowBrush al Grid raíz de MainWindow y ExecutionSettingsWindow. Esto conserva el mismo color de fondo de la ventana y permite que la captura reproduzca el aspecto real sin transparencias accidentales.
+- Se añade la captura real execution-settings.png al mismo WPF UI smoke; ahora el artefacto debe incluir tanto la pantalla principal como los ajustes de ejecución.
+- Archivos modificados: src/ECLauncher/MainWindow.xaml, src/ECLauncher/ExecutionSettingsWindow.xaml, tests/ECLauncher.UiSmoke/Program.cs y este documento.
+- Build Windows y WPF UI smoke pendientes de CI. Revisar los PNG generados antes de considerar cerrada esta tarea.
+- No se modifica main; el trabajo continúa exclusivamente en work/launcher-foundation.
