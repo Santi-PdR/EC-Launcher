@@ -10,5 +10,6 @@ public sealed class LauncherSettings
     public bool MinimizeOnGameStart { get; set; } = true;
     public string ThemeMode { get; set; } = "dark";
     public string AccentColor { get; set; } = "#258BFF";
+    public string SeasonThemeMode { get; set; } = "auto";
     public Dictionary<string, string> ServerBackgroundPaths { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 }
