@@ -987,9 +987,18 @@ internal static class Program
             Thread.Sleep(500);
             if (Directory.Exists(root))
             {
-                foreach (string filePath in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
-                    File.SetAttributes(filePath, FileAttributes.Normal);
-                Directory.Delete(root, recursive: true);
+                try
+                {
+                    foreach (string filePath in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
+                        File.SetAttributes(filePath, FileAttributes.Normal);
+                    foreach (string directoryPath in Directory.EnumerateDirectories(root, "*", SearchOption.AllDirectories))
+                        File.SetAttributes(directoryPath, FileAttributes.Normal);
+                    Directory.Delete(root, recursive: true);
+                }
+                catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+                {
+                    Console.WriteLine($"El directorio temporal del smoke quedó pendiente de limpieza: {exception.GetType().Name}.");
+                }
             }
         }
     }
