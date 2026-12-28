@@ -256,7 +256,7 @@ internal static class Program
                     throw new InvalidOperationException("La marca EC y el indicador de navegación deben reflejar el azul de Eternal Craft.");
                 Image fallbackHeroImage = Require<Image>(mainWindow, "ServerHeroImage");
                 Border heroBanner = Require<Border>(mainWindow, "ServerHeroBorder");
-                if (heroBanner.MinHeight != 340 || heroBanner.MaxHeight != 500 || heroBanner.ActualHeight < 380 || fallbackHeroImage.Opacity < 0.99 ||
+                if (heroBanner.MinHeight != 390 || heroBanner.MaxHeight != 500 || heroBanner.ActualHeight < 380 || fallbackHeroImage.Opacity < 0.99 ||
                     fallbackHeroImage.Visibility != Visibility.Visible ||
                     fallbackHeroImage.Source is not BitmapSource { IsFrozen: true })
                     throw new InvalidOperationException("Un fondo personalizado dañado impidió recuperar el fondo Siege incluido.");
@@ -408,10 +408,8 @@ internal static class Program
                 Image heroImage = Require<Image>(reopenedMainWindow, "ServerHeroImage");
                 TextBlock heroTitle = Require<TextBlock>(reopenedMainWindow, "ServerHeroTitleText");
                 TextBlock heroDescription = Require<TextBlock>(reopenedMainWindow, "ServerHeroDescriptionText");
-                TextBlock heroEyebrow = Require<TextBlock>(reopenedMainWindow, "ServerHeroEyebrowText");
                 if (heroTitle.Text != "SIEGE" ||
-                    !heroDescription.Text.Contains("Sobrevive a cada oleada", StringComparison.Ordinal) ||
-                    !heroEyebrow.Text.Contains("DUMMIES VS NOOBS", StringComparison.Ordinal) ||
+                    !heroDescription.Text.Contains("Dummies vs Noobs", StringComparison.Ordinal) ||
                     heroImage.Visibility != Visibility.Visible ||
                     heroImage.Source is not BitmapSource { IsFrozen: true })
                     throw new InvalidOperationException($"Cabecera Siege incorrecta: title={heroTitle.Text}; description={heroDescription.Text}; visibility={heroImage.Visibility}; source={heroImage.Source?.GetType().FullName ?? "null"}; frozen={(heroImage.Source as BitmapSource)?.IsFrozen}.");
