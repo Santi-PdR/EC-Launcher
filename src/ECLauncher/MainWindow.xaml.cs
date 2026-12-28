@@ -978,6 +978,32 @@ public partial class MainWindow : Window
         LauncherEdition edition = SeasonalBrandingService.GetEdition(today);
         BrandEditionText.Text = SeasonalBrandingService.GetBrandLabel(today);
 
+        bool showSnowfall = edition == LauncherEdition.Winters;
+        WinterSnowOverlay.Visibility = showSnowfall ? Visibility.Visible : Visibility.Collapsed;
+        for (int index = 0; index < WinterSnowOverlay.Children.Count; index++)
+        {
+            if (WinterSnowOverlay.Children[index] is not Ellipse snowflake)
+                continue;
+
+            if (!showSnowfall)
+            {
+                if (snowflake.RenderTransform is TranslateTransform previousTransform)
+                    previousTransform.BeginAnimation(TranslateTransform.YProperty, null);
+                snowflake.RenderTransform = Transform.Identity;
+                continue;
+            }
+
+            var drift = new TranslateTransform();
+            snowflake.RenderTransform = drift;
+            drift.BeginAnimation(
+                TranslateTransform.YProperty,
+                new DoubleAnimation(-70, 500, TimeSpan.FromSeconds(7 + index % 5))
+                {
+                    BeginTime = TimeSpan.FromSeconds(index * 0.37),
+                    RepeatBehavior = RepeatBehavior.Forever
+                });
+        }
+
         bool showFireworks = edition == LauncherEdition.EndOfYear;
         YearEndFireworksOverlay.Visibility = showFireworks ? Visibility.Visible : Visibility.Collapsed;
         YearEndFireworksOverlay.BeginAnimation(
