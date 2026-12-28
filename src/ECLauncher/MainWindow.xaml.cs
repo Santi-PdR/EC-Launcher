@@ -45,8 +45,7 @@ public partial class MainWindow : Window
     public ObservableCollection<ServerInfo> Servers { get; } =
         new(ServerCatalog.CreateDefault());
 
-    public IReadOnlyList<ServerInfo> PublicServers =>
-        Servers.Where(server => !server.IsSecret).ToArray();
+    public IReadOnlyList<ServerInfo> PublicServers { get; }
 
     public ObservableCollection<MinecraftInstallation> Installations { get; } = [];
 
@@ -54,6 +53,7 @@ public partial class MainWindow : Window
     {
         _allowRemotePlayerAvatar = settingsPathOverride is null;
         InitializeComponent();
+        PublicServers = Servers.Where(server => !server.IsSecret).ToArray();
         DataContext = this;
 
         _settingsService = new InstallationSettingsService(_installationService, settingsPathOverride);
