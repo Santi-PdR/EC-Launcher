@@ -159,6 +159,26 @@
                 <Grid ClipToBounds="True">
                     <Image x:Name="ServerHeroImage" Stretch="UniformToFill" Opacity="1" IsHitTestVisible="False"
                            RenderOptions.BitmapScalingMode="Fant" SnapsToDevicePixels="True"/>
+                    <Canvas x:Name="WinterSnowOverlay" Visibility="Collapsed" IsHitTestVisible="False" ClipToBounds="True" Opacity="0.55">
+                        <Ellipse Width="4" Height="4" Fill="#EAF7FF" Canvas.Left="72" Canvas.Top="18"/>
+                        <Ellipse Width="6" Height="6" Fill="#D9EEFF" Canvas.Left="154" Canvas.Top="74" Opacity="0.8"/>
+                        <Ellipse Width="3" Height="3" Fill="#FFFFFF" Canvas.Left="238" Canvas.Top="28"/>
+                        <Ellipse Width="5" Height="5" Fill="#D9EEFF" Canvas.Left="322" Canvas.Top="110" Opacity="0.75"/>
+                        <Ellipse Width="4" Height="4" Fill="#FFFFFF" Canvas.Left="420" Canvas.Top="45"/>
+                        <Ellipse Width="7" Height="7" Fill="#EAF7FF" Canvas.Left="508" Canvas.Top="160" Opacity="0.7"/>
+                        <Ellipse Width="3" Height="3" Fill="#FFFFFF" Canvas.Left="610" Canvas.Top="60"/>
+                        <Ellipse Width="5" Height="5" Fill="#D9EEFF" Canvas.Left="704" Canvas.Top="130" Opacity="0.8"/>
+                        <Ellipse Width="4" Height="4" Fill="#FFFFFF" Canvas.Left="820" Canvas.Top="35"/>
+                        <Ellipse Width="6" Height="6" Fill="#EAF7FF" Canvas.Left="900" Canvas.Top="190" Opacity="0.75"/>
+                        <Ellipse Width="3" Height="3" Fill="#FFFFFF" Canvas.Left="112" Canvas.Top="230"/>
+                        <Ellipse Width="5" Height="5" Fill="#D9EEFF" Canvas.Left="270" Canvas.Top="300" Opacity="0.7"/>
+                        <Ellipse Width="4" Height="4" Fill="#FFFFFF" Canvas.Left="390" Canvas.Top="220"/>
+                        <Ellipse Width="6" Height="6" Fill="#EAF7FF" Canvas.Left="560" Canvas.Top="350" Opacity="0.8"/>
+                        <Ellipse Width="3" Height="3" Fill="#FFFFFF" Canvas.Left="740" Canvas.Top="260"/>
+                        <Ellipse Width="5" Height="5" Fill="#D9EEFF" Canvas.Left="860" Canvas.Top="390" Opacity="0.75"/>
+                        <Ellipse Width="4" Height="4" Fill="#FFFFFF" Canvas.Left="475" Canvas.Top="430"/>
+                        <Ellipse Width="3" Height="3" Fill="#EAF7FF" Canvas.Left="40" Canvas.Top="380"/>
+                    </Canvas>
                     <Viewbox x:Name="YearEndFireworksOverlay" Width="430" Height="290"
                              HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,18,0"
                              Visibility="Collapsed" IsHitTestVisible="False" Opacity="0.82">
