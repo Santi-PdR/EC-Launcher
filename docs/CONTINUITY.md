@@ -1923,3 +1923,7 @@ No saltar directamente a despliegue/instalador si la base no compila.
 
 - Ajuste de fuentes de imágenes tras una comprobación real desde Windows CI: el CDN de Namu Wiki respondió `503 text/html` a las seis capturas, incluso enviando User-Agent y Referer, por lo que se retiraron esas URLs y no se cuentan como fondos disponibles. Se sustituyeron por seis fuentes verificadas: tres imágenes de Roblox CDN y tres miniaturas de vídeos DvN/Siege en YouTube (Garden Siege, The Siege y actualización de mapas). Las seis devolvieron HTTP 200 con Content-Type de imagen en la prueba WPF. Las miniaturas de YouTube se atribuyen a sus creadores y no se incorporan al repositorio; se cachean localmente al descargarse.
 - La prueba WPF ya registra y valida que las seis fuentes remotas respondan como imágenes. El código usa las cuatro imágenes locales como primera rotación y fallback sin conexión, y las seis externas para completar el ciclo de diez escenas.
+
+
+- El smoke de fuentes detectó que la miniatura de Garden (LqaM33B5lHQ) devolvía HTTP 404 en su URL de máxima resolución. Se reemplazó por la miniatura del vídeo de Commando sobre Siege en Dune (O7wMQSagXws), cuya URL responde como imagen. La prueba ahora exige HTTP 200 y Content-Type de imagen para las seis fuentes remotas.
+- El smoke también genera `experience-picker.png` con el submenú lateral abierto, además de la captura principal con el menú recogido, para revisar ambos estados.
