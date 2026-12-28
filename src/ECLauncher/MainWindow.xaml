@@ -37,7 +37,52 @@
                                            FontWeight="SemiBold" Foreground="{DynamicResource EditionBrush}" Margin="0,4,0,0"/>
                             </StackPanel>
                         </Grid>
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,18"/>
+                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,14"/>
+                        <TextBlock Text="EXPERIENCIAS" FontSize="9" FontWeight="Bold"
+                                   Foreground="{DynamicResource MutedBrush}" Margin="3,0,0,8"/>
+                        <ItemsControl x:Name="SidebarServerList" ItemsSource="{Binding Servers}" Margin="0,0,0,12">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Height="34" Padding="0" Margin="0,0,0,3"
+                                            HorizontalContentAlignment="Stretch"
+                                            Background="Transparent" BorderBrush="Transparent"
+                                            Click="SelectServer_Click">
+                                        <Border x:Name="ExperienceItemBorder" CornerRadius="7"
+                                                BorderThickness="1" BorderBrush="Transparent"
+                                                Background="Transparent" Padding="10,0">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="3"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border x:Name="ExperienceActiveMark" Grid.Column="0"
+                                                        Width="3" Height="17" CornerRadius="2"
+                                                        Background="{DynamicResource AccentBrush}"
+                                                        VerticalAlignment="Center" Visibility="Collapsed"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Name}" Margin="10,0,0,0"
+                                                           VerticalAlignment="Center" FontSize="11"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TextBrush}"/>
+                                            </Grid>
+                                        </Border>
+                                        <Button.Style>
+                                            <Style TargetType="Button">
+                                                <Setter Property="Opacity" Value="0.82"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSecret}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter Property="Opacity" Value="1"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,14"/>
                         <Button Height="42" Padding="11,7" HorizontalContentAlignment="Stretch"
                                 Background="{DynamicResource SelectedBrush}" BorderBrush="{DynamicResource HeroBorderBrush}"
                                 Margin="0,0,0,7">
