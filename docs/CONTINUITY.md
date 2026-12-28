@@ -1854,3 +1854,13 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Vanilla installation smoke [52231393232](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52231393232) seguía en ejecución al registrar esta entrada; no se declara su resultado. El bloque es visual y no cambia instalación/ejecución de Minecraft.
 - La marca EC es un monograma vectorial definido en XAML con degradado azul; no se afirma que sea el archivo del icono oficial, ya que el repositorio no contiene un recurso de logo separado.
 - Rama de trabajo: `work/launcher-foundation`. `main` permanece intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
+
+
+### 2026-12-28 — Selector de experiencias en la barra lateral
+- Se añade una sección «EXPERIENCIAS» directamente debajo de la marca del launcher. Cada experiencia pública aparece como una opción seleccionable y reutiliza el mismo evento de selección que las tarjetas centrales; al cambiar, se actualizan el banner, el resumen inferior, las opciones de modpack y la preferencia guardada.
+- Siege queda seleccionado por defecto cuando no existe una elección anterior. La captura de UI smoke usa preferencias temporales sin servidor guardado, por lo que debe mostrar Siege de forma determinista.
+- Se incorpora «ETERNAL · SEASON 3» al catálogo como experiencia seleccionable, sin inventar dirección, versión ni loader. Se conservan Ghouls y Jobs; el servidor secreto continúa oculto y no seleccionable.
+- Archivos modificados: `src/ECLauncher/MainWindow.xaml`, `src/ECLauncher/Services/ServerCatalog.cs`, `tests/ECLauncher.UiSmoke/Program.cs` y este documento.
+- La prueba WPF comprueba que la lista lateral usa el catálogo real, que Siege es la selección inicial y que Eternal Season 3 existe. Se generarán de nuevo `launcher-main.png` y `execution-settings.png` para inspección.
+- Estado previo verificado: rama `work/launcher-foundation`; Build Windows, WPF UI smoke y Vanilla installation smoke anteriores en verde. `main` no se modifica. Esta etapa no habilita Jugar ni asigna datos técnicos no confirmados a los nuevos perfiles.
+- Resultado de CI y revisión visual: pendiente.
