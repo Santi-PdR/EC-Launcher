@@ -84,7 +84,7 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </Border>
-                        <Button x:Name="InstallationsNavigationButton" Height="48" Padding="4" HorizontalContentAlignment="Stretch"
+                        <Button x:Name="InstallationsNavigationButton" Height="48" Padding="12,6" HorizontalContentAlignment="Stretch"
                                 Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,4"
                                 Click="InstallationsButton_Click" ToolTip="Administrar instalaciones">
                             <Grid>
@@ -93,7 +93,7 @@
                                            HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" FontFamily="Segoe MDL2 Assets"/>
                             </Grid>
                         </Button>
-                        <Button x:Name="AppearanceNavigationButton" Height="48" Padding="4" HorizontalContentAlignment="Stretch"
+                        <Button x:Name="AppearanceNavigationButton" Height="48" Padding="12,6" HorizontalContentAlignment="Stretch"
                                 Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,7"
                                 Click="AppearanceButton_Click" ToolTip="Ajustar color y movimiento">
                             <Grid>
@@ -102,7 +102,7 @@
                                            HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" FontFamily="Segoe MDL2 Assets"/>
                             </Grid>
                         </Button>
-                        <Button x:Name="ExecutionNavigationButton" Height="48" Padding="4" HorizontalContentAlignment="Stretch"
+                        <Button x:Name="ExecutionNavigationButton" Height="48" Padding="12,6" HorizontalContentAlignment="Stretch"
                                 Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,7"
                                 Click="ExecutionButton_Click" ToolTip="Ajustes de ejecución">
                             <Grid>
@@ -111,7 +111,7 @@
                                            HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" FontFamily="Segoe MDL2 Assets"/>
                             </Grid>
                         </Button>
-                        <Button x:Name="LauncherUpdateButton" Height="48" Padding="4"
+                        <Button x:Name="LauncherUpdateButton" Height="48" Padding="12,6"
                                 ToolTip="Consultar versiones nuevas del launcher."
                                 HorizontalContentAlignment="Stretch" Background="Transparent" BorderBrush="Transparent"
                                 Margin="0,0,0,7" Click="LauncherUpdateButton_Click">
@@ -121,7 +121,7 @@
                                            HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" FontFamily="Segoe MDL2 Assets"/>
                             </Grid>
                         </Button>
-                        <Button x:Name="RecoveryButton" Height="48" Padding="4"
+                        <Button x:Name="RecoveryButton" Height="48" Padding="12,6"
                                 HorizontalContentAlignment="Stretch" Background="Transparent" BorderBrush="Transparent"
                                 Margin="0,0,0,7" IsEnabled="False" Click="RecoveryButton_Click" ToolTip="Recuperar una versión anterior">
                             <Grid>
