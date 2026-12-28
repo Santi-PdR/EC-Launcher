@@ -2107,3 +2107,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 
 - El smoke del commit `6a5ffdc8350f660f6e0aed3d663bbad5e6783430` confirmó que el fondo está visible y congelado, con opacidad 1 y altura real 602 px. La única condición que falló era la expectativa de `MaxHeight`: WPF representa un máximo no fijado como `PositiveInfinity`, no como `NaN`. Se corrige la aserción para exigir que no exista un máximo finito.
 - Archivo: `tests/ECLauncher.UiSmoke/Program.cs`. Commit: `06a8fda99a480dd76aa767d2faf1a5e4b747fe7e`. Pendiente: repetir WPF UI smoke.
+
+### 2026-12-28 — Primera validación visual completa tras el rediseño
+- Build Windows [52247837863](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52247837863): success para `06a8fda99a480dd76aa767d2faf1a5e4b747fe7e`.
+- Windows WPF UI smoke [52247837817](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52247837817): success. El log termina con `WPF UI SMOKE OK`; se verificaron la carga del fondo de Siege, las ventanas secundarias, la identidad estacional, los estados de cuenta, el perfil, la barra lateral y la portada. Se generó el artefacto real de capturas `EternalCraftLauncher-Windows-Screenshots`, ID `18031665132`: https://github.com/Santi-PdR/EC-Launcher/actions/runs/52247837817/artifacts/18031665132.
+- Vanilla installation smoke [52247451088](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52247451088): success para `38bb6ef632e6da7797a089a7d32992cebad5280e`.
+- La prueba visual confirmó que la capa de nieve no impide capturar ni medir el hero, que la edición de fin de año puede mostrar fuegos artificiales, y que el primer fondo local de Siege se carga antes de iniciar la rotación.
+- El smoke se estabilizó corrigiendo: URI/ubicación de recursos, vida de la aplicación de prueba, captura WPF sin `UpdateLayout` redundante, `StartupUri` incompatible con el constructor de MainWindow, limpieza temporal del actualizador, crossfade repetido y expectativa correcta de `MaxHeight = PositiveInfinity`.
+- Rama de trabajo: `work/launcher-foundation`. `main` sigue intacta.
