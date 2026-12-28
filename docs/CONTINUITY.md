@@ -2163,3 +2163,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Imágenes disponibles en `docs/screenshots/`: `launcher-main.png`, `experience-picker.png`, `appearance-settings.png`, `execution-settings.png`. El README las muestra en línea; no hace falta descargar el ZIP.
 - El smoke verifica el control «Reducir animaciones y efectos en movimiento», su estado seleccionado en Personalizar y la persistencia de la preferencia. El build y el smoke terminaron correctamente.
 - Commit automático de las capturas: `d8c8cf3ba347b6a8b77fddfc0150fda190e939a5`. Rama `work/launcher-foundation`; `main` permanece intacta.
+
+## Ronda de limpieza visual y galería de fondos — 2026-12-28
+- Se ajustan las proporciones generales de la ventana principal: tamaño inicial 1060×700, mínimos 900×620, panel lateral 196 px, márgenes de contenido más contenidos, hero mínimo 340 px, título 38 px y radios/espaciados menos voluminosos. Objetivo: evitar la composición sobredimensionada que mostró el usuario.
+- Personalizar ahora presenta cuatro fondos DvN como miniaturas seleccionables en una galería 2×2: Night Operation, Dummies Assault, Canyon Engagement y Last Stand. El ComboBox original queda oculto como estado interno para conservar la lógica existente de guardado/preview; las tarjetas activan el mismo selector y no duplican la lógica.
+- El UI smoke deja de renderizar solo el contenido WPF. Ahora captura el escritorio completo de Windows mediante CopyFromScreen, con la ventana real, sus bordes, barra de título y barra de tareas. En el runner, la ventana principal se ajusta al tamaño de pantalla disponible para no quedar cortada.
+- Se habilita Windows Forms en el proyecto de smoke únicamente para usar la captura del escritorio y su resolución; no se agrega dependencia al launcher distribuido.
+- README aclara el contenido real de las capturas. Próxima validación: build, WPF UI smoke y revisión de imágenes publicadas. No declarar capturas nuevas hasta que el workflow termine.
+- Archivos: `MainWindow.xaml`, `AppearanceWindow.xaml`, `AppearanceWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs`, `tests/ECLauncher.UiSmoke/ECLauncher.UiSmoke.csproj`, `README.md`.
