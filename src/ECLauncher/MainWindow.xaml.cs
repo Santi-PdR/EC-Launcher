@@ -36,7 +36,8 @@ public partial class MainWindow : Window
     private MinecraftExecutionSettings _executionSettings = new();
     private Process? _gameProcess;
     private string _themeMode = "dark";
-    private string _accentColor = "#55B8FF";
+    private string _accentColor = "#258BFF";
+    private string? _playerAvatarUsername;
     private Dictionary<string, string> _serverBackgroundPaths = new(StringComparer.OrdinalIgnoreCase);
 
     public ObservableCollection<ServerInfo> Servers { get; } =
@@ -307,16 +308,17 @@ public partial class MainWindow : Window
 
     private void UpdateAccountLabel()
     {
+        string? playerName = _authenticatedSession?.Username;
         if (_isOfflineSession && _authenticatedSession is not null)
         {
-            AccountStatusText.Text = $"Offline (local) · {_authenticatedSession.Username}";
+            AccountStatusText.Text = $"Sesión local · {_authenticatedSession.Username}";
             MicrosoftAccountButton.Content = "Conectar Microsoft";
             SignOutButton.Content = "Salir";
             SignOutButton.IsEnabled = true;
         }
         else if (_authenticatedSession is not null && _authenticatedAccount is not null)
         {
-            AccountStatusText.Text = _authenticatedSession.Username;
+            AccountStatusText.Text = $"Conectado como {_authenticatedSession.Username}";
             MicrosoftAccountButton.Content = "Cambiar cuenta";
             SignOutButton.Content = "Salir";
             SignOutButton.IsEnabled = true;
@@ -329,7 +331,63 @@ public partial class MainWindow : Window
             SignOutButton.IsEnabled = _authenticatedAccount is not null;
         }
 
+        PlayerNameText.Text = string.IsNullOrWhiteSpace(playerName) ? "Invitado" : playerName;
+        if (string.IsNullOrWhiteSpace(playerName))
+        {
+            _playerAvatarUsername = null;
+            PlayerHeadImage.Source = null;
+            PlayerHeadImage.Visibility = Visibility.Collapsed;
+            PlayerHeadFallbackText.Text = "?";
+            PlayerHeadFallbackText.Visibility = Visibility.Visible;
+        }
+        else if (!string.Equals(_playerAvatarUsername, playerName, StringComparison.OrdinalIgnoreCase))
+        {
+            _playerAvatarUsername = playerName;
+            PlayerHeadImage.Source = null;
+            PlayerHeadImage.Visibility = Visibility.Collapsed;
+            PlayerHeadFallbackText.Text = playerName[..1].ToUpperInvariant();
+            PlayerHeadFallbackText.Visibility = Visibility.Visible;
+            _ = LoadPlayerHeadAsync(playerName);
+        }
+
         UpdatePlayButtonReadiness();
+    }
+
+    private async Task LoadPlayerHeadAsync(string playerName)
+    {
+        try
+        {
+            string url = $"https://minotar.net/helm/{Uri.EscapeDataString(playerName)}/64.png";
+            byte[] imageBytes = await _modpackHttpClient.GetByteArrayAsync(url);
+            using var stream = new MemoryStream(imageBytes);
+            var bitmap = new BitmapImage();
+            bitmap.BeginInit();
+            bitmap.CacheOption = BitmapCacheOption.OnLoad;
+            bitmap.StreamSource = stream;
+            bitmap.EndInit();
+            bitmap.Freeze();
+
+            if (!string.Equals(_playerAvatarUsername, playerName, StringComparison.OrdinalIgnoreCase))
+                return;
+
+            PlayerHeadImage.Source = bitmap;
+            PlayerHeadImage.Visibility = Visibility.Visible;
+            PlayerHeadFallbackText.Visibility = Visibility.Collapsed;
+        }
+        catch (Exception)
+        {
+            if (!string.Equals(_playerAvatarUsername, playerName, StringComparison.OrdinalIgnoreCase))
+                return;
+
+            PlayerHeadImage.Source = null;
+            PlayerHeadImage.Visibility = Visibility.Collapsed;
+            PlayerHeadFallbackText.Visibility = Visibility.Visible;
+        }
+    }
+
+    private void AccountButton_Click(object sender, RoutedEventArgs e)
+    {
+        AccountPopup.IsOpen = !AccountPopup.IsOpen;
     }
 
     private void SelectServer_Click(object sender, RoutedEventArgs e)
@@ -675,20 +733,20 @@ public partial class MainWindow : Window
         bool light = _themeMode == "light";
         var colors = new Dictionary<string, string>
         {
-            ["WindowBrush"] = light ? "#EDF2F7" : "#0B1018",
-            ["PanelBrush"] = light ? "#FFFFFF" : "#121B28",
-            ["PanelSoftBrush"] = light ? "#E5EBF1" : "#182536",
-            ["TextBrush"] = light ? "#172333" : "#F3F6FA",
-            ["MutedBrush"] = light ? "#5D6B7A" : "#9AA9BA",
-            ["SidebarBrush"] = light ? "#E1E8EF" : "#0E1723",
-            ["BorderBrush"] = light ? "#C7D2DE" : "#26394D",
-            ["InputBrush"] = light ? "#FFFFFF" : "#121B28",
-            ["InputBorderBrush"] = light ? "#B8C5D3" : "#2B4057",
-            ["SelectedBrush"] = light ? "#D9EAF7" : "#1A2B3E",
-            ["HeroBrush"] = light ? "#DCEAF5" : "#13263A",
-            ["HeroBorderBrush"] = light ? "#B5C9DA" : "#234968",
-            ["HeroTextBrush"] = light ? "#31475B" : "#B5C8D9",
-            ["ButtonPressedBrush"] = light ? "#C6DDED" : "#20364C",
+            ["WindowBrush"] = light ? "#EAF1F8" : "#071321",
+            ["PanelBrush"] = light ? "#FFFFFF" : "#101F32",
+            ["PanelSoftBrush"] = light ? "#E1EAF4" : "#172B43",
+            ["TextBrush"] = light ? "#172333" : "#F4F8FF",
+            ["MutedBrush"] = light ? "#5D6B7A" : "#9DB0C7",
+            ["SidebarBrush"] = light ? "#DCE7F2" : "#09182A",
+            ["BorderBrush"] = light ? "#C3D2E1" : "#203A56",
+            ["InputBrush"] = light ? "#FFFFFF" : "#0D1B2B",
+            ["InputBorderBrush"] = light ? "#B8C9DA" : "#294A6A",
+            ["SelectedBrush"] = light ? "#D6E8F8" : "#153B60",
+            ["HeroBrush"] = light ? "#DCEAF7" : "#102C49",
+            ["HeroBorderBrush"] = light ? "#B3CBE0" : "#23669A",
+            ["HeroTextBrush"] = light ? "#31475B" : "#BBD4EB",
+            ["ButtonPressedBrush"] = light ? "#C6DDED" : "#1C4770",
             ["WarningBrush"] = light ? "#986A1B" : "#F0C879",
             ["AccentBrush"] = _accentColor,
             ["EditionBrush"] = SeasonalBrandingService.GetBrandColor(DateOnly.FromDateTime(DateTime.Now), _accentColor)
