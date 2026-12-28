@@ -357,7 +357,7 @@ internal static class Program
                 var accentBrush = Application.Current.Resources["AccentBrush"] as SolidColorBrush;
                 var windowBrush = Application.Current.Resources["WindowBrush"] as SolidColorBrush;
                 if (accentBrush?.Color != Color.FromRgb(198, 92, 82) ||
-                    windowBrush?.Color != Color.FromRgb(11, 16, 24))
+                    windowBrush?.Color != Color.FromRgb(7, 19, 33))
                     throw new InvalidOperationException("El tema oscuro o el color rojo de acento no se restauraron al reabrir el launcher.");
 
                 if (!string.Equals(
