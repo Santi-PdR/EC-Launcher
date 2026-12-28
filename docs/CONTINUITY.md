@@ -2278,3 +2278,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La siguiente ejecución pasó primavera, verano, otoño y Halloween; falló al comprobar fin de año el 28 de diciembre, cuando la regla confirmada activa esa edición desde el 29. La fecha de prueba se cambió a 29 de diciembre.
 - Los fallos fueron expectativas incorrectas del test, no fallos del calendario ni del diseño. Los artefactos parciales de capturas se conservaron, pero no se publicaron como galería porque el smoke completo no había terminado.
 - Commits de corrección: 5ddec91 (primavera austral) y 8b613a6 (inicio de fin de año). Pendiente: repetir WPF UI smoke y verificar la captura final del escritorio Windows antes de publicar los PNG.
+
+
+### Corrección del escenario de fin de año — 2026-12-28
+- El WPF UI smoke del commit `5ddec910` pasó las comprobaciones de WINTERS, primavera, verano, otoño y Halloween, pero falló en la expectativa de fin de año porque la prueba usaba el 28 de diciembre. El calendario del launcher activa WINTERS hasta el día 28 y fin de año desde el 29; el comportamiento de la aplicación es correcto.
+- Se cambia la fecha del escenario de fin de año a `2026-12-30` en el commit `dddc8231` para validar la edición y los fuegos artificiales en su rango real.
+- El Build Windows del commit `5ddec910` terminó correctamente. El smoke generó un artefacto de capturas, pero no actualizó la galería por la aserción incorrecta.
+- Archivo modificado: `tests/ECLauncher.UiSmoke/Program.cs`.
+- Pendiente: repetir WPF UI smoke, revisar la captura de portada y publicar las imágenes tras una suite completa aprobada.
