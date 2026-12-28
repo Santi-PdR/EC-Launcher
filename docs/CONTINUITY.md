@@ -2008,3 +2008,10 @@ No saltar directamente a despliegue/instalador si la base no compila.
 
 - La prueba del commit `3f0b3b2a8e6835a15f35a96f23842ee434727730` confirmó que la URI con el segmento `ECLauncher;component` tampoco resolvía el recurso cuando se consulta desde el ensamblado actual. El Build pasó, pero el WPF smoke volvió a fallar únicamente en la carga local.
 - Se ajusta la URI al formato de recursos del ensamblado actual: `pack://application:,,,/Resources/ServerBackgrounds/Dvn/{resourceName}`. El cambio está en `MainWindow.xaml.cs`, commit `1b32156c30d0b46f241c5aaeed4c84e25e9fca63`. Debe repetirse el WPF smoke antes de considerar resuelto el fondo local.
+
+### 2026-12-28 — Perfil y avatar del jugador
+- Se amplía el espacio del avatar del perfil lateral de 34×34 a 40×40 px y se suavizan sus esquinas. La imagen de skin usa escalado de alta calidad y ajuste a píxeles.
+- La descarga del avatar de Minotar pasa de 64 a 128 px para disponer de más detalle antes de reducirlo al tamaño visible. Se mantiene el fallback con inicial si el servicio no responde o el perfil no tiene nombre.
+- Archivos modificados: `src/ECLauncher/MainWindow.xaml` y `src/ECLauncher/MainWindow.xaml.cs`.
+- Commits: `c245372990295fedfe5a102d504d2921847f3921` y `d9dea2ee42ac1ab9a2038ca26d83006246dd2c54`.
+- Pendiente: WPF UI smoke y Build del HEAD actual; comprobar que el tamaño nuevo no desborda la barra lateral.
