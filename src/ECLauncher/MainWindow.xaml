@@ -50,7 +50,7 @@
                                 <TextBlock x:Name="ServersNavLabel" Text="Servidores" FontSize="12" FontWeight="SemiBold" Visibility="Visible"
                                            Margin="13,0,0,0" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="ServersNavGlyph" Text="" FontSize="15" FontWeight="Bold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Visible" FontFamily="Segoe MDL2 Assets"/>
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" FontFamily="Segoe MDL2 Assets"/>
                             </Grid>
                         </Button>
                         <Border x:Name="SidebarServerChoicesPanel" Visibility="Collapsed"
@@ -90,7 +90,7 @@
                             <Grid>
                                 <TextBlock x:Name="InstallationsNavLabel" Text="Instalaciones" FontSize="12" VerticalAlignment="Center" Visibility="Visible"/>
                                 <TextBlock x:Name="InstallationsNavGlyph" Text="" FontSize="15" FontWeight="Bold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Visible" FontFamily="Segoe MDL2 Assets"/>
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" FontFamily="Segoe MDL2 Assets"/>
                             </Grid>
                         </Button>
                         <Button x:Name="AppearanceNavigationButton" Height="48" Padding="4" HorizontalContentAlignment="Stretch"
@@ -99,7 +99,7 @@
                             <Grid>
                                 <TextBlock x:Name="AppearanceNavLabel" Text="Preferencias visuales" FontSize="12" VerticalAlignment="Center" Visibility="Visible"/>
                                 <TextBlock x:Name="AppearanceNavGlyph" Text="" FontSize="15" FontWeight="Bold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Visible" FontFamily="Segoe MDL2 Assets"/>
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" FontFamily="Segoe MDL2 Assets"/>
                             </Grid>
                         </Button>
                         <Button x:Name="ExecutionNavigationButton" Height="48" Padding="4" HorizontalContentAlignment="Stretch"
@@ -108,7 +108,7 @@
                             <Grid>
                                 <TextBlock x:Name="ExecutionNavLabel" Text="Ejecución" FontSize="12" VerticalAlignment="Center" Visibility="Visible"/>
                                 <TextBlock x:Name="ExecutionNavGlyph" Text="" FontSize="15" FontWeight="Bold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Visible" FontFamily="Segoe MDL2 Assets"/>
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" FontFamily="Segoe MDL2 Assets"/>
                             </Grid>
                         </Button>
                         <Button x:Name="LauncherUpdateButton" Height="48" Padding="4"
@@ -118,7 +118,7 @@
                             <Grid>
                                 <TextBlock x:Name="UpdateNavLabel" Text="Actualizaciones" FontSize="11" VerticalAlignment="Center" Visibility="Visible"/>
                                 <TextBlock x:Name="UpdateNavGlyph" Text="" FontSize="16" FontWeight="Bold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Visible" FontFamily="Segoe MDL2 Assets"/>
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" FontFamily="Segoe MDL2 Assets"/>
                             </Grid>
                         </Button>
                         <Button x:Name="RecoveryButton" Height="48" Padding="4"
@@ -127,7 +127,7 @@
                             <Grid>
                                 <TextBlock x:Name="RecoveryNavLabel" Text="Recuperar modpack" FontSize="11" VerticalAlignment="Center" Visibility="Visible"/>
                                 <TextBlock x:Name="RecoveryNavGlyph" Text="" FontSize="15" FontWeight="Bold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Visible" FontFamily="Segoe MDL2 Assets"/>
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" FontFamily="Segoe MDL2 Assets"/>
                             </Grid>
                         </Button>
                     </StackPanel>
