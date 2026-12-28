@@ -803,6 +803,9 @@ internal static class Program
             "https://file.namu.moe/file/8106580eda1e6fcecff0347a7501a8cd5443794872014e5c9f89a7e85dcb71b38790c12c9a3a957cd0d8375288443ab6"
         ];
         using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36");
+        client.DefaultRequestHeaders.Referrer = new Uri("https://namu.moe/");
         Task.WhenAll(sources.Select(async (source, index) =>
         {
             try
