@@ -3,23 +3,23 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-        <SolidColorBrush x:Key="WindowBrush" Color="#0B1018"/>
-        <SolidColorBrush x:Key="PanelBrush" Color="#121B28"/>
-        <SolidColorBrush x:Key="PanelSoftBrush" Color="#182536"/>
-        <SolidColorBrush x:Key="TextBrush" Color="#F3F6FA"/>
-        <SolidColorBrush x:Key="MutedBrush" Color="#9AA9BA"/>
-        <SolidColorBrush x:Key="SidebarBrush" Color="#0E1723"/>
-        <SolidColorBrush x:Key="BorderBrush" Color="#26394D"/>
+        <SolidColorBrush x:Key="WindowBrush" Color="#071321"/>
+        <SolidColorBrush x:Key="PanelBrush" Color="#101F32"/>
+        <SolidColorBrush x:Key="PanelSoftBrush" Color="#172B43"/>
+        <SolidColorBrush x:Key="TextBrush" Color="#F4F8FF"/>
+        <SolidColorBrush x:Key="MutedBrush" Color="#9DB0C7"/>
+        <SolidColorBrush x:Key="SidebarBrush" Color="#09182A"/>
+        <SolidColorBrush x:Key="BorderBrush" Color="#203A56"/>
         <SolidColorBrush x:Key="InputBrush" Color="#121B28"/>
-        <SolidColorBrush x:Key="InputBorderBrush" Color="#2B4057"/>
-        <SolidColorBrush x:Key="SelectedBrush" Color="#1A2B3E"/>
-        <SolidColorBrush x:Key="HeroBrush" Color="#13263A"/>
-        <SolidColorBrush x:Key="HeroBorderBrush" Color="#234968"/>
-        <SolidColorBrush x:Key="HeroTextBrush" Color="#B5C8D9"/>
-        <SolidColorBrush x:Key="ButtonPressedBrush" Color="#20364C"/>
+        <SolidColorBrush x:Key="InputBorderBrush" Color="#294A6A"/>
+        <SolidColorBrush x:Key="SelectedBrush" Color="#153B60"/>
+        <SolidColorBrush x:Key="HeroBrush" Color="#102C49"/>
+        <SolidColorBrush x:Key="HeroBorderBrush" Color="#23669A"/>
+        <SolidColorBrush x:Key="HeroTextBrush" Color="#BBD4EB"/>
+        <SolidColorBrush x:Key="ButtonPressedBrush" Color="#1C4770"/>
         <SolidColorBrush x:Key="WarningBrush" Color="#F0C879"/>
-        <SolidColorBrush x:Key="AccentBrush" Color="#55B8FF"/>
-        <SolidColorBrush x:Key="EditionBrush" Color="#8CCFFF"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#258BFF"/>
+        <SolidColorBrush x:Key="EditionBrush" Color="#72B9FF"/>
         <Style TargetType="Button">
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
             <Setter Property="Background" Value="{DynamicResource PanelSoftBrush}"/>
