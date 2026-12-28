@@ -603,6 +603,9 @@ internal static class Program
             dvnWindow.Dispatcher.Invoke(DispatcherPriority.Render, new Action(() => { }));
             CaptureWindowContent(dvnWindow, "appearance-settings.png");
             ComboBox dvnBackgrounds = Require<ComboBox>(dvnWindow, "DvnBackgroundComboBox");
+            if (Require<UniformGrid>(dvnWindow, "DvnBackgroundGallery").Columns != 4 ||
+                Require<UniformGrid>(dvnWindow, "DvnBackgroundGallery").Rows != 1)
+                throw new InvalidOperationException("La galería DvN debe mostrar sus cuatro fondos en una sola fila.");
             if (Require<ComboBox>(dvnWindow, "SeasonThemeComboBox").SelectedItem is not ComboBoxItem { Tag: "halloween" } ||
                 dvnWindow.SelectedSeasonThemeMode != "halloween" ||
                 Require<CheckBox>(dvnWindow, "ReduceMotionCheckBox").IsChecked != true ||
@@ -618,6 +621,9 @@ internal static class Program
             if (dvnWindow.SelectedBackgroundPath is not string selectedPath ||
                 !selectedPath.EndsWith("/dummies_assault.png", StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Elegir un fondo DvN debe guardar el recurso real seleccionado.");
+            if (Require<Button>(dvnWindow, "DvnPreset1").BorderBrush is not SolidColorBrush selectedBorder ||
+                selectedBorder.Color != Color.FromRgb(0x55, 0xB8, 0xFF))
+                throw new InvalidOperationException("La tarjeta del fondo seleccionado debe destacar con el color de acento.");
 
             InvokePrivateEvent(dvnWindow, "ResetBackgroundButton_Click");
             if (dvnWindow.SelectedBackgroundPath is not null || !dvnWindow.ResetBackground)
