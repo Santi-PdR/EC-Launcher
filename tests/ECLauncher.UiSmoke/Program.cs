@@ -1062,7 +1062,7 @@ internal static class Program
 
         content.Measure(new Size(width, height));
         content.Arrange(new Rect(0, 0, width, height));
-        content.UpdateLayout();
+        window.Dispatcher.Invoke(DispatcherPriority.Render, new Action(() => { }));
 
         int pixelWidth = Math.Max(1, (int)Math.Ceiling(width * dpi / 96d));
         int pixelHeight = Math.Max(1, (int)Math.Ceiling(height * dpi / 96d));
