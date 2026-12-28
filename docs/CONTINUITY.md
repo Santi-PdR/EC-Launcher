@@ -1980,3 +1980,6 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Archivo modificado: `src/ECLauncher/MainWindow.xaml.cs`. Commit: `bac7b1c7ae6c9dbac920e102ca0694e756e1cdec`.
 - Pendiente inmediato: Build Windows y WPF UI smoke para el commit de corrección. No se declara corregido hasta ver el resultado.
 - Rama `work/launcher-foundation`; `main` intacta.
+
+- Primer intento de compilar la carga por stream: WPF UI smoke [52244425473](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52244425473) falló antes de ejecutar la prueba porque faltaba importar `System.Windows.Resources` para resolver `StreamResourceInfo`. Se añade el using correspondiente en `MainWindow.xaml.cs`; no era un fallo de los recursos ni de la decodificación.
+- Corrección de compilación registrada en el commit `fcdad1d57ad0af87ac494166cf67574ae4a9008f`. Build, WPF UI smoke y Vanilla installation smoke del commit corregido pendientes.
