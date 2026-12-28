@@ -67,8 +67,8 @@
                         </StackPanel>
                     </StackPanel>
                 </Button>
-                <Popup x:Name="AccountPopup" PlacementTarget="{Binding ElementName=AccountButton}"
-                       Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+                <primitives:Popup x:Name="AccountPopup" PlacementTarget="{Binding ElementName=AccountButton}"
+                       Placement="Bottom" HorizontalOffset="-145" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
                     <Border Width="300" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource HeroBorderBrush}"
                             BorderThickness="1" CornerRadius="12" Padding="16">
                         <StackPanel>
@@ -94,7 +94,7 @@
                                        Foreground="{DynamicResource MutedBrush}" FontSize="10" TextWrapping="Wrap" Margin="0,9,0,0"/>
                         </StackPanel>
                     </Border>
-                </Popup>
+                </primitives:Popup>
             </Grid>
             <Border x:Name="ServerHeroBorder" Grid.Row="1" Background="{DynamicResource HeroBrush}" BorderBrush="{DynamicResource HeroBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="0" Margin="0,0,0,22" ClipToBounds="True">
                 <Grid ClipToBounds="True">
