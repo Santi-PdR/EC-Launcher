@@ -2092,3 +2092,6 @@ No saltar directamente a despliegue/instalador si la base no compila.
 
 - Con el inicio de App corregido, el WPF smoke llegó hasta la prueba del actualizador diferido y luego falló al limpiar el directorio temporal: el ejecutable de prueba copiado desde `where.exe` conservaba el atributo de solo lectura. Se ajusta la limpieza del test para normalizar los atributos de los archivos antes de eliminar el directorio. La lógica de actualización no se modifica.
 - Archivo: `tests/ECLauncher.UiSmoke/Program.cs`. Commit: `522d455e6d720b6002a33146e00bf12e2dfb3af8`. Pendiente: repetir el smoke completo.
+
+- La limpieza de la prueba del actualizador continuó recibiendo `UnauthorizedAccessException` sobre el ejecutable temporal, aun después de normalizar atributos de archivos. Se amplía a directorios y, si el sistema mantiene un bloqueo externo, la prueba registra la limpieza pendiente sin convertirla en un fallo funcional del actualizador. El directorio solo contiene archivos temporales del smoke.
+- Archivo: `tests/ECLauncher.UiSmoke/Program.cs`. Commit: `d2ef69ff2c77f6a1e70222ecd28b1de3fa165e0b`. Pendiente: repetir la prueba.
