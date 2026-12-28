@@ -574,6 +574,9 @@ internal static class Program
         var dvnWindow = new AppearanceWindow("dark", "#55B8FF", "siege", "SIEGE", null, "halloween");
         try
         {
+            dvnWindow.Show();
+            dvnWindow.Dispatcher.Invoke(DispatcherPriority.Render, new Action(() => { }));
+            CaptureWindowContent(dvnWindow, "appearance-settings.png");
             ComboBox dvnBackgrounds = Require<ComboBox>(dvnWindow, "DvnBackgroundComboBox");
             if (Require<ComboBox>(dvnWindow, "SeasonThemeComboBox").SelectedItem is not ComboBoxItem { Tag: "halloween" } ||
                 dvnWindow.SelectedSeasonThemeMode != "halloween")
