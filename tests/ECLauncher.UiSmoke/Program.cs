@@ -207,6 +207,15 @@ internal static class Program
                 if (Application.Current.Resources["AccentBrush"] is not SolidColorBrush accent ||
                     accent.Color != (Color)ColorConverter.ConvertFromString("#258BFF"))
                     throw new InvalidOperationException("El tema inicial debe usar el azul de Eternal Craft.");
+                if (Application.Current.Resources["SidebarBrush"] is not SolidColorBrush sidebar ||
+                    sidebar.Color != (Color)ColorConverter.ConvertFromString("#0A2038"))
+                    throw new InvalidOperationException("La barra lateral debe usar el nuevo tono azul marino.");
+                Border launcherLogo = Require<Border>(mainWindow, "LauncherLogoMark");
+                Border activeNavigation = Require<Border>(mainWindow, "SidebarActiveIndicator");
+                if (launcherLogo.Width != 44 || launcherLogo.Height != 44 ||
+                    activeNavigation.Background is not SolidColorBrush activeBrush ||
+                    activeBrush.Color != accent.Color)
+                    throw new InvalidOperationException("La marca EC y el indicador de navegación deben reflejar el azul de Eternal Craft.");
                 Image fallbackHeroImage = Require<Image>(mainWindow, "ServerHeroImage");
                 if (fallbackHeroImage.Visibility != Visibility.Visible ||
                     fallbackHeroImage.Source is not BitmapSource { IsFrozen: true })
