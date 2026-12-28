@@ -21,7 +21,7 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="28"/>
                             </Grid.ColumnDefinitions>
-                            <Border x:Name="LauncherLogoMark" Width="34" Height="34" CornerRadius="12"
+                            <Border x:Name="LauncherLogoMark" Width="44" Height="44" CornerRadius="12"
                                     BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" VerticalAlignment="Center"
                                     Background="#071321" ClipToBounds="True" HorizontalAlignment="Center" Padding="2">
                                 <Image x:Name="LauncherLogoImage"
@@ -34,13 +34,13 @@
                                 <TextBlock x:Name="BrandProductText" Text="MINECRAFT LAUNCHER" FontSize="9"
                                            FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0,4,0,0"/>
                             </StackPanel>
-                            <Button x:Name="SidebarToggleButton" Grid.Column="2" Content="›" Width="28" Height="28"
+                            <Button x:Name="SidebarToggleButton" Grid.Column="2" Content="‹" Width="28" Height="28"
                                     Padding="0" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"
                                     Background="{DynamicResource PanelSoftBrush}" BorderBrush="{DynamicResource BorderBrush}"
-                                    ToolTip="Expandir panel lateral" Click="SidebarToggleButton_Click"/>
+                                    ToolTip="Contraer panel lateral" Click="SidebarToggleButton_Click"/>
                         </Grid>
                         <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,10"/>
-                        <Button x:Name="ServersNavigationButton" Height="44" Padding="4"
+                        <Button x:Name="ServersNavigationButton" Height="44" Padding="12,6"
                                 HorizontalContentAlignment="Stretch"
                                 Background="{DynamicResource SelectedBrush}" BorderBrush="{DynamicResource HeroBorderBrush}"
                                 Margin="0,0,0,4" ToolTip="Ver experiencias disponibles" Click="ServersNavigationButton_Click">
@@ -134,7 +134,7 @@
                     <StackPanel x:Name="SidebarVersionPanel" DockPanel.Dock="Bottom">
                         <Button x:Name="SidebarAccountButton" Click="AccountButton_Click"
                                 Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource HeroBorderBrush}"
-                                BorderThickness="1" Padding="5" HorizontalContentAlignment="Center"
+                                BorderThickness="1" Padding="8" HorizontalContentAlignment="Stretch"
                                 ToolTip="Opciones de cuenta y perfil">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="44"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
@@ -211,7 +211,7 @@
                     BorderThickness="1" CornerRadius="14" Padding="16,13">
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" MinWidth="170"/>
+                        <ColumnDefinition Width="*" MinWidth="150"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <Grid VerticalAlignment="Center" Margin="4,0,18,0">
@@ -228,15 +228,15 @@
                                 Click="InstallationsButton_Click" ToolTip="Elegir o administrar instalaciones"/>
                     </Grid>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="RamQuickButton" Content="RAM · 6,5 GB" Width="96" Height="44" Padding="8,7"
+                        <Button x:Name="RamQuickButton" Content="RAM · 6,5 GB" Width="84" Height="44" Padding="8,7"
                                 Margin="0,0,8,0" Click="ExecutionButton_Click" FontSize="11" FontWeight="SemiBold"
                                 Background="{DynamicResource PanelSoftBrush}" BorderBrush="{DynamicResource BorderBrush}"
                                 ToolTip="Cambiar memoria asignada"/>
-                        <Button x:Name="OpenInstallationFolderButton" Content="Carpeta" Width="96" Height="44" Padding="8,7"
+                        <Button x:Name="OpenInstallationFolderButton" Content="Carpeta" Width="78" Height="44" Padding="8,7"
                                 Margin="0,0,10,0" Click="OpenInstallationFolderButton_Click" FontSize="11" FontWeight="SemiBold"
                                 Background="{DynamicResource PanelSoftBrush}" BorderBrush="{DynamicResource BorderBrush}"
                                 ToolTip="Abrir la carpeta de esta instalación"/>
-                        <Button x:Name="PlayButton" Content="JUGAR" Width="138" Height="48" Padding="16,8"
+                        <Button x:Name="PlayButton" Content="JUGAR" Width="130" Height="48" Padding="16,8"
                                 FontSize="15" FontWeight="Bold" IsEnabled="False"
                                 ToolTip="El inicio estará disponible cuando se completen las comprobaciones."
                                 Click="PlayButton_Click">
@@ -276,16 +276,9 @@
                 </Grid>
             </Border>
 
-            <!-- Controles internos conservados para mantener el estado de compatibilidad mientras se simplifica la portada. -->
             <Grid Visibility="Collapsed">
-                <TextBlock x:Name="WelcomeSubtitleText"/>
-                <TextBlock x:Name="ServerHeroEyebrowText"/>
-                <TextBlock x:Name="BackgroundSceneText"/>
-                <TextBlock x:Name="BackgroundCounterText"/>
                 <TextBlock x:Name="SelectedServerText"/>
-                <TextBlock x:Name="InstallationPathText"/>
                 <TextBlock x:Name="SelectedServerDetailsText"/>
-                
                 <Button x:Name="UpdateModpackButton"/>
             </Grid>
         </Grid>
