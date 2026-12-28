@@ -33,6 +33,7 @@
                     <StackPanel Grid.Column="1" Margin="8,0,0,0">
                         <TextBlock Text="Color de acento" FontSize="12" Margin="0,0,0,5"/>
                         <ComboBox x:Name="AccentColorComboBox" Height="36" Padding="8" VerticalContentAlignment="Center">
+                            <ComboBoxItem Content="Azul Eternal Craft" Tag="#258BFF"/>
                             <ComboBoxItem Content="Azul eléctrico" Tag="#55B8FF"/>
                             <ComboBoxItem Content="Hielo" Tag="#8CCFFF"/>
                             <ComboBoxItem Content="Ámbar táctico" Tag="#D7A85A"/>
