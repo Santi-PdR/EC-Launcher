@@ -1983,3 +1983,10 @@ No saltar directamente a despliegue/instalador si la base no compila.
 
 - Primer intento de compilar la carga por stream: WPF UI smoke [52244425473](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52244425473) falló antes de ejecutar la prueba porque faltaba importar `System.Windows.Resources` para resolver `StreamResourceInfo`. Se añade el using correspondiente en `MainWindow.xaml.cs`; no era un fallo de los recursos ni de la decodificación.
 - Corrección de compilación registrada en el commit `fcdad1d57ad0af87ac494166cf67574ae4a9008f`. Build, WPF UI smoke y Vanilla installation smoke del commit corregido pendientes.
+
+### 2026-12-28 — Segunda corrección de carga de fondos incluidos
+- Build Windows del commit `fcdad1d57ad0af87ac494166cf67574ae4a9008f`: success. Windows test package: success. El WPF UI smoke sí llegó a ejecutar la aplicación, descargar y decodificar las seis imágenes remotas, pero falló al cargar el primer fondo local de Siege después de descartar una imagen personalizada dañada.
+- El log confirma que el error ya no es de compilación: `ShowSiegeBackgroundAsync(0)` devolvió false. El artefacto de capturas del run [52244542501](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52244542501) se generó, pero la revisión no se considera aprobada.
+- Se corrige la URI de recurso WPF: `Application.GetResourceStream` recibe ahora una URI absoluta `pack://application:,,,/ECLauncher;component/...` en lugar de la URI relativa anterior. Se conserva la lectura por stream y `BitmapCacheOption.OnLoad`.
+- Archivo modificado: `src/ECLauncher/MainWindow.xaml.cs`. Commit: `3f0b3b2a8e6835a15f35a96f23842ee434727730`.
+- Pendiente: repetir Build y WPF UI smoke. Si el recurso vuelve a fallar, inspeccionar el nombre lógico generado en el ensamblado y corregir la configuración de recursos; no ocultar el error ni cambiar los fondos por imágenes remotas.
