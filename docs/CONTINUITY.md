@@ -1,3 +1,14 @@
+## Estado actualizado — 28 de diciembre de 2026 (revisión de Personalizar)
+
+- Rama: `work/launcher-foundation`. Cambio de interfaz: [2d22e46](https://github.com/Santi-PdR/EC-Launcher/commit/2d22e46edb9279e58057268bfbe52e6e16127a73).
+- Para el commit anterior `6d2e5dd6b87c663a0a8b32c7afc7d800194232c8`, Build Windows run [52344340440](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52344340440), paquete de prueba run [52344340533](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52344340533) y WPF UI smoke run [52344340470](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52344340470) terminaron correctamente.
+- Se inspeccionaron las cuatro capturas reales del runner Windows. Portada, selector y ajustes de ejecución se muestran completos. En Personalizar, la galería aparecía comprimida contra el borde inferior y la vista previa no tenía espacio visible; además, el texto de la casilla de movimiento reducido tenía poco contraste.
+- Se ajustó `src/ECLauncher/AppearanceWindow.xaml`: ventana 700×700 (mínimo 620×660), márgenes y rellenos más compactos, controles de temporada algo más bajos, tarjetas de fondos de 68 px, área de vista previa con mínimo de 110 px y texto de la casilla con color legible del tema.
+- La captura revisada corresponde al commit `6d2e5dd`, no a este cambio. La nueva distribución aún debe verificarse con un nuevo WPF UI smoke y captura; no afirmar que la vista previa ya quedó validada hasta inspeccionarla.
+- La portada muestra una pequeña inscripción integrada en el borde inferior de una de las imágenes DvN. No es texto de la interfaz; revisar el encuadre/selección de imagen sin eliminar ni falsear la procedencia de los fondos auténticos.
+
+---
+
 ## Estado actualizado — 27 de diciembre de 2026 (pruebas de interfaz y autenticación)
 
 - Rama activa: `work/launcher-foundation`; HEAD anterior a esta ampliación: `ff9ce4b7ef2a14a97d02e088d5861dbff73db614`.
