@@ -45,6 +45,9 @@ public partial class MainWindow : Window
     public ObservableCollection<ServerInfo> Servers { get; } =
         new(ServerCatalog.CreateDefault());
 
+    public IReadOnlyList<ServerInfo> PublicServers =>
+        Servers.Where(server => !server.IsSecret).ToArray();
+
     public ObservableCollection<MinecraftInstallation> Installations { get; } = [];
 
     public MainWindow(string? settingsPathOverride = null)
