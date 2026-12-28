@@ -261,21 +261,20 @@ internal static class Program
                     fallbackHeroImage.Source is not BitmapSource { IsFrozen: true })
                     throw new InvalidOperationException("Un fondo personalizado dañado impidió recuperar el fondo Siege incluido.");
 
-                TextBlock backgroundCounter = Require<TextBlock>(mainWindow, "BackgroundCounterText");
-                TextBlock backgroundScene = Require<TextBlock>(mainWindow, "BackgroundSceneText");
-                if (!backgroundCounter.Text.EndsWith("/ 10", StringComparison.Ordinal) ||
-                    string.IsNullOrWhiteSpace(backgroundScene.Text) ||
-                    Require<Grid>(mainWindow, "SiegeGalleryBar").Visibility != Visibility.Visible ||
-                    !Require<Button>(mainWindow, "NextBackgroundButton").IsEnabled)
-                    throw new InvalidOperationException("La galería Siege debe ofrecer diez escenas, controles manuales y un fondo activo.");
-                if (Require<TextBlock>(mainWindow, "ServerHeroMarkText").Text != "S")
-                    throw new InvalidOperationException("La insignia principal de Siege debe conservar el monograma S.");
+                TextBlock heroTitle = Require<TextBlock>(mainWindow, "ServerHeroTitleText");
+                if (heroTitle.Text != "SIEGE" ||
+                    mainWindow.FindName("ServerHeroMarkText") is not null ||
+                    mainWindow.FindName("SiegeGalleryBar") is not null ||
+                    mainWindow.FindName("ChangeExperienceButton") is not null)
+                    throw new InvalidOperationException("La portada debe mostrar el nombre de la experiencia sin emblemas ni paneles de escenarios.");
+                Button openFolderButton = Require<Button>(mainWindow, "OpenInstallationFolderButton");
+                Button ramQuickButton = Require<Button>(mainWindow, "RamQuickButton");
+                if (openFolderButton.IsEnabled || !ramQuickButton.Content?.ToString()?.StartsWith("RAM ·", StringComparison.Ordinal) == true)
+                    throw new InvalidOperationException("Las acciones rápidas deben mostrar RAM y mantener deshabilitada la carpeta si no hay instalación.");
 
                 TextBlock editionLabel = Require<TextBlock>(mainWindow, "BrandEditionText");
-                TextBlock welcomeSubtitle = Require<TextBlock>(mainWindow, "WelcomeSubtitleText");
                 DateOnly localToday = DateOnly.FromDateTime(DateTime.Now);
-                if (editionLabel.Text != SeasonalBrandingService.GetBrandLabel(localToday) ||
-                    welcomeSubtitle.Text != SeasonalBrandingService.GetWelcomeSubtitle(localToday))
+                if (editionLabel.Text != SeasonalBrandingService.GetBrandLabel(localToday))
                     throw new InvalidOperationException("La identidad estacional no se aplicó a la interfaz principal.");
 
                 Button launcherUpdateButton = Require<Button>(mainWindow, "LauncherUpdateButton");
