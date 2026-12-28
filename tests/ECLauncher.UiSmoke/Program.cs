@@ -986,7 +986,11 @@ internal static class Program
         {
             Thread.Sleep(500);
             if (Directory.Exists(root))
+            {
+                foreach (string filePath in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
+                    File.SetAttributes(filePath, FileAttributes.Normal);
                 Directory.Delete(root, recursive: true);
+            }
         }
     }
 
