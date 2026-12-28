@@ -571,6 +571,11 @@ internal static class Program
             TextBlock placeholder = Require<TextBlock>(window, "BackgroundPreviewPlaceholder");
             if (theme.SelectedItem is not ComboBoxItem { Tag: "dark" })
                 throw new InvalidOperationException("La personalización no restauró el tema oscuro.");
+            if (theme.Background is not SolidColorBrush inputBackground ||
+                inputBackground.Color != Color.FromRgb(0x12, 0x1B, 0x28) ||
+                theme.Foreground is not SolidColorBrush inputForeground ||
+                inputForeground.Color != Color.FromRgb(0xF4, 0xF8, 0xFF))
+                throw new InvalidOperationException("Los selectores deben usar el estilo oscuro y el texto claro del launcher.");
             if (season.SelectedItem is not ComboBoxItem { Tag: "auto" })
                 throw new InvalidOperationException("La personalización debe iniciar en modo de temporada automática.");
             if (accent.SelectedItem is not ComboBoxItem { Tag: "#55B8FF" })
