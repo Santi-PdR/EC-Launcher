@@ -27,19 +27,19 @@ Haz estas comprobaciones en este orden. La versión es de pruebas y todavía no 
 - Para probar instalaciones, usa primero una carpeta nueva creada por el launcher. No elijas tu `.minecraft` habitual si no quieres que se añadan archivos allí.
 
 ### Pruebas de interfaz
-- [ ] La portada abre en una ventana amplia (1280×820), con navegación lateral compacta de iconos, sin comprimir el contenido principal.
-- [ ] El botón JUGAR aparece en la franja inferior, claramente más grande y dominante que RAM y Abrir carpeta; permanece deshabilitado mientras falten las validaciones reales.
-- [ ] Expandir y contraer el rail lateral no oculta el avatar ni corta los elementos del contenido principal.
-- [ ] El launcher abre y muestra Siege, Ghouls, Jobs y la tarjeta misteriosa sin revelar su identidad.
-- [ ] Seleccionar cada servidor actualiza la cabecera. Siege debe mostrar un fondo real de Dummies vs Noobs y permitir elegir entre sus fondos incluidos.
-- [ ] Cambiar entre tema claro y oscuro, colores de acento y temporadas automáticas/manuales.
-- [ ] En «Personalizar», probar temporada automática y seleccionar manualmente primavera, verano, otoño, invierno, Navidad, Halloween y fin de año; cerrar y abrir para verificar que se conserve.
-- [ ] Abrir «Personalizar», cambiar varias opciones y pulsar «Cancelar»: no debe guardar los cambios.
-- [ ] Repetir los cambios y pulsar «Guardar»: deben aplicarse y mantenerse al cerrar y volver a abrir.
-- [ ] En Siege, comprobar que el fondo ocupa la portada y que el título de la experiencia aparece directamente sobre la imagen, sin una insignia con inicial.
-- [ ] En la portada, comprobar «Abrir carpeta» y verificar que abre la carpeta de la instalación seleccionada.
-- [ ] Comprobar que el acceso rápido de RAM muestra el valor guardado, abre «Ejecución» y actualiza la cifra después de guardar.
-- [ ] Verificar que ya no aparecen «Escenarios de Siege», «Cambiar experiencia» ni mensajes de preparación en la portada.
+- [ ] La portada abre con navegación lateral etiquetada, áreas bien separadas y espacio suficiente para el contenido.
+- [ ] La instalación activa muestra su nombre y estado; «Cambiar» abre el administrador de instalaciones.
+- [ ] Contraer y expandir la navegación mantiene los controles y el contenido principal visibles.
+- [ ] El selector muestra Siege, Ghouls, Jobs y la tarjeta misteriosa sin revelar su identidad.
+- [ ] Cambiar de experiencia actualiza el título y la descripción en una portada limpia, sin adornos estacionales ni selección de fondos.
+- [ ] Las preferencias visuales solo ofrecen el color de acento y la opción de reducir animaciones.
+- [ ] Cancelar las preferencias descarta los cambios; guardar las aplica y conserva entre sesiones.
+- [ ] La portada no muestra adornos, luces, copos ni etiquetas de temporada.
+- [ ] «Carpeta» abre la carpeta de la instalación activa.
+- [ ] El acceso rápido de RAM muestra el valor guardado y abre «Ejecución».
+- [ ] En «Ejecución» se puede cambiar la memoria y el comportamiento de minimización.
+- [ ] «Recuperar modpack» y «Actualizaciones» quedan accesibles en la navegación lateral.
+- [ ] Cerrar y volver a abrir conserva instalación, servidor, Java, RAM, minimización, acento y preferencia de movimiento reducido.
 - [ ] En «Personalizar», probar los fondos incluidos y un fondo propio; si el archivo se mueve o elimina, debe volver al fondo DvN predeterminado sin cerrarse.
 - [ ] Abrir «Ejecución»: debe mostrar 6,5 GB como valor inicial y permitir cambiar la RAM y el comportamiento de minimización.
 - [ ] Cerrar y abrir el launcher: servidor, instalación, Java, RAM, minimización y apariencia deben conservarse.
@@ -77,7 +77,7 @@ Anota qué botón pulsaste, qué esperabas y qué ocurrió. Si envías capturas,
 - Modo offline local y flujo de conexión Microsoft.
 - Detección, selección y validación de Java externo.
 - Preferencias locales para instalaciones, servidor seleccionado, Java, RAM y minimización.
-- Personalización estacional automática para Uruguay o selección manual de primavera, verano, otoño, invierno, Navidad/WINTERS, Halloween y fin de año, con vista previa, colores propios y opción para reducir animaciones.
+- Preferencias locales para instalaciones, servidor seleccionado, Java, RAM, minimización, acento y reducción de movimiento.
 - Ventana de recuperación para copias de actualizaciones de modpacks.
 - Ventana de revisión/aplicación de modpacks preparada para endpoints HTTPS configurados por el owner.
 - Comprobador silencioso al iniciar y consulta manual de publicaciones estables de GitHub Releases.
@@ -93,18 +93,6 @@ Anota qué botón pulsaste, qué esperabas y qué ocurrió. Si envías capturas,
 - El comprobador consulta releases estables, descarga el ZIP oficial, verifica su SHA-256 y prepara la actualización. Al confirmar «Instalar y reiniciar», se cierra el launcher, se guarda una copia de la carpeta actual y se copian los archivos nuevos. Si la copia falla, el script intenta restaurar la copia anterior. La actualización aún requiere una release real para probar el flujo completo de punta a punta.
 - Esta versión de pruebas todavía no contiene el panel de administración.
 
-
-## Capturas de la interfaz
-
-Las capturas más recientes muestran el escritorio completo de Windows, con el marco real de la ventana y la barra de tareas. Se publican como imágenes normales en esta rama para poder verlas directamente en GitHub, sin descargar un ZIP.
-
-![Portada principal](docs/screenshots/launcher-main.png)
-
-![Selector de experiencias](docs/screenshots/experience-picker.png)
-
-![Personalización y temporadas](docs/screenshots/appearance-settings.png)
-
-![Ajustes de ejecución](docs/screenshots/execution-settings.png)
 
 ## Datos locales
 
