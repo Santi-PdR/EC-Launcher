@@ -2296,3 +2296,12 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - El capturador WPF ahora oculta ventanas superiores ajenas a la ventana objetivo, conserva el escritorio, los iconos y la barra de tareas, y adapta el tamaño por tipo de ventana. Las capturas muestran el entorno Windows del runner de GitHub (Windows Server 2025), no el escritorio personal del usuario.
 - Validación final: Build Windows run 52326484906 SUCCESS; Windows WPF UI smoke run 52326484834 SUCCESS. La prueba generó y publicó los cuatro PNG en docs/screenshots; se revisaron visualmente la portada, Personalizar y Ejecución.
 - Capturas visibles sin descargar: docs/screenshots/launcher-main.png, appearance-settings.png, execution-settings.png y experience-picker.png. Rama de trabajo work/launcher-foundation; main permanece intacta.
+
+
+### Revisión de escala, rail y acciones principales — 2026-12-28
+- Se corrige la causa estructural del solapamiento del control para contraer/expandir: la flecha ahora vive en una tercera columna reservada dentro del encabezado de marca. Ya no comparte el espacio de la lista de navegación ni flota encima de los iconos.
+- Se reduce la escala de la ventana inicial de 1280×820 a 1200×760, manteniendo mínimos adaptables de 900×620. El hero baja de 460 a 390 px mínimos, el título pasa de 46 a 40 px y se ajustan márgenes y alturas del rail para dar más aire sin convertir la interfaz en una miniatura.
+- Se rehace la franja inferior: RAM y Ver carpeta pasan a ser accesos secundarios con iconos, fondos diferenciados, bordes, estados hover/pulsado y tamaños contenidos. JUGAR mantiene la jerarquía principal, con un tratamiento más elaborado, subtítulo y flecha; sigue deshabilitado hasta que el flujo de inicio esté realmente disponible.
+- Se actualizan las comprobaciones WPF para la nueva escala del hero y el botón principal. No se cambió la lógica de instalaciones, memoria, carpetas ni lanzamiento.
+- Archivos modificados: `src/ECLauncher/MainWindow.xaml`, `src/ECLauncher/MainWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs`, `docs/CONTINUITY.md`.
+- Pendiente: confirmar compilación y WPF UI smoke en GitHub Actions; revisar capturas nuevas antes de dar por cerrado el rediseño.
