@@ -159,6 +159,24 @@
                 <Grid ClipToBounds="True">
                     <Image x:Name="ServerHeroImage" Stretch="UniformToFill" Opacity="1" IsHitTestVisible="False"
                            RenderOptions.BitmapScalingMode="Fant" SnapsToDevicePixels="True"/>
+                    <Viewbox x:Name="YearEndFireworksOverlay" Width="430" Height="290"
+                             HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,18,0"
+                             Visibility="Collapsed" IsHitTestVisible="False" Opacity="0.82">
+                        <Canvas Width="430" Height="290">
+                            <Path Data="M214,108 L214,42 M214,108 L171,57 M214,108 L145,108 M214,108 L166,151 M214,108 L214,174 M214,108 L261,153 M214,108 L282,108 M214,108 L258,58 M214,108 L184,35 M214,108 L246,34 M214,108 L287,75 M214,108 L285,143 M214,108 L180,181 M214,108 L144,78"
+                                  Stroke="#F6D58B" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            <Path Data="M92,72 L92,27 M92,72 L58,40 M92,72 L45,72 M92,72 L58,104 M92,72 L92,119 M92,72 L126,104 M92,72 L139,72 M92,72 L126,40 M92,72 L72,22 M92,72 L112,22"
+                                  Stroke="#83C8FF" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            <Path Data="M340,150 L340,110 M340,150 L310,122 M340,150 L300,150 M340,150 L310,180 M340,150 L340,192 M340,150 L370,180 M340,150 L380,150 M340,150 L370,120"
+                                  Stroke="#F6B86A" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            <Ellipse Canvas.Left="209" Canvas.Top="103" Width="10" Height="10" Fill="#FFF0C7"/>
+                            <Ellipse Canvas.Left="87" Canvas.Top="67" Width="10" Height="10" Fill="#D9F1FF"/>
+                            <Ellipse Canvas.Left="335" Canvas.Top="145" Width="10" Height="10" Fill="#FFE2B2"/>
+                            <Ellipse Canvas.Left="155" Canvas.Top="22" Width="4" Height="4" Fill="#FFF0C7"/>
+                            <Ellipse Canvas.Left="286" Canvas.Top="33" Width="5" Height="5" Fill="#B9E2FF"/>
+                            <Ellipse Canvas.Left="388" Canvas.Top="91" Width="4" Height="4" Fill="#FFE2B2"/>
+                        </Canvas>
+                    </Viewbox>
                     <Border x:Name="ServerHeroScrim" IsHitTestVisible="False">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
