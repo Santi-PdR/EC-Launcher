@@ -1,3 +1,14 @@
+## Revisión visual y segundo ajuste — 28 de diciembre de 2026
+
+- La compilación y los dos paquetes de prueba del commit `2d22e46edb9279e58057268bfbe52e6e16127a73` finalizaron correctamente: Build run [52346589914](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52346589914), WPF UI smoke run [52346589955](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52346589955), paquete Windows run [52346590039](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52346590039).
+- Se inspeccionó el artifact de capturas `18070614633`. La galería de fondos se ve completa, pero la ventana Personalizar (700 px) sigue excediendo el área útil del escritorio de 768 px: los botones inferiores quedan parcialmente detrás de la barra de tareas y la vista previa no llega a verse entera. La modificación anterior no resolvió el problema en la captura real.
+- En la portada se ve una inscripción integrada en el borde inferior de la imagen de Siege. Es parte de la imagen de origen, no de la interfaz. Se aplicó un pequeño recorte superior mediante margen negativo en la imagen para intentar ocultar ese borde sin sustituir ni alterar el fondo auténtico.
+- Nuevo ajuste en `src/ECLauncher/AppearanceWindow.xaml` (commit `de33008b1ba64a21cbde2e3dbeb89e873b7d68c4`): ventana 700×600, mínimo 620×580, márgenes/paddings y controles más compactos, galería de 58 px y vista previa con mínimo 72 px. Debe verificarse en captura nueva que todos los controles sigan visibles y que la vista previa tenga espacio útil.
+- Nuevo ajuste en `src/ECLauncher/MainWindow.xaml` (commit `d1da6d1fa96887296f4f7905a24dade6e9a8d2c3`): imagen del hero con margen superior negativo de 26 px para recortar el borde inferior de la fuente. Validar que no deje una franja vacía arriba ni corte contenido importante.
+- No se considera finalizado el diseño de Personalizar ni el recorte del hero hasta inspeccionar las capturas del commit más reciente.
+
+---
+
 ## Estado actualizado — 28 de diciembre de 2026 (revisión de Personalizar)
 
 - Rama: `work/launcher-foundation`. Cambio de interfaz: [2d22e46](https://github.com/Santi-PdR/EC-Launcher/commit/2d22e46edb9279e58057268bfbe52e6e16127a73).
