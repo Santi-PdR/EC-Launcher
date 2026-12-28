@@ -38,6 +38,7 @@ public partial class MainWindow : Window
     private string _themeMode = "dark";
     private string _accentColor = "#258BFF";
     private string? _playerAvatarUsername;
+    private readonly bool _allowRemotePlayerAvatar;
     private Dictionary<string, string> _serverBackgroundPaths = new(StringComparer.OrdinalIgnoreCase);
 
     public ObservableCollection<ServerInfo> Servers { get; } =
@@ -47,6 +48,7 @@ public partial class MainWindow : Window
 
     public MainWindow(string? settingsPathOverride = null)
     {
+        _allowRemotePlayerAvatar = settingsPathOverride is null;
         InitializeComponent();
         DataContext = this;
 
@@ -338,6 +340,14 @@ public partial class MainWindow : Window
             PlayerHeadImage.Source = null;
             PlayerHeadImage.Visibility = Visibility.Collapsed;
             PlayerHeadFallbackText.Text = "?";
+            PlayerHeadFallbackText.Visibility = Visibility.Visible;
+        }
+        else if (!_allowRemotePlayerAvatar)
+        {
+            _playerAvatarUsername = playerName;
+            PlayerHeadImage.Source = null;
+            PlayerHeadImage.Visibility = Visibility.Collapsed;
+            PlayerHeadFallbackText.Text = playerName[..1].ToUpperInvariant();
             PlayerHeadFallbackText.Visibility = Visibility.Visible;
         }
         else if (!string.Equals(_playerAvatarUsername, playerName, StringComparison.OrdinalIgnoreCase))
