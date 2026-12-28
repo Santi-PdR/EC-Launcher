@@ -31,8 +31,8 @@
                             </Border>
                             <StackPanel x:Name="BrandTextPanel" Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0" Visibility="Visible">
                                 <TextBlock Text="ETERNAL CRAFT" FontSize="14" FontWeight="Bold"/>
-                                <TextBlock x:Name="BrandEditionText" Text="MINECRAFT LAUNCHER" FontSize="9"
-                                           FontWeight="SemiBold" Foreground="{DynamicResource EditionBrush}" Margin="0,4,0,0"/>
+                                <TextBlock x:Name="BrandProductText" Text="MINECRAFT LAUNCHER" FontSize="9"
+                                           FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0,4,0,0"/>
                             </StackPanel>
                             <Button x:Name="SidebarToggleButton" Grid.Column="2" Content="›" Width="28" Height="28"
                                     Padding="0" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -216,7 +216,7 @@
                                        Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,3"/>
                             <TextBlock x:Name="SelectedInstallationNameText" Text="Elige una instalación"
                                        FontSize="16" FontWeight="SemiBold"/>
-                            <TextBlock x:Name="InstallationReadinessText" Text="Selecciona una instalación para continuar."
+                            <TextBlock x:Name="InstallationReadinessText" Text="Configura una instalación para iniciar Minecraft."
                                        FontSize="10" Foreground="{DynamicResource MutedBrush}" Margin="0,3,0,0"/>
                         </StackPanel>
                         <Button Grid.Column="1" Content="Cambiar" Padding="12,7" Margin="12,0,0,0"
