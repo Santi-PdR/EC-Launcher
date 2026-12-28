@@ -34,7 +34,7 @@ public partial class MainWindow : Window
     private JEGameAccount? _authenticatedAccount;
     private MSession? _authenticatedSession;
     private bool _authenticationInProgress;
-    private bool _isSidebarCollapsed = false;
+    private bool _isSidebarCollapsed = true;
     private bool _isOfflineSession;
     private string? _selectedJavaPath;
     private MinecraftExecutionSettings _executionSettings = new();
@@ -596,7 +596,7 @@ public partial class MainWindow : Window
 
     private void UpdateInstallationLabel()
     {
-        SelectedInstallationNameText.Text = _selectedInstallation?.Name ?? "Elige una instalación";
+        SelectedInstallationNameText.Text = _selectedInstallation?.Name ?? "Aún no hay una instalación lista";
         RamQuickButton.Content = $"RAM · {_executionSettings.MaximumRamMb / 1024d:0.#} GB";
         OpenInstallationFolderButton.IsEnabled = _selectedInstallation is not null &&
             Directory.Exists(_selectedInstallation.GameDirectory);
@@ -847,6 +847,8 @@ public partial class MainWindow : Window
     {
         ServerHeroTitleText.Text = _selectedServer?.Name ?? "Eternal Craft";
         ServerHeroDescriptionText.Text = _selectedServer?.Description ?? "Elige una experiencia para empezar.";
+        ServerStatusNameText.Text = _selectedServer?.Name ?? "Sin experiencia seleccionada";
+        ServerStatusDetailsText.Text = _selectedServer?.Description ?? "Elige una experiencia pública de Eternal Craft.";
         ServerHeroTitleText.Foreground = (Brush)Application.Current.Resources["TextBrush"];
         ServerHeroBorder.BorderBrush = (Brush)Application.Current.Resources["HeroBorderBrush"];
     }
