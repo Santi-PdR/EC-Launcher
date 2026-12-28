@@ -91,7 +91,8 @@ public sealed class InstallationSettingsService
         string accentColor = "#258BFF",
         IReadOnlyDictionary<string, string>? serverBackgroundPaths = null,
         MinecraftExecutionSettings? executionSettings = null,
-        string seasonThemeMode = "auto")
+        string seasonThemeMode = "auto",
+        bool reduceMotion = false)
     {
         string directory = Path.GetDirectoryName(_settingsPath)!;
         Directory.CreateDirectory(directory);
@@ -114,6 +115,7 @@ public sealed class InstallationSettingsService
             ThemeMode = string.Equals(themeMode, "light", StringComparison.OrdinalIgnoreCase) ? "light" : "dark",
             AccentColor = IsAllowedAccent(accentColor) ? accentColor : "#55B8FF",
             SeasonThemeMode = IsAllowedSeason(seasonThemeMode) ? seasonThemeMode : "auto",
+            ReduceMotion = reduceMotion,
             ServerBackgroundPaths = (serverBackgroundPaths ?? new Dictionary<string, string>())
                 .Where(pair => ((pair.Key is "siege" or "ghouls" or "jobs") && !string.IsNullOrWhiteSpace(pair.Value)))
                 .ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.OrdinalIgnoreCase)
