@@ -64,6 +64,9 @@ public partial class AppearanceWindow : Window
     }
 
 
+    private void AccentColorComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e) =>
+        UpdateSeasonPreview();
+
     private void SeasonThemeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e) =>
         UpdateSeasonPreview();
 
@@ -74,7 +77,6 @@ public partial class AppearanceWindow : Window
 
         DateOnly today = DateOnly.FromDateTime(DateTime.Now);
         string mode = SelectedSeasonThemeMode;
-        LauncherEdition edition = SeasonalBrandingService.GetEdition(today, mode);
         string color = SeasonalBrandingService.GetBrandColor(today, SelectedAccentColor, mode);
         SeasonPreviewColor.Background = new SolidColorBrush(
             (Color)ColorConverter.ConvertFromString(color));
