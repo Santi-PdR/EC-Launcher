@@ -31,6 +31,7 @@ public partial class MainWindow : Window
     private JEGameAccount? _authenticatedAccount;
     private MSession? _authenticatedSession;
     private bool _authenticationInProgress;
+    private bool _isSidebarCollapsed;
     private bool _isOfflineSession;
     private string? _selectedJavaPath;
     private MinecraftExecutionSettings _executionSettings = new();
@@ -402,6 +403,46 @@ public partial class MainWindow : Window
         AccountPopup.IsOpen = !AccountPopup.IsOpen;
     }
 
+    private void SidebarToggleButton_Click(object sender, RoutedEventArgs e)
+    {
+        _isSidebarCollapsed = !_isSidebarCollapsed;
+        SidebarColumn.Width = new GridLength(_isSidebarCollapsed ? 76 : 220);
+        SidebarContent.Margin = _isSidebarCollapsed
+            ? new Thickness(8, 24, 8, 18)
+            : new Thickness(18, 24, 18, 18);
+        BrandHeaderGrid.ColumnDefinitions[0].Width = new GridLength(_isSidebarCollapsed ? 40 : 48);
+        BrandHeaderGrid.ColumnDefinitions[1].Width = new GridLength(_isSidebarCollapsed ? 0 : 1, GridUnitType.Star);
+        BrandHeaderGrid.ColumnDefinitions[2].Width = new GridLength(_isSidebarCollapsed ? 24 : 28);
+        LauncherLogoMark.Width = _isSidebarCollapsed ? 36 : 44;
+        LauncherLogoMark.Height = _isSidebarCollapsed ? 36 : 44;
+        BrandTextPanel.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        SidebarToggleButton.Content = _isSidebarCollapsed ? "›" : "‹";
+        SidebarToggleButton.ToolTip = _isSidebarCollapsed ? "Expandir panel lateral" : "Contraer panel lateral";
+        SidebarToggleButton.Width = _isSidebarCollapsed ? 24 : 26;
+        SidebarActiveIndicator.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+
+        SetSidebarNavigationCollapsed(ServersNavLabel, ServersNavGlyph, ServersNavigationButton);
+        SetSidebarNavigationCollapsed(InstallationsNavLabel, InstallationsNavGlyph, InstallationsNavigationButton);
+        SetSidebarNavigationCollapsed(AppearanceNavLabel, AppearanceNavGlyph, AppearanceNavigationButton);
+        SetSidebarNavigationCollapsed(ExecutionNavLabel, ExecutionNavGlyph, ExecutionNavigationButton);
+        SetSidebarNavigationCollapsed(UpdateNavLabel, UpdateNavGlyph, LauncherUpdateButton);
+        SetSidebarNavigationCollapsed(RecoveryNavLabel, RecoveryNavGlyph, RecoveryButton);
+        SidebarVersionPanel.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void SetSidebarNavigationCollapsed(
+        FrameworkElement label,
+        FrameworkElement glyph,
+        Button button)
+    {
+        label.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        glyph.Visibility = _isSidebarCollapsed ? Visibility.Visible : Visibility.Collapsed;
+        button.Padding = _isSidebarCollapsed ? new Thickness(0) : new Thickness(14, 7, 14, 7);
+        button.HorizontalContentAlignment = _isSidebarCollapsed
+            ? HorizontalAlignment.Center
+            : HorizontalAlignment.Stretch;
+    }
+
     private void SelectServer_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { DataContext: ServerInfo server } || !server.CanSelect)
@@ -464,20 +505,20 @@ public partial class MainWindow : Window
             return;
         }
 
-        SelectedServerText.Text = $"{_selectedServer.Name} seleccionado";
+        SelectedServerText.Text = $"{_selectedServer.Name} · PREPARACIÓN PENDIENTE";
         if (string.IsNullOrWhiteSpace(_selectedServer.Host))
         {
-            SelectedServerDetailsText.Text = "La dirección de este servidor todavía no está configurada.";
+            SelectedServerDetailsText.Text = "Todavía estamos preparando esta experiencia.";
         }
         else if (_selectedServer.LaunchProfile is null)
         {
             SelectedServerDetailsText.Text =
-                $"Dirección: {_selectedServer.Host}:{_selectedServer.Port} · Versión y loader pendientes de confirmar.";
+                "La dirección está configurada. Falta confirmar la versión y el modpack.";
         }
         else
         {
             SelectedServerDetailsText.Text =
-                $"Dirección: {_selectedServer.Host}:{_selectedServer.Port} · Perfil configurado; inicio todavía no habilitado.";
+                "El perfil está configurado, pero el inicio todavía no está disponible.";
         }
     }
 
@@ -782,13 +823,13 @@ public partial class MainWindow : Window
     {
         bool isSiege = _selectedServer?.Id == "siege";
         ServerHeroEyebrowText.Text = isSiege
-            ? "SIEGE  //  OPERACIONES TÁCTICAS"
+            ? "EXPERIENCIA  /  SUPERVIVENCIA TÁCTICA"
             : _selectedServer is null ? "BIENVENIDO A ETERNAL CRAFT" : $"ETERNAL CRAFT  //  {_selectedServer.Name}";
         ServerHeroTitleText.Text = isSiege
             ? "SIEGE"
             : _selectedServer?.Name ?? "Una comunidad. Distintas aventuras.";
         ServerHeroDescriptionText.Text = isSiege
-            ? "Supervivencia táctica · Dummies vs Noobs."
+            ? "Sobrevive, coordina a tu equipo y resiste en Dummies vs Noobs."
             : _selectedServer?.Description ?? "Selecciona tu experiencia y continúa donde quieras.";
         ServerHeroMarkText.Text = isSiege ? "S" : _selectedServer?.Name.FirstOrDefault().ToString() ?? "EC";
         ServerHeroTitleText.Foreground = isSiege
@@ -815,10 +856,10 @@ public partial class MainWindow : Window
 
         ServerHeroImage.Source = background;
         ServerHeroImage.Visibility = background is null ? Visibility.Collapsed : Visibility.Visible;
-        ServerHeroImage.Opacity = _themeMode == "light" ? 0.30 : 0.62;
+        ServerHeroImage.Opacity = _themeMode == "light" ? 0.78 : 0.94;
         ServerHeroScrim.Background = new SolidColorBrush(_themeMode == "light"
             ? Color.FromArgb(105, 238, 244, 249)
-            : Color.FromArgb(145, 7, 14, 24));
+            : Color.FromArgb(82, 7, 14, 24));
         ServerHeroMark.Background = (Brush)Application.Current.Resources["SelectedBrush"];
         ServerHeroBorder.BorderBrush = (Brush)Application.Current.Resources["HeroBorderBrush"];
     }
