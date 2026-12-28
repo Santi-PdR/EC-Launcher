@@ -318,14 +318,14 @@ internal static class Program
                 Border launcherLogo = Require<Border>(mainWindow, "LauncherLogoMark");
                 Image launcherLogoImage = Require<Image>(mainWindow, "LauncherLogoImage");
                 Border activeNavigation = Require<Border>(mainWindow, "SidebarActiveIndicator");
-                if (launcherLogo.Width != 44 || launcherLogo.Height != 44 ||
+                if (launcherLogo.Width != 40 || launcherLogo.Height != 40 ||
                     launcherLogoImage.Source is not BitmapSource { PixelWidth: >= 90, PixelHeight: >= 80 } ||
                     activeNavigation.Background is not SolidColorBrush activeBrush ||
                     activeBrush.Color != accent.Color)
                     throw new InvalidOperationException("El icono original debe cargarse como imagen y el indicador lateral debe conservar el azul de Eternal Craft.");
                 Image fallbackHeroImage = Require<Image>(mainWindow, "ServerHeroImage");
                 Border heroBanner = Require<Border>(mainWindow, "ServerHeroBorder");
-                if (heroBanner.MinHeight != 330 || !double.IsPositiveInfinity(heroBanner.MaxHeight) || heroBanner.ActualHeight < 330 ||
+                if (heroBanner.MinHeight != 460 || !double.IsPositiveInfinity(heroBanner.MaxHeight) || heroBanner.ActualHeight < 460 ||
                     fallbackHeroImage.Opacity <= 0.2 ||
                     fallbackHeroImage.Visibility != Visibility.Visible ||
                     fallbackHeroImage.Source is not BitmapSource { IsFrozen: true })
@@ -379,7 +379,7 @@ internal static class Program
                     throw new InvalidOperationException("La revisión de modpack debe permanecer oculta hasta que el owner configure una URL HTTPS.");
                 Button playButton = Require<Button>(mainWindow, "PlayButton");
                 Border? disabledPlayBorder = playButton.Template.FindName("PlayButtonBorder", playButton) as Border;
-                if (playButton.IsEnabled || disabledPlayBorder?.Background is not SolidColorBrush disabledPlayBrush ||
+                if (playButton.Width != 190 || playButton.Height != 58 || playButton.Content?.ToString() != "JUGAR" ||\n                    playButton.IsEnabled || disabledPlayBorder?.Background is not SolidColorBrush disabledPlayBrush ||
                     disabledPlayBrush.Color != (Color)ColorConverter.ConvertFromString("#20364D"))
                     throw new InvalidOperationException("Jugar debe permanecer bloqueado y mostrarse claramente desactivado antes de validar el inicio real de Minecraft.");
 
