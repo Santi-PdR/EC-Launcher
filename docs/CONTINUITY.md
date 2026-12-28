@@ -2370,3 +2370,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Este commit completa la intención descrita en la sección anterior; no cambia recursos, selección ni comportamiento de la galería.
 - Commit: `6d2e5dd6` (`Apply consistent sizing to all DvN background cards`).
 - Validación pendiente: nueva compilación, WPF smoke y captura de la galería completa.
+
+
+### Segunda corrección de Personalizar y recorte de crédito del hero — 2026-12-28
+- La captura real del commit `d1da6d1f` confirmó que Cancelar/Guardar ya eran visibles, pero el panel de fondos seguía sin mostrar la vista previa ni los botones Elegir imagen/Restaurar fondo. La galería también tenía una tarjeta más baja que las otras.
+- Se amplía Personalizar a 700×650 (mínimo 620×620), se compactan márgenes y controles de temporada, se uniforman las cuatro tarjetas a 64 px y se reserva un mínimo de 64 px para la vista previa. La fila inferior de acciones queda más cerca del contenido.
+- La captura de portada confirmó que el margen negativo no quitó el crédito incrustado en el borde inferior del archivo DvN. Se reemplaza ese intento por un escalado vertical moderado y desplazamiento dentro del contenedor recortado, para ocultar el borde sin editar ni sustituir la imagen original.
+- Commits: `6dd41f54` (Personalizar) y `1f24f663` (hero). La captura anterior sigue siendo referencia del problema, no una validación de estos cambios.
+- Pendiente obligatorio: Build Windows, WPF UI smoke y nueva inspección de `appearance-settings.png` y `launcher-main.png`. No marcar como resuelto hasta que la vista previa, Elegir imagen, Restaurar fondo y botones inferiores aparezcan completos, y el crédito inferior deje de verse sin crear bandas vacías ni cortar al personaje.
