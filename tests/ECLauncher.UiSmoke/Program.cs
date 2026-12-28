@@ -198,6 +198,9 @@ internal static class Program
             try
             {
                 CaptureWindowContent(mainWindow, "launcher-main.png");
+                InvokePrivateEvent(mainWindow, "ServersNavigationButton_Click");
+                CaptureWindowContent(mainWindow, "experience-picker.png");
+                InvokePrivateEvent(mainWindow, "ServersNavigationButton_Click");
                 Button accountButton = Require<Button>(mainWindow, "AccountButton");
                 TextBlock playerName = Require<TextBlock>(mainWindow, "PlayerNameText");
                 Popup accountPopup = Require<Popup>(mainWindow, "AccountPopup");
