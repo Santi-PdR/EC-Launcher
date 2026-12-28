@@ -2250,3 +2250,8 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - El smoke test comprueba el comportamiento real de contraer/expandir después de abrir el selector de experiencias, el tamaño del botón y el estado visual de JUGAR.
 - Commits de esta ronda: 2c4fa23, 97e4971, b51bc1a, 8d70c8f, 6c39d58, cac6492, a360b9e, 58437da, 7d8f66d, 42f47e4 (rama work/launcher-foundation).
 - Build Windows y WPF UI smoke del commit 42f47e4 están en cola al registrar esta actualización; no se afirma todavía que la ronda compile ni que la apariencia esté validada. Revisar el escritorio real de CI y publicar las capturas solo después de que el smoke completo pase.
+
+### Corrección del acceso de cuenta en el rail — 2026-12-28
+- El primer build del rediseño detectó una llamada a un método auxiliar de ajuste del avatar que no había quedado declarado. Se sustituyó por el ajuste directo de la segunda columna del Grid de la cuenta, sin añadir otra capa de lógica.
+- El WPF UI smoke de c94457c también se detuvo por ese error de compilación, antes de abrir ventanas o capturar imágenes; por lo tanto, no hay capturas nuevas de esta revisión todavía.
+- Corrección incluida en 0babfbb. Build Windows, paquete de prueba, smoke WPF y prueba vanilla están en cola para el commit 0babfbb; revisar los cuatro resultados antes de marcar la ronda como aprobada.
