@@ -197,7 +197,7 @@
             <StackPanel Grid.Row="2" Margin="0,8,0,0">
                 <TextBlock Text="TUS EXPERIENCIAS" FontSize="11" FontWeight="Bold"
                            Foreground="{DynamicResource MutedBrush}" Margin="2,0,0,12"/>
-                <ItemsControl x:Name="ServerSelectionList" ItemsSource="{Binding Servers}">
+                <ItemsControl x:Name="ServerSelectionList" ItemsSource="{Binding PublicServers}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <primitives:UniformGrid Columns="4"/>
