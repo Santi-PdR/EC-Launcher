@@ -8,6 +8,7 @@ using System.Net.Http;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using ECLauncher;
@@ -191,10 +192,21 @@ internal static class Program
             Directory.CreateDirectory(Path.Combine(gameDirectory, "versions"));
             var selectedInstallation = new MinecraftInstallation(
                 "Instalación de prueba", gameDirectory, IsDefault: false, IsManaged: false);
+            settingsStore.Save(Array.Empty<MinecraftInstallation>(), null, "siege", unavailableJavaPath, "dark", "#258BFF", customBackgrounds);
             var mainWindow = new MainWindow(settingsFile);
             try
             {
                 CaptureWindowContent(mainWindow, "launcher-main.png");
+                Button accountButton = Require<Button>(mainWindow, "AccountButton");
+                TextBlock playerName = Require<TextBlock>(mainWindow, "PlayerNameText");
+                Popup accountPopup = Require<Popup>(mainWindow, "AccountPopup");
+                if (playerName.Text != "Invitado" || accountPopup.IsOpen)
+                    throw new InvalidOperationException("La cabecera debe mostrar solo el nombre del jugador y mantener cerradas las opciones de cuenta.");
+                if (!accountButton.IsEnabled)
+                    throw new InvalidOperationException("El acceso compacto a la cuenta debe estar disponible.");
+                if (Application.Current.Resources["AccentBrush"] is not SolidColorBrush accent ||
+                    accent.Color != (Color)ColorConverter.ConvertFromString("#258BFF"))
+                    throw new InvalidOperationException("El tema inicial debe usar el azul de Eternal Craft.");
                 Image fallbackHeroImage = Require<Image>(mainWindow, "ServerHeroImage");
                 if (fallbackHeroImage.Visibility != Visibility.Visible ||
                     fallbackHeroImage.Source is not BitmapSource { IsFrozen: true })
