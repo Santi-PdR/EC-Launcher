@@ -1809,3 +1809,7 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La revisión de la captura con el banner limitado confirmó que el contenido ya no queda dominado por la imagen, pero las tarjetas de la segunda fila todavía quedaban parcialmente ocultas por el panel inferior.
 - Se compactan márgenes, altura del banner, padding de tarjetas y bloque inferior para que las cuatro experiencias y el resumen de instalación/juego entren en la ventana normal sin superponerse.
 - Archivo modificado: src/ECLauncher/MainWindow.xaml y este documento. Se requiere nueva captura WPF para comprobar visualmente que la segunda fila queda completa.
+
+### 2026-12-28 — Desplazamiento seguro de la lista de servidores
+- La zona de servidores ahora está dentro de un ScrollViewer: en la altura normal se espera que las cuatro tarjetas entren completas; si la ventana se reduce o el texto crece, la lista puede desplazarse sin ocultar el panel inferior de instalación y juego.
+- Archivo modificado: src/ECLauncher/MainWindow.xaml y este documento. CI y captura actualizada pendientes.
