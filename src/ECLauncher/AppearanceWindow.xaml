@@ -4,20 +4,20 @@
         Title="Personalizar Eternal Craft" Width="700" Height="620"
         MinWidth="620" MinHeight="600" WindowStartupLocation="CenterOwner"
         Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}" FontFamily="Segoe UI Variable" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType">
-    <Grid Margin="14">
+    <Grid Margin="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <StackPanel Grid.Row="0" Margin="0,0,0,7">
+        <StackPanel Grid.Row="0" Margin="0,0,0,5">
             <TextBlock Text="Personaliza tu experiencia" FontSize="21" FontWeight="SemiBold"/>
             <TextBlock Text="Ajusta el aspecto del launcher. Los cambios se guardan en este equipo."
-                       Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,6,0,0"/>
+                       Foreground="{DynamicResource MutedBrush}" FontSize="11" Margin="0,3,0,0"/>
         </StackPanel>
         <Border Grid.Row="1" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
-                BorderThickness="1" CornerRadius="12" Padding="7" Margin="0,0,0,4">
+                BorderThickness="1" CornerRadius="12" Padding="6" Margin="0,0,0,3">
             <StackPanel>
                 <TextBlock Text="APARIENCIA GENERAL" FontSize="9" FontWeight="Bold"
                            Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
@@ -118,11 +118,10 @@
                     <TextBlock Text="FONDO DEL SERVIDOR" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}"/>
                     <TextBlock x:Name="ServerNameText" Text="Sin servidor seleccionado" FontSize="16" FontWeight="SemiBold" Margin="0,5,0,0"/>
                     <TextBlock Text="Fondos reales de Dummies vs Noobs · También puedes usar una imagen propia."
-                               Foreground="{DynamicResource MutedBrush}" FontSize="10" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                               Foreground="{DynamicResource MutedBrush}" FontSize="9" TextWrapping="Wrap" Margin="0,2,0,0"/>
                 </StackPanel>
                 <StackPanel x:Name="DvnBackgroundPanel" Grid.Row="1" Margin="0,5,0,0">
-                    <TextBlock Text="FONDO DE DUMMIES VS NOOBS" FontSize="9" FontWeight="Bold"
-                               Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,5"/>
+                    
                     <ComboBox x:Name="DvnBackgroundComboBox" Visibility="Collapsed"
                               SelectionChanged="DvnBackgroundComboBox_SelectionChanged">
                         <ComboBoxItem Content="Night Operation" Tag="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/night_operation.png"/>
@@ -131,7 +130,7 @@
                         <ComboBoxItem Content="Last Stand" Tag="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/last_stand.png"/>
                     </ComboBox>
                     <UniformGrid x:Name="DvnBackgroundGallery" Columns="4" Rows="1" Margin="0,5,0,0">
-                        <Button x:Name="DvnPreset0" Tag="0" Click="DvnBackgroundPresetButton_Click" Padding="0" Margin="0,0,3,0" Height="64" BorderThickness="2" BorderBrush="Transparent">
+                        <Button x:Name="DvnPreset0" Tag="0" Click="DvnBackgroundPresetButton_Click" Padding="0" Margin="0,0,3,0" Height="56" BorderThickness="2" BorderBrush="Transparent">
                             <Grid ClipToBounds="True">
                                 <Image Source="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/night_operation.png" Stretch="UniformToFill"/>
                                 <Border Background="#9907111F" VerticalAlignment="Bottom" Padding="6,4">
