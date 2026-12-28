@@ -63,7 +63,7 @@ public static class SeasonalBrandingService
             LauncherEdition.Summer => "VERANO",
             LauncherEdition.Autumn => "OTOÑO",
             LauncherEdition.Winter => "INVIERNO",
-            LauncherEdition.Winters => "WINTERS · NAVIDAD",
+            LauncherEdition.Winters => "WINTERS · LAUNCHER",
             LauncherEdition.Halloween => "HALLOWEEN",
             LauncherEdition.EndOfYear => $"FIN DE AÑO · {date.Year}",
             _ => "LAUNCHER"
