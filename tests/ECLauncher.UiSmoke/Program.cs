@@ -39,6 +39,7 @@ internal static class Program
         var application = new App();
         application.InitializeComponent();
         AssertMicrosoftInteractiveLoginCancellation();
+        ReportRemoteSiegeAssetAvailability();
         AssertSavedAccountCacheFailureRecovery();
         AssertButtonInteractionStyle(application);
         AssertAppearanceWindow();
@@ -403,8 +404,10 @@ internal static class Program
                 Image heroImage = Require<Image>(reopenedMainWindow, "ServerHeroImage");
                 TextBlock heroTitle = Require<TextBlock>(reopenedMainWindow, "ServerHeroTitleText");
                 TextBlock heroDescription = Require<TextBlock>(reopenedMainWindow, "ServerHeroDescriptionText");
+                TextBlock heroEyebrow = Require<TextBlock>(reopenedMainWindow, "ServerHeroEyebrowText");
                 if (heroTitle.Text != "SIEGE" ||
-                    !heroDescription.Text.Contains("Dummies vs Noobs", StringComparison.Ordinal) ||
+                    !heroDescription.Text.Contains("Sobrevive a cada oleada", StringComparison.Ordinal) ||
+                    !heroEyebrow.Text.Contains("DUMMIES VS NOOBS", StringComparison.Ordinal) ||
                     heroImage.Visibility != Visibility.Visible ||
                     heroImage.Source is not BitmapSource { IsFrozen: true })
                     throw new InvalidOperationException($"Cabecera Siege incorrecta: title={heroTitle.Text}; description={heroDescription.Text}; visibility={heroImage.Visibility}; source={heroImage.Source?.GetType().FullName ?? "null"}; frozen={(heroImage.Source as BitmapSource)?.IsFrozen}.");
@@ -786,6 +789,33 @@ internal static class Program
             if (!configuredTriggers.Contains(trigger, StringComparer.Ordinal))
                 throw new InvalidOperationException($"Falta el estado visual de botón: {trigger}.");
         }
+    }
+
+    private static void ReportRemoteSiegeAssetAvailability()
+    {
+        string[] sources =
+        [
+            "https://file.namu.moe/file/6a3e497af0a792355e7a2fce58dc95b9812916a1f67287ffd2c978d8d6ac1616",
+            "https://file.namu.moe/file/0e6976d82c3953807dd095d9bf4b333070d92b507cbc4caf448966afa890f3f5",
+            "https://file.namu.moe/file/10973d0599e982b40fc0484a3020387a7389f8f924ff43e22adb59607cfbb46b",
+            "https://file.namu.moe/file/6a3e497af0a792355e7a2fce58dc95b9af798d10e81955f7c6416161183503ac",
+            "https://file.namu.moe/file/4eb103f904b0454d2032040bb560fe638d6b14c6a71b6fa09c6221890aa12f15",
+            "https://file.namu.moe/file/8106580eda1e6fcecff0347a7501a8cd5443794872014e5c9f89a7e85dcb71b38790c12c9a3a957cd0d8375288443ab6"
+        ];
+        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+        Task.WhenAll(sources.Select(async (source, index) =>
+        {
+            try
+            {
+                using HttpResponseMessage response = await client.GetAsync(
+                    source, HttpCompletionOption.ResponseHeadersRead);
+                Console.WriteLine($"Siege gallery remote {index + 5}: {(int)response.StatusCode} {response.Content.Headers.ContentType?.MediaType ?? "unknown"}");
+            }
+            catch (Exception exception)
+            {
+                Console.WriteLine($"Siege gallery remote {index + 5}: unavailable ({exception.GetType().Name})");
+            }
+        })).GetAwaiter().GetResult();
     }
 
     private static void AssertMicrosoftInteractiveLoginCancellation()
