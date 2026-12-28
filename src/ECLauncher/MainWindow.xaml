@@ -43,27 +43,58 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel>
-                    <TextBlock Text="Tu próximo mundo empieza aquí." FontSize="25" FontWeight="SemiBold"/>
+                    <TextBlock Text="Tu próximo mundo empieza aquí." FontSize="27" FontWeight="SemiBold"/>
                     <TextBlock x:Name="WelcomeSubtitleText" Text="Elige un servidor y prepárate para entrar." Foreground="{DynamicResource MutedBrush}" FontSize="13" Margin="0,7,0,0"/>
                 </StackPanel>
-                <Border Grid.Column="1" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="18,0,0,0">
-                    <StackPanel MinWidth="225">
-                        <TextBlock Text="CUENTA MICROSOFT" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}"/>
-                        <TextBlock x:Name="AccountStatusText" Text="Sin iniciar sesión" FontSize="12" FontWeight="SemiBold" Margin="0,5,0,8"/>
-                        <StackPanel Orientation="Horizontal">
-                            <Button x:Name="MicrosoftAccountButton" Content="Conectar cuenta" Padding="10,5" Click="MicrosoftAccountButton_Click"/>
-                            <Button x:Name="SignOutButton" Content="Salir" Padding="10,5" Margin="6,0,0,0" IsEnabled="False" Click="SignOutButton_Click"/>
+                <Button x:Name="AccountButton" Grid.Column="1" Background="{DynamicResource PanelBrush}"
+                        BorderBrush="{DynamicResource HeroBorderBrush}" Padding="9,7" Margin="18,0,0,0"
+                        Click="AccountButton_Click" ToolTip="Opciones de cuenta">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="42" Height="42" Background="{DynamicResource SelectedBrush}"
+                                BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="7"
+                                ClipToBounds="True">
+                            <Grid>
+                                <Image x:Name="PlayerHeadImage" Stretch="Fill" Visibility="Collapsed"/>
+                                <TextBlock x:Name="PlayerHeadFallbackText" Text="?" FontSize="22" FontWeight="Bold"
+                                           Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center" Margin="10,0,5,0">
+                            <TextBlock Text="JUGADOR" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}"/>
+                            <TextBlock x:Name="PlayerNameText" Text="Invitado" FontSize="13" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextBrush}" Margin="0,3,0,0"/>
                         </StackPanel>
-                        <Separator Margin="0,12,0,10" Background="{DynamicResource BorderBrush}"/>
-                        <TextBlock Text="SESIÓN LOCAL (OFFLINE)" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}"/>
-                        <TextBox x:Name="OfflineUsernameTextBox" Text="JugadorLocal" MaxLength="16" Padding="7,5" Margin="0,6,0,7"
-                                 ToolTip="Nombre local de 3 a 16 letras, números o guion bajo."/>
-                        <Button x:Name="OfflineSessionButton" Content="Usar modo offline" HorizontalAlignment="Left" Padding="10,5"
-                                Click="OfflineSessionButton_Click"/>
-                        <TextBlock Text="Solo crea un perfil local. No permite entrar a servidores que exigen autenticación Microsoft."
-                                   Foreground="{DynamicResource MutedBrush}" FontSize="10" TextWrapping="Wrap" Margin="0,7,0,0"/>
                     </StackPanel>
-                </Border>
+                </Button>
+                <Popup x:Name="AccountPopup" PlacementTarget="{Binding ElementName=AccountButton}"
+                       Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+                    <Border Width="300" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource HeroBorderBrush}"
+                            BorderThickness="1" CornerRadius="12" Padding="16">
+                        <StackPanel>
+                            <TextBlock Text="CUENTA DEL JUGADOR" FontSize="10" FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentBrush}"/>
+                            <TextBlock x:Name="AccountStatusText" Text="Sin iniciar sesión" FontSize="12"
+                                       FontWeight="SemiBold" Margin="0,7,0,12"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="MicrosoftAccountButton" Content="Conectar cuenta" Padding="10,6"
+                                        Click="MicrosoftAccountButton_Click"/>
+                                <Button x:Name="SignOutButton" Content="Salir" Padding="10,6" Margin="7,0,0,0"
+                                        IsEnabled="False" Click="SignOutButton_Click"/>
+                            </StackPanel>
+                            <Separator Margin="0,13,0,11" Background="{DynamicResource BorderBrush}"/>
+                            <TextBlock Text="SESIÓN LOCAL" FontSize="9" FontWeight="Bold"
+                                       Foreground="{DynamicResource MutedBrush}"/>
+                            <TextBox x:Name="OfflineUsernameTextBox" Text="JugadorLocal" MaxLength="16"
+                                     Padding="8,6" Margin="0,7,0,8"
+                                     ToolTip="Nombre local de 3 a 16 letras, números o guion bajo."/>
+                            <Button x:Name="OfflineSessionButton" Content="Usar modo offline"
+                                    HorizontalAlignment="Left" Padding="11,6" Click="OfflineSessionButton_Click"/>
+                            <TextBlock Text="El modo offline crea un perfil local y no permite entrar a servidores que exigen cuenta Microsoft."
+                                       Foreground="{DynamicResource MutedBrush}" FontSize="10" TextWrapping="Wrap" Margin="0,9,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </Popup>
             </Grid>
             <Border x:Name="ServerHeroBorder" Grid.Row="1" Background="{DynamicResource HeroBrush}" BorderBrush="{DynamicResource HeroBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="0" Margin="0,0,0,22" ClipToBounds="True">
                 <Grid ClipToBounds="True">
@@ -92,7 +123,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Background="{DynamicResource PanelBrush}" CornerRadius="12" Padding="18" Margin="0,0,10,10">
+                            <Border Background="{DynamicResource PanelBrush}" CornerRadius="13" Padding="19" Margin="0,0,10,10">
                                 <Border.Style>
                                     <Style TargetType="Border">
                                         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
@@ -101,6 +132,7 @@
                                             <DataTrigger Binding="{Binding IsSelected}" Value="True">
                                                 <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                                                 <Setter Property="BorderThickness" Value="2"/>
+                                                <Setter Property="Background" Value="{DynamicResource SelectedBrush}"/>
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
@@ -130,7 +162,7 @@
                         <Button x:Name="UpdateModpackButton" Content="Revisar modpack" Padding="12,9"
                                 Margin="0,0,8,0" Visibility="Collapsed" IsEnabled="False"
                                 Click="UpdateModpackButton_Click"/>
-                        <Button x:Name="PlayButton" Content="Jugar" Width="130"
+                        <Button x:Name="PlayButton" Content="Jugar" Width="130" Background="{DynamicResource AccentBrush}" Foreground="#071321" FontWeight="Bold"
                                 IsEnabled="False" ToolTip="El inicio se habilitará cuando el servidor tenga un perfil verificado."
                                 Click="PlayButton_Click"/>
                     </StackPanel>
