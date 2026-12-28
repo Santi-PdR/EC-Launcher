@@ -2307,3 +2307,13 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Pendiente: confirmar compilación y WPF UI smoke en GitHub Actions; revisar capturas nuevas antes de dar por cerrado el rediseño.
 
 - Ajuste adicional de la misma ronda: el encabezado compacto reserva ahora 38 px para el logo y 28 px para la flecha, de modo que ambos caben dentro del rail de 84 px sin pisarse. Se retiraron dos propiedades de texto no compatibles con WPF antes de validar la compilación.
+
+
+### Identidad navideña visible y corrección del overlay estacional — 2026-12-28
+- Se encontró la causa principal de que no se viera la nieve: sus partículas estaban dibujadas en coordenadas absolutas de 900–1210 px, fuera del ancho real disponible en muchas ventanas. Además, el efecto completo se ocultaba cuando estaba activada la opción de movimiento reducido.
+- El overlay de invierno se reconstruyó en un Viewbox anclado al lado derecho del hero, con guirnalda, adornos rojos/verdes, detalles dorados y copos visibles en distintos tamaños. Ya no depende del ancho de la ventana.
+- La ambientación estática de invierno ahora permanece visible con movimiento reducido; esa opción debe suprimir animaciones, no eliminar la identidad visual de la temporada. La insignia «NAVIDAD · WINTERS» aparece solo durante la edición navideña, sin invadir el título principal.
+- Se ajustó el logo del rail compacto a 34×34 para que coincida con el espacio reservado de 38 px y no vuelva a rozar el botón de expansión antes de que el usuario interactúe.
+- El smoke verifica el nuevo tipo y visibilidad del overlay y la insignia navideña, y que ambos desaparezcan en fin de año.
+- Archivos modificados: `MainWindow.xaml`, `MainWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs`, `docs/CONTINUITY.md`.
+- Pendiente: revisar captura real de Windows, validar build y smoke antes de publicar la galería.
