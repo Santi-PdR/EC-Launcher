@@ -1112,6 +1112,15 @@ internal static class Program
 
     private static void CaptureWindowContent(Window window, string fileName)
     {
+        foreach (Window otherWindow in Application.Current.Windows)
+        {
+            if (otherWindow != window && otherWindow.IsVisible)
+                otherWindow.WindowState = WindowState.Minimized;
+        }
+
+        if (!window.IsVisible)
+            window.Show();
+        window.WindowState = WindowState.Normal;
         window.Activate();
         window.Dispatcher.Invoke(DispatcherPriority.Render, new Action(() => { }));
         Thread.Sleep(350);
