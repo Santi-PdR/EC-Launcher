@@ -798,28 +798,22 @@ internal static class Program
     {
         string[] sources =
         [
-            "https://i.ytimg.com/vi/LqaM33B5lHQ/hqdefault.jpg",
-            "https://i.ytimg.com/vi/LqaM33B5lHQ/sddefault.jpg",
-            "https://i.ytimg.com/vi/FyWFcjbhsAE/hqdefault.jpg",
-            "https://i.ytimg.com/vi/FyWFcjbhsAE/sddefault.jpg",
+            "https://tr.rbxcdn.com/180DAY-6a17ee5959013e267311573792301e04/768/432/Image/Png/noFilter",
+            "https://tr.rbxcdn.com/180DAY-436fbbe5a341fdb4293653da659ebe0a/768/432/Image/Webp/noFilter",
+            "https://tr.rbxcdn.com/180DAY-7dfaac86ba73f94ba298a0bb6000f2e8/768/432/Image/Webp/noFilter",
             "https://i.ytimg.com/vi/O7wMQSagXws/hqdefault.jpg",
-            "https://i.ytimg.com/vi/O7wMQSagXws/sddefault.jpg",
-            "https://i.ytimg.com/vi/2wXnLdUKllg/hqdefault.jpg",
-            "https://static.tvtropes.org/pmwiki/pub/images/screenshot_2024_05_10_183416_9.png"
+            "https://i.ytimg.com/vi/Wevv6M-CJR0/maxresdefault.jpg",
+            "https://i.ytimg.com/vi/WT5X134EBGY/maxresdefault.jpg"
         ];
         using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
         Task.WhenAll(sources.Select(async (source, index) =>
         {
-            try
-            {
-                using HttpResponseMessage response = await client.GetAsync(
-                    source, HttpCompletionOption.ResponseHeadersRead);
-                Console.WriteLine($"Siege gallery candidate {index + 1}: {(int)response.StatusCode} {response.Content.Headers.ContentType?.MediaType ?? "unknown"}");
-            }
-            catch (Exception exception)
-            {
-                Console.WriteLine($"Siege gallery candidate {index + 1}: unavailable ({exception.GetType().Name})");
-            }
+            using HttpResponseMessage response = await client.GetAsync(
+                source, HttpCompletionOption.ResponseHeadersRead);
+            string contentType = response.Content.Headers.ContentType?.MediaType ?? "unknown";
+            Console.WriteLine($"Siege gallery image {index + 5}: {(int)response.StatusCode} {contentType}");
+            if (!response.IsSuccessStatusCode || !contentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException($"La imagen externa {index + 5} no está disponible como imagen: {(int)response.StatusCode} {contentType}.");
         })).GetAwaiter().GetResult();
     }
 
