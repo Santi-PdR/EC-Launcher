@@ -96,7 +96,7 @@
                     </Border>
                 </primitives:Popup>
             </Grid>
-            <Border x:Name="ServerHeroBorder" Grid.Row="1" Background="{DynamicResource HeroBrush}" BorderBrush="{DynamicResource HeroBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="0" Margin="0,0,0,22" ClipToBounds="True">
+            <Border x:Name="ServerHeroBorder" Grid.Row="1" Height="190" MinHeight="180" MaxHeight="210" Background="{DynamicResource HeroBrush}" BorderBrush="{DynamicResource HeroBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="0" Margin="0,0,0,22" ClipToBounds="True">
                 <Grid ClipToBounds="True">
                     <Image x:Name="ServerHeroImage" Stretch="UniformToFill" Opacity="0.38" IsHitTestVisible="False"/>
                     <Border x:Name="ServerHeroScrim" Background="#B20B1118"/>
