@@ -311,7 +311,7 @@ public partial class MainWindow : Window
         string? playerName = _authenticatedSession?.Username;
         if (_isOfflineSession && _authenticatedSession is not null)
         {
-            AccountStatusText.Text = $"Sesión local · {_authenticatedSession.Username}";
+            AccountStatusText.Text = $"Offline (local) · {_authenticatedSession.Username}";
             MicrosoftAccountButton.Content = "Conectar Microsoft";
             SignOutButton.Content = "Salir";
             SignOutButton.IsEnabled = true;
