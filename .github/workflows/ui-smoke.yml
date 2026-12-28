@@ -33,7 +33,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   wpf-ui-smoke:
@@ -58,3 +58,18 @@ jobs:
           path: artifacts/screenshots/*.png
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish screenshots for browser preview
+        if: success()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path docs/screenshots | Out-Null
+          Copy-Item artifacts/screenshots/*.png docs/screenshots/ -Force
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots/*.png
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "Publish latest launcher UI screenshots"
+            git push origin "HEAD:${{ github.ref_name }}"
+          }
