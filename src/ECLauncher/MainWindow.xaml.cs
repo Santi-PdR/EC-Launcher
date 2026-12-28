@@ -43,6 +43,7 @@ public partial class MainWindow : Window
     private string _themeMode = "dark";
     private string _accentColor = "#258BFF";
     private string _seasonThemeMode = "auto";
+    private bool _reduceMotion;
     private string? _playerAvatarUsername;
     private readonly bool _allowRemotePlayerAvatar;
     private Dictionary<string, string> _serverBackgroundPaths = new(StringComparer.OrdinalIgnoreCase);
@@ -104,6 +105,7 @@ public partial class MainWindow : Window
         _themeMode = savedSettings.ThemeMode;
         _accentColor = savedSettings.AccentColor;
         _seasonThemeMode = savedSettings.SeasonThemeMode;
+        _reduceMotion = savedSettings.ReduceMotion;
         _serverBackgroundPaths = new Dictionary<string, string>(savedSettings.ServerBackgroundPaths, StringComparer.OrdinalIgnoreCase);
         ApplyTheme();
         UpdateEditionBranding();
@@ -684,7 +686,7 @@ public partial class MainWindow : Window
         {
             _settingsService.Save(
                 Installations, _selectedInstallation, _selectedServer?.Id, _selectedJavaPath,
-                _themeMode, _accentColor, _serverBackgroundPaths, _executionSettings, _seasonThemeMode);
+                _themeMode, _accentColor, _serverBackgroundPaths, _executionSettings, _seasonThemeMode, _reduceMotion);
         }
         catch (IOException)
         {
@@ -919,7 +921,8 @@ public partial class MainWindow : Window
             _selectedServer?.Id,
             _selectedServer?.Name,
             backgroundPath,
-            _seasonThemeMode)
+            _seasonThemeMode,
+            _reduceMotion)
         {
             Owner = this
         };
@@ -935,6 +938,7 @@ public partial class MainWindow : Window
         _themeMode = dialog.SelectedThemeMode;
         _accentColor = dialog.SelectedAccentColor;
         _seasonThemeMode = dialog.SelectedSeasonThemeMode;
+        _reduceMotion = dialog.ReduceMotion;
         if (_selectedServer is not null)
         {
             if (dialog.ResetBackground)
@@ -986,7 +990,7 @@ public partial class MainWindow : Window
         LauncherEdition edition = SeasonalBrandingService.GetEdition(today, _seasonThemeMode);
         BrandEditionText.Text = SeasonalBrandingService.GetBrandLabel(today, _seasonThemeMode);
 
-        bool showSnowfall = edition is LauncherEdition.Winters or LauncherEdition.Winter;
+        bool showSnowfall = !_reduceMotion && (edition is LauncherEdition.Winters or LauncherEdition.Winter);
         WinterSnowOverlay.Visibility = showSnowfall ? Visibility.Visible : Visibility.Collapsed;
         bool animateEffects = dateOverride is null && IsLoaded;
 
@@ -994,7 +998,7 @@ public partial class MainWindow : Window
         YearEndFireworksOverlay.Visibility = showFireworks ? Visibility.Visible : Visibility.Collapsed;
         YearEndFireworksOverlay.BeginAnimation(
             UIElement.OpacityProperty,
-            showFireworks && animateEffects
+            showFireworks && animateEffects && !_reduceMotion
                 ? new DoubleAnimation(0.58, 0.92, TimeSpan.FromSeconds(1.9))
                 {
                     AutoReverse = true,
