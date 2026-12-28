@@ -64,7 +64,7 @@ public partial class MainWindow : Window
         ("Asalto de Dummies", "dummies_assault.png", false),
         ("Combate en el cañón", "canyon_engagement.png", false),
         ("Dummies vs Noobs · portada oficial", "https://tr.rbxcdn.com/180DAY-6a17ee5959013e267311573792301e04/768/432/Image/Png/noFilter", true),
-        ("Dummies vs Noobs · combate", "https://tr.rbxcdn.com/180DAY-436fbbe5a341fdb4293653da659ebe0a/768/432/Image/Webp/noFilter", true),
+        ("Dummies vs Noobs · combate", "https://tr.rbxcdn.com/180DAY-436fbbe5a341fdb4293653da659ebe0a/768/432/Image/Jpeg/noFilter", true),
         ("Dummies vs Noobs · defensa", "https://tr.rbxcdn.com/180DAY-7dfaac86ba73f94ba298a0bb6000f2e8/768/432/Image/Webp/noFilter", true),
         ("Garden · Siege", "https://i.ytimg.com/vi/O7wMQSagXws/hqdefault.jpg", true),
         ("Siege · combate", "https://i.ytimg.com/vi/Wevv6M-CJR0/maxresdefault.jpg", true),
