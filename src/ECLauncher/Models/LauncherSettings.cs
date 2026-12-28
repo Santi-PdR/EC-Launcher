@@ -11,5 +11,6 @@ public sealed class LauncherSettings
     public string ThemeMode { get; set; } = "dark";
     public string AccentColor { get; set; } = "#258BFF";
     public string SeasonThemeMode { get; set; } = "auto";
+    public bool ReduceMotion { get; set; }
     public Dictionary<string, string> ServerBackgroundPaths { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 }
