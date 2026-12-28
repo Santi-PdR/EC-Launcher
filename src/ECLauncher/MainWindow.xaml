@@ -180,7 +180,7 @@
                         <Image.RenderTransform>
                             <TransformGroup>
                                 <ScaleTransform ScaleX="1.08" ScaleY="1.18"/>
-                                <TranslateTransform Y="-15"/>
+                                <TranslateTransform Y="30"/>
                             </TransformGroup>
                         </Image.RenderTransform>
                     </Image>
