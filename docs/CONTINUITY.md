@@ -1972,3 +1972,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 
 - Corrección del segundo intento WPF smoke: la llamada manual a `UpdateServerHero` desde la prueba falló porque accedía a `Application.Current` fuera del ciclo de inicio normal de WPF. Se elimina esa llamada; el smoke invoca y espera directamente el método asíncrono que carga la primera imagen local de Siege, y luego comprueba el bitmap renderizado. Así se prueba el fallback real sin llamar a la rutina de actualización de tema fuera de su contexto.
 - Build Windows [52243322419](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52243322419): success para el commit `b929ec8ef1265d2a6fec296cdd00fb9a00f96e65`. WPF UI smoke [52243322391](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52243322391): failure en la llamada manual a `UpdateServerHero`; corregida en el commit siguiente. No se declara aprobada la prueba visual hasta el nuevo run.
+
+### 2026-12-28 — Corrección de carga de fondos locales de Siege
+- La comprobación WPF del commit `4f6f641b0cbbe8489fd638c71d9afa0730465656` sigue fallando, pero ahora el error concreto está localizado: después de simular una imagen personalizada dañada, `ShowSiegeBackgroundAsync(0)` no consigue cargar el primer recurso local.
+- Build Windows [52243551922](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52243551922): success. WPF UI smoke [52243551983](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52243551983): failure en la carga del fondo local; la prueba sí descargó y decodificó las seis imágenes remotas. Vanilla installation smoke [52243322407](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52243322407): success para el commit anterior `b929ec8`.
+- Se reemplaza la carga de recursos locales por una lectura explícita mediante `Application.GetResourceStream` y decodificación desde un stream con `BitmapCacheOption.OnLoad`. Esto evita depender de la resolución implícita de un URI absoluto pack durante la carga del fondo incluido. Los fondos personalizados externos siguen usando la carga por URI/ruta.
+- Archivo modificado: `src/ECLauncher/MainWindow.xaml.cs`. Commit: `bac7b1c7ae6c9dbac920e102ca0694e756e1cdec`.
+- Pendiente inmediato: Build Windows y WPF UI smoke para el commit de corrección. No se declara corregido hasta ver el resultado.
+- Rama `work/launcher-foundation`; `main` intacta.
