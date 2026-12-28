@@ -1167,7 +1167,7 @@ internal static class Program
         System.Drawing.Rectangle bounds = System.Windows.Forms.Screen.PrimaryScreen?.Bounds
             ?? throw new InvalidOperationException("No se pudo detectar el escritorio de Windows.");
         window.Width = Math.Min(window.Width, bounds.Width - 56);
-        window.Height = Math.Min(window.Height, bounds.Height - 100);
+        window.Height = Math.Min(window.Height, bounds.Height - 48);
         window.WindowStartupLocation = WindowStartupLocation.CenterScreen;
         if (!window.IsVisible)
             window.Show();
