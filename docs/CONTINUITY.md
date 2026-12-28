@@ -2129,3 +2129,6 @@ No saltar directamente a despliegue/instalador si la base no compila.
 
 - La siguiente entrega de capturas incluirá también la ventana «Personalizar», con la temporada Halloween seleccionada y la vista previa DvN, además de las capturas existentes de portada, selector de experiencias y ejecución. La ventana se muestra durante el WPF smoke y se captura con render real, no mediante una maqueta.
 - Archivo: `tests/ECLauncher.UiSmoke/Program.cs`. Commit: `7474495e2d475e40074ac555970b04cbb3431031`. Pendiente: validar el smoke actualizado y descargar el artefacto de capturas.
+
+- Se añade una vista previa en vivo dentro de «Personalizar»: al cambiar la temporada o el color de acento se actualizan el color de muestra, el nombre de la edición y su breve descripción. El WPF smoke comprueba que Halloween aparece en esa vista previa.
+- Archivos: `AppearanceWindow.xaml`, `AppearanceWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs`. Commits: `5e7fa4b743c25bb1e8344c66e24c7e02e6a9feff`, `96d8bf9deaf20648bac53f1e85a9f95a42169b0d` y cambios de sincronización de acento. Pendiente: Build y smoke.
