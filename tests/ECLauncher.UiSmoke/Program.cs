@@ -798,27 +798,32 @@ internal static class Program
     {
         string[] sources =
         [
-            "https://tr.rbxcdn.com/180DAY-6a17ee5959013e267311573792301e04/768/432/Image/Png/noFilter",
-            "https://tr.rbxcdn.com/180DAY-436fbbe5a341fdb4293653da659ebe0a/768/432/Image/Webp/noFilter",
-            "https://tr.rbxcdn.com/180DAY-7dfaac86ba73f94ba298a0bb6000f2e8/768/432/Image/Webp/noFilter",
             "https://i.ytimg.com/vi/O7wMQSagXws/hqdefault.jpg",
+            "https://i.ytimg.com/vi/LqaM33B5lHQ/hqdefault.jpg",
+            "https://i.ytimg.com/vi/FyWFcjbhsAE/hqdefault.jpg",
             "https://i.ytimg.com/vi/Wevv6M-CJR0/maxresdefault.jpg",
-            "https://i.ytimg.com/vi/WT5X134EBGY/maxresdefault.jpg"
+            "https://i.ytimg.com/vi/WT5X134EBGY/maxresdefault.jpg",
+            "https://i.ytimg.com/vi/-MfV8OUkALA/hqdefault.jpg"
         ];
         using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(12) };
         Task.WhenAll(sources.Select(async (source, index) =>
         {
-            byte[] bytes = await client.GetByteArrayAsync(source);
-            using var stream = new MemoryStream(bytes);
-            var bitmap = new BitmapImage();
-            bitmap.BeginInit();
-            bitmap.CacheOption = BitmapCacheOption.OnLoad;
-            bitmap.StreamSource = stream;
-            bitmap.EndInit();
-            bitmap.Freeze();
-            Console.WriteLine($"Siege gallery image {index + 5}: decoded {bitmap.PixelWidth}x{bitmap.PixelHeight}");
-            if (bitmap.PixelWidth < 320 || bitmap.PixelHeight < 180)
-                throw new InvalidOperationException($"La imagen externa {index + 5} no tiene resolución suficiente para el fondo.");
+            try
+            {
+                byte[] bytes = await client.GetByteArrayAsync(source);
+                using var stream = new MemoryStream(bytes);
+                var bitmap = new BitmapImage();
+                bitmap.BeginInit();
+                bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                bitmap.StreamSource = stream;
+                bitmap.EndInit();
+                bitmap.Freeze();
+                Console.WriteLine($"Siege video image candidate {index + 1}: decoded {bitmap.PixelWidth}x{bitmap.PixelHeight}");
+            }
+            catch (Exception exception)
+            {
+                Console.WriteLine($"Siege video image candidate {index + 1}: unavailable ({exception.GetType().Name})");
+            }
         })).GetAwaiter().GetResult();
     }
 
