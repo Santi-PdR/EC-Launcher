@@ -2098,3 +2098,6 @@ No saltar directamente a despliegue/instalador si la base no compila.
 
 - El WPF smoke superó el arranque, la captura de ventanas y la prueba del actualizador; falló más adelante al verificar que la portada conservaba un bitmap local visible tras las interacciones. Se refuerza el arranque visual de Siege: al activar el servidor, se carga sincrónicamente el primer fondo local incluido antes de iniciar la rotación asíncrona. Así el hero tiene una imagen válida desde el primer frame y no depende de que termine una tarea de carga en segundo plano.
 - Archivo: `src/ECLauncher/MainWindow.xaml.cs`. Commit: `db2aaf1b6dcece223b514d6c34d4f7880e60cab6`. Pendiente: Build y WPF UI smoke.
+
+- Se refina la transición del hero: si la escena que se vuelve a cargar es exactamente la misma imagen, no se repite el crossfade. Esto evita un parpadeo innecesario al recuperar el fondo de respaldo y permite que la portada mantenga opacidad completa al restaurar el mismo recurso. Las transiciones entre imágenes distintas siguen siendo de 700 ms.
+- Archivo: `src/ECLauncher/MainWindow.xaml.cs`. Commit: `38bb6ef632e6da7797a089a7d32992cebad5280e`. Pendiente: Build y WPF UI smoke.
