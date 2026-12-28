@@ -2186,3 +2186,8 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La galería de fondos DvN ahora marca visualmente la tarjeta seleccionada con un borde del color de acento y una opacidad diferenciada. El indicador responde también al cambiar el color de acento.
 - Se agrega una comprobación de presencia de las cuatro tarjetas al WPF UI smoke.
 - La captura del escritorio sigue en validación: los intentos previos del smoke no llegaron a ejecutarla porque fallaron compilaciones por colisiones de tipos entre WPF y Windows Forms; se resolvieron con alias explícitos. No publicar capturas nuevas hasta ver el resultado del último run.
+
+### Ajuste de coherencia detectado por WPF smoke — 2026-12-28
+- La captura de escritorio completa ya se ejecutó y generó cuatro PNG; el test llegó hasta comprobaciones posteriores de la portada. Falló por expectativas antiguas del smoke: todavía esperaba un panel expandido de 220 px y hero mínimo de 390 px, aunque el nuevo diseño los define en 196 px y 330 px.
+- Se sincronizó el comportamiento del botón de contraer/expandir con los 196 px del XAML y se actualizaron las expectativas del test a las nuevas medidas. No fue un fallo de la captura ni de la compilación.
+- El artefacto de esa ejecución contiene capturas, pero no se publica en README porque la prueba completa no terminó correctamente. Se repetirá el smoke para validar la galería completa y publicar solo resultados aprobados.
