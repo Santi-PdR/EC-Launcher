@@ -45,7 +45,7 @@
                         <Button x:Name="ServersNavigationButton" Height="42" Padding="11,7"
                                 HorizontalContentAlignment="Stretch"
                                 Background="{DynamicResource SelectedBrush}" BorderBrush="{DynamicResource HeroBorderBrush}"
-                                Margin="0,0,0,7" ToolTip="Ver experiencias disponibles">
+                                Margin="0,0,0,4" ToolTip="Ver experiencias disponibles" Click="ServersNavigationButton_Click">
                             <Grid>
                                 <Border x:Name="SidebarActiveIndicator" Width="3" Height="22" CornerRadius="2"
                                         Background="{DynamicResource AccentBrush}" HorizontalAlignment="Left"/>
@@ -55,6 +55,21 @@
                                            HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
                             </Grid>
                         </Button>
+                        <Border x:Name="SidebarServerChoicesPanel" Visibility="Collapsed"
+                                Background="#142A42" BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1" CornerRadius="9" Padding="5" Margin="8,0,0,9">
+                            <ItemsControl x:Name="SidebarServerList" ItemsSource="{Binding PublicServers}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Content="{Binding Name}" Click="SelectServer_Click"
+                                                IsEnabled="{Binding CanSelect}" HorizontalContentAlignment="Left"
+                                                Background="Transparent" BorderBrush="Transparent"
+                                                Foreground="{DynamicResource TextBrush}" FontSize="10"
+                                                Padding="10,7" Margin="0,1"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
                         <Button x:Name="InstallationsNavigationButton" Height="42" Padding="14,7" HorizontalContentAlignment="Stretch"
                                 Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,7"
                                 Click="InstallationsButton_Click" ToolTip="Administrar instalaciones">
@@ -103,7 +118,30 @@
                         </Button>
                     </StackPanel>
                     <StackPanel x:Name="SidebarVersionPanel" DockPanel.Dock="Bottom">
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,13"/>
+                        <Button x:Name="SidebarAccountButton" Click="AccountButton_Click"
+                                Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource HeroBorderBrush}"
+                                BorderThickness="1" Padding="8" HorizontalContentAlignment="Stretch"
+                                ToolTip="Opciones de cuenta y perfil">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="38"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <Border Width="34" Height="34" CornerRadius="8" Background="{DynamicResource SelectedBrush}"
+                                        BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" ClipToBounds="True">
+                                    <Grid>
+                                        <Image x:Name="PlayerHeadImage" Stretch="Fill" Visibility="Collapsed"/>
+                                        <TextBlock x:Name="PlayerHeadFallbackText" Text="S" FontSize="17" FontWeight="Bold"
+                                                   Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="9,0,0,0">
+                                    <TextBlock x:Name="PlayerNameText" Text="Santi PDR" FontSize="12" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextBrush}"/>
+                                    <TextBlock x:Name="PlayerProfileStatusText" Text="Perfil del launcher" FontSize="9"
+                                               Foreground="{DynamicResource MutedBrush}" Margin="0,3,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,12,0,13"/>
                         <TextBlock Text="EC-LAUNCHER" Foreground="{DynamicResource MutedBrush}" FontSize="9"
                                    FontWeight="Bold"/>
                         <TextBlock x:Name="LauncherVersionText" Text="Versión 0.1.0"
@@ -125,30 +163,11 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel>
-                    <TextBlock Text="Elige dónde quieres jugar." FontSize="27" FontWeight="SemiBold"/>
-                    <TextBlock x:Name="WelcomeSubtitleText" Text="Tus mundos de Eternal Craft, en un solo lugar." Foreground="{DynamicResource MutedBrush}" FontSize="13" Margin="0,7,0,0"/>
+                    <TextBlock Text="Tu próxima partida empieza aquí." FontSize="27" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="WelcomeSubtitleText" Text="Elige una experiencia y vuelve a la acción." Foreground="{DynamicResource MutedBrush}" FontSize="13" Margin="0,7,0,0"/>
                 </StackPanel>
-                <Button x:Name="AccountButton" Grid.Column="1" Background="{DynamicResource PanelBrush}"
-                        BorderBrush="{DynamicResource HeroBorderBrush}" Padding="9,7" Margin="18,0,0,0"
-                        Click="AccountButton_Click" ToolTip="Opciones de cuenta">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Width="42" Height="42" Background="{DynamicResource SelectedBrush}"
-                                BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="7"
-                                ClipToBounds="True">
-                            <Grid>
-                                <Image x:Name="PlayerHeadImage" Stretch="Fill" Visibility="Collapsed"/>
-                                <TextBlock x:Name="PlayerHeadFallbackText" Text="?" FontSize="22" FontWeight="Bold"
-                                           Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"/>
-                            </Grid>
-                        </Border>
-                        <StackPanel VerticalAlignment="Center" Margin="10,0,5,0">
-                            <TextBlock x:Name="PlayerNameText" Text="Invitado" FontSize="13" FontWeight="SemiBold"
-                                       Foreground="{DynamicResource TextBrush}" Margin="0,3,0,0"/>
-                        </StackPanel>
-                    </StackPanel>
-                </Button>
-                <primitives:Popup x:Name="AccountPopup" PlacementTarget="{Binding ElementName=AccountButton}"
+                <Button x:Name="AccountButton" Grid.Column="1" Visibility="Collapsed" IsEnabled="True"/>
+                <primitives:Popup x:Name="AccountPopup" PlacementTarget="{Binding ElementName=SidebarAccountButton}"
                        Placement="Bottom" HorizontalOffset="-145" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
                     <Border Width="300" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource HeroBorderBrush}"
                             BorderThickness="1" CornerRadius="12" Padding="16">
@@ -166,7 +185,7 @@
                             <Separator Margin="0,13,0,11" Background="{DynamicResource BorderBrush}"/>
                             <TextBlock Text="SESIÓN LOCAL" FontSize="9" FontWeight="Bold"
                                        Foreground="{DynamicResource MutedBrush}"/>
-                            <TextBox x:Name="OfflineUsernameTextBox" Text="JugadorLocal" MaxLength="16"
+                            <TextBox x:Name="OfflineUsernameTextBox" Text="SantiPDR" MaxLength="16"
                                      Padding="8,6" Margin="0,7,0,8"
                                      ToolTip="Nombre local de 3 a 16 letras, números o guion bajo."/>
                             <Button x:Name="OfflineSessionButton" Content="Usar modo offline"
@@ -177,66 +196,65 @@
                     </Border>
                 </primitives:Popup>
             </Grid>
-            <Border x:Name="ServerHeroBorder" Grid.Row="1" Height="330" MinHeight="300" MaxHeight="360" Background="{DynamicResource HeroBrush}" BorderBrush="{DynamicResource HeroBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="0" Margin="0,0,0,12" ClipToBounds="True">
+            <Border x:Name="ServerHeroBorder" Grid.Row="1" Height="380" MinHeight="340" MaxHeight="410" Background="{DynamicResource HeroBrush}" BorderBrush="{DynamicResource HeroBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="0" Margin="0,0,0,12" ClipToBounds="True">
                 <Grid ClipToBounds="True">
-                    <Image x:Name="ServerHeroImage" Stretch="UniformToFill" Opacity="0.92" IsHitTestVisible="False"/>
-                    <Border x:Name="ServerHeroScrim" Background="#99071120"/>
-                    <Grid Margin="30">
+                    <Image x:Name="ServerHeroImage" Stretch="UniformToFill" Opacity="1" IsHitTestVisible="False"/>
+                    <Border x:Name="ServerHeroScrim" IsHitTestVisible="False">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#D907111F" Offset="0"/>
+                                <GradientStop Color="#8007111F" Offset="0.48"/>
+                                <GradientStop Color="#1807111F" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    <Grid Margin="34">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock x:Name="ServerHeroEyebrowText" Text="EXPERIENCIA DESTACADA" Foreground="{DynamicResource AccentBrush}" FontSize="10" FontWeight="Bold"/>
                             <TextBlock x:Name="ServerHeroTitleText" Text="SIEGE" FontSize="34" FontWeight="SemiBold" Margin="0,8,0,4"/>
                             <TextBlock x:Name="ServerHeroDescriptionText" Text="Supervivencia táctica en Dummies vs Noobs." Foreground="{DynamicResource HeroTextBrush}" FontSize="12"/>
                         </StackPanel>
-                        <Border x:Name="ServerHeroMark" Grid.Column="1" Width="72" Height="72" Background="{DynamicResource SelectedBrush}" CornerRadius="12" VerticalAlignment="Center">
-                            <TextBlock x:Name="ServerHeroMarkText" Text="EC" FontSize="34" FontWeight="Bold" Foreground="{DynamicResource HeroTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border x:Name="ServerHeroMark" Grid.Column="1" Width="104" Height="104"
+                                Background="#B8142D49" BorderBrush="#88D9B46C" BorderThickness="1.5"
+                                CornerRadius="27" VerticalAlignment="Center" Padding="5">
+                            <Border Background="#1B3855" BorderBrush="#5089B9" BorderThickness="1"
+                                    CornerRadius="22">
+                                <Grid>
+                                    <TextBlock x:Name="ServerHeroMarkText" Text="S" FontSize="54"
+                                               FontWeight="ExtraBold" FontFamily="Bahnschrift SemiCondensed"
+                                               Foreground="#E7C98D" HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" Margin="0,-4,0,0"/>
+                                    <Border Height="3" Width="30" CornerRadius="2" Background="#E7C98D"
+                                            VerticalAlignment="Bottom" Margin="0,0,0,13"/>
+                                </Grid>
+                            </Border>
                         </Border>
                     </Grid>
                 </Grid>
             </Border>
-            <StackPanel Grid.Row="2" Margin="0,8,0,0">
-                <TextBlock Text="TUS EXPERIENCIAS" FontSize="11" FontWeight="Bold"
-                           Foreground="{DynamicResource MutedBrush}" Margin="2,0,0,12"/>
-                <ItemsControl x:Name="ServerSelectionList" ItemsSource="{Binding PublicServers}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <primitives:UniformGrid Columns="4"/>
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border Background="{DynamicResource PanelBrush}" CornerRadius="11" Padding="13"
-                                    Margin="0,0,9,0" MinHeight="92">
-                                <Border.Style>
-                                    <Style TargetType="Border">
-                                        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
-                                        <Setter Property="BorderThickness" Value="1"/>
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                                                <Setter Property="BorderThickness" Value="2"/>
-                                                <Setter Property="Background" Value="{DynamicResource SelectedBrush}"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding IsSecret}" Value="True">
-                                                <Setter Property="Visibility" Value="Collapsed"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Border.Style>
-                                <StackPanel>
-                                    <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="Bold"/>
-                                    <TextBlock Text="{Binding Description}" Foreground="{DynamicResource MutedBrush}"
-                                               FontSize="10" Margin="0,4,0,8" TextWrapping="Wrap" MaxHeight="30"/>
-                                    <Button Content="{Binding SelectButtonText}" HorizontalAlignment="Left"
-                                            Padding="10,5" IsEnabled="{Binding CanSelect}"
-                                            Click="SelectServer_Click"/>
-                                </StackPanel>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </StackPanel>
+            <Grid x:Name="SiegeGalleryBar" Grid.Row="2" Margin="0,10,0,0" VerticalAlignment="Top">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="ESCENARIOS DE SIEGE" FontSize="10" FontWeight="Bold"
+                               Foreground="{DynamicResource MutedBrush}"/>
+                    <TextBlock x:Name="BackgroundSceneText" Text="Operación nocturna" FontSize="12"
+                               FontWeight="SemiBold" Margin="0,4,0,0"/>
+                    <TextBlock x:Name="BackgroundCounterText" Text="01 / 10" FontSize="9"
+                               Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="ChangeExperienceButton" Content="Cambiar experiencia"
+                            Padding="12,7" Margin="0,0,9,0" Click="ChangeExperience_Click"/>
+                    <Button x:Name="PreviousBackgroundButton" Content="‹" Width="34" Height="32"
+                            FontSize="18" Padding="0" Click="PreviousSiegeBackground_Click"/>
+                    <Button x:Name="NextBackgroundButton" Content="›" Width="34" Height="32"
+                            FontSize="18" Padding="0" Margin="6,0,0,0" Click="NextSiegeBackground_Click"/>
+                </StackPanel>
+            </Grid>
             <Border Grid.Row="3" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="10" Margin="0,10,0,0">
                 <Grid>
                     <StackPanel>
