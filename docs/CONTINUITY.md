@@ -1896,3 +1896,12 @@ No saltar directamente a despliegue/instalador si la base no compila.
 
 
 - Se inspeccionó la captura de la revisión final y se detectó que el tema de Windows seguía dibujando el botón deshabilitado con fondo claro pese a los colores del estilo. Se reemplaza su plantilla visual por una propia, conservando el acento azul al habilitarse y usando navy apagado mientras esté bloqueado. El WPF smoke comprueba ahora el color renderizado de ese botón, no solo la propiedad lógica. Validación pendiente en los runs `52233958317` (Build) y `52233958273` (WPF UI smoke).
+
+
+- Resultado final de la validación visual:
+  - Build Windows [52233958317](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52233958317): success para el commit `943f76bcfa1b261f317da08df710c27f43ba02d0`.
+  - WPF UI smoke [52233958273](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52233958273): success; se comprobaron la selección pública, Siege inicial, el plegado/desplegado lateral, el estado bloqueado de Jugar y las capturas WPF.
+  - Artefacto de capturas `EternalCraftLauncher-Windows-Screenshots`, ID `18025406651`, contiene `launcher-main.png` y `execution-settings.png`; expiración 11-01-2027. Ambos PNG se descargaron e inspeccionaron. La portada final muestra el fondo DvN real con mayor presencia, cuatro opciones públicas, Siege seleccionado y panel lateral expandido; el botón Jugar aparece desactivado de forma coherente.
+  - Windows test package [52233947103](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52233947103): success para el commit de interfaz `a9eca896d13a7ce4a3b9e12ecb55f348441fa4a9`, que ya contiene la plantilla visual final del botón. El test final posterior solo reforzó la aserción del smoke.
+  - Vanilla installation smoke [52233947097](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52233947097) seguía en ejecución al documentar; esta revisión no modifica servicios ni pruebas de instalación. No se declara su resultado.
+- HEAD documental actual: `6826d81e8637a36720c766c0a5368611405bcf71`. Rama `work/launcher-foundation`; `main` permanece intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
