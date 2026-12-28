@@ -21,7 +21,7 @@
                                 <ColumnDefinition Width="0"/>
                                 <ColumnDefinition Width="28"/>
                             </Grid.ColumnDefinitions>
-                            <Border x:Name="LauncherLogoMark" Width="40" Height="40" CornerRadius="12"
+                            <Border x:Name="LauncherLogoMark" Width="34" Height="34" CornerRadius="12"
                                     BorderBrush="{DynamicResource EditionBrush}" BorderThickness="1" VerticalAlignment="Center"
                                     Background="#071321" ClipToBounds="True" HorizontalAlignment="Center" Padding="2">
                                 <Image x:Name="LauncherLogoImage"
@@ -176,16 +176,46 @@
                 <Grid ClipToBounds="True">
                     <Image x:Name="ServerHeroImage" Stretch="UniformToFill" Opacity="1" IsHitTestVisible="False"
                            RenderOptions.BitmapScalingMode="Fant" SnapsToDevicePixels="True"/>
-                    <Canvas x:Name="WinterSnowOverlay" Visibility="Collapsed" IsHitTestVisible="False" ClipToBounds="True" Opacity="0.32">
-                        <Ellipse Width="4" Height="4" Fill="#EAF7FF" Canvas.Left="930" Canvas.Top="34"/>
-                        <Ellipse Width="6" Height="6" Fill="#D9EEFF" Canvas.Left="1040" Canvas.Top="92" Opacity="0.8"/>
-                        <Ellipse Width="3" Height="3" Fill="#FFFFFF" Canvas.Left="1150" Canvas.Top="48"/>
-                        <Ellipse Width="5" Height="5" Fill="#D9EEFF" Canvas.Left="990" Canvas.Top="178" Opacity="0.75"/>
-                        <Ellipse Width="4" Height="4" Fill="#FFFFFF" Canvas.Left="1210" Canvas.Top="160"/>
-                        <Ellipse Width="7" Height="7" Fill="#EAF7FF" Canvas.Left="1080" Canvas.Top="286" Opacity="0.7"/>
-                        <Ellipse Width="3" Height="3" Fill="#FFFFFF" Canvas.Left="900" Canvas.Top="360"/>
-                        <Ellipse Width="5" Height="5" Fill="#D9EEFF" Canvas.Left="1170" Canvas.Top="390" Opacity="0.75"/>
-                    </Canvas>
+                    <Viewbox x:Name="WinterSnowOverlay" Width="470" Height="430"
+                             HorizontalAlignment="Right" VerticalAlignment="Stretch"
+                             Visibility="Collapsed" IsHitTestVisible="False" Opacity="0.92">
+                        <Canvas Width="470" Height="430">
+                            <Path Data="M0,24 C78,72 128,4 204,36 C278,68 334,12 470,46"
+                                  Stroke="#B7D7E9" StrokeThickness="3" Opacity="0.72"/>
+                            <Path Data="M0,24 C78,72 128,4 204,36 C278,68 334,12 470,46"
+                                  Stroke="#F1F7FA" StrokeThickness="1.2" StrokeDashArray="1,5" Opacity="0.9"/>
+                            <Path Data="M38,43 L38,92 M146,27 L146,78 M270,52 L270,112 M392,31 L392,89"
+                                  Stroke="#C8DCE8" StrokeThickness="1.6" Opacity="0.8"/>
+                            <Ellipse Canvas.Left="27" Canvas.Top="88" Width="22" Height="22" Fill="#A83E48" Stroke="#E6B86D" StrokeThickness="2"/>
+                            <Ellipse Canvas.Left="136" Canvas.Top="74" Width="19" Height="19" Fill="#D9E7EF" Stroke="#E6B86D" StrokeThickness="2"/>
+                            <Ellipse Canvas.Left="259" Canvas.Top="108" Width="24" Height="24" Fill="#1E725C" Stroke="#E6B86D" StrokeThickness="2"/>
+                            <Ellipse Canvas.Left="382" Canvas.Top="84" Width="20" Height="20" Fill="#A83E48" Stroke="#E6B86D" StrokeThickness="2"/>
+                            <Path Data="M38,58 L42,66 L51,67 L44,73 L46,82 L38,77 L30,82 L32,73 L25,67 L34,66 Z"
+                                  Fill="#F4D99B" Canvas.Left="0" Canvas.Top="0"/>
+                            <Path Data="M0,0 L0,12 M-6,6 L6,6 M-4,2 L4,10 M4,2 L-4,10"
+                                  Stroke="#F2F8FC" StrokeThickness="2" Canvas.Left="92" Canvas.Top="156"/>
+                            <Path Data="M0,0 L0,12 M-6,6 L6,6 M-4,2 L4,10 M4,2 L-4,10"
+                                  Stroke="#F2F8FC" StrokeThickness="2" Canvas.Left="346" Canvas.Top="202"/>
+                            <Path Data="M0,0 L0,12 M-6,6 L6,6 M-4,2 L4,10 M4,2 L-4,10"
+                                  Stroke="#F2F8FC" StrokeThickness="2" Canvas.Left="205" Canvas.Top="300"/>
+                            <Ellipse Canvas.Left="64" Canvas.Top="220" Width="5" Height="5" Fill="#FFFFFF"/>
+                            <Ellipse Canvas.Left="178" Canvas.Top="160" Width="4" Height="4" Fill="#DCEFFA"/>
+                            <Ellipse Canvas.Left="300" Canvas.Top="260" Width="6" Height="6" Fill="#FFFFFF"/>
+                            <Ellipse Canvas.Left="430" Canvas.Top="310" Width="4" Height="4" Fill="#DCEFFA"/>
+                            <Ellipse Canvas.Left="110" Canvas.Top="360" Width="6" Height="6" Fill="#FFFFFF"/>
+                            <Ellipse Canvas.Left="390" Canvas.Top="390" Width="5" Height="5" Fill="#FFFFFF"/>
+                        </Canvas>
+                    </Viewbox>
+                    <Border x:Name="WinterHolidayBadge" HorizontalAlignment="Right" VerticalAlignment="Top"
+                            Margin="0,22,26,0" Padding="13,8" CornerRadius="12"
+                            Background="#D9162634" BorderBrush="#D6B477" BorderThickness="1"
+                            Visibility="Collapsed" IsHitTestVisible="False">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="✦" Foreground="#E6C98F" FontSize="12" Margin="0,0,7,0"/>
+                            <TextBlock Text="NAVIDAD · WINTERS" Foreground="#FFF1D5" FontSize="9" FontWeight="Bold"/>
+                            <TextBlock Text="✦" Foreground="#E6C98F" FontSize="12" Margin="7,0,0,0"/>
+                        </StackPanel>
+                    </Border>
                     <Canvas x:Name="SpringPetalsOverlay" Visibility="Collapsed" IsHitTestVisible="False" Opacity="0.16">
                         <Ellipse Width="17" Height="8" Fill="#F6B6D0" Canvas.Left="930" Canvas.Top="105" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><RotateTransform Angle="-28"/></Ellipse.RenderTransform></Ellipse>
                         <Ellipse Width="15" Height="7" Fill="#F8D6E4" Canvas.Left="1040" Canvas.Top="176"><Ellipse.RenderTransform><RotateTransform Angle="34"/></Ellipse.RenderTransform></Ellipse>
