@@ -27,6 +27,9 @@ Haz estas comprobaciones en este orden. La versión es de pruebas y todavía no 
 - Para probar instalaciones, usa primero una carpeta nueva creada por el launcher. No elijas tu `.minecraft` habitual si no quieres que se añadan archivos allí.
 
 ### Pruebas de interfaz
+- [ ] La portada abre en una ventana amplia (1280×820), con navegación lateral compacta de iconos, sin comprimir el contenido principal.
+- [ ] El botón JUGAR aparece en la franja inferior, claramente más grande y dominante que RAM y Abrir carpeta; permanece deshabilitado mientras falten las validaciones reales.
+- [ ] Expandir y contraer el rail lateral no oculta el avatar ni corta los elementos del contenido principal.
 - [ ] El launcher abre y muestra Siege, Ghouls, Jobs y la tarjeta misteriosa sin revelar su identidad.
 - [ ] Seleccionar cada servidor actualiza la cabecera. Siege debe mostrar un fondo real de Dummies vs Noobs y permitir elegir entre sus fondos incluidos.
 - [ ] Cambiar entre tema claro y oscuro, colores de acento y temporadas automáticas/manuales.
