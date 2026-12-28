@@ -548,8 +548,6 @@ public partial class MainWindow : Window
         {
             ServerHeroImage.Opacity = 1;
         }
-        BackgroundSceneText.Text = item.Name;
-        BackgroundCounterText.Text = $"{index + 1:00} / {SiegeBackgrounds.Length:00}";
         return true;
     }
 
@@ -705,9 +703,29 @@ public partial class MainWindow : Window
 
     private void UpdateInstallationLabel()
     {
-        InstallationPathText.Text = _selectedInstallation is null
-            ? "Elige una instalación de Minecraft para continuar."
-            : $"Instalación seleccionada: {_selectedInstallation.Name} · {_selectedInstallation.GameDirectory}";
+        SelectedInstallationNameText.Text = _selectedInstallation?.Name ?? "Selecciona una instalación";
+        RamQuickButton.Content = $"RAM · {_executionSettings.MaximumRamMb / 1024d:0.#} GB";
+        OpenInstallationFolderButton.IsEnabled = _selectedInstallation is not null &&
+            Directory.Exists(_selectedInstallation.GameDirectory);
+    }
+
+    private void OpenInstallationFolderButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_selectedInstallation is null || !Directory.Exists(_selectedInstallation.GameDirectory))
+        {
+            MessageBox.Show(
+                "Selecciona una instalación cuya carpeta exista.",
+                "Carpeta no disponible",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            return;
+        }
+
+        Process.Start(new ProcessStartInfo
+        {
+            FileName = _selectedInstallation.GameDirectory,
+            UseShellExecute = true
+        });
     }
 
     private void LauncherUpdateButton_Click(object sender, RoutedEventArgs e)
@@ -959,30 +977,19 @@ public partial class MainWindow : Window
     {
         DateOnly today = DateOnly.FromDateTime(DateTime.Now);
         BrandEditionText.Text = SeasonalBrandingService.GetBrandLabel(today);
-        WelcomeSubtitleText.Text = SeasonalBrandingService.GetWelcomeSubtitle(today);
     }
 
     private void UpdateServerHero()
     {
         bool isSiege = _selectedServer?.Id == "siege";
-        ServerHeroEyebrowText.Text = isSiege
-            ? "ETERNAL CRAFT  /  DUMMIES VS NOOBS"
-            : _selectedServer is null ? "BIENVENIDO A ETERNAL CRAFT" : $"ETERNAL CRAFT  /  {_selectedServer.Name}";
-        ServerHeroTitleText.Text = isSiege
-            ? "SIEGE"
-            : _selectedServer?.Name ?? "Una comunidad. Distintas aventuras.";
-        ServerHeroDescriptionText.Text = isSiege
-            ? "Defiende la fortaleza. Sobrevive a cada oleada."
-            : _selectedServer?.Description ?? "Elige una experiencia para continuar.";
-        ServerHeroMarkText.Text = isSiege ? "S" : _selectedServer?.Name.FirstOrDefault().ToString() ?? "EC";
+        ServerHeroTitleText.Text = _selectedServer?.Name ?? "Eternal Craft";
+        ServerHeroDescriptionText.Text = _selectedServer?.Description ?? string.Empty;
         ServerHeroTitleText.Foreground = isSiege
             ? new SolidColorBrush(Color.FromRgb(230, 198, 132))
             : (Brush)Application.Current.Resources["TextBrush"];
         ServerHeroImage.Opacity = 1;
         ServerHeroScrim.Opacity = _themeMode == "light" ? 0.78 : 1;
-        ServerHeroMark.Background = new SolidColorBrush(Color.FromArgb(220, 20, 45, 73));
         ServerHeroBorder.BorderBrush = (Brush)Application.Current.Resources["HeroBorderBrush"];
-        SiegeGalleryBar.Visibility = isSiege ? Visibility.Visible : Visibility.Collapsed;
 
         _hasCustomSiegeBackground = false;
         if (_selectedServer is not null &&
@@ -1004,8 +1011,6 @@ public partial class MainWindow : Window
                 ServerHeroImage.Opacity = 1;
                 ServerHeroImage.Source = customBackground;
                 ServerHeroImage.Visibility = Visibility.Visible;
-                BackgroundSceneText.Text = "Fondo personalizado";
-                BackgroundCounterText.Text = "PERSONALIZADO";
                 return;
             }
         }
