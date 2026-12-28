@@ -35,7 +35,7 @@ public partial class MainWindow : Window
     private JEGameAccount? _authenticatedAccount;
     private MSession? _authenticatedSession;
     private bool _authenticationInProgress;
-    private bool _isSidebarCollapsed;
+    private bool _isSidebarCollapsed = true;
     private bool _isOfflineSession;
     private string? _selectedJavaPath;
     private MinecraftExecutionSettings _executionSettings = new();
@@ -449,18 +449,18 @@ public partial class MainWindow : Window
     private void SidebarToggleButton_Click(object sender, RoutedEventArgs e)
     {
         _isSidebarCollapsed = !_isSidebarCollapsed;
-        SidebarColumn.Width = new GridLength(_isSidebarCollapsed ? 76 : 196);
+        SidebarColumn.Width = new GridLength(_isSidebarCollapsed ? 84 : 220);
         SidebarContent.Margin = _isSidebarCollapsed
             ? new Thickness(8, 24, 8, 18)
             : new Thickness(15, 20, 15, 15);
-        BrandHeaderGrid.ColumnDefinitions[0].Width = new GridLength(_isSidebarCollapsed ? 40 : 48);
+        BrandHeaderGrid.ColumnDefinitions[0].Width = new GridLength(_isSidebarCollapsed ? 48 : 48);
         BrandHeaderGrid.ColumnDefinitions[1].Width = new GridLength(_isSidebarCollapsed ? 0 : 1, GridUnitType.Star);
-        LauncherLogoMark.Width = _isSidebarCollapsed ? 36 : 44;
-        LauncherLogoMark.Height = _isSidebarCollapsed ? 36 : 44;
+        LauncherLogoMark.Width = _isSidebarCollapsed ? 40 : 44;
+        LauncherLogoMark.Height = _isSidebarCollapsed ? 40 : 44;
         BrandTextPanel.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
         SidebarToggleButton.Content = _isSidebarCollapsed ? "›" : "‹";
         SidebarToggleButton.ToolTip = _isSidebarCollapsed ? "Expandir panel lateral" : "Contraer panel lateral";
-        SidebarToggleButton.Width = _isSidebarCollapsed ? 24 : 26;
+        SidebarToggleButton.Width = _isSidebarCollapsed ? 28 : 26;
         SidebarActiveIndicator.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
 
         SetSidebarNavigationCollapsed(ServersNavLabel, ServersNavGlyph, ServersNavigationButton);
