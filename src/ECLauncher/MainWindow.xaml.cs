@@ -1039,8 +1039,8 @@ public partial class MainWindow : Window
         try
         {
             var resourceUri = new Uri(
-                $"/ECLauncher;component/Resources/ServerBackgrounds/Dvn/{resourceName}",
-                UriKind.Relative);
+                $"pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/{resourceName}",
+                UriKind.Absolute);
             StreamResourceInfo? resource = Application.GetResourceStream(resourceUri);
             if (resource is null)
                 return null;
