@@ -203,6 +203,11 @@ internal static class Program
             var mainWindow = new MainWindow(settingsFile);
             try
             {
+                System.Drawing.Rectangle desktop = System.Windows.Forms.Screen.PrimaryScreen?.Bounds
+                    ?? throw new InvalidOperationException("No se pudo detectar el escritorio de Windows.");
+                mainWindow.Width = Math.Min(mainWindow.Width, desktop.Width - 56);
+                mainWindow.Height = Math.Min(mainWindow.Height, desktop.Height - 100);
+                mainWindow.WindowStartupLocation = WindowStartupLocation.CenterScreen;
                 mainWindow.Show();
                 mainWindow.Dispatcher.Invoke(DispatcherPriority.Loaded, new Action(() => { }));
                 MethodInfo updateSeasonalBranding = typeof(MainWindow).GetMethod(
@@ -1094,33 +1099,28 @@ internal static class Program
 
     private static void CaptureWindowContent(Window window, string fileName)
     {
-        const double dpi = 96d;
-        double width = double.IsNaN(window.Width) ? 1180 : window.Width;
-        double height = double.IsNaN(window.Height) ? 760 : window.Height;
-        if (window.Content is not FrameworkElement content)
-            throw new InvalidOperationException($"La ventana {window.Title} no tiene contenido visual para capturar.");
-
-        content.Measure(new Size(width, height));
-        content.Arrange(new Rect(0, 0, width, height));
+        window.Activate();
         window.Dispatcher.Invoke(DispatcherPriority.Render, new Action(() => { }));
+        Thread.Sleep(350);
 
-        int pixelWidth = Math.Max(1, (int)Math.Ceiling(width * dpi / 96d));
-        int pixelHeight = Math.Max(1, (int)Math.Ceiling(height * dpi / 96d));
-        var bitmap = new RenderTargetBitmap(
-            pixelWidth, pixelHeight, dpi, dpi, PixelFormats.Pbgra32);
-        bitmap.Render(content);
+        System.Drawing.Rectangle bounds = System.Windows.Forms.Screen.PrimaryScreen?.Bounds
+            ?? throw new InvalidOperationException("No se pudo detectar el escritorio de Windows.");
+        using var bitmap = new System.Drawing.Bitmap(bounds.Width, bounds.Height,
+            System.Drawing.Imaging.PixelFormat.Format24bppRgb);
+        using (System.Drawing.Graphics graphics = System.Drawing.Graphics.FromImage(bitmap))
+        {
+            graphics.CopyFromScreen(bounds.Left, bounds.Top, 0, 0, bounds.Size,
+                System.Drawing.CopyPixelOperation.SourceCopy);
+        }
 
         string outputDirectory = Path.Combine(
             Environment.CurrentDirectory, "artifacts", "screenshots");
         Directory.CreateDirectory(outputDirectory);
         string outputPath = Path.Combine(outputDirectory, fileName);
-        var encoder = new PngBitmapEncoder();
-        encoder.Frames.Add(BitmapFrame.Create(bitmap));
-        using (FileStream stream = File.Create(outputPath))
-            encoder.Save(stream);
+        bitmap.Save(outputPath, System.Drawing.Imaging.ImageFormat.Png);
 
-        if (!File.Exists(outputPath) || new FileInfo(outputPath).Length < 10_000)
-            throw new InvalidOperationException($"La captura {fileName} quedó vacía o incompleta.");
+        if (!File.Exists(outputPath) || new FileInfo(outputPath).Length < 30_000)
+            throw new InvalidOperationException($"La captura de escritorio {fileName} quedó vacía o incompleta.");
     }
 
     private static T Require<T>(FrameworkElement root, string name) where T : class =>
