@@ -19,6 +19,10 @@ public static class ServerCatalog
             "GHOULS",
             "Una experiencia por descubrir"),
         new ServerInfo(
+            "eternal-season-3",
+            "ETERNAL · SEASON 3",
+            "La tercera temporada de Eternal Craft"),
+        new ServerInfo(
             "jobs",
             "JOBS",
             "Construye tu propio camino"),
