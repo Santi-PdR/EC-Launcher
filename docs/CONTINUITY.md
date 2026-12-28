@@ -2392,3 +2392,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Capturas reales publicadas para abrir en navegador: [Portada](screenshots/launcher-main.png), [Personalizar](screenshots/appearance-settings.png), [Ejecución](screenshots/execution-settings.png), [Selector](screenshots/experience-picker.png). Son del escritorio Windows Server 2025 del runner de CI, no del equipo personal.
 - El hero de Siege también queda corregido: el crédito incrustado en el borde inferior ya no aparece y el personaje principal permanece visible. No se modificó ni sustituyó la imagen original.
 - Estado de esta ronda: validada en rama `work/launcher-foundation`; `main` permanece intacta. Paquete de prueba disponible como artifact `EternalCraftLauncher-test-win-x64` en el run 52358722709.
+
+
+### Ampliación de la vista previa y uniformidad de la galería — 2026-12-28
+- La captura anterior confirmó que la vista previa ya muestra el fondo completo, pero la imagen queda pequeña por la proporción panorámica del área disponible. Se reserva un mínimo de 104 px para la vista previa y se compactan unos pocos píxeles los controles superiores para conservar la ventana dentro del escritorio estándar.
+- Se unifican explícitamente las cuatro tarjetas de fondos DvN a 64 px; el XAML tenía alturas diferentes (58, 64 y 72 px) pese a la intención de mantener una galería pareja.
+- No cambia la lógica de selección, guardado, temporada ni carga de imágenes. Pendiente: Build Windows, WPF UI smoke, capturas reales y comprobación de que Guardar/Cancelar siguen por encima de la barra de tareas.
