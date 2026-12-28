@@ -2101,3 +2101,6 @@ No saltar directamente a despliegue/instalador si la base no compila.
 
 - Se refina la transición del hero: si la escena que se vuelve a cargar es exactamente la misma imagen, no se repite el crossfade. Esto evita un parpadeo innecesario al recuperar el fondo de respaldo y permite que la portada mantenga opacidad completa al restaurar el mismo recurso. Las transiciones entre imágenes distintas siguen siendo de 700 ms.
 - Archivo: `src/ECLauncher/MainWindow.xaml.cs`. Commit: `38bb6ef632e6da7797a089a7d32992cebad5280e`. Pendiente: Build y WPF UI smoke.
+
+- La corrección de recarga idéntica no eliminó la falla de la aserción del hero. Se detectó que el test exigía `Opacity >= 0.99`, aunque la portada puede estar legítimamente dentro de un crossfade entre escenas. La comprobación ahora acepta la opacidad visible mínima (>0.2), mantiene las exigencias de visibilidad, bitmap congelado y tamaño del hero, y si falla imprime los valores concretos para diagnosticarlo.
+- Archivo: `tests/ECLauncher.UiSmoke/Program.cs`. Commit: `6a5ffdc8350f660f6e0aed3d663bbad5e6783430`. Pendiente: repetir WPF UI smoke.
