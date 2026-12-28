@@ -234,6 +234,8 @@ internal static class Program
                 InvokePrivateEvent(mainWindow, "ServersNavigationButton_Click");
                 if (serverChoicesPanel.Visibility != Visibility.Collapsed)
                     throw new InvalidOperationException("El selector de experiencias debe poder recogerse después de elegir.");
+                if (mainWindow.FindName("ServerSelectionList") is not null)
+                    throw new InvalidOperationException("La portada no debe volver a mostrar tarjetas duplicadas de otras experiencias.");
 
                 ColumnDefinition sidebarColumn = Require<ColumnDefinition>(mainWindow, "SidebarColumn");
                 StackPanel brandText = Require<StackPanel>(mainWindow, "BrandTextPanel");
