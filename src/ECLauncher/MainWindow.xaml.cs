@@ -975,7 +975,20 @@ public partial class MainWindow : Window
     private void UpdateEditionBranding()
     {
         DateOnly today = DateOnly.FromDateTime(DateTime.Now);
+        LauncherEdition edition = SeasonalBrandingService.GetEdition(today);
         BrandEditionText.Text = SeasonalBrandingService.GetBrandLabel(today);
+
+        bool showFireworks = edition == LauncherEdition.EndOfYear;
+        YearEndFireworksOverlay.Visibility = showFireworks ? Visibility.Visible : Visibility.Collapsed;
+        YearEndFireworksOverlay.BeginAnimation(
+            UIElement.OpacityProperty,
+            showFireworks
+                ? new DoubleAnimation(0.58, 0.92, TimeSpan.FromSeconds(1.9))
+                {
+                    AutoReverse = true,
+                    RepeatBehavior = RepeatBehavior.Forever
+                }
+                : null);
     }
 
     private void UpdateServerHero()
