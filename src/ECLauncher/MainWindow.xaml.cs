@@ -362,7 +362,7 @@ public partial class MainWindow : Window
 
         PlayerNameText.Text = string.IsNullOrWhiteSpace(playerName) ? "Santi PDR" : playerName;
         PlayerProfileStatusText.Text = _authenticatedSession is null
-            ? "Perfil del launcher · Sin conectar"
+            ? "Perfil local · Sin sesión"
             : _isOfflineSession ? "Sesión local" : "Cuenta Microsoft";
         if (string.IsNullOrWhiteSpace(playerName))
         {
