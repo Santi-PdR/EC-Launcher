@@ -265,7 +265,7 @@ internal static class Program
                     throw new InvalidOperationException("Halloween debe mostrar su ambientación especial.");
                 updateSeasonalBranding.Invoke(mainWindow, [new DateOnly(2026, 12, 30)]);
 
-                if (Require<Canvas>(mainWindow, "WinterSnowOverlay").Visibility != Visibility.Collapsed ||
+                if (Require<Viewbox>(mainWindow, "WinterSnowOverlay").Visibility != Visibility.Collapsed ||
                     Require<Viewbox>(mainWindow, "YearEndFireworksOverlay").Visibility != Visibility.Visible)
                     throw new InvalidOperationException("La edición de fin de año debe mostrar fuegos artificiales y ocultar la nieve.");
                 updateSeasonalBranding.Invoke(mainWindow, [DateOnly.FromDateTime(DateTime.Now)]);
