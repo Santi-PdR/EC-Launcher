@@ -22,7 +22,7 @@
                                 <ColumnDefinition Width="28"/>
                             </Grid.ColumnDefinitions>
                             <Border x:Name="LauncherLogoMark" Width="34" Height="34" CornerRadius="12"
-                                    BorderBrush="{DynamicResource EditionBrush}" BorderThickness="1" VerticalAlignment="Center"
+                                    BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" VerticalAlignment="Center"
                                     Background="#071321" ClipToBounds="True" HorizontalAlignment="Center" Padding="2">
                                 <Image x:Name="LauncherLogoImage"
                                        Source="pack://application:,,,/ECLauncher;component/Resources/Brand/eternal-craft-mark.jpg"
@@ -31,7 +31,7 @@
                             </Border>
                             <StackPanel x:Name="BrandTextPanel" Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0" Visibility="Collapsed">
                                 <TextBlock Text="ETERNAL CRAFT" FontSize="14" FontWeight="Bold"/>
-                                <TextBlock x:Name="BrandEditionText" Text="WINTERS · LAUNCHER" FontSize="9"
+                                <TextBlock x:Name="BrandEditionText" Text="MINECRAFT LAUNCHER" FontSize="9"
                                            FontWeight="SemiBold" Foreground="{DynamicResource EditionBrush}" Margin="0,4,0,0"/>
                             </StackPanel>
                             <Button x:Name="SidebarToggleButton" Grid.Column="2" Content="›" Width="28" Height="28"
@@ -164,7 +164,7 @@
                 </DockPanel>
             </Grid>
         </Border>
-        <Grid Grid.Column="1" Margin="28,22,28,22">
+        <Grid Grid.Column="1" Margin="26,20,26,20">
             <Grid.RowDefinitions>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
@@ -174,16 +174,6 @@
                     BorderBrush="{DynamicResource HeroBorderBrush}" BorderThickness="1" CornerRadius="16"
                     Padding="0" Margin="0,0,0,16" ClipToBounds="True">
                 <Grid ClipToBounds="True">
-                    <Image x:Name="ServerHeroImage" Stretch="UniformToFill" Opacity="1" IsHitTestVisible="False"
-                           RenderOptions.BitmapScalingMode="Fant" SnapsToDevicePixels="True"
-                           RenderTransformOrigin="0.5,0.5">
-                        <Image.RenderTransform>
-                            <TransformGroup>
-                                <ScaleTransform ScaleX="1.08" ScaleY="1.12"/>
-                                <TranslateTransform Y="-8"/>
-                            </TransformGroup>
-                        </Image.RenderTransform>
-                    </Image>
                     <Border Height="60" VerticalAlignment="Bottom" IsHitTestVisible="False">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
@@ -194,83 +184,6 @@
                             </LinearGradientBrush>
                         </Border.Background>
                     </Border>
-                    <Viewbox x:Name="WinterSnowOverlay" Width="470" Height="430"
-                             HorizontalAlignment="Right" VerticalAlignment="Stretch"
-                             Visibility="Collapsed" IsHitTestVisible="False" Opacity="0.92">
-                        <Canvas Width="470" Height="430">
-                            <Path Data="M0,24 C78,72 128,4 204,36 C278,68 334,12 470,46"
-                                  Stroke="#B7D7E9" StrokeThickness="3" Opacity="0.72"/>
-                            <Path Data="M0,24 C78,72 128,4 204,36 C278,68 334,12 470,46"
-                                  Stroke="#F1F7FA" StrokeThickness="1.2" StrokeDashArray="1,5" Opacity="0.9"/>
-                            <Path Data="M38,43 L38,92 M146,27 L146,78 M270,52 L270,112 M392,31 L392,89"
-                                  Stroke="#C8DCE8" StrokeThickness="1.6" Opacity="0.8"/>
-                            <Ellipse Canvas.Left="27" Canvas.Top="88" Width="22" Height="22" Fill="#A83E48" Stroke="#E6B86D" StrokeThickness="2"/>
-                            <Ellipse Canvas.Left="136" Canvas.Top="74" Width="19" Height="19" Fill="#D9E7EF" Stroke="#E6B86D" StrokeThickness="2"/>
-                            <Ellipse Canvas.Left="259" Canvas.Top="108" Width="24" Height="24" Fill="#1E725C" Stroke="#E6B86D" StrokeThickness="2"/>
-                            <Ellipse Canvas.Left="382" Canvas.Top="84" Width="20" Height="20" Fill="#A83E48" Stroke="#E6B86D" StrokeThickness="2"/>
-                            <Path Data="M38,58 L42,66 L51,67 L44,73 L46,82 L38,77 L30,82 L32,73 L25,67 L34,66 Z"
-                                  Fill="#F4D99B" Canvas.Left="0" Canvas.Top="0"/>
-                            <Path Data="M0,0 L0,12 M-6,6 L6,6 M-4,2 L4,10 M4,2 L-4,10"
-                                  Stroke="#F2F8FC" StrokeThickness="2" Canvas.Left="92" Canvas.Top="156"/>
-                            <Path Data="M0,0 L0,12 M-6,6 L6,6 M-4,2 L4,10 M4,2 L-4,10"
-                                  Stroke="#F2F8FC" StrokeThickness="2" Canvas.Left="346" Canvas.Top="202"/>
-                            <Path Data="M0,0 L0,12 M-6,6 L6,6 M-4,2 L4,10 M4,2 L-4,10"
-                                  Stroke="#F2F8FC" StrokeThickness="2" Canvas.Left="205" Canvas.Top="300"/>
-                            <Ellipse Canvas.Left="64" Canvas.Top="220" Width="5" Height="5" Fill="#FFFFFF"/>
-                            <Ellipse Canvas.Left="178" Canvas.Top="160" Width="4" Height="4" Fill="#DCEFFA"/>
-                            <Ellipse Canvas.Left="300" Canvas.Top="260" Width="6" Height="6" Fill="#FFFFFF"/>
-                            <Ellipse Canvas.Left="430" Canvas.Top="310" Width="4" Height="4" Fill="#DCEFFA"/>
-                            <Ellipse Canvas.Left="110" Canvas.Top="360" Width="6" Height="6" Fill="#FFFFFF"/>
-                            <Ellipse Canvas.Left="390" Canvas.Top="390" Width="5" Height="5" Fill="#FFFFFF"/>
-                        </Canvas>
-                    </Viewbox>
-                    <Border x:Name="WinterHolidayBadge" HorizontalAlignment="Right" VerticalAlignment="Top"
-                            Margin="0,22,26,0" Padding="13,8" CornerRadius="12"
-                            Background="#D9162634" BorderBrush="#D6B477" BorderThickness="1"
-                            Visibility="Collapsed" IsHitTestVisible="False">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="✦" Foreground="#E6C98F" FontSize="12" Margin="0,0,7,0"/>
-                            <TextBlock Text="NAVIDAD · WINTERS" Foreground="#FFF1D5" FontSize="9" FontWeight="Bold"/>
-                            <TextBlock Text="✦" Foreground="#E6C98F" FontSize="12" Margin="7,0,0,0"/>
-                        </StackPanel>
-                    </Border>
-                    <Canvas x:Name="SpringPetalsOverlay" Visibility="Collapsed" IsHitTestVisible="False" Opacity="0.16">
-                        <Ellipse Width="17" Height="8" Fill="#F6B6D0" Canvas.Left="930" Canvas.Top="105" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><RotateTransform Angle="-28"/></Ellipse.RenderTransform></Ellipse>
-                        <Ellipse Width="15" Height="7" Fill="#F8D6E4" Canvas.Left="1040" Canvas.Top="176"><Ellipse.RenderTransform><RotateTransform Angle="34"/></Ellipse.RenderTransform></Ellipse>
-                        <Ellipse Width="18" Height="8" Fill="#E9B8F2" Canvas.Left="1120" Canvas.Top="82"><Ellipse.RenderTransform><RotateTransform Angle="22"/></Ellipse.RenderTransform></Ellipse>
-                        <Ellipse Width="14" Height="7" Fill="#F8D6E4" Canvas.Left="1180" Canvas.Top="242"><Ellipse.RenderTransform><RotateTransform Angle="-38"/></Ellipse.RenderTransform></Ellipse>
-                    </Canvas>
-                    <Canvas x:Name="SummerSunOverlay" Visibility="Collapsed" IsHitTestVisible="False" Opacity="0.12">
-                        <Ellipse Width="170" Height="170" Canvas.Left="1010" Canvas.Top="-88" Fill="#FFD36B"/>
-                        <Ellipse Width="220" Height="220" Canvas.Left="985" Canvas.Top="-113" Stroke="#FFE7A3" StrokeThickness="3"/>
-                    </Canvas>
-                    <Canvas x:Name="AutumnLeavesOverlay" Visibility="Collapsed" IsHitTestVisible="False" Opacity="0.22">
-                        <Path Data="M0,0 C20,-10 38,8 25,28 C18,42 -2,38 -8,18 Z" Fill="#D9894B" Canvas.Left="930" Canvas.Top="88"/>
-                        <Path Data="M0,0 C20,-10 38,8 25,28 C18,42 -2,38 -8,18 Z" Fill="#E7B05B" Canvas.Left="1100" Canvas.Top="156"><Path.RenderTransform><RotateTransform Angle="72"/></Path.RenderTransform></Path>
-                        <Path Data="M0,0 C20,-10 38,8 25,28 C18,42 -2,38 -8,18 Z" Fill="#B95F43" Canvas.Left="1020" Canvas.Top="270"><Path.RenderTransform><RotateTransform Angle="-35"/></Path.RenderTransform></Path>
-                    </Canvas>
-                    <Canvas x:Name="HalloweenAtmosphereOverlay" Visibility="Collapsed" IsHitTestVisible="False" Opacity="0.12">
-                        <Ellipse Width="230" Height="150" Canvas.Left="990" Canvas.Top="-65" Fill="#9B59D0"/>
-                        <Ellipse Width="130" Height="90" Canvas.Left="1100" Canvas.Top="290" Fill="#6D3B91"/>
-                    </Canvas>
-                    <Viewbox x:Name="YearEndFireworksOverlay" Width="430" Height="290"
-                             HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,18,0"
-                             Visibility="Collapsed" IsHitTestVisible="False" Opacity="0.82">
-                        <Canvas Width="430" Height="290">
-                            <Path Data="M214,108 L214,42 M214,108 L171,57 M214,108 L145,108 M214,108 L166,151 M214,108 L214,174 M214,108 L261,153 M214,108 L282,108 M214,108 L258,58 M214,108 L184,35 M214,108 L246,34 M214,108 L287,75 M214,108 L285,143 M214,108 L180,181 M214,108 L144,78"
-                                  Stroke="#F6D58B" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                            <Path Data="M92,72 L92,27 M92,72 L58,40 M92,72 L45,72 M92,72 L58,104 M92,72 L92,119 M92,72 L126,104 M92,72 L139,72 M92,72 L126,40 M92,72 L72,22 M92,72 L112,22"
-                                  Stroke="#83C8FF" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                            <Path Data="M340,150 L340,110 M340,150 L310,122 M340,150 L300,150 M340,150 L310,180 M340,150 L340,192 M340,150 L370,180 M340,150 L380,150 M340,150 L370,120"
-                                  Stroke="#F6B86A" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                            <Ellipse Canvas.Left="209" Canvas.Top="103" Width="10" Height="10" Fill="#FFF0C7"/>
-                            <Ellipse Canvas.Left="87" Canvas.Top="67" Width="10" Height="10" Fill="#D9F1FF"/>
-                            <Ellipse Canvas.Left="335" Canvas.Top="145" Width="10" Height="10" Fill="#FFE2B2"/>
-                            <Ellipse Canvas.Left="155" Canvas.Top="22" Width="4" Height="4" Fill="#FFF0C7"/>
-                            <Ellipse Canvas.Left="286" Canvas.Top="33" Width="5" Height="5" Fill="#B9E2FF"/>
-                            <Ellipse Canvas.Left="388" Canvas.Top="91" Width="4" Height="4" Fill="#FFE2B2"/>
-                        </Canvas>
-                    </Viewbox>
                     <Border x:Name="ServerHeroScrim" IsHitTestVisible="False">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
@@ -280,70 +193,45 @@
                             </LinearGradientBrush>
                         </Border.Background>
                     </Border>
-                    <StackPanel x:Name="ServerHeroCopy" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="42,36" MaxWidth="640">
-                        <TextBlock x:Name="ServerHeroTitleText" Text="SIEGE" FontSize="40" FontWeight="Bold"
+                    <StackPanel x:Name="ServerHeroCopy" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="44,0" MaxWidth="700">
+                        <TextBlock x:Name="ServerHeroTitleText" Text="SIEGE" FontSize="44" FontWeight="Bold"
                                    Foreground="#FFFFFF" Margin="0,0,0,8"/>
                         <TextBlock x:Name="ServerHeroDescriptionText" Text="Supervivencia táctica en Dummies vs Noobs."
-                                   Foreground="#E6F0FA" FontSize="14" TextWrapping="Wrap"/>
+                                   Foreground="#D5E3F2" FontSize="15" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Grid>
             </Border>
 
             <Border Grid.Row="1" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
-                    BorderThickness="1" CornerRadius="16" Padding="14">
+                    BorderThickness="1" CornerRadius="14" Padding="16,13">
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" MinWidth="150"/>
+                        <ColumnDefinition Width="*" MinWidth="170"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <StackPanel VerticalAlignment="Center" Margin="6,0,16,0">
-                        <TextBlock Text="INSTALACIÓN ACTIVA" FontSize="9" FontWeight="Bold"
-                                   Foreground="{DynamicResource MutedBrush}"/>
-                        <TextBlock x:Name="SelectedInstallationNameText" Text="Selecciona una instalación"
-                                   FontSize="14" FontWeight="SemiBold" Margin="0,5,0,0"/>
-                    </StackPanel>
+                    <Grid VerticalAlignment="Center" Margin="4,0,18,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="INSTALACIÓN ACTIVA" FontSize="9" FontWeight="Bold"
+                                       Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,3"/>
+                            <TextBlock x:Name="SelectedInstallationNameText" Text="Elige una instalación"
+                                       FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="InstallationReadinessText" Text="Selecciona una instalación para continuar."
+                                       FontSize="10" Foreground="{DynamicResource MutedBrush}" Margin="0,3,0,0"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Cambiar" Padding="12,7" Margin="12,0,0,0"
+                                Click="InstallationsButton_Click" ToolTip="Elegir o administrar instalaciones"/>
+                    </Grid>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="RamQuickButton" Content="RAM · 6,5 GB" Width="116" Height="48" Padding="8,7"
+                        <Button x:Name="RamQuickButton" Content="RAM · 6,5 GB" Width="112" Height="44" Padding="8,7"
                                 Margin="0,0,8,0" Click="ExecutionButton_Click" FontSize="11" FontWeight="SemiBold"
-                                Background="#172B43" BorderBrush="#31506F" ToolTip="Cambiar memoria asignada">
-                            <Button.Template>
-                                <ControlTemplate TargetType="Button">
-                                    <Border x:Name="QuickBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                            BorderThickness="1" CornerRadius="10" Padding="{TemplateBinding Padding}">
-                                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                            <TextBlock Text="▤" FontSize="14" Foreground="#82BFFF" HorizontalAlignment="Center"/>
-                                            <ContentPresenter HorizontalAlignment="Center" Margin="0,2,0,0"/>
-                                        </StackPanel>
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="QuickBorder" Property="BorderBrush" Value="#82BFFF"/><Setter TargetName="QuickBorder" Property="Background" Value="#203C5B"/></Trigger>
-                                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="QuickBorder" Property="Background" Value="#294B70"/></Trigger>
-                                        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="QuickBorder" Property="Opacity" Value="0.45"/></Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </Button.Template>
-                        </Button>
-                        <Button x:Name="OpenInstallationFolderButton" Content="Ver carpeta" Width="126" Height="48" Padding="8,7"
+                                Background="{DynamicResource PanelSoftBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                ToolTip="Cambiar memoria asignada"/>
+                        <Button x:Name="OpenInstallationFolderButton" Content="Carpeta" Width="96" Height="44" Padding="8,7"
                                 Margin="0,0,10,0" Click="OpenInstallationFolderButton_Click" FontSize="11" FontWeight="SemiBold"
-                                Background="#172B43" BorderBrush="#31506F" ToolTip="Abrir la carpeta de esta instalación">
-                            <Button.Template>
-                                <ControlTemplate TargetType="Button">
-                                    <Border x:Name="FolderBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                            BorderThickness="1" CornerRadius="10" Padding="{TemplateBinding Padding}">
-                                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                            <TextBlock Text="▰" FontSize="14" Foreground="#D6B77A" HorizontalAlignment="Center"/>
-                                            <ContentPresenter HorizontalAlignment="Center" Margin="0,2,0,0"/>
-                                        </StackPanel>
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="FolderBorder" Property="BorderBrush" Value="#D6B77A"/><Setter TargetName="FolderBorder" Property="Background" Value="#2A3040"/></Trigger>
-                                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="FolderBorder" Property="Background" Value="#3A3B43"/></Trigger>
-                                        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="FolderBorder" Property="Opacity" Value="0.42"/></Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </Button.Template>
-                        </Button>
-                        <Button x:Name="PlayButton" Content="JUGAR" Width="166" Height="52" Padding="18,10" Margin="2,0,0,0"
+                                Background="{DynamicResource PanelSoftBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                ToolTip="Abrir la carpeta de esta instalación"/>
+                        <Button x:Name="PlayButton" Content="JUGAR" Width="154" Height="48" Padding="16,8"
                                 FontSize="15" FontWeight="Bold" IsEnabled="False"
                                 ToolTip="El inicio estará disponible cuando se completen las comprobaciones."
                                 Click="PlayButton_Click">
@@ -357,15 +245,11 @@
                                         <Setter.Value>
                                             <ControlTemplate TargetType="Button">
                                                 <Border x:Name="PlayButtonBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                                        BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="11" Padding="{TemplateBinding Padding}">
+                                                        BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" Padding="{TemplateBinding Padding}">
                                                     <Grid>
-                                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="20"/></Grid.ColumnDefinitions>
-                                                        <StackPanel VerticalAlignment="Center">
-                                                            <ContentPresenter HorizontalAlignment="Center" RecognizesAccessKey="True"/>
-                                                            <TextBlock Text="INICIAR EXPERIENCIA" FontSize="8" FontWeight="SemiBold"
-                                                                       HorizontalAlignment="Center" Margin="0,2,0,0" Opacity="0.72"/>
-                                                        </StackPanel>
-                                                        <TextBlock Grid.Column="1" Text="›" FontSize="24" FontWeight="Light" VerticalAlignment="Center"/>
+                                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="18"/></Grid.ColumnDefinitions>
+                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                                                        <TextBlock Grid.Column="1" Text="›" FontSize="23" FontWeight="Light" VerticalAlignment="Center"/>
                                                     </Grid>
                                                 </Border>
                                                 <ControlTemplate.Triggers>
