@@ -2005,3 +2005,6 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Archivos modificados: `src/ECLauncher/MainWindow.xaml` y `src/ECLauncher/MainWindow.xaml.cs`.
 - Commits: `fde237745b3e22a18c4e02ef6b6c6f53c3f83517` (arte vectorial) y `58af5b5` (activación por calendario y animación).
 - Pendiente: Build y WPF UI smoke para validar XAML, animación y visibilidad por fecha; las pruebas existentes de calendario verifican el cambio de edición, pero aún debe añadirse una aserción visual de la capa de fuegos artificiales.
+
+- La prueba del commit `3f0b3b2a8e6835a15f35a96f23842ee434727730` confirmó que la URI con el segmento `ECLauncher;component` tampoco resolvía el recurso cuando se consulta desde el ensamblado actual. El Build pasó, pero el WPF smoke volvió a fallar únicamente en la carga local.
+- Se ajusta la URI al formato de recursos del ensamblado actual: `pack://application:,,,/Resources/ServerBackgrounds/Dvn/{resourceName}`. El cambio está en `MainWindow.xaml.cs`, commit `1b32156c30d0b46f241c5aaeed4c84e25e9fca63`. Debe repetirse el WPF smoke antes de considerar resuelto el fondo local.
