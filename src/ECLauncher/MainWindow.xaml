@@ -21,7 +21,7 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <Border x:Name="LauncherLogoMark" Width="44" Height="44" CornerRadius="12"
-                                    BorderBrush="#69B8FF" BorderThickness="1" VerticalAlignment="Center"
+                                    BorderBrush="{DynamicResource EditionBrush}" BorderThickness="1" VerticalAlignment="Center"
                                     Background="#071321" ClipToBounds="True">
                                 <Image x:Name="LauncherLogoImage"
                                        Source="pack://application:,,,/ECLauncher;component/Resources/Brand/eternal-craft-mark.jpg"
