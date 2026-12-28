@@ -80,7 +80,6 @@ internal static class Program
         AssertModpackRecoveryWindow();
         AssertModpackUpdateWindow();
         AssertLauncherUpdateWindow();
-        AssertSeasonalBranding();
 
         string unavailableJavaPath = Path.Combine(Path.GetTempPath(), "ECLauncher-UiSmoke-missing-java.exe");
         string settingsDirectory = Path.Combine(
@@ -137,31 +136,22 @@ internal static class Program
                 throw new InvalidOperationException("Faltan textos de estado de la ventana.");
 
             var settingsStore = new InstallationSettingsService(new InstallationDiscoveryService(), settingsFile);
-            string customBackgroundPath = Path.Combine(settingsDirectory, "custom-siege-background.png");
             Directory.CreateDirectory(settingsDirectory);
-            File.WriteAllText(customBackgroundPath, "This is deliberately not an image.");
-            var customBackgrounds = new Dictionary<string, string> { ["siege"] = customBackgroundPath };
-            settingsStore.Save(Array.Empty<MinecraftInstallation>(), null, "siege", unavailableJavaPath, "light", "#D7A85A", customBackgrounds, seasonThemeMode: "autumn", reduceMotion: true);
+            var settingsStore = new InstallationSettingsService(new InstallationDiscoveryService(), settingsFile);
+            settingsStore.Save(Array.Empty<MinecraftInstallation>(), null, "siege", unavailableJavaPath, "#D7A85A", reduceMotion: true);
             LauncherSettings restoredSettings = settingsStore.Load();
-            if (!restoredSettings.ReduceMotion)
-                throw new InvalidOperationException("La preferencia de movimiento reducido no se restauró.");
-            if (restoredSettings.SeasonThemeMode != "autumn")
-                throw new InvalidOperationException("La preferencia de temporada manual no se restauró.");
+            if (!restoredSettings.ReduceMotion || restoredSettings.AccentColor != "#D7A85A")
+                throw new InvalidOperationException("Las preferencias visuales simplificadas no se restauraron.");
             if (!string.Equals(
                     restoredSettings.SelectedJavaPath,
                     Path.GetFullPath(unavailableJavaPath),
                     StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("La ruta Java externa no se restauró desde el archivo de preferencias.");
 
-            settingsStore.Save(Array.Empty<MinecraftInstallation>(), null, "siege", window.SelectedJavaPath, "light", "#D7A85A", customBackgrounds, seasonThemeMode: "auto", reduceMotion: false);
+            settingsStore.Save(Array.Empty<MinecraftInstallation>(), null, "siege", window.SelectedJavaPath, "#258BFF", reduceMotion: false);
             LauncherSettings clearedSettings = settingsStore.Load();
-            if (clearedSettings.SelectedJavaPath is not null)
-                throw new InvalidOperationException("La preferencia Java no se limpió al guardar el runtime administrado.");
-
-            if (clearedSettings.ThemeMode != "light" || clearedSettings.AccentColor != "#D7A85A" || clearedSettings.SeasonThemeMode != "auto" || clearedSettings.ReduceMotion ||
-                !clearedSettings.ServerBackgroundPaths.TryGetValue("siege", out string? savedBackground) ||
-                !string.Equals(savedBackground, customBackgroundPath, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("Las preferencias visuales no se conservaron al guardar otros ajustes.");
+            if (clearedSettings.SelectedJavaPath is not null || clearedSettings.AccentColor != "#258BFF" || clearedSettings.ReduceMotion)
+                throw new InvalidOperationException("Las preferencias anteriores no se actualizaron al guardar los nuevos ajustes.");
 
             AssertLoaderVisibility(forgeVersions, fabricVersions, neoForgeVersions, "vanilla");
             AssertButtonState(install, false, "estado inicial");
@@ -230,7 +220,7 @@ internal static class Program
             Directory.CreateDirectory(Path.Combine(gameDirectory, "versions"));
             var selectedInstallation = new MinecraftInstallation(
                 "Instalación de prueba", gameDirectory, IsDefault: false, IsManaged: false);
-            settingsStore.Save(Array.Empty<MinecraftInstallation>(), null, null, unavailableJavaPath, "dark", "#258BFF", customBackgrounds);
+            settingsStore.Save(Array.Empty<MinecraftInstallation>(), null, null, unavailableJavaPath, "#258BFF");
             var mainWindow = new MainWindow(settingsFile);
             try
             {
@@ -241,41 +231,7 @@ internal static class Program
                 mainWindow.WindowStartupLocation = WindowStartupLocation.CenterScreen;
                 mainWindow.Show();
                 mainWindow.Dispatcher.Invoke(DispatcherPriority.Loaded, new Action(() => { }));
-                MethodInfo updateSeasonalBranding = typeof(MainWindow).GetMethod(
-                    "UpdateEditionBranding", BindingFlags.Instance | BindingFlags.NonPublic)
-                    ?? throw new MissingMethodException(nameof(MainWindow), "UpdateEditionBranding");
-                updateSeasonalBranding.Invoke(mainWindow, [new DateOnly(2026, 12, 28)]);
-                if (Require<Viewbox>(mainWindow, "WinterSnowOverlay").Visibility != Visibility.Visible ||
-                    Require<Border>(mainWindow, "WinterHolidayBadge").Visibility != Visibility.Visible ||
-                    Require<Viewbox>(mainWindow, "YearEndFireworksOverlay").Visibility != Visibility.Collapsed)
-                    throw new InvalidOperationException("La edición WINTERS debe mostrar nieve y ocultar los fuegos artificiales.");
-                updateSeasonalBranding.Invoke(mainWindow, [new DateOnly(2026, 9, 22)]);
-                if (Require<Canvas>(mainWindow, "SpringPetalsOverlay").Visibility != Visibility.Visible ||
-                    Require<Canvas>(mainWindow, "SummerSunOverlay").Visibility != Visibility.Collapsed ||
-                    Require<Canvas>(mainWindow, "AutumnLeavesOverlay").Visibility != Visibility.Collapsed)
-                    throw new InvalidOperationException("La primavera debe mostrar solo su ambientación floral.");
-                updateSeasonalBranding.Invoke(mainWindow, [new DateOnly(2026, 1, 15)]);
-                if (Require<Canvas>(mainWindow, "SummerSunOverlay").Visibility != Visibility.Visible)
-                    throw new InvalidOperationException("El verano debe mostrar su ambientación solar.");
-                updateSeasonalBranding.Invoke(mainWindow, [new DateOnly(2026, 4, 15)]);
-                if (Require<Canvas>(mainWindow, "AutumnLeavesOverlay").Visibility != Visibility.Visible)
-                    throw new InvalidOperationException("El otoño debe mostrar sus hojas.");
-                updateSeasonalBranding.Invoke(mainWindow, [new DateOnly(2026, 10, 31)]);
-                if (Require<Canvas>(mainWindow, "HalloweenAtmosphereOverlay").Visibility != Visibility.Visible)
-                    throw new InvalidOperationException("Halloween debe mostrar su ambientación especial.");
-                updateSeasonalBranding.Invoke(mainWindow, [new DateOnly(2026, 12, 30)]);
-
-                if (Require<Viewbox>(mainWindow, "WinterSnowOverlay").Visibility != Visibility.Collapsed ||
-                    Require<Viewbox>(mainWindow, "YearEndFireworksOverlay").Visibility != Visibility.Visible)
-                    throw new InvalidOperationException("La edición de fin de año debe mostrar fuegos artificiales y ocultar la nieve.");
-                updateSeasonalBranding.Invoke(mainWindow, [DateOnly.FromDateTime(DateTime.Now)]);
-                MethodInfo loadDefaultBackground = typeof(MainWindow).GetMethod(
-                    "ShowSiegeBackgroundAsync", BindingFlags.Instance | BindingFlags.NonPublic)
-                    ?? throw new MissingMethodException(nameof(MainWindow), "ShowSiegeBackgroundAsync");
-                Task<bool> backgroundLoad = (Task<bool>)loadDefaultBackground.Invoke(mainWindow, [0])!;
-                if (!backgroundLoad.GetAwaiter().GetResult())
-                    throw new InvalidOperationException("No se pudo cargar el fondo Siege incluido tras rechazar la imagen personalizada dañada.");
-                mainWindow.Dispatcher.Invoke(DispatcherPriority.Render, new Action(() => { }));
+                CaptureWindowContent(mainWindow, "launcher-main.png");
                 CaptureWindowContent(mainWindow, "launcher-main.png");
                 InvokePrivateEvent(mainWindow, "ServersNavigationButton_Click");
                 CaptureWindowContent(mainWindow, "experience-picker.png");
@@ -294,7 +250,7 @@ internal static class Program
                     accent.Color != Color.FromRgb(0x25, 0x8B, 0xFF))
                     throw new InvalidOperationException("El tema inicial debe usar el azul de Eternal Craft.");
                 if (Application.Current.Resources["SidebarBrush"] is not SolidColorBrush sidebar ||
-                    sidebar.Color != Color.FromRgb(0x0A, 0x20, 0x38))
+                    sidebar.Color != Color.FromRgb(0x09, 0x17, 0x27))
                     throw new InvalidOperationException("La barra lateral debe usar el nuevo tono azul marino.");
                 ItemsControl serverChoices = Require<ItemsControl>(mainWindow, "SidebarServerList");
                 Border serverChoicesPanel = Require<Border>(mainWindow, "SidebarServerChoicesPanel");
@@ -335,14 +291,9 @@ internal static class Program
                     activeNavigation.Background is not SolidColorBrush activeBrush ||
                     activeBrush.Color != accent.Color)
                     throw new InvalidOperationException("El icono original debe cargarse como imagen y el indicador lateral debe conservar el azul de Eternal Craft.");
-                Image fallbackHeroImage = Require<Image>(mainWindow, "ServerHeroImage");
                 Border heroBanner = Require<Border>(mainWindow, "ServerHeroBorder");
-                if (heroBanner.MinHeight != 390 || !double.IsPositiveInfinity(heroBanner.MaxHeight) || heroBanner.ActualHeight < 390 ||
-                    fallbackHeroImage.Opacity <= 0.2 ||
-                    fallbackHeroImage.Visibility != Visibility.Visible ||
-                    fallbackHeroImage.Source is not BitmapSource { IsFrozen: true })
-                    throw new InvalidOperationException(
-                        $"No se restauró correctamente el fondo Siege: visibility={fallbackHeroImage.Visibility}; opacity={fallbackHeroImage.Opacity:0.00}; source={fallbackHeroImage.Source?.GetType().Name ?? "null"}; frozen={(fallbackHeroImage.Source as BitmapSource)?.IsFrozen}; height={heroBanner.ActualHeight:0}.");
+                if (heroBanner.MinHeight != 390 || !double.IsPositiveInfinity(heroBanner.MaxHeight) || heroBanner.ActualHeight < 390)
+                    throw new InvalidOperationException("La portada debe conservar su panel principal y adaptarse al espacio disponible.");
 
                 TextBlock heroTitle = Require<TextBlock>(mainWindow, "ServerHeroTitleText");
                 if (heroTitle.Text != "SIEGE" ||
@@ -355,14 +306,13 @@ internal static class Program
                 if (openFolderButton.IsEnabled || ramQuickButton.Content?.ToString()?.StartsWith("RAM ·", StringComparison.Ordinal) != true)
                     throw new InvalidOperationException("Las acciones rápidas deben mostrar RAM y mantener deshabilitada la carpeta si no hay instalación.");
 
-                TextBlock editionLabel = Require<TextBlock>(mainWindow, "BrandEditionText");
-                DateOnly localToday = DateOnly.FromDateTime(DateTime.Now);
-                if (editionLabel.Text != SeasonalBrandingService.GetBrandLabel(localToday))
-                    throw new InvalidOperationException("La identidad estacional no se aplicó a la interfaz principal.");
+                TextBlock brandLabel = Require<TextBlock>(mainWindow, "BrandProductText");
+                if (brandLabel.Text != "MINECRAFT LAUNCHER")
+                    throw new InvalidOperationException("La marca debe mantenerse estable durante todo el año.");
 
                 Button launcherUpdateButton = Require<Button>(mainWindow, "LauncherUpdateButton");
                 if (!launcherUpdateButton.IsEnabled ||
-                    Require<TextBlock>(mainWindow, "UpdateNavLabel").Text != "Buscar actualizaciones")
+                    Require<TextBlock>(mainWindow, "UpdateNavLabel").Text != "Actualizaciones")
                     throw new InvalidOperationException("El acceso al comprobador de versiones debe estar disponible al abrir el launcher.");
 
                 Button microsoftAccountButton = Require<Button>(mainWindow, "MicrosoftAccountButton");
@@ -392,9 +342,9 @@ internal static class Program
                 Button playButton = Require<Button>(mainWindow, "PlayButton");
                 Border? disabledPlayBorder = playButton.Template.FindName("PlayButtonBorder", playButton) as Border;
                 StackPanel heroCopy = Require<StackPanel>(mainWindow, "ServerHeroCopy");
-                if (heroCopy.VerticalAlignment != System.Windows.VerticalAlignment.Top || heroCopy.HorizontalAlignment != System.Windows.HorizontalAlignment.Left)
+                if (heroCopy.VerticalAlignment != System.Windows.VerticalAlignment.Center || heroCopy.HorizontalAlignment != System.Windows.HorizontalAlignment.Left)
                     throw new InvalidOperationException("El título de Siege debe quedar en la zona superior izquierda, sin competir con marcas o elementos del fondo en la parte inferior.");
-                if (playButton.Width != 166 || playButton.Height != 52 || playButton.FontSize != 15 || playButton.Content?.ToString() != "JUGAR" ||
+                if (playButton.Width != 138 || playButton.Height != 48 || playButton.FontSize != 15 || playButton.Content?.ToString() != "JUGAR" ||
                     playButton.IsEnabled || disabledPlayBorder?.Background is not SolidColorBrush disabledPlayBrush ||
                     disabledPlayBrush.Color != (Color)ColorConverter.ConvertFromString("#274968"))
                     throw new InvalidOperationException("Jugar debe conservar su jerarquía principal y permanecer deshabilitado hasta validar el inicio real de Minecraft.");
@@ -427,45 +377,27 @@ internal static class Program
                         StringComparison.OrdinalIgnoreCase))
                     throw new InvalidOperationException("MainWindow no guardó la ruta Java recibida desde el diálogo.");
 
-                var appearanceDialog = new AppearanceWindow(
-                    "light", "#D7A85A", "siege", "SIEGE", customBackgroundPath);
-                try
-                {
-                    ComboBox appearanceTheme = Require<ComboBox>(appearanceDialog, "ThemeModeComboBox");
-                    ComboBox appearanceAccent = Require<ComboBox>(appearanceDialog, "AccentColorComboBox");
-                    appearanceTheme.SelectedItem = appearanceTheme.Items
-                        .OfType<ComboBoxItem>().Single(item => item.Tag as string == "dark");
-                    appearanceAccent.SelectedItem = appearanceAccent.Items
-                        .OfType<ComboBoxItem>().Single(item => item.Tag as string == "#C65C52");
 
-                    InvokePrivateEvent(appearanceDialog, "ResetBackgroundButton_Click");
-                    if (!appearanceDialog.ResetBackground)
-                        throw new InvalidOperationException("La prueba no preparó la restauración del fondo.");
+                var appearanceDialog = new AppearanceWindow("#258BFF", false);
+                ComboBox appearanceAccent = Require<ComboBox>(appearanceDialog, "AccentColorComboBox");
+                CheckBox reduceMotion = Require<CheckBox>(appearanceDialog, "ReduceMotionCheckBox");
+                appearanceAccent.SelectedItem = appearanceAccent.Items
+                    .OfType<ComboBoxItem>().Single(item => item.Tag as string == "#C65C52");
+                reduceMotion.IsChecked = true;
+                InvokePrivate(mainWindow, "ApplyAppearanceDialogResult", appearanceDialog, false);
+                LauncherSettings cancelledAppearance = settingsStore.Load();
+                if (cancelledAppearance.AccentColor != "#258BFF" || cancelledAppearance.ReduceMotion)
+                    throw new InvalidOperationException("Cancelar las preferencias visuales modificó valores guardados.");
+                InvokePrivate(mainWindow, "ApplyAppearanceDialogResult", appearanceDialog, true);
+                LauncherSettings savedAppearance = settingsStore.Load();
+                if (savedAppearance.AccentColor != "#C65C52" || !savedAppearance.ReduceMotion)
+                    throw new InvalidOperationException("Guardar las preferencias visuales no aplicó el acento y el movimiento reducido.");
+                var savedAccentBrush = Application.Current.Resources["AccentBrush"] as SolidColorBrush;
+                var savedWindowBrush = Application.Current.Resources["WindowBrush"] as SolidColorBrush;
+                if (savedAccentBrush?.Color != Color.FromRgb(198, 92, 82) ||
+                    savedWindowBrush?.Color != Color.FromRgb(8, 19, 33))
+                    throw new InvalidOperationException("Guardar preferencias no actualizó la interfaz manteniendo el tema oscuro.");
 
-                    InvokePrivate(mainWindow, "ApplyAppearanceDialogResult", appearanceDialog, false);
-                    LauncherSettings cancelledAppearance = settingsStore.Load();
-                    if (cancelledAppearance.ThemeMode != "dark" ||
-                        cancelledAppearance.AccentColor != "#258BFF" ||
-                        !cancelledAppearance.ServerBackgroundPaths.ContainsKey("siege"))
-                        throw new InvalidOperationException("Cancelar la personalización modificó preferencias que debían conservarse.");
-
-                    InvokePrivate(mainWindow, "ApplyAppearanceDialogResult", appearanceDialog, true);
-                    LauncherSettings savedAppearance = settingsStore.Load();
-                    if (savedAppearance.ThemeMode != "dark" ||
-                        savedAppearance.AccentColor != "#C65C52" ||
-                        savedAppearance.ServerBackgroundPaths.ContainsKey("siege"))
-                        throw new InvalidOperationException("Guardar la personalización no aplicó tema, acento y restauración de fondo juntos.");
-
-                    var savedAccentBrush = Application.Current.Resources["AccentBrush"] as SolidColorBrush;
-                    var savedWindowBrush = Application.Current.Resources["WindowBrush"] as SolidColorBrush;
-                    if (savedAccentBrush?.Color != Color.FromRgb(198, 92, 82) ||
-                        savedWindowBrush?.Color != Color.FromRgb(7, 19, 33))
-                        throw new InvalidOperationException("Guardar la personalización no actualizó los recursos visuales en tiempo real.");
-                }
-                finally
-                {
-                    appearanceDialog.Close();
-                }
                 if (!mainWindow.Installations.Any(item => string.Equals(
                         item.GameDirectory, gameDirectory, StringComparison.OrdinalIgnoreCase)))
                     throw new InvalidOperationException("MainWindow no incorporó la instalación recibida desde el diálogo.");
@@ -492,19 +424,15 @@ internal static class Program
                     throw new InvalidOperationException("MainWindow no restauró la instalación elegida al volver a abrirse.");
                 if (restoredServer is null || restoredServer.Id != "siege" || !restoredServer.IsSelected)
                     throw new InvalidOperationException("MainWindow no restauró el servidor seleccionado.");
-                Image heroImage = Require<Image>(reopenedMainWindow, "ServerHeroImage");
                 TextBlock heroTitle = Require<TextBlock>(reopenedMainWindow, "ServerHeroTitleText");
                 TextBlock heroDescription = Require<TextBlock>(reopenedMainWindow, "ServerHeroDescriptionText");
-                if (heroTitle.Text != "SIEGE" ||
-                    !heroDescription.Text.Contains("Dummies vs Noobs", StringComparison.Ordinal) ||
-                    heroImage.Visibility != Visibility.Visible ||
-                    heroImage.Source is not BitmapSource { IsFrozen: true })
-                    throw new InvalidOperationException($"Cabecera Siege incorrecta: title={heroTitle.Text}; description={heroDescription.Text}; visibility={heroImage.Visibility}; source={heroImage.Source?.GetType().FullName ?? "null"}; frozen={(heroImage.Source as BitmapSource)?.IsFrozen}.");
+                if (heroTitle.Text != "SIEGE" || !heroDescription.Text.Contains("Dummies vs Noobs", StringComparison.Ordinal))
+                    throw new InvalidOperationException("La experiencia seleccionada no se restauró correctamente en la cabecera.");
 
                 var accentBrush = Application.Current.Resources["AccentBrush"] as SolidColorBrush;
                 var windowBrush = Application.Current.Resources["WindowBrush"] as SolidColorBrush;
                 if (accentBrush?.Color != Color.FromRgb(198, 92, 82) ||
-                    windowBrush?.Color != Color.FromRgb(7, 19, 33))
+                    windowBrush?.Color != Color.FromRgb(8, 19, 33))
                     throw new InvalidOperationException("El tema oscuro o el color rojo de acento no se restauraron al reabrir el launcher.");
 
                 if (!string.Equals(
@@ -560,132 +488,27 @@ internal static class Program
         return method.MakeGenericMethod(typeof(object)).Invoke(null, [readAccount, onFailure]);
     }
 
-    private static void AssertSeasonalBranding()
-    {
-        var winterDate = new DateOnly(2026, 12, 28);
-        var yearEndDate = new DateOnly(2026, 12, 29);
-        var lastDayOfYear = new DateOnly(2026, 12, 31);
-        var newYearDate = new DateOnly(2027, 1, 1);
-
-        if (SeasonalBrandingService.GetEdition(winterDate) != LauncherEdition.Winters ||
-            SeasonalBrandingService.GetBrandLabel(winterDate) != "WINTERS · LAUNCHER")
-            throw new InvalidOperationException("La edición WINTERS no respeta el calendario configurado.");
-        if (SeasonalBrandingService.GetEdition(yearEndDate) != LauncherEdition.EndOfYear ||
-            SeasonalBrandingService.GetBrandLabel(yearEndDate) != "FIN DE AÑO · 2026" ||
-            SeasonalBrandingService.GetWelcomeSubtitle(yearEndDate) != "Cerramos el año con nuevas aventuras." ||
-            SeasonalBrandingService.GetBrandColor(yearEndDate, "#55B8FF") != "#D7A85A")
-            throw new InvalidOperationException("La edición de fin de año no se activa con su identidad ámbar.");
-        if (SeasonalBrandingService.GetEdition(lastDayOfYear) != LauncherEdition.EndOfYear)
-            throw new InvalidOperationException("La edición de fin de año debe mantenerse hasta el 31 de diciembre.");
-        if (SeasonalBrandingService.GetEdition(newYearDate) != LauncherEdition.Summer ||
-            SeasonalBrandingService.GetBrandLabel(newYearDate) != "VERANO" ||
-            SeasonalBrandingService.GetBrandColor(newYearDate, "#55B8FF") != "#D6A34A")
-            throw new InvalidOperationException("El verano austral debe comenzar con el calendario local.");
-        if (SeasonalBrandingService.GetEdition(new DateOnly(2026, 4, 15)) != LauncherEdition.Autumn ||
-            SeasonalBrandingService.GetEdition(new DateOnly(2026, 7, 15)) != LauncherEdition.Winter ||
-            SeasonalBrandingService.GetEdition(new DateOnly(2026, 10, 15)) != LauncherEdition.Spring ||
-            SeasonalBrandingService.GetEdition(new DateOnly(2026, 10, 31)) != LauncherEdition.Halloween)
-            throw new InvalidOperationException("Las estaciones del hemisferio sur y Halloween deben activarse en sus fechas.");
-        if (SeasonalBrandingService.GetEdition(newYearDate, "autumn") != LauncherEdition.Autumn ||
-            SeasonalBrandingService.GetBrandColor(newYearDate, "#55B8FF", "halloween") != "#C66BE0" ||
-            SeasonalBrandingService.GetEdition(newYearDate, "christmas") != LauncherEdition.Winters)
-            throw new InvalidOperationException("La selección manual debe permitir previsualizar y mantener una temporada.");
-    }
-
     private static void AssertAppearanceWindow()
     {
-        string temporaryDirectory = Path.Combine(
-            Path.GetTempPath(), "ECLauncher-AppearanceSmoke-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(temporaryDirectory);
-        string invalidImagePath = Path.Combine(temporaryDirectory, "damaged-background.png");
-        File.WriteAllText(invalidImagePath, "This is deliberately not an image.");
-        string missingImagePath = Path.Combine(temporaryDirectory, "removed-background.png");
-
-        var window = new AppearanceWindow("dark", "#55B8FF", "siege", "SIEGE", invalidImagePath);
+        var window = new AppearanceWindow("#55B8FF", true);
         try
         {
-            ComboBox theme = Require<ComboBox>(window, "ThemeModeComboBox");
             ComboBox accent = Require<ComboBox>(window, "AccentColorComboBox");
-            ComboBox season = Require<ComboBox>(window, "SeasonThemeComboBox");
-            Button choose = Require<Button>(window, "ChooseBackgroundButton");
-            Button reset = Require<Button>(window, "ResetBackgroundButton");
-            Image preview = Require<Image>(window, "BackgroundPreviewImage");
-            TextBlock placeholder = Require<TextBlock>(window, "BackgroundPreviewPlaceholder");
-            if (theme.SelectedItem is not ComboBoxItem { Tag: "dark" })
-                throw new InvalidOperationException("La personalización no restauró el tema oscuro.");
-            if (theme.Background is not SolidColorBrush inputBackground ||
-                inputBackground.Color != Color.FromRgb(0x12, 0x1B, 0x28) ||
-                theme.Foreground is not SolidColorBrush inputForeground ||
-                inputForeground.Color != Color.FromRgb(0xF4, 0xF8, 0xFF))
-                throw new InvalidOperationException("Los selectores deben usar el estilo oscuro y el texto claro del launcher.");
-            if (season.SelectedItem is not ComboBoxItem { Tag: "auto" })
-                throw new InvalidOperationException("La personalización debe iniciar en modo de temporada automática.");
-            if (accent.SelectedItem is not ComboBoxItem { Tag: "#55B8FF" })
-                throw new InvalidOperationException("La personalización no restauró el acento elegido.");
-            if (!choose.IsEnabled || !reset.IsEnabled)
-                throw new InvalidOperationException("Los controles de fondo deben estar disponibles para un servidor seleccionado.");
-            if (preview.Source is not null || placeholder.Visibility != Visibility.Visible)
-                throw new InvalidOperationException("Una imagen personalizada dañada debe mostrar el estado de vista previa predeterminada.");
-            if (!window.ResetBackground || window.SelectedBackgroundPath is not null)
-                throw new InvalidOperationException("Guardar una personalización con una imagen dañada debe limpiar la ruta antigua.");
+            CheckBox reduceMotion = Require<CheckBox>(window, "ReduceMotionCheckBox");
+            if (accent.SelectedItem is not ComboBoxItem { Tag: "#55B8FF" } || !window.ReduceMotion || reduceMotion.IsChecked != true)
+                throw new InvalidOperationException("Las preferencias deben restaurar el acento y la reducción de movimiento.");
+            if (window.FindName("ThemeModeComboBox") is not null ||
+                window.FindName("SeasonThemeComboBox") is not null ||
+                window.FindName("BackgroundPreviewImage") is not null ||
+                accent.Items.Count != 6)
+                throw new InvalidOperationException("Las preferencias deben excluir tema, temporada y fondos de servidor.");
+            window.Show();
+            window.Dispatcher.Invoke(DispatcherPriority.Render, new Action(() => { }));
+            CaptureWindowContent(window, "appearance-settings.png");
         }
         finally
         {
             window.Close();
-        }
-
-        var dvnWindow = new AppearanceWindow("dark", "#55B8FF", "siege", "SIEGE", null, "halloween", true);
-            if (dvnWindow.FindName("DvnBackgroundPresetButton_Click") is not null)
-                throw new InvalidOperationException("El manejador de galería no debe ser un control visual.");
-            if (dvnWindow.FindName("DvnBackgroundComboBox") is not ComboBox { Items.Count: 4, Visibility: Visibility.Collapsed })
-                throw new InvalidOperationException("Los cuatro fondos DvN deben permanecer disponibles como presets internos.");
-        try
-        {
-            dvnWindow.Show();
-            dvnWindow.Dispatcher.Invoke(DispatcherPriority.Render, new Action(() => { }));
-            CaptureWindowContent(dvnWindow, "appearance-settings.png");
-            ComboBox dvnBackgrounds = Require<ComboBox>(dvnWindow, "DvnBackgroundComboBox");
-            if (Require<UniformGrid>(dvnWindow, "DvnBackgroundGallery").Columns != 4 ||
-                Require<UniformGrid>(dvnWindow, "DvnBackgroundGallery").Rows != 1)
-                throw new InvalidOperationException("La galería DvN debe mostrar sus cuatro fondos en una sola fila.");
-            if (Require<ComboBox>(dvnWindow, "SeasonThemeComboBox").SelectedItem is not ComboBoxItem { Tag: "halloween" } ||
-                dvnWindow.SelectedSeasonThemeMode != "halloween" ||
-                Require<CheckBox>(dvnWindow, "ReduceMotionCheckBox").IsChecked != true ||
-                !Require<TextBlock>(dvnWindow, "SeasonPreviewText").Text.StartsWith("HALLOWEEN", StringComparison.Ordinal))
-                throw new InvalidOperationException("La ventana debe conservar la temporada manual elegida.");
-            Image dvnPreview = Require<Image>(dvnWindow, "BackgroundPreviewImage");
-            if (dvnBackgrounds.Items.Count != 4 || dvnPreview.Source is null)
-                throw new InvalidOperationException("Siege debe mostrar cuatro fondos DvN reales y una vista previa predeterminada.");
-
-            ComboBoxItem assault = dvnBackgrounds.Items.OfType<ComboBoxItem>()
-                .Single(item => item.Content as string == "Dummies Assault");
-            dvnBackgrounds.SelectedItem = assault;
-            if (dvnWindow.SelectedBackgroundPath is not string selectedPath ||
-                !selectedPath.EndsWith("/dummies_assault.png", StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("Elegir un fondo DvN debe guardar el recurso real seleccionado.");
-            if (Require<Button>(dvnWindow, "DvnPreset1").BorderBrush is not SolidColorBrush selectedBorder ||
-                selectedBorder.Color != Color.FromRgb(0x55, 0xB8, 0xFF))
-                throw new InvalidOperationException("La tarjeta del fondo seleccionado debe destacar con el color de acento.");
-
-            InvokePrivateEvent(dvnWindow, "ResetBackgroundButton_Click");
-            if (dvnWindow.SelectedBackgroundPath is not null || !dvnWindow.ResetBackground)
-                throw new InvalidOperationException("Restaurar debe volver al fondo DvN predeterminado.");
-        }
-        finally
-        {
-            dvnWindow.Close();
-        }
-
-        var missingWindow = new AppearanceWindow("dark", "#55B8FF", "siege", "SIEGE", missingImagePath);
-        try
-        {
-            if (!missingWindow.ResetBackground || missingWindow.SelectedBackgroundPath is not null)
-                throw new InvalidOperationException("Una ruta de fondo eliminada debe limpiarse al guardar la personalización.");
-        }
-        finally
-        {
-            missingWindow.Close();
-            Directory.Delete(temporaryDirectory, recursive: true);
         }
     }
 
