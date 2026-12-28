@@ -2272,3 +2272,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se cambió el escenario de prueba a `2026-09-22` en el commit `5ddec910`; no se modificó la lógica estacional de la aplicación.
 - Build Windows y WPF UI smoke del commit `5ddec910` están ejecutándose (runs `52324378840` y `52324378786`). El artefacto anterior contenía solo capturas previas a la prueba de portada; no se publica como galería de la nueva interfaz.
 - Pendiente: confirmar el smoke completo, revisar la captura principal del escritorio Windows y publicar la galería solo después de que la prueba pase.
+
+### Corrección de fechas estacionales en WPF smoke — 2026-12-28
+- Build Windows del rediseño aprobado en los commits 0babfbb, 634ab0b y 6acc54a. El UI smoke compila y llega a crear capturas del escritorio, pero la primera comprobación estacional falló por usar 20 de marzo como primavera, aunque el launcher sigue el calendario del hemisferio sur. La fecha de prueba de primavera se cambió a 22 de septiembre.
+- La siguiente ejecución pasó primavera, verano, otoño y Halloween; falló al comprobar fin de año el 28 de diciembre, cuando la regla confirmada activa esa edición desde el 29. La fecha de prueba se cambió a 29 de diciembre.
+- Los fallos fueron expectativas incorrectas del test, no fallos del calendario ni del diseño. Los artefactos parciales de capturas se conservaron, pero no se publicaron como galería porque el smoke completo no había terminado.
+- Commits de corrección: 5ddec91 (primavera austral) y 8b613a6 (inicio de fin de año). Pendiente: repetir WPF UI smoke y verificar la captura final del escritorio Windows antes de publicar los PNG.
