@@ -50,6 +50,16 @@
                                         <Border x:Name="ExperienceItemBorder" CornerRadius="7"
                                                 BorderThickness="1" BorderBrush="Transparent"
                                                 Background="Transparent" Padding="10,0">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource SelectedBrush}"/>
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource HeroBorderBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="3"/>
@@ -58,7 +68,18 @@
                                                 <Border x:Name="ExperienceActiveMark" Grid.Column="0"
                                                         Width="3" Height="17" CornerRadius="2"
                                                         Background="{DynamicResource AccentBrush}"
-                                                        VerticalAlignment="Center" Visibility="Collapsed"/>
+                                                        VerticalAlignment="Center">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                </Border>
                                                 <TextBlock Grid.Column="1" Text="{Binding Name}" Margin="10,0,0,0"
                                                            VerticalAlignment="Center" FontSize="11"
                                                            FontWeight="SemiBold"
