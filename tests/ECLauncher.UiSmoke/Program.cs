@@ -135,7 +135,6 @@ internal static class Program
             if (readiness.Text is null || javaStatus.Text is null || loaderHint.Text is null)
                 throw new InvalidOperationException("Faltan textos de estado de la ventana.");
 
-            var settingsStore = new InstallationSettingsService(new InstallationDiscoveryService(), settingsFile);
             Directory.CreateDirectory(settingsDirectory);
             var settingsStore = new InstallationSettingsService(new InstallationDiscoveryService(), settingsFile);
             settingsStore.Save(Array.Empty<MinecraftInstallation>(), null, "siege", unavailableJavaPath, "#D7A85A", reduceMotion: true);
