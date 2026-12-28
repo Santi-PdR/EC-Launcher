@@ -1783,3 +1783,10 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se restaura el texto ya establecido «Offline (local)» dentro del menú de cuenta. No cambia el comportamiento de autenticación ni el nombre visible en la cabecera.
 - El Build Windows del commit de código anterior `67e0c1cd662513deef615153c4a512edb545ad09` terminó correctamente. La WPF UI smoke quedó fallida solo por esa expectativa de texto; el artefacto de captura `18023690895` se generó igualmente. Nueva CI pendiente para la corrección.
 - No se considera cerrada la etapa hasta que Build y WPF UI smoke queden verdes y se inspeccionen las nuevas capturas.
+
+### 2026-12-28 — Corrección de jerarquía y tamaño del banner Siege
+- Se inspeccionó el PNG del primer rediseño. La paleta azul y la cabecera de jugador se veían correctamente, pero el banner de Siege tomaba la altura natural de la imagen y ocupaba casi toda la ventana, ocultando las tarjetas y el resumen inferior.
+- Se fija el banner a 190 px (con límites de 180–210 px), de modo que las tarjetas de servidores y el bloque de instalación/juego vuelvan a quedar visibles en la pantalla principal.
+- Se aumenta la presencia del fondo real de Dummies vs Noobs y se suaviza el velo oscuro para que la imagen se aprecie mejor sin perder legibilidad del texto.
+- Archivos modificados: src/ECLauncher/MainWindow.xaml, src/ECLauncher/MainWindow.xaml.cs y este documento.
+- La corrección requiere nueva Build Windows y WPF UI smoke; se revisará otra vez la captura PNG antes de cerrar la etapa.
