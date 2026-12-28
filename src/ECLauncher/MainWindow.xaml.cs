@@ -749,7 +749,7 @@ public partial class MainWindow : Window
             ["PanelSoftBrush"] = light ? "#E1EAF4" : "#172B43",
             ["TextBrush"] = light ? "#172333" : "#F4F8FF",
             ["MutedBrush"] = light ? "#5D6B7A" : "#9DB0C7",
-            ["SidebarBrush"] = light ? "#DCE7F2" : "#09182A",
+            ["SidebarBrush"] = light ? "#DCEAF7" : "#0A2038",
             ["BorderBrush"] = light ? "#C3D2E1" : "#203A56",
             ["InputBrush"] = light ? "#FFFFFF" : "#0D1B2B",
             ["InputBorderBrush"] = light ? "#B8C9DA" : "#294A6A",
