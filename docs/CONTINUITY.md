@@ -2032,3 +2032,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Archivos modificados: `MainWindow.xaml` y `MainWindow.xaml.cs`.
 - Commits: `a33d0b4c13530e268c96bfc6d9f528ddb82e1354` (capa visual) y `a7542a96b36eb82f3aab9e4d5e2d053a5a8b3b33` (animación por fecha).
 - Pendiente: compilar y revisar el efecto en captura WPF; comprobar que los copos no se dibujen sobre el título de forma molesta.
+
+### 2026-12-28 — Estado visual de la experiencia seleccionada
+- En el desplegable lateral de «Servidores», la experiencia actualmente seleccionada ahora tiene fondo propio y borde de acento; el hover conserva un borde visible. Los botones mantienen el estilo redondeado global y sus estados de selección vienen de `ServerInfo.IsSelected`.
+- Se hace más fácil identificar qué experiencia está activa sin volver a mostrar las otras instancias en la portada.
+- Archivo modificado: `src/ECLauncher/MainWindow.xaml`. Commit: `0ec26a8e657d6cc556f8fc281a2c9b6167d5689e`.
+- Pendiente: WPF UI smoke del HEAD actual.
