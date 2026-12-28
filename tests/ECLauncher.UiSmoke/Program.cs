@@ -200,24 +200,36 @@ internal static class Program
                 Button accountButton = Require<Button>(mainWindow, "AccountButton");
                 TextBlock playerName = Require<TextBlock>(mainWindow, "PlayerNameText");
                 Popup accountPopup = Require<Popup>(mainWindow, "AccountPopup");
-                if (playerName.Text != "Invitado" || accountPopup.IsOpen)
-                    throw new InvalidOperationException("La cabecera debe mostrar solo el nombre del jugador y mantener cerradas las opciones de cuenta.");
-                if (!accountButton.IsEnabled)
-                    throw new InvalidOperationException("El acceso compacto a la cuenta debe estar disponible.");
+                Button sidebarAccountButton = Require<Button>(mainWindow, "SidebarAccountButton");
+                TextBlock profileStatus = Require<TextBlock>(mainWindow, "PlayerProfileStatusText");
+                if (playerName.Text != "Santi PDR" || accountPopup.IsOpen ||
+                    profileStatus.Text != "Perfil del launcher · Sin conectar")
+                    throw new InvalidOperationException("La barra lateral debe mostrar el perfil Santi PDR sin fingir una sesión Microsoft.");
+                if (!sidebarAccountButton.IsEnabled || accountButton.Visibility != Visibility.Collapsed)
+                    throw new InvalidOperationException("El acceso a la cuenta debe estar integrado en el panel lateral.");
                 if (Application.Current.Resources["AccentBrush"] is not SolidColorBrush accent ||
                     accent.Color != (Color)ColorConverter.ConvertFromString("#258BFF"))
                     throw new InvalidOperationException("El tema inicial debe usar el azul de Eternal Craft.");
                 if (Application.Current.Resources["SidebarBrush"] is not SolidColorBrush sidebar ||
                     sidebar.Color != (Color)ColorConverter.ConvertFromString("#0A2038"))
                     throw new InvalidOperationException("La barra lateral debe usar el nuevo tono azul marino.");
-                ItemsControl serverChoices = Require<ItemsControl>(mainWindow, "ServerSelectionList");
+                ItemsControl serverChoices = Require<ItemsControl>(mainWindow, "SidebarServerList");
+                Border serverChoicesPanel = Require<Border>(mainWindow, "SidebarServerChoicesPanel");
                 if (!ReferenceEquals(serverChoices.ItemsSource, mainWindow.PublicServers) ||
+                    serverChoicesPanel.Visibility != Visibility.Collapsed ||
                     mainWindow.Servers.FirstOrDefault(server => server.Id == "siege")?.IsSelected != true ||
                     !mainWindow.PublicServers.Any(server => server.Id == "eternal-season-3" &&
                         server.Name == "ETERNAL · SEASON 3") ||
                     mainWindow.PublicServers.Count != 4 ||
                     mainWindow.PublicServers.Any(server => server.IsSecret))
-                    throw new InvalidOperationException("La portada debe mostrar las cuatro experiencias públicas, iniciar en Siege y mantener oculta la experiencia reservada.");
+                    throw new InvalidOperationException("El selector lateral debe ofrecer solo las cuatro experiencias públicas, iniciar en Siege y mantener oculta la experiencia reservada.");
+
+                InvokePrivateEvent(mainWindow, "ServersNavigationButton_Click");
+                if (serverChoicesPanel.Visibility != Visibility.Visible)
+                    throw new InvalidOperationException("El menú Servidores debe desplegar las experiencias solo cuando el jugador lo solicita.");
+                InvokePrivateEvent(mainWindow, "ServersNavigationButton_Click");
+                if (serverChoicesPanel.Visibility != Visibility.Collapsed)
+                    throw new InvalidOperationException("El selector de experiencias debe poder recogerse después de elegir.");
 
                 ColumnDefinition sidebarColumn = Require<ColumnDefinition>(mainWindow, "SidebarColumn");
                 StackPanel brandText = Require<StackPanel>(mainWindow, "BrandTextPanel");
@@ -238,10 +250,20 @@ internal static class Program
                     throw new InvalidOperationException("La marca EC y el indicador de navegación deben reflejar el azul de Eternal Craft.");
                 Image fallbackHeroImage = Require<Image>(mainWindow, "ServerHeroImage");
                 Border heroBanner = Require<Border>(mainWindow, "ServerHeroBorder");
-                if (heroBanner.Height != 330 || fallbackHeroImage.Opacity < 0.9 ||
+                if (heroBanner.Height != 380 || fallbackHeroImage.Opacity < 0.99 ||
                     fallbackHeroImage.Visibility != Visibility.Visible ||
                     fallbackHeroImage.Source is not BitmapSource { IsFrozen: true })
                     throw new InvalidOperationException("Un fondo personalizado dañado impidió recuperar el fondo Siege incluido.");
+
+                TextBlock backgroundCounter = Require<TextBlock>(mainWindow, "BackgroundCounterText");
+                TextBlock backgroundScene = Require<TextBlock>(mainWindow, "BackgroundSceneText");
+                if (!backgroundCounter.Text.EndsWith("/ 10", StringComparison.Ordinal) ||
+                    string.IsNullOrWhiteSpace(backgroundScene.Text) ||
+                    Require<Border>(mainWindow, "SiegeGalleryBar").Visibility != Visibility.Visible ||
+                    !Require<Button>(mainWindow, "NextBackgroundButton").IsEnabled)
+                    throw new InvalidOperationException("La galería Siege debe ofrecer diez escenas, controles manuales y un fondo activo.");
+                if (Require<TextBlock>(mainWindow, "ServerHeroMarkText").Text != "S")
+                    throw new InvalidOperationException("La insignia principal de Siege debe conservar el monograma S.");
 
                 TextBlock editionLabel = Require<TextBlock>(mainWindow, "BrandEditionText");
                 TextBlock welcomeSubtitle = Require<TextBlock>(mainWindow, "WelcomeSubtitleText");
