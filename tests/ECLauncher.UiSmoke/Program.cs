@@ -380,7 +380,7 @@ internal static class Program
                 Button playButton = Require<Button>(mainWindow, "PlayButton");
                 Border? disabledPlayBorder = playButton.Template.FindName("PlayButtonBorder", playButton) as Border;
                 StackPanel heroCopy = Require<StackPanel>(mainWindow, "ServerHeroCopy");
-                if (heroCopy.VerticalAlignment != VerticalAlignment.Top || heroCopy.HorizontalAlignment != HorizontalAlignment.Left)
+                if (heroCopy.VerticalAlignment != System.Windows.VerticalAlignment.Top || heroCopy.HorizontalAlignment != System.Windows.HorizontalAlignment.Left)
                     throw new InvalidOperationException("El título de Siege debe quedar en la zona superior izquierda, sin competir con marcas o elementos del fondo en la parte inferior.");
                 if (playButton.Width != 190 || playButton.Height != 58 || playButton.FontSize != 18 || playButton.Content?.ToString() != "JUGAR" ||
                     playButton.IsEnabled || disabledPlayBorder?.Background is not SolidColorBrush disabledPlayBrush ||
