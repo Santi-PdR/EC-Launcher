@@ -795,28 +795,39 @@ internal static class Program
     {
         string[] sources =
         [
-            "https://file.namu.moe/file/6a3e497af0a792355e7a2fce58dc95b9812916a1f67287ffd2c978d8d6ac1616",
-            "https://file.namu.moe/file/0e6976d82c3953807dd095d9bf4b333070d92b507cbc4caf448966afa890f3f5",
-            "https://file.namu.moe/file/10973d0599e982b40fc0484a3020387a7389f8f924ff43e22adb59607cfbb46b",
-            "https://file.namu.moe/file/6a3e497af0a792355e7a2fce58dc95b9af798d10e81955f7c6416161183503ac",
-            "https://file.namu.moe/file/4eb103f904b0454d2032040bb560fe638d6b14c6a71b6fa09c6221890aa12f15",
-            "https://file.namu.moe/file/8106580eda1e6fcecff0347a7501a8cd5443794872014e5c9f89a7e85dcb71b38790c12c9a3a957cd0d8375288443ab6"
+            "https://thumbnails.roblox.com/v1/games/multiget/thumbnails?universeIds=3293525400&countPerGame=10&defaults=true&size=768x432&format=Png&isCircular=false",
+            "https://tr.rbxcdn.com/180DAY-436fbbe5a341fdb4293653da659ebe0a/768/432/Image/Webp/noFilter",
+            "https://tr.rbxcdn.com/180DAY-77e316e611d421353fe0fed777690bd6/500/280/Image/Jpeg/noFilter",
+            "https://tr.rbxcdn.com/180DAY-f57d526d7c860645d35d5f1f6ac81be3/768/432/Image/Webp/noFilter",
+            "https://tr.rbxcdn.com/180DAY-7dfaac86ba73f94ba298a0bb6000f2e8/768/432/Image/Webp/noFilter",
+            "https://i.ytimg.com/vi/LqaM33B5lHQ/maxresdefault.jpg",
+            "https://i.ytimg.com/vi/Wevv6M-CJR0/maxresdefault.jpg",
+            "https://i.ytimg.com/vi/FyWFcjbhsAE/maxresdefault.jpg",
+            "https://i.ytimg.com/vi/O7wMQSagXws/maxresdefault.jpg",
+            "https://i.ytimg.com/vi/WT5X134EBGY/maxresdefault.jpg",
+            "https://i.ytimg.com/vi/-MfV8OUkALA/maxresdefault.jpg"
         ];
         using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd(
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36");
-        client.DefaultRequestHeaders.Referrer = new Uri("https://namu.moe/");
         Task.WhenAll(sources.Select(async (source, index) =>
         {
             try
             {
                 using HttpResponseMessage response = await client.GetAsync(
                     source, HttpCompletionOption.ResponseHeadersRead);
-                Console.WriteLine($"Siege gallery remote {index + 5}: {(int)response.StatusCode} {response.Content.Headers.ContentType?.MediaType ?? "unknown"}");
+                string contentType = response.Content.Headers.ContentType?.MediaType ?? "unknown";
+                if (index == 0 && response.IsSuccessStatusCode)
+                {
+                    string body = await response.Content.ReadAsStringAsync();
+                    Console.WriteLine($"Siege gallery Roblox API: {(int)response.StatusCode} {body[..Math.Min(body.Length, 1800)]}");
+                }
+                else
+                {
+                    Console.WriteLine($"Siege gallery candidate {index}: {(int)response.StatusCode} {contentType}");
+                }
             }
             catch (Exception exception)
             {
-                Console.WriteLine($"Siege gallery remote {index + 5}: unavailable ({exception.GetType().Name})");
+                Console.WriteLine($"Siege gallery candidate {index}: unavailable ({exception.GetType().Name})");
             }
         })).GetAwaiter().GetResult();
     }
