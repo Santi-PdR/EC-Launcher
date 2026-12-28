@@ -110,8 +110,10 @@ internal static class Program
             Directory.CreateDirectory(settingsDirectory);
             File.WriteAllText(customBackgroundPath, "This is deliberately not an image.");
             var customBackgrounds = new Dictionary<string, string> { ["siege"] = customBackgroundPath };
-            settingsStore.Save(Array.Empty<MinecraftInstallation>(), null, "siege", unavailableJavaPath, "light", "#D7A85A", customBackgrounds, seasonThemeMode: "autumn");
+            settingsStore.Save(Array.Empty<MinecraftInstallation>(), null, "siege", unavailableJavaPath, "light", "#D7A85A", customBackgrounds, seasonThemeMode: "autumn", reduceMotion: true);
             LauncherSettings restoredSettings = settingsStore.Load();
+            if (!restoredSettings.ReduceMotion)
+                throw new InvalidOperationException("La preferencia de movimiento reducido no se restauró.");
             if (restoredSettings.SeasonThemeMode != "autumn")
                 throw new InvalidOperationException("La preferencia de temporada manual no se restauró.");
             if (!string.Equals(
@@ -120,12 +122,12 @@ internal static class Program
                     StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("La ruta Java externa no se restauró desde el archivo de preferencias.");
 
-            settingsStore.Save(Array.Empty<MinecraftInstallation>(), null, "siege", window.SelectedJavaPath, "light", "#D7A85A", customBackgrounds, seasonThemeMode: "auto");
+            settingsStore.Save(Array.Empty<MinecraftInstallation>(), null, "siege", window.SelectedJavaPath, "light", "#D7A85A", customBackgrounds, seasonThemeMode: "auto", reduceMotion: false);
             LauncherSettings clearedSettings = settingsStore.Load();
             if (clearedSettings.SelectedJavaPath is not null)
                 throw new InvalidOperationException("La preferencia Java no se limpió al guardar el runtime administrado.");
 
-            if (clearedSettings.ThemeMode != "light" || clearedSettings.AccentColor != "#D7A85A" || clearedSettings.SeasonThemeMode != "auto" ||
+            if (clearedSettings.ThemeMode != "light" || clearedSettings.AccentColor != "#D7A85A" || clearedSettings.SeasonThemeMode != "auto" || clearedSettings.ReduceMotion ||
                 !clearedSettings.ServerBackgroundPaths.TryGetValue("siege", out string? savedBackground) ||
                 !string.Equals(savedBackground, customBackgroundPath, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Las preferencias visuales no se conservaron al guardar otros ajustes.");
@@ -571,7 +573,7 @@ internal static class Program
             window.Close();
         }
 
-        var dvnWindow = new AppearanceWindow("dark", "#55B8FF", "siege", "SIEGE", null, "halloween");
+        var dvnWindow = new AppearanceWindow("dark", "#55B8FF", "siege", "SIEGE", null, "halloween", true);
         try
         {
             dvnWindow.Show();
@@ -580,6 +582,7 @@ internal static class Program
             ComboBox dvnBackgrounds = Require<ComboBox>(dvnWindow, "DvnBackgroundComboBox");
             if (Require<ComboBox>(dvnWindow, "SeasonThemeComboBox").SelectedItem is not ComboBoxItem { Tag: "halloween" } ||
                 dvnWindow.SelectedSeasonThemeMode != "halloween" ||
+                !Require<CheckBox>(dvnWindow, "ReduceMotionCheckBox").IsChecked == true ||
                 !Require<TextBlock>(dvnWindow, "SeasonPreviewText").Text.StartsWith("HALLOWEEN", StringComparison.Ordinal))
                 throw new InvalidOperationException("La ventana debe conservar la temporada manual elegida.");
             Image dvnPreview = Require<Image>(dvnWindow, "BackgroundPreviewImage");
