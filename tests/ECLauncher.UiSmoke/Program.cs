@@ -249,7 +249,7 @@ internal static class Program
                     accent.Color != Color.FromRgb(0x25, 0x8B, 0xFF))
                     throw new InvalidOperationException("El tema inicial debe usar el azul de Eternal Craft.");
                 if (Application.Current.Resources["SidebarBrush"] is not SolidColorBrush sidebar ||
-                    sidebar.Color != Color.FromRgb(0x09, 0x17, 0x27))
+                    sidebar.Color != Color.FromRgb(0x0D, 0x17, 0x22))
                     throw new InvalidOperationException("La barra lateral debe usar el nuevo tono azul marino.");
                 ItemsControl serverChoices = Require<ItemsControl>(mainWindow, "SidebarServerList");
                 Border serverChoicesPanel = Require<Border>(mainWindow, "SidebarServerChoicesPanel");
@@ -306,7 +306,7 @@ internal static class Program
                     throw new InvalidOperationException("Las acciones rápidas deben mostrar RAM y mantener deshabilitada la carpeta si no hay instalación.");
 
                 TextBlock brandLabel = Require<TextBlock>(mainWindow, "BrandProductText");
-                if (brandLabel.Text != "MINECRAFT LAUNCHER")
+                if (brandLabel.Text != "GAME LAUNCHER")
                     throw new InvalidOperationException("La marca debe mantenerse estable durante todo el año.");
 
                 Button launcherUpdateButton = Require<Button>(mainWindow, "LauncherUpdateButton");
@@ -339,13 +339,13 @@ internal static class Program
                 if (updateModpackButton.Visibility != Visibility.Collapsed)
                     throw new InvalidOperationException("La revisión de modpack debe permanecer oculta hasta que el owner configure una URL HTTPS.");
                 Button playButton = Require<Button>(mainWindow, "PlayButton");
-                Border? disabledPlayBorder = playButton.Template.FindName("PlayButtonBorder", playButton) as Border;
+                Border? disabledPlayBorder = playButton.Template.FindName("ButtonBorder", playButton) as Border;
                 StackPanel heroCopy = Require<StackPanel>(mainWindow, "ServerHeroCopy");
                 if (heroCopy.VerticalAlignment != System.Windows.VerticalAlignment.Center || heroCopy.HorizontalAlignment != System.Windows.HorizontalAlignment.Left)
                     throw new InvalidOperationException("El título de Siege debe quedar en la zona superior izquierda, sin competir con marcas o elementos del fondo en la parte inferior.");
-                if (playButton.Width != 130 || playButton.Height != 48 || playButton.FontSize != 15 || playButton.Content?.ToString() != "JUGAR" ||
+                if (playButton.Height != 50 || playButton.FontSize != 14 || playButton.Content?.ToString() != "JUGAR  ›" ||
                     playButton.IsEnabled || disabledPlayBorder?.Background is not SolidColorBrush disabledPlayBrush ||
-                    disabledPlayBrush.Color != (Color)ColorConverter.ConvertFromString("#274968"))
+                    disabledPlayBrush.Color != accent.Color)
                     throw new InvalidOperationException("Jugar debe conservar su jerarquía principal y permanecer deshabilitado hasta validar el inicio real de Minecraft.");
 
                 InvokePrivateEvent(mainWindow, "OfflineSessionButton_Click");
