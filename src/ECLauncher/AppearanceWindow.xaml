@@ -1,198 +1,86 @@
 <Window x:Class="ECLauncher.AppearanceWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Personalizar Eternal Craft" Width="700" Height="620"
-        MinWidth="620" MinHeight="600" WindowStartupLocation="CenterOwner"
-        Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}" FontFamily="Segoe UI Variable" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType">
-    <Grid Margin="12">
+        Title="Preferencias visuales · Eternal Craft" Width="660" Height="460"
+        MinWidth="580" MinHeight="420" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}"
+        FontFamily="Segoe UI Variable" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType">
+    <Grid Margin="28">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <StackPanel Grid.Row="0" Margin="0,0,0,5">
-            <TextBlock Text="Personaliza tu experiencia" FontSize="21" FontWeight="SemiBold"/>
-            <TextBlock Text="Ajusta el aspecto del launcher. Los cambios se guardan en este equipo."
-                       Foreground="{DynamicResource MutedBrush}" FontSize="11" Margin="0,3,0,0"/>
+        <StackPanel Grid.Row="0" Margin="0,0,0,20">
+            <TextBlock Text="Preferencias visuales" FontSize="24" FontWeight="SemiBold"/>
+            <TextBlock Text="Ajusta los detalles de la interfaz. La paleta de Eternal Craft mantiene una identidad coherente."
+                       Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
         </StackPanel>
         <Border Grid.Row="1" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
-                BorderThickness="1" CornerRadius="12" Padding="6" Margin="0,0,0,3">
+                BorderThickness="1" CornerRadius="14" Padding="20">
             <StackPanel>
-                <TextBlock Text="APARIENCIA GENERAL" FontSize="9" FontWeight="Bold"
-                           Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
-                <Grid>
-                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                    <StackPanel Margin="0,0,6,0">
-                        <TextBlock Text="Tema" FontSize="11" Margin="0,0,0,4"/>
-                        <ComboBox x:Name="ThemeModeComboBox" Height="28" Padding="5" VerticalContentAlignment="Center">
-                            <ComboBoxItem Content="Oscuro" Tag="dark"/>
-                            <ComboBoxItem Content="Claro" Tag="light"/>
-                        </ComboBox>
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" Margin="6,0,0,0">
-                        <TextBlock Text="Color de acento" FontSize="12" Margin="0,0,0,5"/>
-                        <ComboBox x:Name="AccentColorComboBox" Height="28" Padding="5" VerticalContentAlignment="Center"
-                                  SelectionChanged="AccentColorComboBox_SelectionChanged">
-                            <ComboBoxItem Tag="#258BFF" Padding="8,5">
-                            <StackPanel Orientation="Horizontal">
-                                <Border Width="14" Height="14" CornerRadius="4" Background="#258BFF"
-                                        BorderBrush="#668AA8" BorderThickness="1" Margin="0,0,9,0"/>
-                                <TextBlock Text="Azul Eternal Craft" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </ComboBoxItem>
-                            <ComboBoxItem Tag="#55B8FF" Padding="8,5">
-                            <StackPanel Orientation="Horizontal">
-                                <Border Width="14" Height="14" CornerRadius="4" Background="#55B8FF"
-                                        BorderBrush="#668AA8" BorderThickness="1" Margin="0,0,9,0"/>
-                                <TextBlock Text="Azul eléctrico" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </ComboBoxItem>
-                            <ComboBoxItem Tag="#8CCFFF" Padding="8,5">
-                            <StackPanel Orientation="Horizontal">
-                                <Border Width="14" Height="14" CornerRadius="4" Background="#8CCFFF"
-                                        BorderBrush="#668AA8" BorderThickness="1" Margin="0,0,9,0"/>
-                                <TextBlock Text="Hielo" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </ComboBoxItem>
-                            <ComboBoxItem Tag="#D7A85A" Padding="8,5">
-                            <StackPanel Orientation="Horizontal">
-                                <Border Width="14" Height="14" CornerRadius="4" Background="#D7A85A"
-                                        BorderBrush="#668AA8" BorderThickness="1" Margin="0,0,9,0"/>
-                                <TextBlock Text="Ámbar táctico" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </ComboBoxItem>
-                            <ComboBoxItem Tag="#C65C52" Padding="8,5">
-                            <StackPanel Orientation="Horizontal">
-                                <Border Width="14" Height="14" CornerRadius="4" Background="#C65C52"
-                                        BorderBrush="#668AA8" BorderThickness="1" Margin="0,0,9,0"/>
-                                <TextBlock Text="Rojo" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </ComboBoxItem>
-                            <ComboBoxItem Tag="#8CA66B" Padding="8,5">
-                            <StackPanel Orientation="Horizontal">
-                                <Border Width="14" Height="14" CornerRadius="4" Background="#8CA66B"
-                                        BorderBrush="#668AA8" BorderThickness="1" Margin="0,0,9,0"/>
-                                <TextBlock Text="Verde militar" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </ComboBoxItem>
-                        </ComboBox>
-                    </StackPanel>
-                    <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,2,0,0">
-                        <TextBlock Text="Temporada" FontSize="12" Margin="0,0,0,5"/>
-                        <ComboBox x:Name="SeasonThemeComboBox" Height="31" Padding="6" VerticalContentAlignment="Center"
-                                  SelectionChanged="SeasonThemeComboBox_SelectionChanged">
-                            <ComboBoxItem Content="Automática · calendario local" Tag="auto"/>
-                            <ComboBoxItem Content="Primavera" Tag="spring"/>
-                            <ComboBoxItem Content="Verano" Tag="summer"/>
-                            <ComboBoxItem Content="Otoño" Tag="autumn"/>
-                            <ComboBoxItem Content="Invierno" Tag="winter"/>
-                            <ComboBoxItem Content="Navidad · WINTERS" Tag="christmas"/>
-                            <ComboBoxItem Content="Halloween" Tag="halloween"/>
-                            <ComboBoxItem Content="Fin de año" Tag="endofyear"/>
-                        </ComboBox>
-                        <Border Background="{DynamicResource PanelSoftBrush}" CornerRadius="7" Padding="5" Margin="0,2,0,0">
-                            <StackPanel Orientation="Horizontal">
-                                <Border x:Name="SeasonPreviewColor" Width="12" Height="12" CornerRadius="4" Background="#8CCFFF"
-                                        VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock x:Name="SeasonPreviewText" Text="Vista previa de temporada"
-                                           Foreground="{DynamicResource MutedBrush}" FontSize="10" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Border>
-                        <TextBlock Text="Automática sigue las estaciones de Uruguay y activa las fechas especiales. También puedes elegir una para mantenerla todo el año."
-                                   Foreground="{DynamicResource MutedBrush}" FontSize="9" TextWrapping="Wrap" Margin="0,1,0,0" Visibility="Collapsed"/>
-                    </StackPanel>
-                    <CheckBox x:Name="ReduceMotionCheckBox" Grid.Row="2" Grid.ColumnSpan="2"
-                              Content="Reducir animaciones y efectos en movimiento"
-                              Margin="0,3,0,0" FontSize="10" Foreground="{DynamicResource TextBrush}"
-                              ToolTip="Desactiva la nieve animada, los destellos y los fundidos al cambiar de fondo."/>
-                </Grid>
+                <TextBlock Text="COLOR DE ACENTO" FontSize="10" FontWeight="Bold"
+                           Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,6"/>
+                <TextBlock Text="Se usa para resaltar acciones y estados importantes."
+                           FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,12"/>
+                <ComboBox x:Name="AccentColorComboBox" Height="40" Padding="10,7" VerticalContentAlignment="Center">
+                    <ComboBoxItem Tag="#258BFF" Padding="10,8">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="16" Height="16" CornerRadius="5" Background="#258BFF"
+                                    BorderBrush="#668AA8" BorderThickness="1" Margin="0,0,10,0"/>
+                            <TextBlock Text="Azul Eternal Craft" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ComboBoxItem>
+                    <ComboBoxItem Tag="#55B8FF" Padding="10,8">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="16" Height="16" CornerRadius="5" Background="#55B8FF"
+                                    BorderBrush="#668AA8" BorderThickness="1" Margin="0,0,10,0"/>
+                            <TextBlock Text="Azul eléctrico" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ComboBoxItem>
+                    <ComboBoxItem Tag="#8CCFFF" Padding="10,8">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="16" Height="16" CornerRadius="5" Background="#8CCFFF"
+                                    BorderBrush="#668AA8" BorderThickness="1" Margin="0,0,10,0"/>
+                            <TextBlock Text="Azul hielo" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ComboBoxItem>
+                    <ComboBoxItem Tag="#D7A85A" Padding="10,8">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="16" Height="16" CornerRadius="5" Background="#D7A85A"
+                                    BorderBrush="#668AA8" BorderThickness="1" Margin="0,0,10,0"/>
+                            <TextBlock Text="Ámbar" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ComboBoxItem>
+                    <ComboBoxItem Tag="#C65C52" Padding="10,8">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="16" Height="16" CornerRadius="5" Background="#C65C52"
+                                    BorderBrush="#668AA8" BorderThickness="1" Margin="0,0,10,0"/>
+                            <TextBlock Text="Rojo arcilla" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ComboBoxItem>
+                    <ComboBoxItem Tag="#8CA66B" Padding="10,8">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="16" Height="16" CornerRadius="5" Background="#8CA66B"
+                                    BorderBrush="#668AA8" BorderThickness="1" Margin="0,0,10,0"/>
+                            <TextBlock Text="Verde musgo" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ComboBoxItem>
+                </ComboBox>
+                <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,20,0,16"/>
+                <CheckBox x:Name="ReduceMotionCheckBox" Content="Reducir animaciones"
+                          FontSize="13" Foreground="{DynamicResource TextBrush}"
+                          ToolTip="Reduce transiciones y movimiento en la interfaz."/>
+                <TextBlock Text="Las animaciones también respetan la configuración de accesibilidad de Windows."
+                           FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="24,7,0,0"
+                           TextWrapping="Wrap"/>
             </StackPanel>
         </Border>
-        <Border Grid.Row="2" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
-                BorderThickness="1" CornerRadius="12" Padding="9">
-            <Grid>
-                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*" MinHeight="104"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                <StackPanel>
-                    <TextBlock Text="FONDO DEL SERVIDOR" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}"/>
-                    <TextBlock x:Name="ServerNameText" Text="Sin servidor seleccionado" FontSize="16" FontWeight="SemiBold" Margin="0,5,0,0"/>
-                    <TextBlock Text="Fondos reales de Dummies vs Noobs · También puedes usar una imagen propia."
-                               Foreground="{DynamicResource MutedBrush}" FontSize="9" TextWrapping="Wrap" Margin="0,2,0,0"/>
-                </StackPanel>
-                <StackPanel x:Name="DvnBackgroundPanel" Grid.Row="1" Margin="0,5,0,0">
-                    
-                    <ComboBox x:Name="DvnBackgroundComboBox" Visibility="Collapsed"
-                              SelectionChanged="DvnBackgroundComboBox_SelectionChanged">
-                        <ComboBoxItem Content="Night Operation" Tag="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/night_operation.png"/>
-                        <ComboBoxItem Content="Dummies Assault" Tag="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/dummies_assault.png"/>
-                        <ComboBoxItem Content="Canyon Engagement" Tag="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/canyon_engagement.png"/>
-                        <ComboBoxItem Content="Last Stand" Tag="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/last_stand.png"/>
-                    </ComboBox>
-                    <UniformGrid x:Name="DvnBackgroundGallery" Columns="4" Rows="1" Margin="0,5,0,0">
-                        <Button x:Name="DvnPreset0" Tag="0" Click="DvnBackgroundPresetButton_Click" Padding="0" Margin="0,0,3,0" Height="56" BorderThickness="2" BorderBrush="Transparent">
-                            <Grid ClipToBounds="True">
-                                <Image Source="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/night_operation.png" Stretch="UniformToFill"/>
-                                <Border Background="#9907111F" VerticalAlignment="Bottom" Padding="6,4">
-                                    <TextBlock Text="Night Operation" Foreground="White" FontSize="9" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center"/>
-                                </Border>
-                            </Grid>
-                        </Button>
-                        <Button x:Name="DvnPreset1" Tag="1" Click="DvnBackgroundPresetButton_Click" Padding="0" Margin="3,0,3,0" Height="64" BorderThickness="2" BorderBrush="Transparent">
-                            <Grid ClipToBounds="True">
-                                <Image Source="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/dummies_assault.png" Stretch="UniformToFill"/>
-                                <Border Background="#9907111F" VerticalAlignment="Bottom" Padding="6,4">
-                                    <TextBlock Text="Dummies Assault" Foreground="White" FontSize="9" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center"/>
-                                </Border>
-                            </Grid>
-                        </Button>
-                        <Button x:Name="DvnPreset2" Tag="2" Click="DvnBackgroundPresetButton_Click" Padding="0" Margin="3,0,3,0" Height="64" BorderThickness="2" BorderBrush="Transparent">
-                            <Grid ClipToBounds="True">
-                                <Image Source="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/canyon_engagement.png" Stretch="UniformToFill"/>
-                                <Border Background="#9907111F" VerticalAlignment="Bottom" Padding="6,4">
-                                    <TextBlock Text="Canyon Engagement" Foreground="White" FontSize="9" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center"/>
-                                </Border>
-                            </Grid>
-                        </Button>
-                        <Button x:Name="DvnPreset3" Tag="3" Click="DvnBackgroundPresetButton_Click" Padding="0" Margin="3,0,0,0" Height="72" BorderThickness="2" BorderBrush="Transparent">
-                            <Grid ClipToBounds="True">
-                                <Image Source="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/last_stand.png" Stretch="UniformToFill"/>
-                                <Border Background="#9907111F" VerticalAlignment="Bottom" Padding="6,4">
-                                    <TextBlock Text="Last Stand" Foreground="White" FontSize="9" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center"/>
-                                </Border>
-                            </Grid>
-                        </Button>
-                    </UniformGrid>
-                </StackPanel>
-                <Grid Grid.Row="2" Margin="0,4,0,3">
-                    <TextBlock x:Name="BackgroundPathText" Text="Fondo predeterminado"
-                               Foreground="{DynamicResource MutedBrush}" FontSize="9"
-                               VerticalAlignment="Center" Margin="0,0,160,0" TextTrimming="CharacterEllipsis"/>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button x:Name="ChooseBackgroundButton" Content="Elegir imagen" Padding="8,4"
-                                Click="ChooseBackgroundButton_Click"/>
-                        <Button x:Name="ResetBackgroundButton" Content="Restaurar" Padding="8,4" Margin="5,0,0,0"
-                                Click="ResetBackgroundButton_Click"/>
-                    </StackPanel>
-                </Grid>
-                <Border Grid.Row="3" Background="{DynamicResource PanelSoftBrush}" BorderBrush="{DynamicResource BorderBrush}"
-                        BorderThickness="1" CornerRadius="9" ClipToBounds="True">
-                    <Grid>
-                        <Image x:Name="BackgroundPreviewImage" Stretch="Uniform" HorizontalAlignment="Center"
-                               VerticalAlignment="Center" Opacity="1" RenderOptions.BitmapScalingMode="Fant"
-                               SnapsToDevicePixels="True"/>
-                        <TextBlock x:Name="BackgroundPreviewPlaceholder" Text="VISTA PREVIA DEL FONDO"
-                                   Foreground="{DynamicResource MutedBrush}" FontSize="10" FontWeight="Bold"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Grid>
-                </Border>
-                <StackPanel Grid.Row="4" Visibility="Collapsed"/>
-            </Grid>
-        </Border>
-        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
-            <Button Content="Cancelar" Background="Transparent" Click="CancelButton_Click"/>
-            <Button Content="Guardar cambios" Background="{DynamicResource SelectedBrush}" BorderBrush="{DynamicResource AccentBrush}"
-                    Margin="8,0,0,0" Click="SaveButton_Click"/>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Content="Cancelar" Background="Transparent" Padding="16,9" Click="CancelButton_Click"/>
+            <Button Content="Guardar preferencias" Background="{DynamicResource SelectedBrush}"
+                    BorderBrush="{DynamicResource AccentBrush}" Padding="16,9" Margin="10,0,0,0"
+                    Click="SaveButton_Click"/>
         </StackPanel>
     </Grid>
 </Window>
