@@ -2179,3 +2179,10 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La segunda compilación del smoke encontró colisiones adicionales de nombres con Windows Forms (`ListBox`, `CheckBox`, `Control`). Se añadieron alias explícitos también para esos tipos WPF; se vuelve a ejecutar.
 
 - La tercera ejecución del smoke confirmó que quedaban colisiones de nombres para `Image`, `Color` y `ColorConverter` por la referencia a Windows Forms. Se añadieron alias WPF explícitos para estos tipos. La compilación de la aplicación principal ya pasa; el siguiente paso es validar el test visual completo y las capturas del escritorio.
+
+### Pulido adicional de navegación y galería — 2026-12-28
+- Se compactan ligeramente los botones de navegación y el margen del contenido principal para dar más aire al hero sin sobredimensionar los controles.
+- Se ajusta el oscurecimiento inferior del hero para recuperar algo de detalle de las imágenes, manteniendo contraste suficiente para el título.
+- La galería de fondos DvN ahora marca visualmente la tarjeta seleccionada con un borde del color de acento y una opacidad diferenciada. El indicador responde también al cambiar el color de acento.
+- Se agrega una comprobación de presencia de las cuatro tarjetas al WPF UI smoke.
+- La captura del escritorio sigue en validación: los intentos previos del smoke no llegaron a ejecutarla porque fallaron compilaciones por colisiones de tipos entre WPF y Windows Forms; se resolvieron con alias explícitos. No publicar capturas nuevas hasta ver el resultado del último run.
