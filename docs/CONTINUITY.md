@@ -2060,3 +2060,6 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - El símbolo enviado por el usuario no se altera; solo cambian los marcos y acentos que lo rodean.
 - Archivos modificados: `MainWindow.xaml` y `MainWindow.xaml.cs`. Commits: `e317f28e66652698ef4daf1cf1b9e44f18b83ec7` y `c34e1257fa4dcb18c946821c6e3dcef1cd7dff06`.
 - Pendiente: Build y WPF UI smoke del HEAD posterior.
+
+- El WPF smoke del commit `7848ded45e9ff6b52d1f39cf92fa91ff4a115d66` ya compila, pero al capturar la ventana falló durante `UpdateLayout` después de alternar varias veces los efectos estacionales para probar el calendario. Se ajusta el ciclo: la animación real empieza al terminar de cargar la ventana; las fechas de prueba cambian la visibilidad sin iniciar animaciones infinitas. En la aplicación normal, la nieve y los fuegos artificiales siguen animándose después de Loaded.
+- Archivo modificado: `src/ECLauncher/MainWindow.xaml.cs`. Commit: `4fa6b31155fd39cd6b069d83af377b9a7a66c15e`. Pendiente: repetir WPF smoke y comprobar la captura de la portada.
