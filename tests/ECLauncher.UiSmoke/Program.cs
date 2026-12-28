@@ -256,7 +256,7 @@ internal static class Program
                     throw new InvalidOperationException("La marca EC y el indicador de navegación deben reflejar el azul de Eternal Craft.");
                 Image fallbackHeroImage = Require<Image>(mainWindow, "ServerHeroImage");
                 Border heroBanner = Require<Border>(mainWindow, "ServerHeroBorder");
-                if (heroBanner.MinHeight != 390 || heroBanner.MaxHeight != 500 || heroBanner.ActualHeight < 380 || fallbackHeroImage.Opacity < 0.99 ||
+                if (heroBanner.MinHeight != 390 || !double.IsNaN(heroBanner.MaxHeight) || heroBanner.ActualHeight < 390 || fallbackHeroImage.Opacity < 0.99 ||
                     fallbackHeroImage.Visibility != Visibility.Visible ||
                     fallbackHeroImage.Source is not BitmapSource { IsFrozen: true })
                     throw new InvalidOperationException("Un fondo personalizado dañado impidió recuperar el fondo Siege incluido.");
