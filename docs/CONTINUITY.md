@@ -1822,3 +1822,12 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La captura tras introducir el ScrollViewer mostró que la segunda fila seguía necesitando desplazamiento en el tamaño normal de la ventana. Se compactan algo más el banner, las tarjetas, los botones y el panel inferior para intentar mostrar las cuatro tarjetas completas sin barra de desplazamiento a 1180×760.
 - El ScrollViewer se mantiene como protección para ventanas más pequeñas o escalado de pantalla alto.
 - Archivo modificado: src/ECLauncher/MainWindow.xaml y este documento. Build y captura WPF de esta iteración pendientes.
+
+### 2026-12-28 — Rediseño azul verificado con captura final
+- Commit de código `aaa61e71d821b51d3dc27e470e917ebb3a0c3a26`:
+  - Build Windows [52229203708](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52229203708): success.
+  - WPF UI smoke [52229203737](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52229203737): success; generó ambas capturas en el artefacto `EternalCraftLauncher-Windows-Screenshots` (ID `18024300060`, retención hasta 11-01-2027).
+  - Windows test package [52229203669](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52229203669): success.
+  - Vanilla installation smoke [52229203714](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52229203714): pendiente al momento de esta anotación; no se modificó el flujo de instalación ni ejecución Minecraft en esta etapa.
+- Se inspeccionaron las capturas finales: la pantalla principal muestra tema navy/azul, avatar y nombre en la esquina superior derecha, banner Siege compacto, cuatro tarjetas completas y panel inferior fijo; la ventana de ajustes conserva el tema oscuro. La skin real se carga al iniciar sesión en uso normal; el smoke usa inicial de respaldo para evitar llamadas externas.
+- HEAD de trabajo después de esta actualización documental: se mantiene exclusivamente en `work/launcher-foundation`; `main` sigue intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`.
