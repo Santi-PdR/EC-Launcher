@@ -222,10 +222,10 @@ internal static class Program
                 if (!sidebarAccountButton.IsEnabled || accountButton.Visibility != Visibility.Collapsed)
                     throw new InvalidOperationException("El acceso a la cuenta debe estar integrado en el panel lateral.");
                 if (Application.Current.Resources["AccentBrush"] is not SolidColorBrush accent ||
-                    accent.Color != (Color)ColorConverter.ConvertFromString("#258BFF"))
+                    accent.Color != Color.FromRgb(0x25, 0x8B, 0xFF))
                     throw new InvalidOperationException("El tema inicial debe usar el azul de Eternal Craft.");
                 if (Application.Current.Resources["SidebarBrush"] is not SolidColorBrush sidebar ||
-                    sidebar.Color != (Color)ColorConverter.ConvertFromString("#0A2038"))
+                    sidebar.Color != Color.FromRgb(0x0A, 0x20, 0x38))
                     throw new InvalidOperationException("La barra lateral debe usar el nuevo tono azul marino.");
                 ItemsControl serverChoices = Require<ItemsControl>(mainWindow, "SidebarServerList");
                 Border serverChoicesPanel = Require<Border>(mainWindow, "SidebarServerChoicesPanel");
