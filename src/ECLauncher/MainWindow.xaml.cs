@@ -992,6 +992,10 @@ public partial class MainWindow : Window
 
         bool showSnowfall = !_reduceMotion && (edition is LauncherEdition.Winters or LauncherEdition.Winter);
         WinterSnowOverlay.Visibility = showSnowfall ? Visibility.Visible : Visibility.Collapsed;
+        SpringPetalsOverlay.Visibility = edition == LauncherEdition.Spring ? Visibility.Visible : Visibility.Collapsed;
+        SummerSunOverlay.Visibility = edition == LauncherEdition.Summer ? Visibility.Visible : Visibility.Collapsed;
+        AutumnLeavesOverlay.Visibility = edition == LauncherEdition.Autumn ? Visibility.Visible : Visibility.Collapsed;
+        HalloweenAtmosphereOverlay.Visibility = edition == LauncherEdition.Halloween ? Visibility.Visible : Visibility.Collapsed;
         bool animateEffects = dateOverride is null && IsLoaded;
 
         bool showFireworks = edition == LauncherEdition.EndOfYear;
