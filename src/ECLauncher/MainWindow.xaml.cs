@@ -457,7 +457,8 @@ public partial class MainWindow : Window
         BrandHeaderGrid.ColumnDefinitions[1].Width = new GridLength(_isSidebarCollapsed ? 0 : 1, GridUnitType.Star);
         SidebarAccountButton.HorizontalContentAlignment = _isSidebarCollapsed ? HorizontalAlignment.Center : HorizontalAlignment.Stretch;
         SidebarAccountButton.Padding = _isSidebarCollapsed ? new Thickness(5) : new Thickness(8);
-        SidebarAccountButtonGridColumnFix();
+        if (SidebarAccountButton.Content is Grid accountGrid && accountGrid.ColumnDefinitions.Count > 1)
+            accountGrid.ColumnDefinitions[1].Width = new GridLength(_isSidebarCollapsed ? 0 : 1, GridUnitType.Star);
         LauncherLogoMark.Width = _isSidebarCollapsed ? 40 : 44;
         LauncherLogoMark.Height = _isSidebarCollapsed ? 40 : 44;
         BrandTextPanel.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
