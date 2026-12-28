@@ -44,7 +44,16 @@ public partial class MainWindow : Window
     private readonly bool _allowRemotePlayerAvatar;
     private Dictionary<string, string> _serverBackgroundPaths = new(StringComparer.OrdinalIgnoreCase);
     private readonly DispatcherTimer _siegeBackgroundTimer = new() { Interval = TimeSpan.FromSeconds(14) };
-    private static readonly HttpClient BackgroundHttpClient = new() { Timeout = TimeSpan.FromSeconds(9) };
+    private static readonly HttpClient BackgroundHttpClient = CreateBackgroundHttpClient();
+
+    private static HttpClient CreateBackgroundHttpClient()
+    {
+        var client = new HttpClient { Timeout = TimeSpan.FromSeconds(9) };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36");
+        client.DefaultRequestHeaders.Referrer = new Uri("https://namu.moe/");
+        return client;
+    }
     private int _siegeBackgroundIndex;
     private int _heroImageRequestVersion;
     private bool _hasCustomSiegeBackground;
