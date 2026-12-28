@@ -2115,3 +2115,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La prueba visual confirmó que la capa de nieve no impide capturar ni medir el hero, que la edición de fin de año puede mostrar fuegos artificiales, y que el primer fondo local de Siege se carga antes de iniciar la rotación.
 - El smoke se estabilizó corrigiendo: URI/ubicación de recursos, vida de la aplicación de prueba, captura WPF sin `UpdateLayout` redundante, `StartupUri` incompatible con el constructor de MainWindow, limpieza temporal del actualizador, crossfade repetido y expectativa correcta de `MaxHeight = PositiveInfinity`.
 - Rama de trabajo: `work/launcher-foundation`. `main` sigue intacta.
+
+### 2026-12-28 — Personalización estacional ampliada
+- Se añade a «Personalizar» un selector de temporada con modo automático y elección manual: primavera, verano, otoño, invierno, Navidad/WINTERS, Halloween y fin de año.
+- El modo automático utiliza el calendario del hemisferio sur: otoño (marzo–mayo), invierno (junio–agosto), primavera (septiembre–noviembre) y verano (diciembre–febrero). Halloween se activa del 25 al 31 de octubre; WINTERS/ Navidad del 20 al 28 de diciembre; fin de año del 29 al 31 de diciembre.
+- Cada identidad cambia el color de acento estacional y la etiqueta de edición; invierno y WINTERS conservan la nieve, y fin de año mantiene los fuegos artificiales existentes. La selección manual permite mantener/previsualizar una temporada durante todo el año.
+- La preferencia se guarda en `launcher-settings.json`; configuraciones antiguas sin el nuevo campo siguen usando `auto`. El selector no cambia la preferencia de tema claro/oscuro ni el color base guardado.
+- Archivos: `SeasonalBrandingService.cs`, `LauncherSettings.cs`, `InstallationSettingsService.cs`, `AppearanceWindow.xaml`, `AppearanceWindow.xaml.cs`, `MainWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs`, `README.md`.
+- Pruebas añadidas para calendario austral, fechas especiales, selección manual y valor inicial del selector. Pendiente: Build Windows y WPF UI smoke.
