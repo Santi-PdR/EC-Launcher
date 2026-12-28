@@ -1,23 +1,23 @@
 <Window x:Class="ECLauncher.AppearanceWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Personalizar Eternal Craft" Width="700" Height="700"
-        MinWidth="620" MinHeight="660" WindowStartupLocation="CenterOwner"
+        Title="Personalizar Eternal Craft" Width="700" Height="600"
+        MinWidth="620" MinHeight="580" WindowStartupLocation="CenterOwner"
         Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}" FontFamily="Segoe UI Variable" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType">
-    <Grid Margin="16">
+    <Grid Margin="14">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <StackPanel Grid.Row="0" Margin="0,0,0,9">
-            <TextBlock Text="Personaliza tu experiencia" FontSize="24" FontWeight="SemiBold"/>
+        <StackPanel Grid.Row="0" Margin="0,0,0,7">
+            <TextBlock Text="Personaliza tu experiencia" FontSize="22" FontWeight="SemiBold"/>
             <TextBlock Text="Ajusta el aspecto del launcher. Los cambios se guardan en este equipo."
                        Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,6,0,0"/>
         </StackPanel>
         <Border Grid.Row="1" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
-                BorderThickness="1" CornerRadius="12" Padding="11" Margin="0,0,0,8">
+                BorderThickness="1" CornerRadius="12" Padding="9" Margin="0,0,0,7">
             <StackPanel>
                 <TextBlock Text="APARIENCIA GENERAL" FontSize="10" FontWeight="Bold"
                            Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,7"/>
@@ -25,7 +25,7 @@
                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                     <StackPanel Margin="0,0,8,0">
-                        <TextBlock Text="Tema" FontSize="12" Margin="0,0,0,5"/>
+                        <TextBlock Text="Tema" FontSize="11" Margin="0,0,0,4"/>
                         <ComboBox x:Name="ThemeModeComboBox" Height="32" Padding="7" VerticalContentAlignment="Center">
                             <ComboBoxItem Content="Oscuro" Tag="dark"/>
                             <ComboBoxItem Content="Claro" Tag="light"/>
@@ -79,7 +79,7 @@
                         </ComboBoxItem>
                         </ComboBox>
                     </StackPanel>
-                    <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,7,0,0">
+                    <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,5,0,0">
                         <TextBlock Text="Temporada" FontSize="12" Margin="0,0,0,5"/>
                         <ComboBox x:Name="SeasonThemeComboBox" Height="36" Padding="8" VerticalContentAlignment="Center"
                                   SelectionChanged="SeasonThemeComboBox_SelectionChanged">
@@ -92,7 +92,7 @@
                             <ComboBoxItem Content="Halloween" Tag="halloween"/>
                             <ComboBoxItem Content="Fin de año" Tag="endofyear"/>
                         </ComboBox>
-                        <Border Background="{DynamicResource PanelSoftBrush}" CornerRadius="8" Padding="9" Margin="0,4,0,0">
+                        <Border Background="{DynamicResource PanelSoftBrush}" CornerRadius="8" Padding="9" Margin="0,3,0,0">
                             <StackPanel Orientation="Horizontal">
                                 <Border x:Name="SeasonPreviewColor" Width="12" Height="12" CornerRadius="4" Background="#8CCFFF"
                                         VerticalAlignment="Center" Margin="0,0,8,0"/>
@@ -101,26 +101,26 @@
                             </StackPanel>
                         </Border>
                         <TextBlock Text="Automática sigue las estaciones de Uruguay y activa las fechas especiales. También puedes elegir una para mantenerla todo el año."
-                                   Foreground="{DynamicResource MutedBrush}" FontSize="10" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                   Foreground="{DynamicResource MutedBrush}" FontSize="9" TextWrapping="Wrap" Margin="0,2,0,0"/>
                     </StackPanel>
                     <CheckBox x:Name="ReduceMotionCheckBox" Grid.Row="2" Grid.ColumnSpan="2"
                               Content="Reducir animaciones y efectos en movimiento"
-                              Margin="0,6,0,0" FontSize="11" Foreground="{DynamicResource TextBrush}"
+                              Margin="0,4,0,0" FontSize="10" Foreground="{DynamicResource TextBrush}"
                               ToolTip="Desactiva la nieve animada, los destellos y los fundidos al cambiar de fondo."/>
                 </Grid>
             </StackPanel>
         </Border>
         <Border Grid.Row="2" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
-                BorderThickness="1" CornerRadius="12" Padding="11">
+                BorderThickness="1" CornerRadius="12" Padding="9">
             <Grid>
-                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*" MinHeight="110"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*" MinHeight="72"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                 <StackPanel>
                     <TextBlock Text="FONDO DEL SERVIDOR" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}"/>
                     <TextBlock x:Name="ServerNameText" Text="Sin servidor seleccionado" FontSize="16" FontWeight="SemiBold" Margin="0,5,0,0"/>
                     <TextBlock Text="Siege utiliza fondos reales de Dummies vs Noobs. También puedes elegir una imagen propia."
                                Foreground="{DynamicResource MutedBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,0"/>
                 </StackPanel>
-                <StackPanel x:Name="DvnBackgroundPanel" Grid.Row="1" Margin="0,8,0,0">
+                <StackPanel x:Name="DvnBackgroundPanel" Grid.Row="1" Margin="0,5,0,0">
                     <TextBlock Text="FONDO DE DUMMIES VS NOOBS" FontSize="9" FontWeight="Bold"
                                Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,5"/>
                     <ComboBox x:Name="DvnBackgroundComboBox" Visibility="Collapsed"
@@ -131,7 +131,7 @@
                         <ComboBoxItem Content="Last Stand" Tag="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/last_stand.png"/>
                     </ComboBox>
                     <UniformGrid x:Name="DvnBackgroundGallery" Columns="4" Rows="1" Margin="0,5,0,0">
-                        <Button x:Name="DvnPreset0" Tag="0" Click="DvnBackgroundPresetButton_Click" Padding="0" Margin="0,0,3,0" Height="68" BorderThickness="2" BorderBrush="Transparent">
+                        <Button x:Name="DvnPreset0" Tag="0" Click="DvnBackgroundPresetButton_Click" Padding="0" Margin="0,0,3,0" Height="58" BorderThickness="2" BorderBrush="Transparent">
                             <Grid ClipToBounds="True">
                                 <Image Source="pack://application:,,,/ECLauncher;component/Resources/ServerBackgrounds/Dvn/night_operation.png" Stretch="UniformToFill"/>
                                 <Border Background="#9907111F" VerticalAlignment="Bottom" Padding="6,4">
@@ -184,7 +184,7 @@
                 </StackPanel>
             </Grid>
         </Border>
-        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
             <Button Content="Cancelar" Background="Transparent" Click="CancelButton_Click"/>
             <Button Content="Guardar cambios" Background="{DynamicResource SelectedBrush}" BorderBrush="{DynamicResource AccentBrush}"
                     Margin="8,0,0,0" Click="SaveButton_Click"/>
