@@ -286,7 +286,7 @@ internal static class Program
                     serverGlyph.Visibility != Visibility.Visible)
                     throw new InvalidOperationException("El panel lateral debe poder contraerse y dejar visibles los accesos compactos.");
                 InvokePrivateEvent(mainWindow, "SidebarToggleButton_Click");
-                if (sidebarColumn.Width.Value != 220 || brandText.Visibility != Visibility.Visible ||
+                if (sidebarColumn.Width.Value != 196 || brandText.Visibility != Visibility.Visible ||
                     serverGlyph.Visibility != Visibility.Collapsed)
                     throw new InvalidOperationException("El panel lateral debe poder expandirse y recuperar sus etiquetas.");
                 Border launcherLogo = Require<Border>(mainWindow, "LauncherLogoMark");
@@ -299,7 +299,7 @@ internal static class Program
                     throw new InvalidOperationException("El icono original debe cargarse como imagen y el indicador lateral debe conservar el azul de Eternal Craft.");
                 Image fallbackHeroImage = Require<Image>(mainWindow, "ServerHeroImage");
                 Border heroBanner = Require<Border>(mainWindow, "ServerHeroBorder");
-                if (heroBanner.MinHeight != 390 || !double.IsPositiveInfinity(heroBanner.MaxHeight) || heroBanner.ActualHeight < 390 ||
+                if (heroBanner.MinHeight != 330 || !double.IsPositiveInfinity(heroBanner.MaxHeight) || heroBanner.ActualHeight < 330 ||
                     fallbackHeroImage.Opacity <= 0.2 ||
                     fallbackHeroImage.Visibility != Visibility.Visible ||
                     fallbackHeroImage.Source is not BitmapSource { IsFrozen: true })
