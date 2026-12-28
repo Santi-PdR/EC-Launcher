@@ -1990,3 +1990,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se corrige la URI de recurso WPF: `Application.GetResourceStream` recibe ahora una URI absoluta `pack://application:,,,/ECLauncher;component/...` en lugar de la URI relativa anterior. Se conserva la lectura por stream y `BitmapCacheOption.OnLoad`.
 - Archivo modificado: `src/ECLauncher/MainWindow.xaml.cs`. Commit: `3f0b3b2a8e6835a15f35a96f23842ee434727730`.
 - Pendiente: repetir Build y WPF UI smoke. Si el recurso vuelve a fallar, inspeccionar el nombre lógico generado en el ensamblado y corregir la configuración de recursos; no ocultar el error ni cambiar los fondos por imágenes remotas.
+
+### 2026-12-28 — Pulido tipográfico y de navegación lateral
+- Se establece una familia tipográfica coherente en la ventana principal (`Segoe UI Variable`, con fallback automático de Windows) y renderizado de texto en modo Display/ClearType.
+- Se amplía ligeramente el título del hero para reforzar la jerarquía visual sin añadir elementos ni paneles.
+- Los accesos de la barra lateral que aparecen al contraerla dejan de mostrar iniciales arbitrarias: usan glifos de Segoe MDL2 Assets para servidores, instalaciones, personalización, ejecución, actualización y recuperación. Se mantiene el comportamiento actual de navegación y los tooltips.
+- Se retiró una propiedad de espaciado de caracteres que no pertenece a WPF; la versión final usa solo propiedades compatibles con WPF.
+- Archivo modificado: `src/ECLauncher/MainWindow.xaml`. Commits: `8d58cafc2627733b0b0bc6af1bb66660e5d64c62` y `b85eb36f706212dcce962dc49afb77362ab04a71`.
+- Pendiente: compilar y ejecutar el WPF UI smoke sobre el HEAD actual; validar que los glifos se representen correctamente en el runner Windows.
