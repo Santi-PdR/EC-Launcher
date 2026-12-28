@@ -1790,3 +1790,8 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se aumenta la presencia del fondo real de Dummies vs Noobs y se suaviza el velo oscuro para que la imagen se aprecie mejor sin perder legibilidad del texto.
 - Archivos modificados: src/ECLauncher/MainWindow.xaml, src/ECLauncher/MainWindow.xaml.cs y este documento.
 - La corrección requiere nueva Build Windows y WPF UI smoke; se revisará otra vez la captura PNG antes de cerrar la etapa.
+
+### 2026-12-28 — Pruebas de interfaz sin dependencia de servicios de skins
+- El smoke de interfaz utiliza una ruta de preferencias temporal; cuando se usa esa ruta de prueba, el avatar se mantiene con inicial y no consulta servicios externos. En el uso normal del launcher, la skin se sigue solicitando con timeout de seis segundos.
+- Esto hace que la prueba visual sea determinista y que un proveedor externo de skins no retrase ni altere los resultados de CI.
+- Archivos modificados: src/ECLauncher/MainWindow.xaml.cs y este documento. Build y WPF UI smoke pendientes para el último commit de código.
