@@ -1804,3 +1804,8 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La siguiente WPF UI smoke ya pasó las comprobaciones de cabecera, cuenta offline y captura, pero detectó que el test de cancelación de personalización seguía esperando el tema claro/ámbar usado por la captura antigua.
 - Como ahora la captura se prepara deliberadamente con el nuevo tema oscuro/azul, se actualizan las expectativas de cancelación y del color de fondo para comprobar que cancelar conserva exactamente esa nueva configuración. La prueba independiente de persistencia del tema claro sigue presente antes de crear MainWindow.
 - Build Windows del commit de código 6643c8cff131769b802b855b8df1bb2a3d024bc7: success. WPF UI smoke generó PNG, pero falló solo por estas expectativas antiguas; artefacto 18022513479. Nueva CI pendiente.
+
+### 2026-12-28 — Ajuste de altura para mostrar las cuatro tarjetas
+- La revisión de la captura con el banner limitado confirmó que el contenido ya no queda dominado por la imagen, pero las tarjetas de la segunda fila todavía quedaban parcialmente ocultas por el panel inferior.
+- Se compactan márgenes, altura del banner, padding de tarjetas y bloque inferior para que las cuatro experiencias y el resumen de instalación/juego entren en la ventana normal sin superponerse.
+- Archivo modificado: src/ECLauncher/MainWindow.xaml y este documento. Se requiere nueva captura WPF para comprobar visualmente que la segunda fila queda completa.
