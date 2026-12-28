@@ -39,7 +39,7 @@
                                 Padding="0" FontSize="19" HorizontalAlignment="Right"
                                 Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource HeroBorderBrush}"
                                 ToolTip="Contraer panel lateral" Click="SidebarToggleButton_Click"/>
-                        <Button x:Name="ServersNavigationButton" Height="42" Padding="11,7"
+                        <Button x:Name="ServersNavigationButton" Height="38" Padding="10,6"
                                 HorizontalContentAlignment="Stretch"
                                 Background="{DynamicResource SelectedBrush}" BorderBrush="{DynamicResource HeroBorderBrush}"
                                 Margin="0,0,0,4" ToolTip="Ver experiencias disponibles" Click="ServersNavigationButton_Click">
@@ -83,8 +83,8 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </Border>
-                        <Button x:Name="InstallationsNavigationButton" Height="42" Padding="14,7" HorizontalContentAlignment="Stretch"
-                                Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,7"
+                        <Button x:Name="InstallationsNavigationButton" Height="38" Padding="12,6" HorizontalContentAlignment="Stretch"
+                                Background="Transparent" BorderBrush="Transparent" Margin="0,0,0,4"
                                 Click="InstallationsButton_Click" ToolTip="Administrar instalaciones">
                             <Grid>
                                 <TextBlock x:Name="InstallationsNavLabel" Text="Instalaciones" FontSize="12" VerticalAlignment="Center"/>
@@ -163,13 +163,13 @@
                 </DockPanel>
             </Grid>
         </Border>
-        <Grid Grid.Column="1" Margin="20,16,20,16">
+        <Grid Grid.Column="1" Margin="18,14,18,14">
             <Grid.RowDefinitions>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <Border x:Name="ServerHeroBorder" Grid.Row="0" MinHeight="340" Background="{DynamicResource HeroBrush}"
+            <Border x:Name="ServerHeroBorder" Grid.Row="0" MinHeight="330" Background="{DynamicResource HeroBrush}"
                     BorderBrush="{DynamicResource HeroBorderBrush}" BorderThickness="1" CornerRadius="12"
                     Padding="0" Margin="0,0,0,12" ClipToBounds="True">
                 <Grid ClipToBounds="True">
@@ -218,12 +218,12 @@
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                 <GradientStop Color="#0807111F" Offset="0"/>
                                 <GradientStop Color="#1807111F" Offset="0.38"/>
-                                <GradientStop Color="#E807111F" Offset="1"/>
+                                <GradientStop Color="#C807111F" Offset="1"/>
                             </LinearGradientBrush>
                         </Border.Background>
                     </Border>
                     <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="34,28" MaxWidth="560">
-                        <TextBlock x:Name="ServerHeroTitleText" Text="SIEGE" FontSize="38" FontWeight="Bold"
+                        <TextBlock x:Name="ServerHeroTitleText" Text="SIEGE" FontSize="36" FontWeight="Bold"
                                    Foreground="#FFFFFF" Margin="0,0,0,8"/>
                         <TextBlock x:Name="ServerHeroDescriptionText" Text="Supervivencia táctica en Dummies vs Noobs."
                                    Foreground="#E6F0FA" FontSize="13" TextWrapping="Wrap"/>
