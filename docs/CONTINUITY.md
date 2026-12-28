@@ -1927,3 +1927,8 @@ No saltar directamente a despliegue/instalador si la base no compila.
 
 - El smoke de fuentes detectó que la miniatura de Garden (LqaM33B5lHQ) devolvía HTTP 404 en su URL de máxima resolución. Se reemplazó por la miniatura del vídeo de Commando sobre Siege en Dune (O7wMQSagXws), cuya URL responde como imagen. La prueba ahora exige HTTP 200 y Content-Type de imagen para las seis fuentes remotas.
 - El smoke también genera `experience-picker.png` con el submenú lateral abierto, además de la captura principal con el menú recogido, para revisar ambos estados.
+
+
+- Se comprobó el formato de las seis imágenes remotas con el decodificador real de WPF. Las variantes WebP de Roblox no son compatibles con el decodificador incluido en Windows/WPF, así que se cambiaron a PNG/JPEG. La prueba descarga cada archivo, crea un `BitmapImage`, lo congela y comprueba una resolución mínima de 320×180. WPF UI smoke y Build quedaron en success para `f382bcf5ba0ee8dff85ac57fa3534c740fc2d52d`; Windows test package también quedó en success. Vanilla installation smoke seguía en ejecución al documentar.
+- Se inspeccionaron las capturas reales de Windows: la portada ya no contiene tarjetas de otras instancias; el menú de «Servidores» abre las cuatro experiencias en la barra lateral y vuelve a recogerse; el perfil Santi PDR queda abajo del panel; el hero de Siege ocupa el espacio disponible y la insignia S está refinada.
+- El smoke genera tres imágenes de revisión: `launcher-main.png`, `experience-picker.png` y `execution-settings.png`. Artefacto `EternalCraftLauncher-Windows-Screenshots` ID `18026567901`, asociado al run `52237659253`, con expiración 11-01-2027.
