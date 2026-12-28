@@ -235,7 +235,6 @@ internal static class Program
                     Require<TextBlock>(mainWindow, "ServersNavGlyph").Visibility != Visibility.Visible)
                     throw new InvalidOperationException("La portada debe arrancar con navegación compacta.");
                 CaptureWindowContent(mainWindow, "launcher-main.png");
-                CaptureWindowContent(mainWindow, "launcher-main.png");
                 InvokePrivateEvent(mainWindow, "ServersNavigationButton_Click");
                 CaptureWindowContent(mainWindow, "experience-picker.png");
                 InvokePrivateEvent(mainWindow, "ServersNavigationButton_Click");
