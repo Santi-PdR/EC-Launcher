@@ -394,7 +394,7 @@ internal static class Program
                 var savedAccentBrush = Application.Current.Resources["AccentBrush"] as SolidColorBrush;
                 var savedWindowBrush = Application.Current.Resources["WindowBrush"] as SolidColorBrush;
                 if (savedAccentBrush?.Color != Color.FromRgb(198, 92, 82) ||
-                    savedWindowBrush?.Color != Color.FromRgb(8, 19, 33))
+                    savedWindowBrush?.Color != Color.FromRgb(10, 17, 27))
                     throw new InvalidOperationException("Guardar preferencias no actualizó la interfaz manteniendo el tema oscuro.");
 
                 if (!mainWindow.Installations.Any(item => string.Equals(
@@ -431,7 +431,7 @@ internal static class Program
                 var accentBrush = Application.Current.Resources["AccentBrush"] as SolidColorBrush;
                 var windowBrush = Application.Current.Resources["WindowBrush"] as SolidColorBrush;
                 if (accentBrush?.Color != Color.FromRgb(198, 92, 82) ||
-                    windowBrush?.Color != Color.FromRgb(8, 19, 33))
+                    windowBrush?.Color != Color.FromRgb(10, 17, 27))
                     throw new InvalidOperationException("El tema oscuro o el color rojo de acento no se restauraron al reabrir el launcher.");
 
                 if (!string.Equals(
