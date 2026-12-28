@@ -2255,3 +2255,13 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - El primer build del rediseño detectó una llamada a un método auxiliar de ajuste del avatar que no había quedado declarado. Se sustituyó por el ajuste directo de la segunda columna del Grid de la cuenta, sin añadir otra capa de lógica.
 - El WPF UI smoke de c94457c también se detuvo por ese error de compilación, antes de abrir ventanas o capturar imágenes; por lo tanto, no hay capturas nuevas de esta revisión todavía.
 - Corrección incluida en 0babfbb. Build Windows, paquete de prueba, smoke WPF y prueba vanilla están en cola para el commit 0babfbb; revisar los cuatro resultados antes de marcar la ronda como aprobada.
+
+
+### Pulido de superposiciones de la portada — 2026-12-28
+- La inspección de la captura anterior mostró que el título «SIEGE» se colocaba abajo a la izquierda y podía competir con marcas de agua o texto que ya forman parte de algunos fondos. Se movió el bloque de título y descripción a la zona superior izquierda del hero, manteniendo la parte inferior libre.
+- Se simplificaron los adornos estacionales: nieve, pétalos, hojas, halo solar y atmósfera de Halloween ahora usan menos opacidad y se concentran en la zona derecha del hero. La zona superior izquierda queda despejada para el nombre de la experiencia.
+- El degradado de contraste acompaña el texto desde la izquierda hacia la derecha, en vez de oscurecer fuertemente toda la franja inferior. El fondo conserva más detalle.
+- El estado deshabilitado de JUGAR mantiene su jerarquía principal: se aclara el azul y el texto para distinguirlo de RAM/Abrir carpeta sin aparentar estar habilitado.
+- El WPF UI smoke verifica la posición superior izquierda del título y que JUGAR conserve 190×58 px, tipografía de 18 px y el nuevo estado deshabilitado.
+- Archivos modificados: `MainWindow.xaml`, `tests/ECLauncher.UiSmoke/Program.cs`, `docs/CONTINUITY.md`.
+- Pendiente: validar Build y WPF UI smoke en el HEAD actual; revisar la captura nueva del escritorio Windows para confirmar que el fondo, el título y la franja inferior no se pisan.
