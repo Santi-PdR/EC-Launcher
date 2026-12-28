@@ -2068,3 +2068,5 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Las seis opciones de acento en Personalizar ahora muestran una pequeña muestra del color junto al nombre. Se conserva el mismo `Tag` hexadecimal que usa la lógica de guardado, por lo que no cambia la preferencia ni el comportamiento.
 - Archivo modificado: `src/ECLauncher/AppearanceWindow.xaml`. Commit: `a1ad3c2bdaa96b40d17b4bc09165fcd5fa99cc89`.
 - Pendiente: Build y WPF UI smoke.
+
+- Se mejora la vista previa de fondos en Personalizar: deja de atenuar la imagen al 80 % y usa escalado Fant con ajuste a píxeles, para que la previsualización represente mejor el fondo real. Archivo: `AppearanceWindow.xaml`. Commit: `d7880a7fcaba53ebca979b360a771c2e8a3ffbae`. Validación pendiente.
