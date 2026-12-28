@@ -62,6 +62,7 @@ public partial class AppearanceWindow : Window
         _suppressBackgroundSelection = false;
         ReduceMotionCheckBox.IsChecked = reduceMotion;
         UpdateBackgroundPreview();
+        UpdateDvnPresetSelection();
         UpdateSeasonPreview();
     }
 
@@ -104,6 +105,20 @@ public partial class AppearanceWindow : Window
             _backgroundPath = resourceUri;
             ResetBackground = false;
             UpdateBackgroundPreview();
+            UpdateDvnPresetSelection();
+        }
+    }
+
+    private void UpdateDvnPresetSelection()
+    {
+        Button[] presets = [DvnPreset0, DvnPreset1, DvnPreset2, DvnPreset3];
+        for (int index = 0; index < presets.Length; index++)
+        {
+            bool selected = DvnBackgroundComboBox.SelectedIndex == index && _backgroundPath?.StartsWith(DvnPackPrefix, StringComparison.OrdinalIgnoreCase) == true;
+            presets[index].BorderBrush = selected
+                ? new SolidColorBrush((Color)ColorConverter.ConvertFromString(SelectedAccentColor))
+                : Brushes.Transparent;
+            presets[index].Opacity = selected ? 1 : 0.82;
         }
     }
 
@@ -127,6 +142,7 @@ public partial class AppearanceWindow : Window
         _backgroundPath = Path.GetFullPath(dialog.FileName);
         ResetBackground = false;
         UpdateBackgroundPreview();
+        UpdateDvnPresetSelection();
     }
 
     private void ResetBackgroundButton_Click(object sender, RoutedEventArgs e)
@@ -139,6 +155,7 @@ public partial class AppearanceWindow : Window
                 .FirstOrDefault(item => string.Equals(item.Tag as string, DefaultDvnBackground, StringComparison.Ordinal));
         _suppressBackgroundSelection = false;
         UpdateBackgroundPreview();
+        UpdateDvnPresetSelection();
     }
 
     private void UpdateBackgroundPreview()
