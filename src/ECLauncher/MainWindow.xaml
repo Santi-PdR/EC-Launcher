@@ -80,7 +80,7 @@
             <Grid Grid.Row="1">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="1.48*"/><ColumnDefinition Width="0.92*" MinWidth="260"/></Grid.ColumnDefinitions>
                 <Grid.RowDefinitions><RowDefinition Height="*"/></Grid.RowDefinitions>
-                <Border x:Name="ServerHeroBorder" Grid.Column="0" Margin="0,0,18,0" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="16" ClipToBounds="True">
+                <Border x:Name="ServerHeroBorder" Grid.Column="0" MinHeight="390" Margin="0,0,18,0" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="16" ClipToBounds="True">
                     <Grid>
                         <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                         <Grid>
