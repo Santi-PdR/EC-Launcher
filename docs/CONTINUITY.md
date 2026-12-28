@@ -2132,3 +2132,6 @@ No saltar directamente a despliegue/instalador si la base no compila.
 
 - Se añade una vista previa en vivo dentro de «Personalizar»: al cambiar la temporada o el color de acento se actualizan el color de muestra, el nombre de la edición y su breve descripción. El WPF smoke comprueba que Halloween aparece en esa vista previa.
 - Archivos: `AppearanceWindow.xaml`, `AppearanceWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs`. Commits: `5e7fa4b743c25bb1e8344c66e24c7e02e6a9feff`, `96d8bf9deaf20648bac53f1e85a9f95a42169b0d` y cambios de sincronización de acento. Pendiente: Build y smoke.
+
+- Se corrige la aplicación inmediata del cambio: al guardar una temporada manual, la etiqueta, los efectos (nieve/fuegos artificiales) y los colores de la portada se actualizan en la misma sesión, sin cerrar y volver a abrir el launcher.
+- Archivo: `src/ECLauncher/MainWindow.xaml.cs`. Commit: `fe88aeff46d4e4d288d2d884ec10c34fe74184ae`. Pendiente: validar build y WPF smoke del HEAD actual.
