@@ -1167,7 +1167,7 @@ internal static class Program
         System.Drawing.Rectangle bounds = System.Windows.Forms.Screen.PrimaryScreen?.Bounds
             ?? throw new InvalidOperationException("No se pudo detectar el escritorio de Windows.");
         window.Width = Math.Min(window.Width, bounds.Width - 56);
-        window.Height = Math.Min(window.Height, bounds.Height - 48);
+        window.Height = Math.Min(window.Height, window is MainWindow ? bounds.Height - 28 : bounds.Height - 120);
         window.WindowStartupLocation = WindowStartupLocation.CenterScreen;
         if (!window.IsVisible)
             window.Show();
@@ -1184,7 +1184,7 @@ internal static class Program
             if (className.ToString() is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd")
                 return true;
 
-            ShowWindow(handle, 6);
+            ShowWindow(handle, 0);
             return true;
         }, IntPtr.Zero);
 
