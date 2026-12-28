@@ -67,8 +67,11 @@ public partial class AppearanceWindow : Window
     }
 
 
-    private void AccentColorComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e) =>
+    private void AccentColorComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
         UpdateSeasonPreview();
+        UpdateDvnPresetSelection();
+    }
 
     private void SeasonThemeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e) =>
         UpdateSeasonPreview();
