@@ -1799,3 +1799,8 @@ No saltar directamente a despliegue/instalador si la base no compila.
 ### 2026-12-28 — Cabecera de cuenta reducida a avatar y nombre
 - Se retira la etiqueta «JUGADOR» de la cabecera: ahora el bloque visible contiene únicamente el cuadrado de la cabeza y el nombre/alias, tal como pidió el usuario. Las opciones de cuenta siguen en el menú desplegable.
 - Archivo modificado: src/ECLauncher/MainWindow.xaml y este documento. CI de la revisión visual final pendiente.
+
+### 2026-12-28 — Ajustar la prueba de cancelación al nuevo tema predeterminado
+- La siguiente WPF UI smoke ya pasó las comprobaciones de cabecera, cuenta offline y captura, pero detectó que el test de cancelación de personalización seguía esperando el tema claro/ámbar usado por la captura antigua.
+- Como ahora la captura se prepara deliberadamente con el nuevo tema oscuro/azul, se actualizan las expectativas de cancelación y del color de fondo para comprobar que cancelar conserva exactamente esa nueva configuración. La prueba independiente de persistencia del tema claro sigue presente antes de crear MainWindow.
+- Build Windows del commit de código 6643c8cff131769b802b855b8df1bb2a3d024bc7: success. WPF UI smoke generó PNG, pero falló solo por estas expectativas antiguas; artefacto 18022513479. Nueva CI pendiente.
