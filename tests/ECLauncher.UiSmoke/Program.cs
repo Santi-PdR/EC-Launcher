@@ -192,7 +192,7 @@ internal static class Program
             Directory.CreateDirectory(Path.Combine(gameDirectory, "versions"));
             var selectedInstallation = new MinecraftInstallation(
                 "Instalación de prueba", gameDirectory, IsDefault: false, IsManaged: false);
-            settingsStore.Save(Array.Empty<MinecraftInstallation>(), null, "siege", unavailableJavaPath, "dark", "#258BFF", customBackgrounds);
+            settingsStore.Save(Array.Empty<MinecraftInstallation>(), null, null, unavailableJavaPath, "dark", "#258BFF", customBackgrounds);
             var mainWindow = new MainWindow(settingsFile);
             try
             {
