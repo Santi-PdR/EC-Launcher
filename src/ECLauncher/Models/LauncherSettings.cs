@@ -9,6 +9,6 @@ public sealed class LauncherSettings
     public int MaximumRamMb { get; set; } = MinecraftExecutionSettings.DefaultMaximumRamMb;
     public bool MinimizeOnGameStart { get; set; } = true;
     public string ThemeMode { get; set; } = "dark";
-    public string AccentColor { get; set; } = "#55B8FF";
+    public string AccentColor { get; set; } = "#258BFF";
     public Dictionary<string, string> ServerBackgroundPaths { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 }
