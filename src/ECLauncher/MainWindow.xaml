@@ -194,9 +194,9 @@
                         </Border.Background>
                     </Border>
                     <Image Source="pack://application:,,,/ECLauncher;component/Resources/Brand/eternal-craft-mark.jpg"
-                           Width="270" Height="270" HorizontalAlignment="Right" VerticalAlignment="Center"
+                           Grid.Column="1" Width="250" Height="250" HorizontalAlignment="Center" VerticalAlignment="Center"
                            Margin="0,0,64,0" Opacity="0.11" IsHitTestVisible="False" Stretch="Uniform"/>
-                    <StackPanel x:Name="ServerHeroCopy" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="44,0" MaxWidth="700">
+                    <StackPanel x:Name="ServerHeroCopy" Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="44,0" MaxWidth="700">
                         <TextBlock Text="ETERNAL CRAFT · EXPERIENCIAS" FontSize="10" FontWeight="Bold"
                                    Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,12"/>
                         <TextBlock x:Name="ServerHeroTitleText" Text="SIEGE" FontSize="44" FontWeight="Bold"
@@ -228,7 +228,7 @@
                                 Click="InstallationsButton_Click" ToolTip="Elegir o administrar instalaciones"/>
                     </Grid>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="RamQuickButton" Content="RAM · 6,5 GB" Width="112" Height="44" Padding="8,7"
+                        <Button x:Name="RamQuickButton" Content="RAM · 6,5 GB" Width="96" Height="44" Padding="8,7"
                                 Margin="0,0,8,0" Click="ExecutionButton_Click" FontSize="11" FontWeight="SemiBold"
                                 Background="{DynamicResource PanelSoftBrush}" BorderBrush="{DynamicResource BorderBrush}"
                                 ToolTip="Cambiar memoria asignada"/>
@@ -236,7 +236,7 @@
                                 Margin="0,0,10,0" Click="OpenInstallationFolderButton_Click" FontSize="11" FontWeight="SemiBold"
                                 Background="{DynamicResource PanelSoftBrush}" BorderBrush="{DynamicResource BorderBrush}"
                                 ToolTip="Abrir la carpeta de esta instalación"/>
-                        <Button x:Name="PlayButton" Content="JUGAR" Width="154" Height="48" Padding="16,8"
+                        <Button x:Name="PlayButton" Content="JUGAR" Width="138" Height="48" Padding="16,8"
                                 FontSize="15" FontWeight="Bold" IsEnabled="False"
                                 ToolTip="El inicio estará disponible cuando se completen las comprobaciones."
                                 Click="PlayButton_Click">
