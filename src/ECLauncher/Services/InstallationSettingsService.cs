@@ -35,17 +35,11 @@ public sealed class InstallationSettingsService
                 return new LauncherSettings();
 
             settings.Installations ??= [];
-            settings.ThemeMode = string.Equals(settings.ThemeMode, "light", StringComparison.OrdinalIgnoreCase) ? "light" : "dark";
             settings.AccentColor = IsAllowedAccent(settings.AccentColor) ? settings.AccentColor : "#258BFF";
-            settings.SeasonThemeMode = IsAllowedSeason(settings.SeasonThemeMode) ? settings.SeasonThemeMode : "auto";
             if (settings.MaximumRamMb < MinecraftExecutionSettings.MinimumRamMb ||
                 settings.MaximumRamMb > MinecraftExecutionSettings.MaximumRamMbLimit ||
                 settings.MaximumRamMb % MinecraftExecutionSettings.RamStepMb != 0)
                 settings.MaximumRamMb = MinecraftExecutionSettings.DefaultMaximumRamMb;
-            settings.ServerBackgroundPaths ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            settings.ServerBackgroundPaths = settings.ServerBackgroundPaths
-                .Where(pair => ((pair.Key is "siege" or "ghouls" or "jobs") && !string.IsNullOrWhiteSpace(pair.Value)))
-                .ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.OrdinalIgnoreCase);
             settings.Installations = settings.Installations
                 .Where(IsStillAvailable)
                 .GroupBy(installation => installation.GameDirectory, StringComparer.OrdinalIgnoreCase)
@@ -87,11 +81,8 @@ public sealed class InstallationSettingsService
         MinecraftInstallation? selectedInstallation,
         string? selectedServerId = null,
         string? selectedJavaPath = null,
-        string themeMode = "dark",
         string accentColor = "#258BFF",
-        IReadOnlyDictionary<string, string>? serverBackgroundPaths = null,
         MinecraftExecutionSettings? executionSettings = null,
-        string seasonThemeMode = "auto",
         bool reduceMotion = false)
     {
         string directory = Path.GetDirectoryName(_settingsPath)!;
@@ -112,13 +103,8 @@ public sealed class InstallationSettingsService
             SelectedJavaPath = string.IsNullOrWhiteSpace(selectedJavaPath) ? null : Path.GetFullPath(selectedJavaPath),
             MaximumRamMb = effectiveExecutionSettings.MaximumRamMb,
             MinimizeOnGameStart = effectiveExecutionSettings.MinimizeOnGameStart,
-            ThemeMode = string.Equals(themeMode, "light", StringComparison.OrdinalIgnoreCase) ? "light" : "dark",
             AccentColor = IsAllowedAccent(accentColor) ? accentColor : "#55B8FF",
-            SeasonThemeMode = IsAllowedSeason(seasonThemeMode) ? seasonThemeMode : "auto",
             ReduceMotion = reduceMotion,
-            ServerBackgroundPaths = (serverBackgroundPaths ?? new Dictionary<string, string>())
-                .Where(pair => ((pair.Key is "siege" or "ghouls" or "jobs") && !string.IsNullOrWhiteSpace(pair.Value)))
-                .ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.OrdinalIgnoreCase)
         };
 
         string temporaryPath = _settingsPath + ".tmp";
@@ -135,9 +121,6 @@ public sealed class InstallationSettingsService
                 File.Delete(temporaryPath);
         }
     }
-
-    private static bool IsAllowedSeason(string? mode) =>
-        mode is "auto" or "spring" or "summer" or "autumn" or "winter" or "christmas" or "halloween" or "endofyear";
 
     private static bool IsAllowedAccent(string? color) =>
         color is "#258BFF" or "#55B8FF" or "#8CCFFF" or "#D7A85A" or "#C65C52" or "#8CA66B";
