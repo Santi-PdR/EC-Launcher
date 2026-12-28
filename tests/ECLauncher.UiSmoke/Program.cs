@@ -379,7 +379,8 @@ internal static class Program
                     throw new InvalidOperationException("La revisión de modpack debe permanecer oculta hasta que el owner configure una URL HTTPS.");
                 Button playButton = Require<Button>(mainWindow, "PlayButton");
                 Border? disabledPlayBorder = playButton.Template.FindName("PlayButtonBorder", playButton) as Border;
-                if (playButton.Width != 190 || playButton.Height != 58 || playButton.Content?.ToString() != "JUGAR" ||\n                    playButton.Width != 190 || playButton.Height != 58 || playButton.Content?.ToString() != "JUGAR" ||\n                    playButton.IsEnabled || disabledPlayBorder?.Background is not SolidColorBrush disabledPlayBrush ||
+                if (playButton.Width != 190 || playButton.Height != 58 || playButton.Content?.ToString() != "JUGAR" ||
+                    playButton.IsEnabled || disabledPlayBorder?.Background is not SolidColorBrush disabledPlayBrush ||
                     disabledPlayBrush.Color != (Color)ColorConverter.ConvertFromString("#20364D"))
                     throw new InvalidOperationException("Jugar debe permanecer bloqueado y mostrarse claramente desactivado antes de validar el inicio real de Minecraft.");
 
