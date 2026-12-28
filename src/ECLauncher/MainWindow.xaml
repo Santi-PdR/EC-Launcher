@@ -15,7 +15,7 @@
                 <Border Height="3" VerticalAlignment="Top" Background="{DynamicResource AccentBrush}"/>
                 <DockPanel x:Name="SidebarContent" Margin="18,24,18,18">
                     <StackPanel DockPanel.Dock="Top">
-                        <Grid Margin="0,0,0,22">
+                        <Grid x:Name="BrandHeaderGrid" Margin="0,0,0,22">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="48"/>
                                 <ColumnDefinition Width="*"/>
