@@ -233,7 +233,7 @@ internal static class Program
                 MethodInfo updateSeasonalBranding = typeof(MainWindow).GetMethod(
                     "UpdateEditionBranding", BindingFlags.Instance | BindingFlags.NonPublic)
                     ?? throw new MissingMethodException(nameof(MainWindow), "UpdateEditionBranding");
-                updateSeasonalBranding.Invoke(mainWindow, [new DateOnly(2026, 12, 29)]);
+                updateSeasonalBranding.Invoke(mainWindow, [new DateOnly(2026, 12, 28)]);
                 if (Require<Canvas>(mainWindow, "WinterSnowOverlay").Visibility != Visibility.Visible ||
                     Require<Viewbox>(mainWindow, "YearEndFireworksOverlay").Visibility != Visibility.Collapsed)
                     throw new InvalidOperationException("La edición WINTERS debe mostrar nieve y ocultar los fuegos artificiales.");
