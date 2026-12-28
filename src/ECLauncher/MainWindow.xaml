@@ -4,7 +4,7 @@
         xmlns:primitives="clr-namespace:System.Windows.Controls.Primitives;assembly=PresentationFramework"
         Title="Eternal Craft Launcher" Height="760" Width="1180"
         MinHeight="680" MinWidth="980" WindowStartupLocation="CenterScreen"
-        Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}">
+        Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}" FontFamily="Segoe UI Variable" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType">
     <Grid Background="{DynamicResource WindowBrush}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition x:Name="SidebarColumn" Width="220"/>
@@ -29,7 +29,7 @@
                                        RenderOptions.BitmapScalingMode="Fant"/>
                             </Border>
                             <StackPanel x:Name="BrandTextPanel" Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0">
-                                <TextBlock Text="ETERNAL CRAFT" FontSize="14" FontWeight="Bold"/>
+                                <TextBlock Text="ETERNAL CRAFT" FontSize="14" FontWeight="Bold" CharacterSpacing="90"/>
                                 <TextBlock x:Name="BrandEditionText" Text="WINTERS · LAUNCHER" FontSize="9"
                                            FontWeight="SemiBold" Foreground="{DynamicResource EditionBrush}" Margin="0,4,0,0"/>
                             </StackPanel>
@@ -48,8 +48,8 @@
                                         Background="{DynamicResource AccentBrush}" HorizontalAlignment="Left"/>
                                 <TextBlock x:Name="ServersNavLabel" Text="Servidores" FontSize="12" FontWeight="SemiBold"
                                            Margin="13,0,0,0" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="ServersNavGlyph" Text="S" FontSize="13" FontWeight="Bold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                <TextBlock x:Name="ServersNavGlyph" Text="" FontSize="15" FontWeight="Bold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" FontFamily="Segoe MDL2 Assets"/>
                             </Grid>
                         </Button>
                         <Border x:Name="SidebarServerChoicesPanel" Visibility="Collapsed"
@@ -72,8 +72,8 @@
                                 Click="InstallationsButton_Click" ToolTip="Administrar instalaciones">
                             <Grid>
                                 <TextBlock x:Name="InstallationsNavLabel" Text="Instalaciones" FontSize="12" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="InstallationsNavGlyph" Text="I" FontSize="13" FontWeight="Bold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                <TextBlock x:Name="InstallationsNavGlyph" Text="" FontSize="15" FontWeight="Bold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" FontFamily="Segoe MDL2 Assets"/>
                             </Grid>
                         </Button>
                         <Button x:Name="AppearanceNavigationButton" Height="42" Padding="14,7" HorizontalContentAlignment="Stretch"
@@ -81,8 +81,8 @@
                                 Click="AppearanceButton_Click" ToolTip="Cambiar aspecto y fondos">
                             <Grid>
                                 <TextBlock x:Name="AppearanceNavLabel" Text="Personalizar" FontSize="12" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="AppearanceNavGlyph" Text="P" FontSize="13" FontWeight="Bold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                <TextBlock x:Name="AppearanceNavGlyph" Text="" FontSize="15" FontWeight="Bold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" FontFamily="Segoe MDL2 Assets"/>
                             </Grid>
                         </Button>
                         <Button x:Name="ExecutionNavigationButton" Height="42" Padding="14,7" HorizontalContentAlignment="Stretch"
@@ -90,8 +90,8 @@
                                 Click="ExecutionButton_Click" ToolTip="Ajustes de ejecución">
                             <Grid>
                                 <TextBlock x:Name="ExecutionNavLabel" Text="Ejecución" FontSize="12" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="ExecutionNavGlyph" Text="E" FontSize="13" FontWeight="Bold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                <TextBlock x:Name="ExecutionNavGlyph" Text="" FontSize="15" FontWeight="Bold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" FontFamily="Segoe MDL2 Assets"/>
                             </Grid>
                         </Button>
                         <Button x:Name="LauncherUpdateButton" Height="42" Padding="14,7"
@@ -100,8 +100,8 @@
                                 Margin="0,0,0,7" Click="LauncherUpdateButton_Click">
                             <Grid>
                                 <TextBlock x:Name="UpdateNavLabel" Text="Buscar actualizaciones" FontSize="11" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="UpdateNavGlyph" Text="↻" FontSize="16" FontWeight="Bold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                <TextBlock x:Name="UpdateNavGlyph" Text="" FontSize="16" FontWeight="Bold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" FontFamily="Segoe MDL2 Assets"/>
                             </Grid>
                         </Button>
                         <Button x:Name="RecoveryButton" Height="42" Padding="14,7"
@@ -109,8 +109,8 @@
                                 Margin="0,0,0,7" IsEnabled="False" Click="RecoveryButton_Click" ToolTip="Recuperar una versión anterior">
                             <Grid>
                                 <TextBlock x:Name="RecoveryNavLabel" Text="Recuperar modpack" FontSize="11" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="RecoveryNavGlyph" Text="R" FontSize="13" FontWeight="Bold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                <TextBlock x:Name="RecoveryNavGlyph" Text="" FontSize="15" FontWeight="Bold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" FontFamily="Segoe MDL2 Assets"/>
                             </Grid>
                         </Button>
                     </StackPanel>
@@ -169,7 +169,7 @@
                         </Border.Background>
                     </Border>
                     <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="42,34" MaxWidth="620">
-                        <TextBlock x:Name="ServerHeroTitleText" Text="SIEGE" FontSize="42" FontWeight="Bold"
+                        <TextBlock x:Name="ServerHeroTitleText" Text="SIEGE" FontSize="46" FontWeight="Bold"
                                    Foreground="#FFFFFF" Margin="0,0,0,8"/>
                         <TextBlock x:Name="ServerHeroDescriptionText" Text="Supervivencia táctica en Dummies vs Noobs."
                                    Foreground="#E6F0FA" FontSize="14" TextWrapping="Wrap"/>
