@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using CmlLib.Core.Auth;
 using ECLauncher.Models;
@@ -531,8 +532,22 @@ public partial class MainWindow : Window
             return false;
 
         _siegeBackgroundIndex = index;
+        bool hasPreviousBackground = ServerHeroImage.Source is not null;
+        ServerHeroImage.BeginAnimation(UIElement.OpacityProperty, null);
         ServerHeroImage.Source = image;
         ServerHeroImage.Visibility = Visibility.Visible;
+        if (hasPreviousBackground)
+        {
+            var fade = new DoubleAnimation(0.35, 1, TimeSpan.FromMilliseconds(700))
+            {
+                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
+            };
+            ServerHeroImage.BeginAnimation(UIElement.OpacityProperty, fade);
+        }
+        else
+        {
+            ServerHeroImage.Opacity = 1;
+        }
         BackgroundSceneText.Text = item.Name;
         BackgroundCounterText.Text = $"{index + 1:00} / {SiegeBackgrounds.Length:00}";
         return true;
@@ -985,6 +1000,8 @@ public partial class MainWindow : Window
                 _hasCustomSiegeBackground = isSiege;
                 _siegeBackgroundTimer.Stop();
                 _heroImageRequestVersion++;
+                ServerHeroImage.BeginAnimation(UIElement.OpacityProperty, null);
+                ServerHeroImage.Opacity = 1;
                 ServerHeroImage.Source = customBackground;
                 ServerHeroImage.Visibility = Visibility.Visible;
                 BackgroundSceneText.Text = "Fondo personalizado";
@@ -1006,6 +1023,8 @@ public partial class MainWindow : Window
         {
             _siegeBackgroundTimer.Stop();
             _heroImageRequestVersion++;
+            ServerHeroImage.BeginAnimation(UIElement.OpacityProperty, null);
+            ServerHeroImage.Opacity = 1;
             ServerHeroImage.Source = null;
             ServerHeroImage.Visibility = Visibility.Collapsed;
         }
