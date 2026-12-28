@@ -259,7 +259,7 @@ internal static class Program
                 TextBlock backgroundScene = Require<TextBlock>(mainWindow, "BackgroundSceneText");
                 if (!backgroundCounter.Text.EndsWith("/ 10", StringComparison.Ordinal) ||
                     string.IsNullOrWhiteSpace(backgroundScene.Text) ||
-                    Require<Border>(mainWindow, "SiegeGalleryBar").Visibility != Visibility.Visible ||
+                    Require<Grid>(mainWindow, "SiegeGalleryBar").Visibility != Visibility.Visible ||
                     !Require<Button>(mainWindow, "NextBackgroundButton").IsEnabled)
                     throw new InvalidOperationException("La galería Siege debe ofrecer diez escenas, controles manuales y un fondo activo.");
                 if (Require<TextBlock>(mainWindow, "ServerHeroMarkText").Text != "S")
