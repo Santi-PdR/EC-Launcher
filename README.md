@@ -32,7 +32,11 @@ Haz estas comprobaciones en este orden. La versión es de pruebas y todavía no 
 - [ ] Cambiar entre tema claro y oscuro y probar los colores de acento.
 - [ ] Abrir «Personalizar», cambiar varias opciones y pulsar «Cancelar»: no debe guardar los cambios.
 - [ ] Repetir los cambios y pulsar «Guardar»: deben aplicarse y mantenerse al cerrar y volver a abrir.
-- [ ] En Siege, probar los cuatro fondos reales de Dummies vs Noobs y elegir uno. También probar un fondo propio; si el archivo se mueve o elimina, debe volver al fondo DvN predeterminado sin cerrarse.
+- [ ] En Siege, comprobar que el fondo ocupa la portada y que el título de la experiencia aparece directamente sobre la imagen, sin una insignia con inicial.
+- [ ] En la portada, comprobar «Abrir carpeta» y verificar que abre la carpeta de la instalación seleccionada.
+- [ ] Comprobar que el acceso rápido de RAM muestra el valor guardado, abre «Ejecución» y actualiza la cifra después de guardar.
+- [ ] Verificar que ya no aparecen «Escenarios de Siege», «Cambiar experiencia» ni mensajes de preparación en la portada.
+- [ ] En «Personalizar», probar los fondos incluidos y un fondo propio; si el archivo se mueve o elimina, debe volver al fondo DvN predeterminado sin cerrarse.
 - [ ] Abrir «Ejecución»: debe mostrar 6,5 GB como valor inicial y permitir cambiar la RAM y el comportamiento de minimización.
 - [ ] Cerrar y abrir el launcher: servidor, instalación, Java, RAM, minimización y apariencia deben conservarse.
 
