@@ -85,7 +85,7 @@
                         <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                         <Grid>
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="180"/></Grid.ColumnDefinitions>
-                            <StackPanel x:Name="ServerHeroCopy" VerticalAlignment="Center" Margin="34,30,0,20">
+                            <StackPanel x:Name="ServerHeroCopy" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="34,30,0,20">
                                 <Border Background="{DynamicResource SelectedBrush}" CornerRadius="12" Padding="10,5" HorizontalAlignment="Left">
                                     <TextBlock Text="SERVIDOR DESTACADO" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                                 </Border>
