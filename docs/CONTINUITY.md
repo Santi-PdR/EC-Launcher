@@ -1817,3 +1817,8 @@ No saltar directamente a despliegue/instalador si la base no compila.
 ### 2026-12-28 — Actualizar la verificación de tema persistido
 - La WPF UI smoke confirmó la restauración de la cabecera y del tema al reabrir, pero una segunda aserción todavía esperaba el color de fondo navy anterior (`#0B1018`). Se actualiza a la nueva base `#071321`.
 - No se detectó un fallo de persistencia en la aplicación; el error era una expectativa obsoleta del test. Nueva CI pendiente.
+
+### 2026-12-28 — Compactar las tarjetas para evitar scroll en la vista normal
+- La captura tras introducir el ScrollViewer mostró que la segunda fila seguía necesitando desplazamiento en el tamaño normal de la ventana. Se compactan algo más el banner, las tarjetas, los botones y el panel inferior para intentar mostrar las cuatro tarjetas completas sin barra de desplazamiento a 1180×760.
+- El ScrollViewer se mantiene como protección para ventanas más pequeñas o escalado de pantalla alto.
+- Archivo modificado: src/ECLauncher/MainWindow.xaml y este documento. Build y captura WPF de esta iteración pendientes.
