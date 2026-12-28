@@ -2123,3 +2123,6 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La preferencia se guarda en `launcher-settings.json`; configuraciones antiguas sin el nuevo campo siguen usando `auto`. El selector no cambia la preferencia de tema claro/oscuro ni el color base guardado.
 - Archivos: `SeasonalBrandingService.cs`, `LauncherSettings.cs`, `InstallationSettingsService.cs`, `AppearanceWindow.xaml`, `AppearanceWindow.xaml.cs`, `MainWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs`, `README.md`.
 - Pruebas añadidas para calendario austral, fechas especiales, selección manual y valor inicial del selector. Pendiente: Build Windows y WPF UI smoke.
+
+- Se amplían los smoke tests para guardar/restaurar una temporada manual (`autumn`), volver al modo automático y comprobar que la ventana de personalización restaura una elección manual como Halloween. La preferencia queda cubierta tanto en el selector como en el archivo local de ajustes.
+- Archivo adicional: `tests/ECLauncher.UiSmoke/Program.cs`. Commit: `14f0bf6ee975f66b8de5d9ae0d3d560a4de9e3d4`. Validación CI en curso.
