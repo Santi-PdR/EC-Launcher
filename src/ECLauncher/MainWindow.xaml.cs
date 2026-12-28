@@ -534,7 +534,9 @@ public partial class MainWindow : Window
             return false;
 
         _siegeBackgroundIndex = index;
-        bool hasPreviousBackground = ServerHeroImage.Source is not null;
+        bool isSameBackground = ServerHeroImage.Source is BitmapImage currentImage &&
+            currentImage.UriSource == image.UriSource;
+        bool hasPreviousBackground = ServerHeroImage.Source is not null && !isSameBackground;
         ServerHeroImage.BeginAnimation(UIElement.OpacityProperty, null);
         ServerHeroImage.Source = image;
         ServerHeroImage.Visibility = Visibility.Visible;
