@@ -517,10 +517,19 @@ internal static class Program
             throw new InvalidOperationException("La edición de fin de año no se activa con su identidad ámbar.");
         if (SeasonalBrandingService.GetEdition(lastDayOfYear) != LauncherEdition.EndOfYear)
             throw new InvalidOperationException("La edición de fin de año debe mantenerse hasta el 31 de diciembre.");
-        if (SeasonalBrandingService.GetEdition(newYearDate) != LauncherEdition.Standard ||
-            SeasonalBrandingService.GetBrandLabel(newYearDate) != "LAUNCHER" ||
-            SeasonalBrandingService.GetBrandColor(newYearDate, "#55B8FF") != "#55B8FF")
-            throw new InvalidOperationException("La identidad normal no se restauró el 1 de enero.");
+        if (SeasonalBrandingService.GetEdition(newYearDate) != LauncherEdition.Summer ||
+            SeasonalBrandingService.GetBrandLabel(newYearDate) != "VERANO" ||
+            SeasonalBrandingService.GetBrandColor(newYearDate, "#55B8FF") != "#D6A34A")
+            throw new InvalidOperationException("El verano austral debe comenzar con el calendario local.");
+        if (SeasonalBrandingService.GetEdition(new DateOnly(2026, 4, 15)) != LauncherEdition.Autumn ||
+            SeasonalBrandingService.GetEdition(new DateOnly(2026, 7, 15)) != LauncherEdition.Winter ||
+            SeasonalBrandingService.GetEdition(new DateOnly(2026, 10, 15)) != LauncherEdition.Spring ||
+            SeasonalBrandingService.GetEdition(new DateOnly(2026, 10, 31)) != LauncherEdition.Halloween)
+            throw new InvalidOperationException("Las estaciones del hemisferio sur y Halloween deben activarse en sus fechas.");
+        if (SeasonalBrandingService.GetEdition(newYearDate, "autumn") != LauncherEdition.Autumn ||
+            SeasonalBrandingService.GetBrandColor(newYearDate, "#55B8FF", "halloween") != "#C66BE0" ||
+            SeasonalBrandingService.GetEdition(newYearDate, "christmas") != LauncherEdition.Winters)
+            throw new InvalidOperationException("La selección manual debe permitir previsualizar y mantener una temporada.");
     }
 
     private static void AssertAppearanceWindow()
@@ -537,12 +546,15 @@ internal static class Program
         {
             ComboBox theme = Require<ComboBox>(window, "ThemeModeComboBox");
             ComboBox accent = Require<ComboBox>(window, "AccentColorComboBox");
+            ComboBox season = Require<ComboBox>(window, "SeasonThemeComboBox");
             Button choose = Require<Button>(window, "ChooseBackgroundButton");
             Button reset = Require<Button>(window, "ResetBackgroundButton");
             Image preview = Require<Image>(window, "BackgroundPreviewImage");
             TextBlock placeholder = Require<TextBlock>(window, "BackgroundPreviewPlaceholder");
             if (theme.SelectedItem is not ComboBoxItem { Tag: "dark" })
                 throw new InvalidOperationException("La personalización no restauró el tema oscuro.");
+            if (season.SelectedItem is not ComboBoxItem { Tag: "auto" })
+                throw new InvalidOperationException("La personalización debe iniciar en modo de temporada automática.");
             if (accent.SelectedItem is not ComboBoxItem { Tag: "#55B8FF" })
                 throw new InvalidOperationException("La personalización no restauró el acento elegido.");
             if (!choose.IsEnabled || !reset.IsEnabled)
