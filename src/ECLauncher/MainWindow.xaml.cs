@@ -39,7 +39,7 @@ public partial class MainWindow : Window
     private string? _selectedJavaPath;
     private MinecraftExecutionSettings _executionSettings = new();
     private Process? _gameProcess;
-    private string _accentColor = "#258BFF";
+    private string _accentColor = "#79D7B0";
     private bool _reduceMotion;
     private string? _playerAvatarUsername;
     private readonly bool _allowRemotePlayerAvatar;
@@ -818,21 +818,21 @@ public partial class MainWindow : Window
     {
         var colors = new Dictionary<string, string>
         {
-            ["WindowBrush"] = "#081321",
-            ["PanelBrush"] = "#0E1D2E",
-            ["PanelSoftBrush"] = "#14283E",
-            ["TextBrush"] = "#F4F8FF",
-            ["MutedBrush"] = "#9DB0C7",
-            ["SidebarBrush"] = "#091727",
-            ["BorderBrush"] = "#1D344B",
-            ["InputBrush"] = "#121B28",
-            ["InputBorderBrush"] = "#294A6A",
-            ["SelectedBrush"] = "#153B60",
-            ["HeroBrush"] = "#10243A",
-            ["HeroBorderBrush"] = "#25445F",
-            ["HeroTextBrush"] = "#BBD4EB",
-            ["ButtonPressedBrush"] = "#1C4770",
-            ["WarningBrush"] = "#F0C879",
+            ["WindowBrush"] = "#0A111B",
+            ["PanelBrush"] = "#111B27",
+            ["PanelSoftBrush"] = "#172432",
+            ["TextBrush"] = "#F2F5F8",
+            ["MutedBrush"] = "#92A0AE",
+            ["SidebarBrush"] = "#0D1722",
+            ["BorderBrush"] = "#243342",
+            ["InputBrush"] = "#101923",
+            ["InputBorderBrush"] = "#314454",
+            ["SelectedBrush"] = "#18394A",
+            ["HeroBrush"] = "#111B27",
+            ["HeroBorderBrush"] = "#304655",
+            ["HeroTextBrush"] = "#C3D2DC",
+            ["ButtonPressedBrush"] = "#24475A",
+            ["WarningBrush"] = "#E5C47E",
             ["AccentBrush"] = _accentColor
         };
         foreach ((string key, string value) in colors)
