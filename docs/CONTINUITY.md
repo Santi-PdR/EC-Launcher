@@ -2341,3 +2341,10 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se mantiene la galería de cuatro fondos reales DvN, el selector de temporada y la lógica de guardado sin cambios.
 - Commit: `72486d6b` (`Restore visible background preview in appearance settings`).
 - Pendiente: nueva captura WPF para confirmar que la vista previa aparece y que Guardar/Cancelar siguen visibles en el escritorio de 768 px.
+
+
+### Uniformidad final de la galería DvN — 2026-12-28
+- En una comprobación del XAML posterior al primer ajuste se detectó que la sustitución inicial solo había aplicado el nuevo alto y el rótulo multilínea al primer botón. Se corrigieron explícitamente los cuatro botones para que todos midan 72 px y todos los nombres puedan ocupar dos líneas centradas.
+- Este commit completa la intención descrita en la sección anterior; no cambia recursos, selección ni comportamiento de la galería.
+- Commit: `6d2e5dd6` (`Apply consistent sizing to all DvN background cards`).
+- Validación pendiente: nueva compilación, WPF smoke y captura de la galería completa.
