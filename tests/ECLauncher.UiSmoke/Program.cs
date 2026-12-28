@@ -297,8 +297,8 @@ internal static class Program
 
                     InvokePrivate(mainWindow, "ApplyAppearanceDialogResult", appearanceDialog, false);
                     LauncherSettings cancelledAppearance = settingsStore.Load();
-                    if (cancelledAppearance.ThemeMode != "light" ||
-                        cancelledAppearance.AccentColor != "#D7A85A" ||
+                    if (cancelledAppearance.ThemeMode != "dark" ||
+                        cancelledAppearance.AccentColor != "#258BFF" ||
                         !cancelledAppearance.ServerBackgroundPaths.ContainsKey("siege"))
                         throw new InvalidOperationException("Cancelar la personalización modificó preferencias que debían conservarse.");
 
@@ -312,7 +312,7 @@ internal static class Program
                     var savedAccentBrush = Application.Current.Resources["AccentBrush"] as SolidColorBrush;
                     var savedWindowBrush = Application.Current.Resources["WindowBrush"] as SolidColorBrush;
                     if (savedAccentBrush?.Color != Color.FromRgb(198, 92, 82) ||
-                        savedWindowBrush?.Color != Color.FromRgb(11, 16, 24))
+                        savedWindowBrush?.Color != Color.FromRgb(7, 19, 33))
                         throw new InvalidOperationException("Guardar la personalización no actualizó los recursos visuales en tiempo real.");
                 }
                 finally
