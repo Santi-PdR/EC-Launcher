@@ -2210,3 +2210,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 ### Galería compacta en una sola fila — 2026-12-28
 - La captura real confirmó que la ventana de Personalizar quedaba visualmente cargada: el panel de temporada ocupaba bastante alto y la galería de cuatro fondos requería dos filas, dejando el segundo par fuera del encuadre.
 - Se reorganizaron los cuatro fondos en una única fila de tarjetas panorámicas. Se mantiene el tamaño de miniatura y el nombre de cada fondo; el espacio recuperado permite mostrar la galería completa y deja más área para la vista previa.
+
+### Validación de estilos y galería compacta — 2026-12-28
+- El build Windows de la versión con ComboBox oscuro terminó correctamente: [run 52320713522](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52320713522). El WPF UI smoke también terminó correctamente en esa versión: [run 52320713605](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52320713605).
+- Se inspeccionaron las capturas de escritorio: la portada ya aparece con el escritorio y la barra de tareas; Personalizar también entra completa, y los selectores ya no son blancos.
+- Después se compactó la galería de Siege a cuatro tarjetas en una sola fila y se añadió una comprobación de que el fondo seleccionado queda marcado con el color de acento.
+- El build Windows del commit de galería y pruebas `c4d2d6f6374a66653ac35b3a8929147fc0992dce` terminó correctamente: [run 52321168056](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52321168056). El WPF UI smoke de ese commit seguía ejecutándose al registrar esta nota; no afirmar publicación de nuevas capturas hasta que termine.
