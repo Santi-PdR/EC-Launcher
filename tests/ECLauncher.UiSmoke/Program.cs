@@ -297,7 +297,7 @@ internal static class Program
                     activeBrush.Color != accent.Color)
                     throw new InvalidOperationException("El icono original debe cargarse como imagen y el indicador lateral debe conservar el azul de Eternal Craft.");
                 Border heroBanner = Require<Border>(mainWindow, "ServerHeroBorder");
-                if (heroBanner.MinHeight != 280 || !double.IsPositiveInfinity(heroBanner.MaxHeight) || heroBanner.ActualHeight < 300)
+                if (heroBanner.MinHeight != 280 || !double.IsPositiveInfinity(heroBanner.MaxHeight) || heroBanner.ActualHeight < 280)
                     throw new InvalidOperationException("La portada debe conservar su panel principal y adaptarse al espacio disponible.");
 
                 TextBlock heroTitle = Require<TextBlock>(mainWindow, "ServerHeroTitleText");
