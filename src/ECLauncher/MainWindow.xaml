@@ -184,12 +184,13 @@
                             </TransformGroup>
                         </Image.RenderTransform>
                     </Image>
-                    <Border Height="48" VerticalAlignment="Bottom" IsHitTestVisible="False">
+                    <Border Height="60" VerticalAlignment="Bottom" IsHitTestVisible="False">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                 <GradientStop Color="#0007111F" Offset="0"/>
-                                <GradientStop Color="#8807111F" Offset="0.48"/>
-                                <GradientStop Color="#F507111F" Offset="1"/>
+                                <GradientStop Color="#AA07111F" Offset="0.12"/>
+                                <GradientStop Color="#F507111F" Offset="0.3"/>
+                                <GradientStop Color="#FF07111F" Offset="1"/>
                             </LinearGradientBrush>
                         </Border.Background>
                     </Border>
