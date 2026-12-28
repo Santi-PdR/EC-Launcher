@@ -2177,3 +2177,5 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se añadieron alias explícitos para mantener los controles WPF y dejar Windows Forms solo para leer la pantalla y copiar el escritorio. Se vuelve a ejecutar CI.
 
 - La segunda compilación del smoke encontró colisiones adicionales de nombres con Windows Forms (`ListBox`, `CheckBox`, `Control`). Se añadieron alias explícitos también para esos tipos WPF; se vuelve a ejecutar.
+
+- La tercera ejecución del smoke confirmó que quedaban colisiones de nombres para `Image`, `Color` y `ColorConverter` por la referencia a Windows Forms. Se añadieron alias WPF explícitos para estos tipos. La compilación de la aplicación principal ya pasa; el siguiente paso es validar el test visual completo y las capturas del escritorio.
