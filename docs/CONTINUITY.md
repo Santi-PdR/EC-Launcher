@@ -2325,3 +2325,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se corrigió la aserción de fin de año para comprobar `Viewbox`, manteniendo la expectativa de que la nieve quede oculta al entrar en fin de año. No se cambió el comportamiento de la aplicación.
 - Commit de corrección: `12d5a3dd` (`Fix winter overlay smoke assertion after Viewbox migration`).
 - Pendiente: repetir Build Windows y WPF UI smoke; si ambos pasan, revisar la portada capturada y publicar la galería actualizada.
+
+
+### Ajuste de altura de Personalizar — 2026-12-28
+- La captura real del runner Windows Server 2025 a 1024×768 mostró que la ventana de Personalizar se extendía por debajo del área útil y dejaba parcialmente ocultos los botones inferiores. El tamaño XAML anterior (700×680, mínimo 620×630) no respetaba el espacio de trabajo con la barra de tareas.
+- Se ajusta a 700×620, mínimo 620×580, y se reduce el margen exterior de 22 a 18 px. La galería DvN, la vista previa y los controles se mantienen; la fila flexible de vista previa absorbe la reducción de altura y los botones de guardar/cancelar conservan su fila fija.
+- Archivo modificado: `src/ECLauncher/AppearanceWindow.xaml`. No se cambió ninguna lógica de preferencias ni de selección de fondos.
+- Commit: `a6423f1f` (`Fit appearance settings window on standard desktop heights`).
+- Pendiente: validar captura completa en el próximo WPF UI smoke y confirmar que ambos botones quedan por encima de la barra de tareas.
