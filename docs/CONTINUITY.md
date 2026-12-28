@@ -6,7 +6,7 @@ La revisión actual de interfaz está en `work/launcher-foundation`.
 - Se retiraron los adornos estacionales, la selección de tema claro/oscuro, la temporada y los fondos elegibles por servidor. La cabecera usa una superficie oscura fija con marca propia.
 - La ventana visual mantiene solo color de acento y reducción de animaciones. Las preferencias antiguas de temporada y fondo ya no se escriben.
 - Se actualizaron los recursos, el almacenamiento de preferencias, la guía de prueba y las comprobaciones de interfaz para que reflejen el diseño actual.
-- Pruebas automáticas no ejecutadas en esta revisión.
+- Build Windows y WPF UI smoke finalizaron correctamente en el commit de captura: [Build Windows](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52374743774) y [WPF UI smoke](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52374743754). El smoke publicó capturas reales en `docs/screenshots/`.
 
 ---
 
