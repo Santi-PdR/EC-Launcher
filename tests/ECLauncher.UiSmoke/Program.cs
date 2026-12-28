@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Net.Http;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -27,6 +28,12 @@ using ColorConverter = System.Windows.Media.ColorConverter;
 
 internal static class Program
 {
+    [DllImport("kernel32.dll")]
+    private static extern IntPtr GetConsoleWindow();
+
+    [DllImport("user32.dll")]
+    private static extern bool ShowWindow(IntPtr handle, int command);
+
     [STAThread]
     private static int Main(string[] args)
     {
@@ -45,6 +52,10 @@ internal static class Program
                 return 3;
             }
         }
+
+        IntPtr consoleWindow = GetConsoleWindow();
+        if (consoleWindow != IntPtr.Zero)
+            ShowWindow(consoleWindow, 0);
 
         var application = new App();
         application.InitializeComponent();
