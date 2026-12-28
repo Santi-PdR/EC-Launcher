@@ -2317,3 +2317,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - El smoke verifica el nuevo tipo y visibilidad del overlay y la insignia navideña, y que ambos desaparezcan en fin de año.
 - Archivos modificados: `MainWindow.xaml`, `MainWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs`, `docs/CONTINUITY.md`.
 - Pendiente: revisar captura real de Windows, validar build y smoke antes de publicar la galería.
+
+
+### Corrección de tipo en la comprobación de WINTERS — 2026-12-28
+- La compilación Windows del commit `f35a0e95` pasó. El WPF UI smoke falló al verificar la edición de fin de año: la aserción todavía intentaba recuperar `WinterSnowOverlay` como `Canvas`, aunque el overlay se migró correctamente a `Viewbox` para escalar y anclarse al hero.
+- El artefacto parcial de esa ejecución contiene las capturas de Personalizar y Ejecución, pero no la portada: el proceso se interrumpió durante las comprobaciones de identidad estacional antes de capturar la ventana principal.
+- Se corrigió la aserción de fin de año para comprobar `Viewbox`, manteniendo la expectativa de que la nieve quede oculta al entrar en fin de año. No se cambió el comportamiento de la aplicación.
+- Commit de corrección: `12d5a3dd` (`Fix winter overlay smoke assertion after Viewbox migration`).
+- Pendiente: repetir Build Windows y WPF UI smoke; si ambos pasan, revisar la portada capturada y publicar la galería actualizada.
