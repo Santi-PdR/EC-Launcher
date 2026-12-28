@@ -2232,3 +2232,13 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La revisión de la captura real de portada mostró una ventana de consola del propio proceso de pruebas detrás del launcher. No era parte del launcher, sino la consola de la aplicación de smoke.
 - El smoke ahora oculta esa consola antes de abrir las ventanas WPF. La captura seguirá incluyendo el marco de Windows, el escritorio y la barra de tareas, pero sin la consola que distraía detrás.
 - Las capturas de CI corresponden al escritorio Windows del runner, no a una captura del equipo personal del usuario. Esta diferencia queda explícita para no confundirlas.
+
+
+### Rediseño de portada inspirado en la referencia de SKLauncher — 2026-12-28
+- Se inspeccionó la captura aportada por el usuario. La referencia muestra una navegación vertical estrecha de iconos, una zona central amplia y una jerarquía muy clara para el botón Jugar. Se toma como referencia de distribución, no para copiar branding, noticias o funciones de SKLauncher.
+- La ventana principal pasa de 1060×700 a 1280×820 (mínimo 1080×700) para recuperar espacio real y dejar de parecer un panel cuadrado y apretado.
+- La navegación lateral inicia como rail de 84 px con iconos y tooltips; conserva la posibilidad de expandirse a 220 px para mostrar etiquetas. El avatar queda como acceso inferior sin tarjeta de perfil que consuma ancho.
+- El hero gana altura mínima de 460 px, más margen interior y una jerarquía tipográfica más clara. Los controles no se colocan encima de la imagen.
+- La franja inferior queda dedicada a la instalación seleccionada y accesos secundarios RAM/Abrir carpeta; JUGAR pasa a ser el control dominante (190×58), separado visualmente de los secundarios y ubicado abajo a la derecha.
+- El smoke se actualiza para comprobar el nuevo ancho del rail, expansión/contracción, tamaño del hero y dimensiones/texto del botón principal. El botón continúa deshabilitado hasta que las condiciones reales de inicio estén verificadas.
+- Archivos modificados: MainWindow.xaml, MainWindow.xaml.cs, tests/ECLauncher.UiSmoke/Program.cs y este documento. Pendiente: Build Windows, WPF UI smoke y revisión de las capturas de escritorio antes de declarar aprobada la apariencia.
