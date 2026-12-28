@@ -308,12 +308,12 @@ internal static class Program
                 StackPanel brandText = Require<StackPanel>(mainWindow, "BrandTextPanel");
                 TextBlock serverGlyph = Require<TextBlock>(mainWindow, "ServersNavGlyph");
                 InvokePrivateEvent(mainWindow, "SidebarToggleButton_Click");
-                if (sidebarColumn.Width.Value != 76 || brandText.Visibility != Visibility.Collapsed ||
-                    serverGlyph.Visibility != Visibility.Visible)
+                if (sidebarColumn.Width.Value != 220 || brandText.Visibility != Visibility.Visible ||
+                    serverGlyph.Visibility != Visibility.Collapsed)
                     throw new InvalidOperationException("El panel lateral debe poder contraerse y dejar visibles los accesos compactos.");
                 InvokePrivateEvent(mainWindow, "SidebarToggleButton_Click");
-                if (sidebarColumn.Width.Value != 196 || brandText.Visibility != Visibility.Visible ||
-                    serverGlyph.Visibility != Visibility.Collapsed)
+                if (sidebarColumn.Width.Value != 84 || brandText.Visibility != Visibility.Collapsed ||
+                    serverGlyph.Visibility != Visibility.Visible)
                     throw new InvalidOperationException("El panel lateral debe poder expandirse y recuperar sus etiquetas.");
                 Border launcherLogo = Require<Border>(mainWindow, "LauncherLogoMark");
                 Image launcherLogoImage = Require<Image>(mainWindow, "LauncherLogoImage");
