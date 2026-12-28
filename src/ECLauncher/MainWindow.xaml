@@ -248,5 +248,36 @@
                 <Button x:Name="UpdateModpackButton"/>
             </Grid>
         </Grid>
+        <Button x:Name="AccountButton" Visibility="Collapsed" IsEnabled="True"/>
+        <primitives:Popup x:Name="AccountPopup" PlacementTarget="{Binding ElementName=SidebarAccountButton}"
+                           Placement="Bottom" HorizontalOffset="-145" StaysOpen="False"
+                           AllowsTransparency="True" PopupAnimation="Fade">
+            <Border Width="300" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource HeroBorderBrush}"
+                    BorderThickness="1" CornerRadius="12" Padding="16">
+                <StackPanel>
+                    <TextBlock Text="CUENTA DEL JUGADOR" FontSize="10" FontWeight="Bold"
+                               Foreground="{DynamicResource AccentBrush}"/>
+                    <TextBlock x:Name="AccountStatusText" Text="Sin iniciar sesión" FontSize="12"
+                               FontWeight="SemiBold" Margin="0,7,0,12"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="MicrosoftAccountButton" Content="Conectar cuenta" Padding="10,6"
+                                Click="MicrosoftAccountButton_Click"/>
+                        <Button x:Name="SignOutButton" Content="Salir" Padding="10,6" Margin="7,0,0,0"
+                                IsEnabled="False" Click="SignOutButton_Click"/>
+                    </StackPanel>
+                    <Separator Margin="0,13,0,11" Background="{DynamicResource BorderBrush}"/>
+                    <TextBlock Text="SESIÓN LOCAL" FontSize="9" FontWeight="Bold"
+                               Foreground="{DynamicResource MutedBrush}"/>
+                    <TextBox x:Name="OfflineUsernameTextBox" Text="SantiPDR" MaxLength="16"
+                             Padding="8,6" Margin="0,7,0,8"
+                             ToolTip="Nombre local de 3 a 16 letras, números o guion bajo."/>
+                    <Button x:Name="OfflineSessionButton" Content="Usar modo offline"
+                            HorizontalAlignment="Left" Padding="11,6" Click="OfflineSessionButton_Click"/>
+                    <TextBlock Text="El modo offline crea un perfil local y no permite entrar a servidores que exigen cuenta Microsoft."
+                               Foreground="{DynamicResource MutedBrush}" FontSize="10"
+                               TextWrapping="Wrap" Margin="0,9,0,0"/>
+                </StackPanel>
+            </Border>
+        </primitives:Popup>
     </Grid>
 </Window>
