@@ -237,7 +237,7 @@ internal static class Program
                 if (Require<Canvas>(mainWindow, "WinterSnowOverlay").Visibility != Visibility.Visible ||
                     Require<Viewbox>(mainWindow, "YearEndFireworksOverlay").Visibility != Visibility.Collapsed)
                     throw new InvalidOperationException("La edición WINTERS debe mostrar nieve y ocultar los fuegos artificiales.");
-                updateSeasonalBranding.Invoke(mainWindow, [new DateOnly(2026, 3, 20)]);
+                updateSeasonalBranding.Invoke(mainWindow, [new DateOnly(2026, 9, 22)]);
                 if (Require<Canvas>(mainWindow, "SpringPetalsOverlay").Visibility != Visibility.Visible ||
                     Require<Canvas>(mainWindow, "SummerSunOverlay").Visibility != Visibility.Collapsed ||
                     Require<Canvas>(mainWindow, "AutumnLeavesOverlay").Visibility != Visibility.Collapsed)
