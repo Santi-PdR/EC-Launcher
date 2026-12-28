@@ -579,7 +579,8 @@ internal static class Program
             CaptureWindowContent(dvnWindow, "appearance-settings.png");
             ComboBox dvnBackgrounds = Require<ComboBox>(dvnWindow, "DvnBackgroundComboBox");
             if (Require<ComboBox>(dvnWindow, "SeasonThemeComboBox").SelectedItem is not ComboBoxItem { Tag: "halloween" } ||
-                dvnWindow.SelectedSeasonThemeMode != "halloween")
+                dvnWindow.SelectedSeasonThemeMode != "halloween" ||
+                !Require<TextBlock>(dvnWindow, "SeasonPreviewText").Text.StartsWith("HALLOWEEN", StringComparison.Ordinal))
                 throw new InvalidOperationException("La ventana debe conservar la temporada manual elegida.");
             Image dvnPreview = Require<Image>(dvnWindow, "BackgroundPreviewImage");
             if (dvnBackgrounds.Items.Count != 4 || dvnPreview.Source is null)
