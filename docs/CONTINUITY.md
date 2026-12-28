@@ -2156,3 +2156,10 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - La preferencia se guarda en `launcher-settings.json` y se restaura al iniciar. Las instalaciones previas usan el valor seguro predeterminado (desactivado).
 - Se amplían los smoke tests para comprobar persistencia y exposición del control. Pendiente validar en CI.
 - Archivos: `LauncherSettings.cs`, `InstallationSettingsService.cs`, `AppearanceWindow.xaml`, `AppearanceWindow.xaml.cs`, `MainWindow.xaml.cs`, `tests/ECLauncher.UiSmoke/Program.cs`, `README.md`.
+
+### Validación de galería web y movimiento reducido — 2026-12-28
+- Build Windows [52315425121](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52315425121): success en el commit `322b41cb454daa1a5406d823c4a42ba8aa1211c2`.
+- WPF UI smoke [52315425123](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52315425123): success. El paso «Publish screenshots for browser preview» terminó correctamente y subió los cuatro PNG a la rama.
+- Imágenes disponibles en `docs/screenshots/`: `launcher-main.png`, `experience-picker.png`, `appearance-settings.png`, `execution-settings.png`. El README las muestra en línea; no hace falta descargar el ZIP.
+- El smoke verifica el control «Reducir animaciones y efectos en movimiento», su estado seleccionado en Personalizar y la persistencia de la preferencia. El build y el smoke terminaron correctamente.
+- Commit automático de las capturas: `d8c8cf3ba347b6a8b77fddfc0150fda190e939a5`. Rama `work/launcher-foundation`; `main` permanece intacta.
