@@ -2076,3 +2076,6 @@ No saltar directamente a despliegue/instalador si la base no compila.
 
 - El borde del hero principal ahora acompaña la identidad estacional: hielo/azul en WINTERS, ámbar en fin de año y el color de acento elegido en la edición normal. Se mantiene un tono claro neutro cuando el tema es claro para conservar contraste.
 - Archivo modificado: `src/ECLauncher/MainWindow.xaml.cs`. Commit: `10a8c5273e2bfbc64e4c818e86046877617b6a03`. Validación pendiente.
+
+- La captura WPF siguió fallando en `FrameworkElement.UpdateLayout()` incluso con la nieve estática. Como la prueba ya llama a `Measure` y `Arrange` explícitamente y espera el turno de render del Dispatcher, se elimina la llamada redundante a `UpdateLayout` y se conserva la captura real con `RenderTargetBitmap`. Esto modifica solo el arnés de captura, no el launcher.
+- Archivo: `tests/ECLauncher.UiSmoke/Program.cs`. Commit: `81592701eb7ad16ead0c198ed986dd3bc2051f16`. Pendiente: repetir el smoke; si falla, inspeccionar el siguiente frame de stack y no declarar capturas aprobadas.
