@@ -2073,3 +2073,6 @@ No saltar directamente a despliegue/instalador si la base no compila.
 
 - El WPF smoke del commit `4fa6b31155fd39cd6b069d83af377b9a7a66c15e` volvió a fallar en `UpdateLayout` durante la captura, incluso después de detener y reiniciar las animaciones de las partículas. Para priorizar estabilidad visual, la nieve de WINTERS queda como una capa estática, ligera y distribuida sobre el fondo; se conserva la animación de fuegos artificiales de fin de año, que usa una sola propiedad de opacidad. La nieve sigue siendo estacional y no requiere recursos externos.
 - Archivo: `src/ECLauncher/MainWindow.xaml.cs`. Commit: `631424d834b6a80020acf9f954f48b4a9b7c4350`. Pendiente: repetir el WPF smoke.
+
+- El borde del hero principal ahora acompaña la identidad estacional: hielo/azul en WINTERS, ámbar en fin de año y el color de acento elegido en la edición normal. Se mantiene un tono claro neutro cuando el tema es claro para conservar contraste.
+- Archivo modificado: `src/ECLauncher/MainWindow.xaml.cs`. Commit: `10a8c5273e2bfbc64e4c818e86046877617b6a03`. Validación pendiente.
