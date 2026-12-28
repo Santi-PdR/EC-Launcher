@@ -200,7 +200,12 @@ internal static class Program
             {
                 mainWindow.Show();
                 mainWindow.Dispatcher.Invoke(DispatcherPriority.Loaded, new Action(() => { }));
-                InvokePrivate(mainWindow, "UpdateServerHero");
+                MethodInfo loadDefaultBackground = typeof(MainWindow).GetMethod(
+                    "ShowSiegeBackgroundAsync", BindingFlags.Instance | BindingFlags.NonPublic)
+                    ?? throw new MissingMethodException(nameof(MainWindow), "ShowSiegeBackgroundAsync");
+                Task<bool> backgroundLoad = (Task<bool>)loadDefaultBackground.Invoke(mainWindow, [0])!;
+                if (!backgroundLoad.GetAwaiter().GetResult())
+                    throw new InvalidOperationException("No se pudo cargar el fondo Siege incluido tras rechazar la imagen personalizada dañada.");
                 mainWindow.Dispatcher.Invoke(DispatcherPriority.Render, new Action(() => { }));
                 CaptureWindowContent(mainWindow, "launcher-main.png");
                 InvokePrivateEvent(mainWindow, "ServersNavigationButton_Click");

@@ -1968,3 +1968,7 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Vanilla installation smoke [52242185866](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52242185866): success. El Build y el test de paquete Windows del commit f6d91e75077187290feba96855109851ae6baa4e también terminaron en success; el WPF UI smoke de ese commit fue el que necesitó la corrección descrita arriba.
 - Archivos de esta revisión: src/ECLauncher/Resources/Brand/eternal-craft-mark.jpg, src/ECLauncher/MainWindow.xaml, src/ECLauncher/ECLauncher.csproj, tests/ECLauncher.UiSmoke/Program.cs y este documento.
 - Rama: work/launcher-foundation. main permanece intacta.
+
+
+- Corrección del segundo intento WPF smoke: la llamada manual a `UpdateServerHero` desde la prueba falló porque accedía a `Application.Current` fuera del ciclo de inicio normal de WPF. Se elimina esa llamada; el smoke invoca y espera directamente el método asíncrono que carga la primera imagen local de Siege, y luego comprueba el bitmap renderizado. Así se prueba el fallback real sin llamar a la rutina de actualización de tema fuera de su contexto.
+- Build Windows [52243322419](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52243322419): success para el commit `b929ec8ef1265d2a6fec296cdd00fb9a00f96e65`. WPF UI smoke [52243322391](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52243322391): failure en la llamada manual a `UpdateServerHero`; corregida en el commit siguiente. No se declara aprobada la prueba visual hasta el nuevo run.
