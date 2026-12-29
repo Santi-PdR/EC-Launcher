@@ -289,17 +289,6 @@
                                                Foreground="{DynamicResource MutedBrush}"
                                                VerticalAlignment="Center" Margin="4,0,2,0"/>
                                 </Grid>
-                                <Border.Style>
-                                    <Style TargetType="Border">
-                                        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                                                <Setter Property="Background" Value="{DynamicResource SelectedBrush}"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Border.Style>
                             </Border>
                         </Button>
                     </DataTemplate>
@@ -310,9 +299,6 @@
                 <Border x:Name="SidebarServerChoicesPanel" Width="188" MinWidth="176" Visibility="Collapsed">
                     <ItemsControl x:Name="SidebarServerList" ItemsSource="{Binding PublicServers}"/>
                 </Border>
-                <TextBlock x:Name="ServerHeroUniverseText"/>
-                <TextBlock x:Name="ServerStatusNameText"/>
-                <TextBlock x:Name="ServerStatusDetailsText"/>
             </Grid>
         </Grid>
 
