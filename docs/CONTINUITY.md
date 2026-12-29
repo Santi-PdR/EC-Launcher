@@ -1,3 +1,15 @@
+## Texto completo de la experiencia en juego rápido — 29 de diciembre de 2026
+
+- La captura de escritorio de la revisión anterior mostró que la frase de la experiencia seleccionada terminaba en puntos suspensivos aunque había espacio vertical disponible. Se cambió la descripción del bloque «Juego rápido» para permitir dos líneas en vez de recortarla en una sola.
+- El cambio está limitado a la presentación: no altera el texto original, la selección, la memoria ni el inicio del juego.
+- El WPF UI smoke comprueba que la descripción use ajuste de línea y conserve una altura máxima compacta.
+- Archivos modificados: `src/ECLauncher/MainWindow.xaml`, `tests/ECLauncher.UiSmoke/Program.cs`.
+- Commit de código: `3365765559c668cdea1076c0ca12643a5d12dff6`.
+- Validación de Build Windows, WPF UI smoke, paquete Windows e instalación vanilla: pendiente. La captura anterior no se presenta como validación de este cambio; solo se publicarán capturas nuevas después de que la prueba visual pase.
+- Rama `work/launcher-foundation`; `main` permanece intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`. Sin merge ni release.
+
+---
+
 ## Precisión del estado en las tarjetas de experiencias — 29 de diciembre de 2026
 
 - Se corrigió el texto del botón de la experiencia seleccionada: «En uso» daba a entender que el servidor ya estaba activo, aunque solo se había seleccionado en el launcher. Ahora muestra «Seleccionada».
