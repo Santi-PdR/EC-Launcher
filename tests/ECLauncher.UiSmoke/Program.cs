@@ -398,7 +398,7 @@ internal static class Program
                 if (!Require<TextBlock>(mainWindow, "InstanceVersionText").IsVisible ||
                     !Require<TextBlock>(mainWindow, "InstancePlaytimeText").IsVisible ||
                     !Require<TextBlock>(mainWindow, "RamSummaryText").IsVisible ||
-                    Require<TextBlock>(mainWindow, "InstanceStatusText").Text != "Experiencia en preparación")
+                    Require<TextBlock>(mainWindow, "InstanceStatusText").Text != "Servidor sin configurar")
                     throw new InvalidOperationException("La portada debe mostrar los datos básicos de la instancia sin agrandar el fondo.");
                 Border? disabledPlayBorder = playButton.Template.FindName("ButtonBorder", playButton) as Border;
                 if (playButton.Width != 132 || playButton.Height != 48 || playButton.FontSize != 13 || playButton.Content?.ToString() != "JUGAR  ›" ||
