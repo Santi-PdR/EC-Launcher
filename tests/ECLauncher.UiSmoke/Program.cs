@@ -360,7 +360,7 @@ internal static class Program
                 StackPanel brandText = Require<StackPanel>(mainWindow, "BrandTextPanel");
                 TextBlock serverGlyph = Require<TextBlock>(mainWindow, "ServersNavGlyph");
                 if (sidebarColumn.Width.Value != 208 || brandText.Visibility != Visibility.Visible ||
-                    serverGlyph.Visibility != Visibility.Collapsed)
+                    serverGlyph.Visibility != Visibility.Visible)
                     throw new InvalidOperationException("Abrir el selector de experiencias debe expandir el rail.");
                 InvokePrivateEvent(mainWindow, "SidebarToggleButton_Click");
                 if (sidebarColumn.Width.Value != 68 || brandText.Visibility != Visibility.Collapsed ||
@@ -368,7 +368,7 @@ internal static class Program
                     throw new InvalidOperationException("El rail debe volver a la vista compacta.");
                 InvokePrivateEvent(mainWindow, "SidebarToggleButton_Click");
                 if (sidebarColumn.Width.Value != 208 || brandText.Visibility != Visibility.Visible ||
-                    serverGlyph.Visibility != Visibility.Collapsed)
+                    serverGlyph.Visibility != Visibility.Visible)
                     throw new InvalidOperationException("El rail debe poder expandirse para mostrar sus etiquetas.");
                 Border launcherLogo = Require<Border>(mainWindow, "LauncherLogoMark");
                 Image launcherLogoImage = Require<Image>(mainWindow, "LauncherLogoImage");

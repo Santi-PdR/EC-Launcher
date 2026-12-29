@@ -1,3 +1,14 @@
+## Corrección de la expectativa de iconos en modo expandido — 29 de diciembre de 2026
+
+- La captura real del workflow WPF del commit `29ab5af106ebec25448b6f48f00a12ce765e61b8` confirmó que la barra lateral expandida muestra correctamente los iconos junto a las etiquetas y que el modo compacto conserva solo los iconos.
+- La prueba visual falló porque aún exigía que `ServersNavGlyph` estuviera oculto en los dos estados expandidos. Se alinearon ambas comprobaciones con el comportamiento acordado: icono visible en modo expandido y compacto; etiquetas visibles solo en modo expandido.
+- No se modificó la interfaz ni la lógica de navegación. La captura también deja pendiente mejorar el ancho del nombre «ETERNAL · SEASON 3», que aparece recortado en las tarjetas; se tratará como ajuste visual separado tras recuperar la validación.
+- Archivos: `tests/ECLauncher.UiSmoke/Program.cs`, `docs/CONTINUITY.md`.
+- La prueba WPF debe repetirse; Build Windows ya había pasado en el commit anterior. Paquete e instalación vanilla de esta revisión aún no confirmados.
+- Rama `work/launcher-foundation`; `main` permanece intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`. Sin merge ni release.
+
+---
+
 ## Alineación de la prueba visual con los iconos de navegación — 29 de diciembre de 2026
 
 - La revisión del workflow WPF del commit `3cbf408048d7904f44deb84df5629dfead655ae5` encontró una aserción desactualizada: la prueba esperaba que el icono de navegación se ocultara al expandir la barra, pero el diseño acordado ahora mantiene iconos y etiquetas visibles juntos.
