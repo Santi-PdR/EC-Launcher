@@ -181,6 +181,7 @@
             </Grid.RowDefinitions>
 
             <Grid Grid.Row="0" Margin="0,0,0,24">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="ETERNAL CRAFT" FontSize="10" FontWeight="Bold"
                                Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,5"/>
@@ -263,7 +264,7 @@
                             <Button Content="Administrar instalaciones" Click="InstallationsButton_Click"
                                     HorizontalAlignment="Right" VerticalAlignment="Center"
                                     Padding="12,8" FontSize="10" Background="Transparent"
-                                    BorderBrush="{DynamicResource BorderBrush}" Margin="auto,0,0,0"/>
+                                    BorderBrush="{DynamicResource BorderBrush}" Margin="20,0,0,0"/>
                         </StackPanel>
                         <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,0,20,0">
                             <TextBlock x:Name="SelectedInstallationNameText" Text="Sin instalación seleccionada"
