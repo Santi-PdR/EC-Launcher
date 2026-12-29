@@ -1,3 +1,18 @@
+## Nueva dirección de portada cinematográfica — 28 de diciembre de 2026
+
+Se corrigió el enfoque visual de la portada en `work/launcher-foundation` tras la revisión del usuario. La versión anterior acumulaba información redundante y ocupaba casi todo el espacio con tarjetas.
+
+- `src/ECLauncher/MainWindow.xaml`: se eliminó la tarjeta «Tu instalación», los datos de RAM y los accesos de carpeta de la portada. La instalación sigue gestionándose desde la sección lateral correspondiente; no se repite el nombre de la instancia en la home.
+- La portada ahora se concentra en una única composición cinematográfica de SIEGE, con altura controlada (430 px, máximo 480 px), título, frase y botón JUGAR. Se dejó espacio libre alrededor y se retiró la cabecera genérica y el botón de actualizaciones duplicado.
+- La cuenta del jugador se movió a la esquina superior derecha. Avatar y nombre aparecen una sola vez; el botón sigue abriendo el mismo menú de cuenta. El avatar conserva el mecanismo existente de carga.
+- Se incorporó como frase de SIEGE «Godspeed, Stronghold 5-5. May the gods bless you in the afterlife.», línea de diálogo documentada de Dummies vs Noobs. Referencia consultada: https://dark.namu.moe/w/Dummies%20vs%20Noobs/%EA%B2%8C%EC%9E%84_%EB%AA%A8%EB%93%9C
+- La memoria ya dispone de un deslizador en `ExecutionSettingsWindow.xaml`; se mantiene allí, fuera de la portada. No se duplicó como tarjeta ni acceso adicional.
+- Se añadió un fondo de escena del juego servido por el CDN de Roblox para dar profundidad a la portada. Debe validarse en Windows que el códec WebP esté disponible y que el fondo cargue; si no, reemplazarlo por un recurso local compatible antes de considerar la parte visual terminada.
+- `src/ECLauncher/MainWindow.xaml.cs`: se mantuvo visible el nombre del jugador en la nueva ubicación y se quitó su dependencia del estado expandido/contraído del panel lateral.
+- Pendiente obligatorio: Build Windows, WPF UI smoke, inspección de una captura real en escritorio Windows y verificación del fondo remoto. No se considera validada la apariencia hasta inspeccionar la captura. No se modificó `main`, no se creó release.
+
+---
+
 ## Rediseño integral de interfaz — 28 de diciembre de 2026
 
 Se inició una nueva dirección visual en la rama `work/launcher-foundation`, replanteando la portada y la ventana de apariencia en lugar de seguir ajustando la composición anterior.
