@@ -2772,3 +2772,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - No se inventaron imágenes para ETERNAL · SEASON 3 ni JOBS. El arte actual de GHOULS sigue pendiente de sustituirse por una imagen oficial más representativa; esta ronda solo mejora la presentación del recurso existente.
 - Archivos: `src/ECLauncher/MainWindow.xaml`, `docs/CONTINUITY.md`. Pendientes: compilación, pruebas y nueva captura WPF para comprobar lectura, recorte y cuadrícula 2×2 en ambos modos.
 - Rama `work/launcher-foundation`; `main` intacta; sin merge ni release.
+
+
+## Navegación lateral con iconos y etiquetas — 29 de diciembre de 2026
+- La captura del commit `8de1d3c` confirmó que la portada mantiene las cuatro experiencias en dos columnas, pero la barra lateral expandida ocultaba los iconos y mostraba solo texto, dejando una navegación demasiado vacía.
+- Ahora los iconos permanecen visibles tanto en modo expandido como compacto; al expandir, se muestran junto a sus etiquetas. En modo compacto se conservan solo los iconos y sus ayudas emergentes. Se igualó la altura de Instalaciones con el resto de la navegación principal.
+- No se cambió el destino ni la función de ningún botón. Las instalaciones de Minecraft continúan exclusivamente en su apartado lateral, fuera de Inicio.
+- Archivos: `src/ECLauncher/MainWindow.xaml.cs`, `src/ECLauncher/MainWindow.xaml`, `docs/CONTINUITY.md`. Validación pendiente: build, pruebas WPF y captura para comprobar alineación, etiquetas y estado compacto.
+- Rama `work/launcher-foundation`; `main` intacta; sin merge ni release.

@@ -573,7 +573,7 @@ public partial class MainWindow : Window
         Button button)
     {
         label.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
-        glyph.Visibility = _isSidebarCollapsed ? Visibility.Visible : Visibility.Collapsed;
+        glyph.Visibility = Visibility.Visible;
         button.Padding = _isSidebarCollapsed ? new Thickness(0) : new Thickness(10, 5, 10, 5);
         if (label.Parent is Grid navigationGrid)
             navigationGrid.Width = _isSidebarCollapsed ? 40 : 164;
