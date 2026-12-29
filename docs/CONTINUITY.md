@@ -2491,3 +2491,13 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - El botón JUGAR conserva su estado deshabilitado hasta que el flujo de inicio esté validado, pero ahora mantiene más contraste visual y texto blanco; no se habilita una acción incompleta.
 - Ajustes de esta ronda: `MainWindow.xaml` y `App.xaml`. La nueva captura WPF debe confirmar que el menú no cubre la navegación y que el botón sigue legible en estado deshabilitado.
 - Rama de trabajo: `work/launcher-foundation`. No modificar `main`, no crear release.
+
+
+### Rediseño integral de las cinco mejoras aprobadas — 2026-12-29
+- Portada: se aumentó ligeramente la altura del hero, se creó una jerarquía editorial en tres niveles (identidad de experiencia, título/cita y acción inferior) y se reforzó el contraste con degradado horizontal y viñeta periférica. La imagen original de DvN no se reemplazó.
+- Navegación: se suavizó el tratamiento hover de los botones del launcher mediante el estilo global existente, conservando la selección y el rail expandible.
+- Selector: dejó de ser un panel flotante con margen negativo que podía cubrir otras opciones; ahora se despliega dentro del flujo de navegación, debajo de Experiencias, sin tapar Instalaciones ni Ajustes.
+- Ajustes: Apariencia y Ejecución recibieron más espacio interior, jerarquía tipográfica y profundidad discreta. No se agregaron preferencias nuevas ni se cambió el rango/guardado de RAM.
+- Barra superior: se reforzó la identidad de Eternal Craft en el encabezado sin duplicar el perfil del jugador, que continúa apareciendo solo una vez a la derecha.
+- Archivos: `MainWindow.xaml`, `App.xaml`, `AppearanceWindow.xaml`, `ExecutionSettingsWindow.xaml`. La prueba WPF debe verificar el panel inline, el hero, el encabezado y que las ventanas de ajustes sigan entrando en el escritorio de prueba.
+- No se modificó `main`, no se creó release. Rama: `work/launcher-foundation`.
