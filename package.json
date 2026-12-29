@@ -1,0 +1,28 @@
+{
+  "name": "eternal-craft-launcher",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Launcher de escritorio de Eternal Craft",
+  "main": "src/main.cjs",
+  "scripts": {
+    "art": "node scripts/generate-art.cjs",
+    "prestart": "npm run art",
+    "start": "electron .",
+    "preview": "node scripts/preview.cjs",
+    "test": "node --test scripts/*.test.cjs",
+    "build": "npm run art && electron-builder --win"
+  },
+  "dependencies": {
+    "electron-updater": "^6.0.0"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "craft.eternal.launcher",
+    "productName": "Eternal Craft Launcher",
+    "files": ["src/**/*", "assets/**/*", "package.json"],
+    "win": { "target": "nsis" }
+  }
+}
