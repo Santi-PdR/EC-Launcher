@@ -18,6 +18,8 @@ internal static class ModpackPlannerSmoke
             await WriteAsync(root, "config/removed.json", "owner-file");
             await WriteAsync(root, "config/edited.json", "player-edited");
             await WriteAsync(root, "config/user.json", "personal-file");
+            await WriteAsync(root, "mods/personal-added-by-player.jar", "personal-mod");
+            await WriteAsync(root, "mods/required-edited.jar", "player-custom-mod");
 
             string oldManagedHash = Hash("old-managed");
             string newManagedHash = Hash("new-managed");
@@ -25,6 +27,7 @@ internal static class ModpackPlannerSmoke
             string newRequiredHash = Hash("new-required");
             string removedHash = Hash("owner-file");
             string baselineEditedHash = Hash("original-file");
+            string requiredEditedHash = Hash("official-old-mod");
 
             var previous = new ModpackManifest(
                 1, "siege", "1.0.0", DateTimeOffset.UtcNow.AddDays(-1), "Versión anterior",
@@ -32,7 +35,8 @@ internal static class ModpackPlannerSmoke
                     Entry("mods/changed.jar", oldManagedHash, "old-managed"),
                     Entry("config/required.json", oldRequiredHash, "old-required"),
                     Entry("config/removed.json", removedHash, "owner-file"),
-                    Entry("config/edited.json", baselineEditedHash, "original-file")
+                    Entry("config/edited.json", baselineEditedHash, "original-file"),
+                    Entry("mods/required-edited.jar", requiredEditedHash, "official-old-mod")
                 ]);
             var published = new ModpackManifest(
                 1, "siege", "1.1.0", DateTimeOffset.UtcNow, "Actualización de prueba",
@@ -40,7 +44,8 @@ internal static class ModpackPlannerSmoke
                     Entry("mods/changed.jar", newManagedHash, "new-managed"),
                     Entry("config/required.json", newRequiredHash, "new-required", ModpackFileConflictPolicy.ReplaceRequired),
                     Entry("mods/new.jar", Hash("new-file"), "new-file"),
-                    Entry("config/user.json", Hash("owner-default"), "owner-default")
+                    Entry("config/user.json", Hash("owner-default"), "owner-default"),
+                    Entry("mods/required-edited.jar", Hash("official-new-mod"), "official-new-mod", ModpackFileConflictPolicy.ReplaceRequired)
                 ]);
 
             var planner = new ModpackUpdatePlanner();
@@ -59,6 +64,10 @@ internal static class ModpackPlannerSmoke
                 "Un archivo retirado y sin cambios locales debe marcarse para eliminar.");
             Assert(actions["config/edited.json"].Kind == ModpackSyncActionKind.PreserveLocal,
                 "Un archivo retirado con cambios locales debe conservarse.");
+            Assert(actions["mods/personal-added-by-player.jar"] is null,
+                "Un mod personal no incluido en el manifiesto oficial debe quedar fuera del plan de cambios.");
+            Assert(actions["mods/required-edited.jar"].Kind == ModpackSyncActionKind.PreserveLocal,
+                "Un mod con cambios locales debe conservarse incluso si el manifiesto marca el archivo como obligatorio.");
 
             bool traversalRejected = false;
             try
