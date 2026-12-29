@@ -1,3 +1,18 @@
+## Portada compacta, perfil 3D y protección de mods personales — 29 de diciembre de 2026
+
+- Se corrigió el tamaño de la portada: panel de instancia de 380 px (límites 340–400), con un encabezado dividido entre texto y arte en proporción 1.25:1. La imagen se muestra con `Stretch=Uniform`, sin deformarla ni recortarla para llenar toda la ventana. La navegación izquierda conserva su espacio.
+- La portada ahora combina arte, título y descripción con una zona inferior para instalación/perfil Minecraft, tiempo jugado, estado del modpack, RAM, abrir carpeta y JUGAR. El botón JUGAR deshabilitado usa una superficie apagada y texto tenue para no parecer disponible cuando faltan requisitos. Se quitó la etiqueta «Experiencia en preparación» en favor de un estado concreto «Servidor sin configurar».
+- El botón «Abrir carpeta» permite llegar a la carpeta de la instancia para añadir mods, resource packs y configuraciones personales. «Cambiar RAM» abre los ajustes existentes. «Actualizar modpack» solo aparece cuando el owner configure un manifiesto HTTPS.
+- Se añadió `PlayerProfileWindow.cs`: visor WPF 3D de un personaje cúbico, rotación arrastrando con el ratón, importación de skin PNG 64×64/64×32 y persistencia local de la skin elegida. La skin se aplica a las caras visibles del modelo y sus colores se usan para el resto del cuerpo.
+- `PlayerStatisticsService.cs` guarda el tiempo de juego por experiencia en LocalAppData. Registra la sesión cuando el launcher inicia Minecraft, la cierra al terminar el proceso y recupera sesiones interrumpidas con un límite de 12 horas para evitar contadores infinitos tras un cierre inesperado.
+- La actualización del modpack conserva los mods personales que no aparecen en el manifiesto oficial. Además, si un archivo dentro de `mods/` figura en el manifiesto pero el hash local ya no coincide con la versión oficial instalada, se marca como `PreserveLocal`, incluso si el owner pidió `ReplaceRequired`. Los mods oficiales intactos pueden actualizarse; los oficiales retirados se eliminan solo cuando siguen idénticos a la versión instalada; los modificados localmente se conservan. `ModpackPlannerSmoke.cs` prueba ambos casos.
+- La confirmación de actualización explica esa protección antes de aplicar cambios. La actualización sigue mostrando el resumen y mantiene la copia de recuperación transaccional existente.
+- La prueba visual WPF ahora captura también `player-profile.png` y verifica que el visor contiene la escena 3D. El workflow visual incluye como rutas vigiladas los archivos del perfil y las estadísticas.
+- Última captura de portada antes de la reducción final: [launcher-main.png](https://github.com/Santi-PdR/EC-Launcher/blob/work/launcher-foundation/docs/screenshots/launcher-main.png). La captura de la revisión compacta y del perfil debe volver a publicarse después del siguiente WPF smoke.
+- No modificar `main`, no hacer merge ni publicar release sin autorización explícita.
+
+---
+
 ## Nueva pasada de portada y fondos por experiencia — 29 de diciembre de 2026
 
 - Se redujo la repetición de la marca: la barra superior conserva la identidad principal, mientras que la marca lateral pasa a decir «LAUNCHER». Se retiraron de la portada el distintivo «ETERNAL CRAFT · EXPERIENCIA OFICIAL», el pie «ETERNAL CRAFT / SIEGE» y el mensaje «LISTO PARA DESPLEGAR».
