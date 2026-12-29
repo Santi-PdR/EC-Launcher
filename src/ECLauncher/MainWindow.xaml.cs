@@ -505,7 +505,7 @@ public partial class MainWindow : Window
         BrandHeaderGrid.ColumnDefinitions[0].Width = new GridLength(_isSidebarCollapsed ? 34 : 42);
         BrandHeaderGrid.ColumnDefinitions[1].Width = new GridLength(_isSidebarCollapsed ? 0 : 1, GridUnitType.Star);
         BrandHeaderGrid.ColumnDefinitions[2].Width = new GridLength(28);
-        LauncherLogoMark.Width = _isSidebarCollapsed ? 34 : 44;
+        LauncherLogoMark.Width = _isSidebarCollapsed ? 32 : 40;
         LauncherLogoMark.Height = _isSidebarCollapsed ? 34 : 44;
         BrandTextPanel.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
         SidebarToggleButton.Content = _isSidebarCollapsed ? "›" : "‹";
