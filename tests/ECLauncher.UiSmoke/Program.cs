@@ -246,8 +246,11 @@ internal static class Program
                 if (playerName.Text != "Santi PDR" || accountPopup.IsOpen ||
                     profileStatus.Text != "Perfil local · Sin sesión")
                     throw new InvalidOperationException("La barra lateral debe mostrar el perfil Santi PDR sin fingir una sesión Microsoft.");
-                if (!sidebarAccountButton.IsEnabled || accountButton.Visibility != Visibility.Collapsed)
-                    throw new InvalidOperationException("El acceso a la cuenta debe estar integrado en el panel lateral.");
+                if (!sidebarAccountButton.IsEnabled || sidebarAccountButton.Visibility != Visibility.Visible ||
+                    accountButton.Visibility != Visibility.Collapsed ||
+                    playerName.Visibility != Visibility.Visible ||
+                    profileStatus.Visibility != Visibility.Collapsed)
+                    throw new InvalidOperationException("El avatar y el nombre deben aparecer una sola vez, arriba a la derecha, fuera del panel lateral.");
                 if (Application.Current.Resources["AccentBrush"] is not SolidColorBrush accent ||
                     accent.Color != Color.FromRgb(0x25, 0x8B, 0xFF))
                     throw new InvalidOperationException("El tema inicial debe usar el azul de Eternal Craft.");
@@ -297,8 +300,9 @@ internal static class Program
                     activeBrush.Color != accent.Color)
                     throw new InvalidOperationException("El icono original debe cargarse como imagen y el indicador lateral debe conservar el azul de Eternal Craft.");
                 Border heroBanner = Require<Border>(mainWindow, "ServerHeroBorder");
-                if (heroBanner.MinHeight != 280 || !double.IsPositiveInfinity(heroBanner.MaxHeight) || heroBanner.ActualHeight < 280)
-                    throw new InvalidOperationException("La portada debe conservar su panel principal y adaptarse al espacio disponible.");
+                if (heroBanner.MinHeight != 350 || heroBanner.MaxHeight != 480 ||
+                    heroBanner.ActualHeight < 350 || heroBanner.ActualHeight > 480)
+                    throw new InvalidOperationException("La portada cinematográfica debe mantener un tamaño controlado y dejar espacio libre alrededor.");
 
                 TextBlock heroTitle = Require<TextBlock>(mainWindow, "ServerHeroTitleText");
                 if (heroTitle.Text != "SIEGE" ||
@@ -308,8 +312,11 @@ internal static class Program
                     throw new InvalidOperationException("La portada debe mostrar el nombre de la experiencia sin emblemas ni paneles de escenarios.");
                 Button openFolderButton = Require<Button>(mainWindow, "OpenInstallationFolderButton");
                 Button ramQuickButton = Require<Button>(mainWindow, "RamQuickButton");
-                if (openFolderButton.IsEnabled || ramQuickButton.Content?.ToString() != "6,5 GB")
-                    throw new InvalidOperationException("La tarjeta de instalación debe mostrar la memoria y mantener deshabilitada la carpeta si no hay instalación.");
+                if (openFolderButton.IsEnabled ||
+                    openFolderButton.Visibility != Visibility.Collapsed ||
+                    ramQuickButton.Visibility != Visibility.Collapsed ||
+                    mainWindow.FindName("SelectedInstallationNameText") is not TextBlock { Visibility: Visibility.Collapsed })
+                    throw new InvalidOperationException("La portada no debe repetir la instalación, la memoria ni los accesos de carpeta.");
 
                 TextBlock brandLabel = Require<TextBlock>(mainWindow, "BrandProductText");
                 if (brandLabel.Text != "GAME LAUNCHER")
@@ -349,7 +356,7 @@ internal static class Program
                 StackPanel heroCopy = Require<StackPanel>(mainWindow, "ServerHeroCopy");
                 if (heroCopy.VerticalAlignment != System.Windows.VerticalAlignment.Center || heroCopy.HorizontalAlignment != System.Windows.HorizontalAlignment.Left)
                     throw new InvalidOperationException("El título de Siege debe quedar en la zona superior izquierda, sin competir con marcas o elementos del fondo en la parte inferior.");
-                if (playButton.Height != 50 || playButton.FontSize != 14 || playButton.Content?.ToString() != "JUGAR  ›" ||
+                if (playButton.Height != 52 || playButton.FontSize != 14 || playButton.Content?.ToString() != "JUGAR  ›" ||
                     playButton.IsEnabled || disabledPlayBorder?.Background is not SolidColorBrush disabledPlayBrush ||
                     disabledPlayBrush.Color != accent.Color)
                     throw new InvalidOperationException("Jugar debe destacar en el nuevo panel principal y permanecer deshabilitado hasta validar el inicio real de Minecraft.");
@@ -431,8 +438,9 @@ internal static class Program
                     throw new InvalidOperationException("MainWindow no restauró el servidor seleccionado.");
                 TextBlock heroTitle = Require<TextBlock>(reopenedMainWindow, "ServerHeroTitleText");
                 TextBlock heroDescription = Require<TextBlock>(reopenedMainWindow, "ServerHeroDescriptionText");
-                if (heroTitle.Text != "SIEGE" || !heroDescription.Text.Contains("Dummies vs Noobs", StringComparison.Ordinal))
-                    throw new InvalidOperationException("La experiencia seleccionada no se restauró correctamente en la cabecera.");
+                if (heroTitle.Text != "SIEGE" ||
+                    heroDescription.Text != "Godspeed, Stronghold 5-5. May the gods bless you in the afterlife.")
+                    throw new InvalidOperationException("La experiencia seleccionada debe restaurar la frase auténtica de Dummies vs Noobs.");
 
                 var accentBrush = Application.Current.Resources["AccentBrush"] as SolidColorBrush;
                 var windowBrush = Application.Current.Resources["WindowBrush"] as SolidColorBrush;
