@@ -382,7 +382,7 @@ internal static class Program
                 Border? disabledPlayBorder = playButton.Template.FindName("ButtonBorder", playButton) as Border;
                 if (playButton.Width != 132 || playButton.Height != 48 || playButton.FontSize != 13 || playButton.Content?.ToString() != "JUGAR  ›" ||
                     playButton.IsEnabled || disabledPlayBorder?.Background is not SolidColorBrush disabledPlayBrush ||
-                    disabledPlayBrush.Color != accent.Color)
+                    disabledPlayBrush.Color != Color.FromRgb(0x17, 0x24, 0x32))
                     throw new InvalidOperationException("Jugar debe destacar en el nuevo panel principal y permanecer deshabilitado hasta validar el inicio real de Minecraft.");
 
                 InvokePrivateEvent(mainWindow, "OfflineSessionButton_Click");
