@@ -344,22 +344,24 @@ internal static class Program
                     activeBrush.Color != accent.Color)
                     throw new InvalidOperationException("El icono original debe cargarse como imagen y el indicador lateral debe conservar el azul de Eternal Craft.");
                 Border heroBanner = Require<Border>(mainWindow, "ServerHeroBorder");
-                if (heroBanner.MinHeight != 340 || heroBanner.MaxHeight != 400 ||
-                    heroBanner.ActualHeight < 340 || heroBanner.ActualHeight > 400)
-                    throw new InvalidOperationException("La portada cinematográfica debe mantener un tamaño controlado y dejar espacio libre alrededor.");
+                if (heroBanner.MinHeight != 440 || heroBanner.MaxHeight != 540 ||
+                    heroBanner.ActualHeight < 440 || heroBanner.ActualHeight > 540)
+                    throw new InvalidOperationException("La portada debe dar protagonismo al arte de la experiencia.");
 
                 TextBlock heroTitle = Require<TextBlock>(mainWindow, "ServerHeroTitleText");
-                if (heroTitle.Text != "SIEGE" ||
-                    mainWindow.FindName("ServerHeroMarkText") is not null ||
-                    mainWindow.FindName("SiegeGalleryBar") is not null ||
-                    mainWindow.FindName("ChangeExperienceButton") is not null)
-                    throw new InvalidOperationException("La portada debe mostrar el nombre de la experiencia sin emblemas ni paneles de escenarios.");
-                Button openFolderButton = Require<Button>(mainWindow, "OpenInstallationFolderButton");
-                Button ramQuickButton = Require<Button>(mainWindow, "RamQuickButton");
-                if (openFolderButton.IsEnabled || !openFolderButton.IsVisible ||
-                    !ramQuickButton.IsVisible ||
-                    mainWindow.FindName("SelectedInstallationNameText") is not TextBlock { IsVisible: false })
-                    throw new InvalidOperationException("La portada no debe repetir la instalación, la memoria ni los accesos de carpeta.");
+                Image heroArtwork = Require<Image>(mainWindow, "ServerHeroImage");
+                Slider homeRamSlider = Require<Slider>(mainWindow, "HomeRamSlider");
+                if (heroTitle.Text != "SIEGE" || heroTitle.FontSize < 60 ||
+                    heroArtwork.Stretch != Stretch.UniformToFill ||
+                    homeRamSlider.Minimum != 1024 || homeRamSlider.Maximum != 12288 ||
+                    mainWindow.FindName("RamQuickButton") is not null)
+                    throw new InvalidOperationException("La portada debe integrar el título sobre el fondo completo y mostrar el deslizador de RAM directamente.");
+                if (Require<TextBlock>(mainWindow, "InstanceVersionText").IsVisible ||
+                    Require<TextBlock>(mainWindow, "InstancePlaytimeText").IsVisible ||
+                    Require<TextBlock>(mainWindow, "RamSummaryText").IsVisible ||
+                    Require<TextBlock>(mainWindow, "InstanceStatusText").IsVisible ||
+                    Require<Button>(mainWindow, "OpenInstallationFolderButton").IsVisible)
+                    throw new InvalidOperationException("La portada no debe mostrar datos técnicos ni accesos secundarios de la instancia.");
 
                 TextBlock brandLabel = Require<TextBlock>(mainWindow, "BrandProductText");
                 if (brandLabel.Text != "GAME LAUNCHER")
@@ -395,13 +397,13 @@ internal static class Program
                 if (updateModpackButton.Visibility != Visibility.Collapsed)
                     throw new InvalidOperationException("La revisión de modpack debe permanecer oculta hasta que el owner configure una URL HTTPS.");
                 Button playButton = Require<Button>(mainWindow, "PlayButton");
-                if (!Require<TextBlock>(mainWindow, "InstanceVersionText").IsVisible ||
-                    !Require<TextBlock>(mainWindow, "InstancePlaytimeText").IsVisible ||
-                    !Require<TextBlock>(mainWindow, "RamSummaryText").IsVisible ||
-                    Require<TextBlock>(mainWindow, "InstanceStatusText").Text != "Servidor sin configurar")
-                    throw new InvalidOperationException("La portada debe mostrar los datos básicos de la instancia sin agrandar el fondo.");
+                if (Require<TextBlock>(mainWindow, "InstanceVersionText").IsVisible ||
+                    Require<TextBlock>(mainWindow, "InstancePlaytimeText").IsVisible ||
+                    Require<TextBlock>(mainWindow, "RamSummaryText").IsVisible ||
+                    Require<TextBlock>(mainWindow, "InstanceStatusText").IsVisible)
+                    throw new InvalidOperationException("Los datos internos de la instancia deben permanecer fuera de la portada.");
                 Border? disabledPlayBorder = playButton.Template.FindName("ButtonBorder", playButton) as Border;
-                if (playButton.Width != 132 || playButton.Height != 48 || playButton.FontSize != 13 || playButton.Content?.ToString() != "JUGAR  ›" ||
+                if (playButton.Width != 154 || playButton.Height != 54 || playButton.FontSize != 14 || playButton.Content?.ToString() != "JUGAR  ›" ||
                     playButton.IsEnabled || disabledPlayBorder?.Background is not SolidColorBrush disabledPlayBrush ||
                     disabledPlayBrush.Color != Color.FromRgb(0x17, 0x24, 0x32))
                     throw new InvalidOperationException("Jugar debe destacar en el nuevo panel principal y permanecer deshabilitado hasta validar el inicio real de Minecraft.");
