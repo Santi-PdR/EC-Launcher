@@ -583,7 +583,8 @@ public partial class MainWindow : Window
     {
         if (_isSidebarCollapsed)
             SidebarToggleButton_Click(sender, e);
-        SetExperiencePickerVisible(SidebarServerChoicesPanel.Visibility != Visibility.Visible);
+        // The home screen is now the experience library; do not open a second floating list.
+        SetExperiencePickerVisible(false);
     }
 
     private void ChangeExperience_Click(object sender, RoutedEventArgs e)
