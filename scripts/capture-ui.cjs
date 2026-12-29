@@ -28,8 +28,7 @@ app.whenReady().then(async()=>{
   const wc=win.webContents;
   const evaluate=code=>wc.executeJavaScript(code);
   await waitFor(()=>evaluate("!!document.querySelector('.hero h2')"),'portada');
-  await evaluate("Promise.all(['siege.webp','siege-alternate.webp','ghouls.webp','eternal.jpg','jobs.jpg'].map(name=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>img.naturalWidth?resolve(true):reject(new Error(name));img.onerror=()=>reject(new Error('Imagen no disponible: '+name));img.src=new URL('../assets/backgrounds/'+name,document.baseURI).href})))");
-
+  await evaluate("Promise.all(window.EC_BACKGROUNDS.map(bg=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>img.naturalWidth?resolve(true):reject(new Error(bg.id));img.onerror=()=>reject(new Error('Imagen no disponible: '+bg.id));img.src=new URL('../assets/backgrounds/'+bg.file,document.baseURI).href})))");
   const folder=path.join(__dirname,'..','artifacts','screenshots');
   await fsp.mkdir(folder,{recursive:true});
   async function click(selector){
@@ -58,16 +57,23 @@ app.whenReady().then(async()=>{
   await click('[data-action="motion"]');
   await waitFor(()=>evaluate("document.body.dataset.motion === 'on'"),'movimiento activado');
   await click('[data-action="scene-settings"]');
-  await waitFor(()=>evaluate("!!document.getElementById('scene-background')"),'ajustes de fondo');
-  await evaluate("document.getElementById('scene-background').value='alternate'");
-  await click('[data-action="save-scene"]');
-  await waitFor(()=>evaluate("!document.querySelector('.dialog')"),'fondo alternativo guardado');
+  await waitFor(()=>evaluate("!!document.querySelector('.background-tile')"),'selector de fondos');
+  await capture('selector-siege');
+  await evaluate("(()=>{const s=document.getElementById('background-experience');s.value='jobs';s.dispatchEvent(new Event('change',{bubbles:true}))})()");
+  await waitFor(()=>evaluate("document.getElementById('background-experience')?.value === 'jobs'"),'selector JOBS');
+  await capture('selector-jobs');
+  await click('[data-action="close"]');
   await click('[data-page="home"]');
-  await waitFor(()=>evaluate("!!document.querySelector('.hero h2')"),'portada alternativa');
-  await click('[data-action="select"][data-id="siege"]');
-  await waitFor(()=>evaluate("document.querySelector('.hero-art')?.style.backgroundImage.includes('siege-alternate.webp')"),'SIEGE alternativo');
-  await capture('siege-alternativo');
-  await waitFor(()=>evaluate("!!document.querySelector('.hero h2')"),'portada');
+  for(const id of ['siege','jobs']){
+    await click('[data-action="select"][data-id="'+id+'"]');
+    await waitFor(()=>evaluate("document.querySelector('.hero')?.dataset.experience === "+JSON.stringify(id)),'experiencia '+id);
+    const list=await evaluate("window.EC_BACKGROUNDS.filter(x=>x.experience === "+JSON.stringify(id)+").map(x=>x.id)");
+    for(let i=1;i<list.length;i++){
+      await click('[data-action="cycle-background"][data-step="1"]');
+      await waitFor(()=>evaluate("document.querySelector('.hero')?.dataset.background === "+JSON.stringify(list[i])),'fondo '+list[i]);
+      await capture(list[i]);
+    }
+  }
   await click('[data-action="collapse"]');
   await waitFor(()=>evaluate("!!document.querySelector('.shell.compact')"),'menú minimizado');
   await capture('menu-minimizado');

@@ -1,11 +1,35 @@
 # Fuentes de los fondos
 
-Las imágenes se descargan al preparar la aplicación y se incluyen en el instalador. Los derechos corresponden a sus respectivos titulares. Comprueba las condiciones de uso antes de distribuir el launcher.
+Las imágenes se preparan desde sus fuentes y se incluyen en el instalador. El catálogo generado solo muestra archivos descargados correctamente. Los fondos de vídeo son miniaturas de sus autores, no capturas oficiales de Stronghold 5-5.
 
-- **siege.webp** · [Dummies vs Noobs / Stronghold 5-5](https://www.roblox.com/games/8657806289/Dummies-vs-Noobs) · [Archivo de origen](https://tr.rbxcdn.com/180DAY-436fbbe5a341fdb4293653da659ebe0a/768/432/Image/Webp/noFilter)
-- **siege-alternate.webp** · [Dummies vs Noobs / Stronghold 5-5, vía Rolimon’s](https://www.rolimons.com/game/8657806289) · [Archivo de origen](https://tr.rbxcdn.com/180DAY-09cf45077d71f27d4641ef13f372065a/768/432/Image/Webp/noFilter)
-- **eternal.jpg** · [Minecraft / Mojang Studios](https://www.minecraft.net/en-us/about-minecraft) · [Archivo de origen](https://www.minecraft.net/content/dam/minecraftnet/games/minecraft/key-art/Vanilla-PMP_Collection-Carousel-0_Caves-and-Cliffs_1280x768.jpg?v=1720769519775)
-- **jobs.jpg** · [Minecraft / Mojang Studios](https://www.minecraft.net/en-us/about-minecraft) · [Archivo de origen](https://www.minecraft.net/content/dam/minecraftnet/games/minecraft/key-art/Vanilla-PMP_Collection-Carousel-0_Village-and-Pillage_1280x768.jpg?v=1720769519078)
-- **ghouls.webp** · [Guts & Blackpowder / Fuze Studios, vía Roblox Wiki](https://roblox.fandom.com/wiki/Guts_%26_Blackpowder/Guts_%26_Blackpowder) · [Archivo de origen](https://static.wikia.nocookie.net/roblox/images/b/b8/G%26Bthumbnail.png/revision/latest?cb=20240513100450)
+## SIEGE
 
-ETERNAL y JOBS utilizan arte promocional de Minecraft como fondo provisional. Se pueden sustituir las URLs en `scripts/background-sources.json` por imágenes propias de la comunidad.
+- **Portada DvN** · [Dummies vs Noobs / Stronghold 5-5](https://www.roblox.com/games/8657806289/Dummies-vs-Noobs)
+- **4.º aniversario** · [Dummies vs Noobs / Stronghold 5-5 vía Rolimon’s](https://www.rolimons.com/game/8657806289)
+- **Miniatura de Roblox** · [Dummies vs Noobs / Stronghold 5-5](https://www.roblox.com/games/8657806289/Dummies-vs-Noobs)
+- **Imagen de la ficha** · [Dummies vs Noobs / Stronghold 5-5](https://www.roblox.com/games/8657806289/Dummies-vs-Noobs)
+- **Mapas antiguos** · [ze sour grapes (archive) · miniatura de vídeo](https://www.youtube.com/watch?v=-r2pOw5G0-E)
+- **Epilogue** · [Noxada · miniatura de vídeo](https://www.youtube.com/watch?v=r0GFVPXp6gA)
+- **The Siege** · [Jon07 · miniatura de vídeo](https://www.youtube.com/watch?v=Wevv6M-CJR0)
+- **Epilogue · Masochist** · [Wings Of Fire · miniatura de vídeo](https://www.youtube.com/watch?v=GOG2J0iLs3E)
+- **Showdown** · [Autor del vídeo · miniatura de vídeo](https://www.youtube.com/watch?v=2wXnLdUKllg)
+
+## JOBS
+
+- **Forest Encounter** · [Lunar Eclipse Studio · From The Fog · CC BY-NC-SA 4.0](https://modrinth.com/project/p1WH6sHr)
+- **Window Watcher** · [Lunar Eclipse Studio · From The Fog · CC BY-NC-SA 4.0](https://modrinth.com/project/p1WH6sHr)
+- **Leafless Grove** · [Lunar Eclipse Studio · From The Fog · CC BY-NC-SA 4.0](https://modrinth.com/project/p1WH6sHr)
+- **Shrine Surprise** · [Lunar Eclipse Studio · From The Fog · CC BY-NC-SA 4.0](https://modrinth.com/project/p1WH6sHr)
+- **A strange tunnel** · [Lunar Eclipse Studio · From The Fog · CC BY-NC-SA 4.0](https://modrinth.com/project/p1WH6sHr)
+
+## GHOULS
+
+- **Guts & Blackpowder** · [Guts & Blackpowder / Fuze Studios, vía Roblox Wiki](https://roblox.fandom.com/wiki/Guts_%26_Blackpowder/Guts_%26_Blackpowder)
+
+## ETERNAL
+
+- **Caves & Cliffs** · [Minecraft / Mojang Studios](https://www.minecraft.net/en-us/about-minecraft)
+
+También se consultan las galerías de Modrinth de [The Midnight Lurker](https://modrinth.com/mod/the-midnight-lurker), [The Man From The Fog – Fabric](https://modrinth.com/mod/the-man-from-the-fog-fabric) y [Cave Dweller Fabric](https://modrinth.com/mod/cave-dweller-fabric). Sus créditos aparecen en el selector cuando hay imágenes disponibles.
+
+Comprueba los permisos de cada imagen antes de distribuir el launcher. Las imágenes de From The Fog se publican con una licencia de proyecto CC BY-NC-SA 4.0, que incluye una restricción de uso no comercial. Los derechos sobre miniaturas de Roblox y YouTube corresponden a sus titulares.

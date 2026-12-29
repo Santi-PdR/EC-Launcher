@@ -1,27 +1,135 @@
-{
-  "siege.webp": {
+[
+  {
+    "id": "siege-cover",
+    "experience": "siege",
+    "label": "Portada DvN",
     "url": "https://tr.rbxcdn.com/180DAY-436fbbe5a341fdb4293653da659ebe0a/768/432/Image/Webp/noFilter",
     "source": "https://www.roblox.com/games/8657806289/Dummies-vs-Noobs",
     "credit": "Dummies vs Noobs / Stronghold 5-5"
   },
-  "siege-alternate.webp": {
+  {
+    "id": "siege-anniversary",
+    "experience": "siege",
+    "label": "4.º aniversario",
     "url": "https://tr.rbxcdn.com/180DAY-09cf45077d71f27d4641ef13f372065a/768/432/Image/Webp/noFilter",
     "source": "https://www.rolimons.com/game/8657806289",
-    "credit": "Dummies vs Noobs / Stronghold 5-5, vía Rolimon’s"
+    "credit": "Dummies vs Noobs / Stronghold 5-5 vía Rolimon’s"
   },
-  "eternal.jpg": {
+  {
+    "id": "siege-current",
+    "experience": "siege",
+    "label": "Miniatura de Roblox",
+    "url": "https://tr.rbxcdn.com/180DAY-6a17ee5959013e267311573792301e04/768/432/Image/Webp/noFilter",
+    "source": "https://www.roblox.com/games/8657806289/Dummies-vs-Noobs",
+    "credit": "Dummies vs Noobs / Stronghold 5-5"
+  },
+  {
+    "id": "siege-roblox",
+    "experience": "siege",
+    "label": "Imagen de la ficha",
+    "url": "https://tr.rbxcdn.com/180DAY-77e316e611d421353fe0fed777690bd6/500/280/Image/Jpeg/noFilter",
+    "source": "https://www.roblox.com/games/8657806289/Dummies-vs-Noobs",
+    "credit": "Dummies vs Noobs / Stronghold 5-5"
+  },
+  {
+    "id": "siege-maps",
+    "experience": "siege",
+    "label": "Mapas antiguos",
+    "url": "https://i.ytimg.com/vi/-r2pOw5G0-E/maxresdefault.jpg",
+    "source": "https://www.youtube.com/watch?v=-r2pOw5G0-E",
+    "credit": "ze sour grapes (archive) · miniatura de vídeo",
+    "fallbackUrl": "https://i.ytimg.com/vi/-r2pOw5G0-E/sddefault.jpg"
+  },
+  {
+    "id": "siege-epilogue",
+    "experience": "siege",
+    "label": "Epilogue",
+    "url": "https://i.ytimg.com/vi/r0GFVPXp6gA/maxresdefault.jpg",
+    "source": "https://www.youtube.com/watch?v=r0GFVPXp6gA",
+    "credit": "Noxada · miniatura de vídeo",
+    "fallbackUrl": "https://i.ytimg.com/vi/r0GFVPXp6gA/sddefault.jpg"
+  },
+  {
+    "id": "siege-siege",
+    "experience": "siege",
+    "label": "The Siege",
+    "url": "https://i.ytimg.com/vi/Wevv6M-CJR0/maxresdefault.jpg",
+    "source": "https://www.youtube.com/watch?v=Wevv6M-CJR0",
+    "credit": "Jon07 · miniatura de vídeo",
+    "fallbackUrl": "https://i.ytimg.com/vi/Wevv6M-CJR0/sddefault.jpg"
+  },
+  {
+    "id": "siege-completion",
+    "experience": "siege",
+    "label": "Epilogue · Masochist",
+    "url": "https://i.ytimg.com/vi/GOG2J0iLs3E/maxresdefault.jpg",
+    "source": "https://www.youtube.com/watch?v=GOG2J0iLs3E",
+    "credit": "Wings Of Fire · miniatura de vídeo",
+    "fallbackUrl": "https://i.ytimg.com/vi/GOG2J0iLs3E/sddefault.jpg"
+  },
+  {
+    "id": "siege-showdown",
+    "experience": "siege",
+    "label": "Showdown",
+    "url": "https://i.ytimg.com/vi/2wXnLdUKllg/maxresdefault.jpg",
+    "source": "https://www.youtube.com/watch?v=2wXnLdUKllg",
+    "credit": "Autor del vídeo · miniatura de vídeo",
+    "fallbackUrl": "https://i.ytimg.com/vi/2wXnLdUKllg/sddefault.jpg"
+  },
+  {
+    "id": "ghouls-cover",
+    "experience": "ghouls",
+    "label": "Guts & Blackpowder",
+    "url": "https://static.wikia.nocookie.net/roblox/images/b/b8/G%26Bthumbnail.png/revision/latest?cb=20240513100450",
+    "source": "https://roblox.fandom.com/wiki/Guts_%26_Blackpowder/Guts_%26_Blackpowder",
+    "credit": "Guts & Blackpowder / Fuze Studios, vía Roblox Wiki"
+  },
+  {
+    "id": "eternal-cover",
+    "experience": "eternal",
+    "label": "Caves & Cliffs",
     "url": "https://www.minecraft.net/content/dam/minecraftnet/games/minecraft/key-art/Vanilla-PMP_Collection-Carousel-0_Caves-and-Cliffs_1280x768.jpg?v=1720769519775",
     "source": "https://www.minecraft.net/en-us/about-minecraft",
     "credit": "Minecraft / Mojang Studios"
   },
-  "jobs.jpg": {
-    "url": "https://www.minecraft.net/content/dam/minecraftnet/games/minecraft/key-art/Vanilla-PMP_Collection-Carousel-0_Village-and-Pillage_1280x768.jpg?v=1720769519078",
-    "source": "https://www.minecraft.net/en-us/about-minecraft",
-    "credit": "Minecraft / Mojang Studios"
+  {
+    "id": "jobs-forest",
+    "experience": "jobs",
+    "label": "Forest Encounter",
+    "url": "https://cdn.modrinth.com/data/p1WH6sHr/images/ae4e7c80f553c89ef7ba038b53d4a7557278a477.webp",
+    "source": "https://modrinth.com/project/p1WH6sHr",
+    "credit": "Lunar Eclipse Studio · From The Fog · CC BY-NC-SA 4.0"
   },
-  "ghouls.webp": {
-    "url": "https://static.wikia.nocookie.net/roblox/images/b/b8/G%26Bthumbnail.png/revision/latest?cb=20240513100450",
-    "source": "https://roblox.fandom.com/wiki/Guts_%26_Blackpowder/Guts_%26_Blackpowder",
-    "credit": "Guts & Blackpowder / Fuze Studios, vía Roblox Wiki"
+  {
+    "id": "jobs-window",
+    "experience": "jobs",
+    "label": "Window Watcher",
+    "url": "https://cdn.modrinth.com/data/p1WH6sHr/images/9e15c881cbcf0e3f8780a5830ae4b7d4227f7c76.webp",
+    "source": "https://modrinth.com/project/p1WH6sHr",
+    "credit": "Lunar Eclipse Studio · From The Fog · CC BY-NC-SA 4.0"
+  },
+  {
+    "id": "jobs-grove",
+    "experience": "jobs",
+    "label": "Leafless Grove",
+    "url": "https://cdn.modrinth.com/data/p1WH6sHr/images/6cec0e1c33ca027a6a9aa68b71c3256f45f10bfe.webp",
+    "source": "https://modrinth.com/project/p1WH6sHr",
+    "credit": "Lunar Eclipse Studio · From The Fog · CC BY-NC-SA 4.0"
+  },
+  {
+    "id": "jobs-shrine",
+    "experience": "jobs",
+    "label": "Shrine Surprise",
+    "url": "https://cdn.modrinth.com/data/p1WH6sHr/images/973c118074c08df1ba728825b0f59e15fdbce3fa.webp",
+    "source": "https://modrinth.com/project/p1WH6sHr",
+    "credit": "Lunar Eclipse Studio · From The Fog · CC BY-NC-SA 4.0"
+  },
+  {
+    "id": "jobs-tunnel",
+    "experience": "jobs",
+    "label": "A strange tunnel",
+    "url": "https://cdn.modrinth.com/data/p1WH6sHr/images/3c530901db9c9ff4cee4d609f092181887b254be.webp",
+    "source": "https://modrinth.com/project/p1WH6sHr",
+    "credit": "Lunar Eclipse Studio · From The Fog · CC BY-NC-SA 4.0"
   }
-}
+]

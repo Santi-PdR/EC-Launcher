@@ -42,6 +42,6 @@ Consulta [las capturas de la interfaz](docs/screenshots.md) en los artefactos de
 
 ## Apariencia
 
-Cada experiencia utiliza imágenes externas acreditadas y acentos propios. En Ajustes puedes elegir entre dos imágenes de DvN para SIEGE y desactivar las animaciones. El launcher también respeta la preferencia de movimiento reducido de Windows.
+Cada experiencia utiliza imágenes externas acreditadas y acentos propios. En Ajustes puedes elegir fondos por experiencia y desactivar las animaciones. SIEGE ofrece imágenes de DvN y JOBS utiliza galerías de mods de terror de Minecraft. El launcher también respeta la preferencia de movimiento reducido de Windows.
 
 Consulta [las fuentes de los fondos](docs/backgrounds.md).

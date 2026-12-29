@@ -41,3 +41,13 @@ body[data-motion="off"] .scene-particles{display:none}
 @media(max-width:760px){.scene-label{display:none}}
 
 .card-art,.mini-art{background-size:cover;background-position:center}
+
+.scene-controls{position:absolute;right:18px;bottom:51px;z-index:3;display:flex;align-items:center;gap:5px;background:#0b172bcc;border:1px solid #ffffff30;border-radius:7px;padding:3px;color:#e1edfa;font-size:11px}
+.scene-controls button{padding:5px;border-radius:4px;color:#d9eaff}.scene-controls button:hover{background:#355070}.scene-controls button:first-child svg{transform:rotate(180deg)}
+.dialog:has(.background-picker){width:min(780px,100%)}
+.background-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;max-height:48vh;overflow:auto;padding:3px}
+.background-tile{display:flex;flex-direction:column;text-align:left;background:#101b2c;border:1px solid #354760;border-radius:8px;overflow:hidden;padding:0 0 9px;min-width:0}
+.background-tile img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#0c1420}
+.background-tile span,.background-tile small{padding:0 9px;overflow-wrap:anywhere}.background-tile span{font-weight:650;margin-top:7px}.background-tile small{font-size:10px;color:var(--muted);margin-top:3px}
+.background-tile[aria-pressed="true"]{border-color:#68b6ff;box-shadow:0 0 0 1px #68b6ff}
+@media(max-width:760px){.scene-controls{right:10px;bottom:10px}}

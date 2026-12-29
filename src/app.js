@@ -26,9 +26,14 @@ const experiences=[
   {id:'jobs',name:'JOBS',sub:'Economía y profesiones',tag:'Economía',desc:'Construye tu trayectoria en la comunidad con profesiones, recursos y una economía compartida.'}
 ];
 const navItems=[['home','Portada','home'],['installs','Instalaciones','layers'],['shots','Capturas','image'],['settings','Ajustes','settings']];
-const art=id=>`../assets/backgrounds/${id}${id==='siege'&&state.siegeBackground==='alternate'?'-alternate':''}.${({siege:'webp',ghouls:'webp',eternal:'jpg',jobs:'jpg'})[id]}`;
+const backgroundsFor=id=>(window.EC_BACKGROUNDS||[]).filter(x=>x.experience===id);
+function currentBackground(id){
+  const list=backgroundsFor(id);
+  return list.find(x=>x.id===state.backgrounds?.[id])||list[0];
+}
+const art=id=>'../assets/backgrounds/'+(currentBackground(id)?.file||id+'.webp');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const defaults={compact:false,motion:true,siegeBackground:'cover',theme:'glacier',username:'',selected:'siege',javaMode:'managed',javaPath:'java',memory:4096,root:'',updateUrl:'',instances:{},servers:{},feeds:{},preserve:['saves','screenshots','options.txt','resourcepacks','shaderpacks']};
+const defaults={compact:false,motion:true,backgrounds:{},theme:'glacier',username:'',selected:'siege',javaMode:'managed',javaPath:'java',memory:4096,root:'',updateUrl:'',instances:{},servers:{},feeds:{},preserve:['saves','screenshots','options.txt','resourcepacks','shaderpacks']};
 const desktop=window.ecDesktop;
 let state={...defaults}, page='home', selected='siege', shots=[], busy=false, toastTimer;
 function previewLoad(){try{return JSON.parse(localStorage.getItem('ec-state')||'{}')}catch{return {}}}
@@ -61,12 +66,12 @@ function render(){
 function home(){
   const e=experiences.find(x=>x.id===selected)||experiences[0], index=experiences.indexOf(e)+1;
   return heading('Portada','Elige una experiencia y entra al mundo de Eternal Craft.')+
-  `<section class="hero" data-experience="${e.id}" aria-label="Experiencia seleccionada"><div class="hero-art" style="background-image:url('${art(e.id)}')"></div><div class="hero-shade"></div>
+  `<section class="hero" data-experience="${e.id}" data-background="${esc(currentBackground(e.id)?.id||'')}" aria-label="Experiencia seleccionada"><div class="hero-art" style="background-image:url('${art(e.id)}')"></div><div class="hero-shade"></div>
   <div class="scene-particles" aria-hidden="true">${Array.from({length:12},(_,i)=>'<i style="--n:'+i+'"></i>').join('')}</div>
-  <div class="scene-label" aria-hidden="true">${({siege:'DUMMIES VS NOOBS',ghouls:'GUTS & BLACKPOWDER',eternal:'CAVES & CLIFFS',jobs:'VILLAGE & PILLAGE'})[e.id]}</div>
+  <div class="scene-label" aria-hidden="true">${({siege:'DUMMIES VS NOOBS',ghouls:'GUTS & BLACKPOWDER',eternal:'CAVES & CLIFFS',jobs:'MINECRAFT HORROR'})[e.id]}</div>
   <div class="hero-content"><div class="hero-tag">${icon('cube',15)} ${e.tag}</div><h2>${e.name}</h2><p class="hero-description">${e.desc}</p>
   <div class="hero-meta"><span>${icon('globe',16)} Multijugador</span><span>${icon('layers',16)} Modpack oficial</span></div>
-  <button class="primary play" data-action="play" data-id="${e.id}">${icon('play',19)} JUGAR</button></div><div class="hero-index">${String(index).padStart(2,'0')} / 04</div></section>
+  <button class="primary play" data-action="play" data-id="${e.id}">${icon('play',19)} JUGAR</button></div><div class="hero-index">${String(index).padStart(2,'0')} / 04</div>${backgroundsFor(e.id).length>1?`<div class="scene-controls"><button data-action="cycle-background" data-id="${e.id}" data-step="-1" aria-label="Fondo anterior">${icon('right',16)}</button><span>Fondo ${backgroundsFor(e.id).findIndex(x=>x.id===currentBackground(e.id)?.id)+1} / ${backgroundsFor(e.id).length}</span><button data-action="cycle-background" data-id="${e.id}" data-step="1" aria-label="Fondo siguiente">${icon('right',16)}</button></div>`:''}</section>
   <div class="section-head"><h2>Experiencias</h2><span>4 disponibles</span></div>
   <div class="experience-grid">${experiences.map(e=>`<button data-action="select" data-id="${e.id}" aria-pressed="${e.id===selected}" class="experience ${e.id===selected?'selected':''}"><div class="card-art" style="background-image:url('${art(e.id)}')"></div><div class="card-info"><div class="card-title">${e.name}</div><div class="card-sub">${e.sub}</div></div></button>`).join('')}</div>`;
 }
@@ -83,7 +88,7 @@ function captures(){
 function settings(){
   return heading('Ajustes','Configura tu experiencia de escritorio.')+`<div class="settings-grid">
   <section class="panel"><h2>Cuenta</h2><p>${state.username?'Perfil local: '+esc(state.username):'No hay un perfil local seleccionado.'}</p><button class="secondary" data-action="account">Gestionar cuenta</button></section>
-  <section class="panel"><h2>Apariencia</h2><p>Interfaz oscura de Eternal Craft.</p><div class="row"><button class="secondary" data-action="scene-settings">Fondos</button><button class="secondary" data-action="theme">Color de acento</button><button class="secondary" data-action="motion" aria-pressed="${state.motion!==false}">Animaciones ${state.motion!==false?'activadas':'desactivadas'}</button><button class="secondary" data-action="collapse">${state.compact?'Expandir':'Minimizar'} navegación</button></div></section>
+  <section class="panel"><h2>Apariencia</h2><p>Interfaz oscura de Eternal Craft.</p><div class="row"><button class="secondary" data-action="scene-settings">Elegir fondos</button><button class="secondary" data-action="theme">Color de acento</button><button class="secondary" data-action="motion" aria-pressed="${state.motion!==false}">Animaciones ${state.motion!==false?'activadas':'desactivadas'}</button><button class="secondary" data-action="collapse">${state.compact?'Expandir':'Minimizar'} navegación</button></div></section>
   <section class="panel"><h2>Lanzamiento</h2><p>Configura Java y la memoria para ejecutar Minecraft directamente.</p><button class="secondary" data-action="runtime-settings">Configurar Java</button></section>
   <section class="panel"><h2>Modpacks</h2><p>Configura las fuentes y los archivos personales que deben conservarse.</p><div class="row"><button class="secondary" data-action="feeds">Configurar fuentes</button><button class="secondary" data-action="root">Carpeta de instancias</button></div></section>
   <section class="panel"><h2>Administración local</h2><p>Prepara una publicación de modpack desde una carpeta de archivos.</p><button class="secondary" data-action="go-admin">Abrir herramientas</button></section>
@@ -114,6 +119,14 @@ function versionForm(id,config=null){
     status.textContent='Selecciona una versión publicada o escribe su identificador.';
   }).catch(()=>{const status=document.getElementById('catalog-status');if(status)status.textContent='Catálogo no disponible. Puedes escribir la versión.'});
 }
+function backgroundDialog(experience){
+  const list=backgroundsFor(experience),selected=currentBackground(experience)?.id;
+  window.pendingBackground=selected;
+  const options=experiences.map(e=>'<option value="'+e.id+'" '+(e.id===experience?'selected':'')+'>'+esc(e.name)+'</option>').join('');
+  const tiles=list.map(x=>'<button class="background-tile" data-action="pick-background" data-id="'+esc(x.id)+'" aria-pressed="'+(x.id===selected)+'"><img src="../assets/backgrounds/'+esc(x.file)+'" alt=""><span>'+esc(x.label)+'</span><small>'+esc(x.credit)+'</small></button>').join('');
+  dialog('Fondos de experiencias','<label class="field">Experiencia<select id="background-experience">'+options+'</select></label><div class="background-picker">'+tiles+'</div>',btn('Cancelar','close')+btn('Guardar','save-background',true));
+}
+document.addEventListener('change',ev=>{if(ev.target.id==='background-experience')backgroundDialog(ev.target.value)});
 function runtimeDialog(){dialog('Configuración de Java',
   '<label>Distribución de Java<select id="java-mode"><option value="managed" '+(state.javaMode!=='custom'?'selected':'')+'>Automática · Eternal Craft</option><option value="custom" '+(state.javaMode==='custom'?'selected':'')+'>Ejecutable personalizado</option></select></label>'+
   '<p class="hint">El modo automático descarga la versión requerida por Minecraft.</p>'+
@@ -153,8 +166,24 @@ document.addEventListener('click',async ev=>{
     }
     if(a==='confirm-instance'){let name=value('new-name');b.disabled=true;try{await call('createInstance',{id,name,minecraft:value('mc-version'),loader:value('loader'),loaderVersion:value('loader-version')});state.instances[id]=name;await save();closeDialog();render();toast('Instalación creada')}finally{b.disabled=false}return}
     if(a==='save-instance'){state.instances[id]=value('instance-name');state.servers[id]=value('server');await save();closeDialog();render();return}
-    if(a==='scene-settings'){dialog('Fondo de SIEGE',`<label class="field">Imagen de Dummies vs Noobs<select id="scene-background"><option value="cover">Portada DvN</option><option value="alternate">Escena alternativa DvN</option></select></label><p>Las imágenes proceden de la página del juego en Roblox.</p>`,btn('Guardar','save-scene',true));document.getElementById('scene-background').value=state.siegeBackground||'cover';return}
-    if(a==='save-scene'){state.siegeBackground=value('scene-background')==='alternate'?'alternate':'cover';await save();closeDialog();render();return}
+    if(a==='scene-settings'){backgroundDialog('siege');return}
+    if(a==='pick-background'){
+      document.querySelectorAll('[data-action="pick-background"]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.id===id)));
+      window.pendingBackground=id;return
+    }
+    if(a==='save-background'){
+      const experience=document.getElementById('background-experience').value;
+      if(backgroundsFor(experience).some(x=>x.id===window.pendingBackground)){
+        state.backgrounds={...state.backgrounds,[experience]:window.pendingBackground};await save();
+      }
+      closeDialog();render();return
+    }
+    if(a==='cycle-background'){
+      const list=backgroundsFor(id);if(list.length<2)return;
+      const index=list.findIndex(x=>x.id===currentBackground(id)?.id),step=Number(b.dataset.step)||1;
+      state.backgrounds={...state.backgrounds,[id]:list[(index+step+list.length)%list.length].id};
+      await save();render();return
+    }
     if(a==='motion'){state.motion=state.motion===false;await save();render();return}
     if(a==='theme'){dialog('Color de acento',`<label class="field">Paleta<select id="theme"><option value="glacier">Azul glaciar</option><option value="sapphire">Azul zafiro</option><option value="indigo">Azul índigo</option></select></label>`,btn('Guardar','save-theme',true));document.getElementById('theme').value=state.theme;return}
     if(a==='save-theme'){state.theme=value('theme');await save();closeDialog();render();return}

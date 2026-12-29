@@ -1,7 +1,5 @@
 # Capturas de la interfaz
 
-El flujo **Windows launcher** ejecuta la aplicación Electron real en un entorno aislado de GitHub Actions. Utiliza un perfil de ejemplo para mostrar las cuatro experiencias, Instalaciones, Capturas, Ajustes, SIEGE nocturno y la navegación minimizada.
+El flujo **Windows launcher** ejecuta la aplicación Electron real en GitHub Actions con un perfil ficticio. El artefacto **eternal-craft-screenshots** incluye las portadas, los selectores de SIEGE y JOBS, todas sus variantes disponibles y las demás secciones.
 
-Descarga el artefacto **eternal-craft-screenshots** desde la ejecución del flujo. Contiene archivos PNG de la interfaz sin la barra de título de Windows. Los datos del perfil son ficticios y la galería se muestra vacía.
-
-Para repetir la captura después de generar los recursos con `npm run art`, ejecuta `npm exec -- electron scripts/capture-ui.cjs`.
+Los PNG no incluyen la barra de título de Windows. Para repetir la captura después de preparar los recursos con `npm run art`, ejecuta `npm exec -- electron scripts/capture-ui.cjs`.
