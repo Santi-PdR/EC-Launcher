@@ -237,10 +237,11 @@ internal static class Program
                     mainWindow.Dispatcher.Invoke(DispatcherPriority.Background, new Action(() => { }));
                     Thread.Sleep(100);
                 }
-                if (Require<ColumnDefinition>(mainWindow, "SidebarColumn").Width.Value != 84 ||
-                    Require<StackPanel>(mainWindow, "BrandTextPanel").Visibility != Visibility.Collapsed ||
-                    Require<TextBlock>(mainWindow, "ServersNavGlyph").Visibility != Visibility.Visible)
-                    throw new InvalidOperationException("La portada debe arrancar con navegación compacta.");
+                if (Require<ColumnDefinition>(mainWindow, "SidebarColumn").Width.Value != 220 ||
+                    Require<StackPanel>(mainWindow, "BrandTextPanel").Visibility != Visibility.Visible ||
+                    Require<TextBlock>(mainWindow, "ServersNavGlyph").Visibility != Visibility.Collapsed ||
+                    Require<TextBlock>(mainWindow, "ServersNavLabel").Visibility != Visibility.Visible)
+                    throw new InvalidOperationException("La portada debe arrancar con navegación expandida y etiquetas legibles.");
                 CaptureWindowContent(mainWindow, "launcher-main.png");
                 InvokePrivateEvent(mainWindow, "ServersNavigationButton_Click");
                 CaptureWindowContent(mainWindow, "experience-picker.png");
@@ -307,8 +308,8 @@ internal static class Program
                     activeBrush.Color != accent.Color)
                     throw new InvalidOperationException("El icono original debe cargarse como imagen y el indicador lateral debe conservar el azul de Eternal Craft.");
                 Border heroBanner = Require<Border>(mainWindow, "ServerHeroBorder");
-                if (heroBanner.MinHeight != 350 || heroBanner.MaxHeight != 480 ||
-                    heroBanner.ActualHeight < 350 || heroBanner.ActualHeight > 480)
+                if (heroBanner.MinHeight != 330 || heroBanner.MaxHeight != 440 ||
+                    heroBanner.ActualHeight < 330 || heroBanner.ActualHeight > 440)
                     throw new InvalidOperationException("La portada cinematográfica debe mantener un tamaño controlado y dejar espacio libre alrededor.");
 
                 TextBlock heroTitle = Require<TextBlock>(mainWindow, "ServerHeroTitleText");
@@ -319,10 +320,9 @@ internal static class Program
                     throw new InvalidOperationException("La portada debe mostrar el nombre de la experiencia sin emblemas ni paneles de escenarios.");
                 Button openFolderButton = Require<Button>(mainWindow, "OpenInstallationFolderButton");
                 Button ramQuickButton = Require<Button>(mainWindow, "RamQuickButton");
-                if (openFolderButton.IsEnabled ||
-                    openFolderButton.Visibility != Visibility.Collapsed ||
-                    ramQuickButton.Visibility != Visibility.Collapsed ||
-                    mainWindow.FindName("SelectedInstallationNameText") is not TextBlock { Visibility: Visibility.Collapsed })
+                if (openFolderButton.IsEnabled || openFolderButton.IsVisible ||
+                    ramQuickButton.IsVisible ||
+                    mainWindow.FindName("SelectedInstallationNameText") is not TextBlock { IsVisible: false })
                     throw new InvalidOperationException("La portada no debe repetir la instalación, la memoria ni los accesos de carpeta.");
 
                 TextBlock brandLabel = Require<TextBlock>(mainWindow, "BrandProductText");
@@ -363,7 +363,7 @@ internal static class Program
                 StackPanel heroCopy = Require<StackPanel>(mainWindow, "ServerHeroCopy");
                 if (heroCopy.VerticalAlignment != System.Windows.VerticalAlignment.Center || heroCopy.HorizontalAlignment != System.Windows.HorizontalAlignment.Left)
                     throw new InvalidOperationException("El título de Siege debe quedar en la zona superior izquierda, sin competir con marcas o elementos del fondo en la parte inferior.");
-                if (playButton.Height != 52 || playButton.FontSize != 14 || playButton.Content?.ToString() != "JUGAR  ›" ||
+                if (playButton.Height != 48 || playButton.FontSize != 13 || playButton.Content?.ToString() != "JUGAR  ›" ||
                     playButton.IsEnabled || disabledPlayBorder?.Background is not SolidColorBrush disabledPlayBrush ||
                     disabledPlayBrush.Color != accent.Color)
                     throw new InvalidOperationException("Jugar debe destacar en el nuevo panel principal y permanecer deshabilitado hasta validar el inicio real de Minecraft.");
