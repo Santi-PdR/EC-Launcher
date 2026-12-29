@@ -68,12 +68,16 @@ public sealed class ModpackUpdatePlanner
 
             bool localMatchesPrevious = previous is not null &&
                 string.Equals(localHash, previous.Sha256, StringComparison.OrdinalIgnoreCase);
-            if (target.ConflictPolicy == ModpackFileConflictPolicy.ReplaceRequired)
+            bool isPersonalMod = target.Path.StartsWith("mods/", StringComparison.OrdinalIgnoreCase);
+            if (isPersonalMod && !localMatchesPrevious)
+            {
+                actions.Add(new(target.Path, ModpackSyncActionKind.PreserveLocal, localHash, target.Sha256,
+                    "Este mod tiene cambios locales; se conserva para proteger mods personales y ajustes del jugador."));
+            }
+            else if (target.ConflictPolicy == ModpackFileConflictPolicy.ReplaceRequired)
             {
                 actions.Add(new(target.Path, ModpackSyncActionKind.ReplaceRequired, localHash, target.Sha256,
-                    localMatchesPrevious
-                        ? "El owner marcó este archivo como obligatorio; se reemplazará al aplicar."
-                        : "El archivo local cambió y el owner marcó la nueva versión como obligatoria."));
+                    "El owner marcó este archivo como obligatorio; se reemplazará al aplicar."));
             }
             else if (localMatchesPrevious)
             {
