@@ -4,6 +4,18 @@ Aplicación de prueba para Windows x64 del launcher de Eternal Craft.
 
 > **Estado:** versión de prueba, no es una versión final. El botón **Jugar** permanece deshabilitado porque todavía faltan la validación del inicio de sesión Microsoft real, el arranque real de Minecraft y los perfiles confirmados de los servidores.
 
+## Capturas de la interfaz
+
+Las imágenes muestran ventanas reales del launcher en un escritorio Windows de prueba, con el marco y la barra de tareas visibles.
+
+![Portada del launcher](docs/screenshots/launcher-main.png)
+
+![Navegación lateral compacta](docs/screenshots/launcher-compact.png)
+
+![Apariencia](docs/screenshots/appearance-settings.png)
+
+![Ajustes de ejecución](docs/screenshots/execution-settings.png)
+
 ## Cómo probar esta versión
 
 1. Descarga el artefacto `EternalCraftLauncher-test-win-x64` desde la ejecución más reciente de **Windows test package** en la pestaña Actions del repositorio.

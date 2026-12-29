@@ -257,9 +257,22 @@ internal static class Program
                     Require<TextBlock>(mainWindow, "ServersNavLabel").Visibility != Visibility.Visible)
                     throw new InvalidOperationException("La portada debe arrancar con navegación expandida y etiquetas legibles.");
                 CaptureWindowContent(mainWindow, "launcher-main.png");
-                InvokePrivateEvent(mainWindow, "ServersNavigationButton_Click");
-                CaptureWindowContent(mainWindow, "experience-picker.png");
-                InvokePrivateEvent(mainWindow, "ServersNavigationButton_Click");
+
+                InvokePrivateEvent(mainWindow, "SidebarToggleButton_Click");
+                mainWindow.Dispatcher.Invoke(DispatcherPriority.Render, new Action(() => { }));
+                if (Require<ColumnDefinition>(mainWindow, "SidebarColumn").Width.Value != 68 ||
+                    Require<StackPanel>(mainWindow, "BrandTextPanel").Visibility != Visibility.Collapsed ||
+                    Require<TextBlock>(mainWindow, "ServersNavGlyph").Visibility != Visibility.Visible ||
+                    Require<TextBlock>(mainWindow, "ServersNavLabel").Visibility != Visibility.Collapsed)
+                    throw new InvalidOperationException("La navegación compacta debe conservar los iconos y ocultar las etiquetas.");
+                CaptureWindowContent(mainWindow, "launcher-compact.png");
+
+                InvokePrivateEvent(mainWindow, "SidebarToggleButton_Click");
+                mainWindow.Dispatcher.Invoke(DispatcherPriority.Render, new Action(() => { }));
+                if (Require<ColumnDefinition>(mainWindow, "SidebarColumn").Width.Value != 208 ||
+                    Require<StackPanel>(mainWindow, "BrandTextPanel").Visibility != Visibility.Visible ||
+                    Require<TextBlock>(mainWindow, "ServersNavLabel").Visibility != Visibility.Visible)
+                    throw new InvalidOperationException("La navegación debe recuperar su ancho y etiquetas al expandirse.");
                 var profileWindow = new PlayerProfileWindow(
                     "ECLauncherSmoke",
                     new PlayerStatisticsService(Path.Combine(settingsDirectory, "profile-statistics.json")),

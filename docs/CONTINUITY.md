@@ -1,13 +1,13 @@
-## Corrección del estado seleccionado en las etiquetas — 29 de diciembre de 2026
+## Corrección del estado seleccionado y revisión de capturas — 29 de diciembre de 2026
 
-- Revisión del XAML detectó que la etiqueta de estado de cada tarjeta declaraba `Background` y `BorderBrush` como valores locales al mismo tiempo que intentaba cambiarlos mediante `Style/DataTrigger`. En WPF, los valores locales tienen prioridad y bloquean esos cambios.
-- Se quitaron esos valores locales para que el estilo pueda cambiar realmente el fondo y el borde cuando la experiencia está seleccionada. El texto de la etiqueta ahora pasa a blanco en el estado seleccionado para conservar el contraste sobre el color de acento.
-- Commit: `0846629ab4a684097ff754180a8c9137be3a590f`.
-- Validación: no hay ejecuciones nuevas de GitHub Actions asociadas a los commits `0ef8626` ni `0846629`. El último conjunto de pruebas SUCCESS corresponde al código anterior `0cdf37cfb7298b1c4b2ab955e829f6f44ab85653` (Build Windows 52450627303, WPF UI smoke 52450627387, paquete Windows 52450627333 e instalación vanilla 52450627414). No atribuir esas pruebas al XAML posterior.
-- Pendiente: ejecutar Build Windows y WPF UI smoke sobre `0846629`, revisar captura de escritorio reciente y confirmar que la etiqueta seleccionada tiene fondo de acento con texto legible. No reutilizar capturas anteriores como validación.
+- Se corrigió la etiqueta de estado de las tarjetas en `src/ECLauncher/MainWindow.xaml`: se retiraron valores locales que bloqueaban los `Style/DataTrigger`, y el texto pasa a blanco cuando la experiencia está seleccionada.
+- La corrección quedó validada en el commit `0846629ab4a684097ff754180a8c9137be3a590f`: Build Windows [52452834909](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52452834909), WPF UI smoke [52452834913](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52452834913), paquete Windows [52452834884](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52452834884) e instalación vanilla [52452834932](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52452834932): todos SUCCESS.
+- Se descargó e inspeccionó el artefacto de capturas `EternalCraftLauncher-Windows-Screenshots`, ID `18115683081`. La portada confirma que la tarjeta seleccionada muestra fondo azul y texto blanco legible. También se revisaron Apariencia, Ejecución y el perfil de prueba.
+- La imagen `experience-picker.png` era duplicada de la portada: la navegación «Experiencias» lleva a la biblioteca principal y no abre una segunda lista. Se sustituye esa captura por `launcher-compact.png`, que muestra el rail lateral contraído y permite revisar sus iconos/espaciado. El smoke comprobará tanto el estado compacto (68 px) como la restauración al estado expandido (208 px).
+- `README.md` incorpora una galería para abrir las capturas directamente desde GitHub. Las imágenes muestran el escritorio del runner Windows, no el equipo personal del usuario.
+- Esta revisión modifica el arnés WPF y la documentación; no cambia el comportamiento de la aplicación. La nueva ejecución de Build y WPF UI smoke queda pendiente.
 - Rama `work/launcher-foundation`. No merge ni release. `main` permanece intacta.
 
----
 
 ## Nueva jerarquía de tarjetas de biblioteca — 29 de diciembre de 2026
 
