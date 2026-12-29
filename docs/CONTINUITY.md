@@ -1,3 +1,14 @@
+## Revisión de captura real de portada — 29 de diciembre de 2026
+
+- Se inspeccionó la captura de escritorio publicada por WPF UI smoke (Windows Server 2025, 1024×768). La imagen anterior de SIEGE contenía bandas negras dentro del propio thumbnail y el rótulo «DUMMIES VS NOOBS» se repetía como texto de interfaz.
+- Se sustituyó el fondo de SIEGE por una imagen oficial de la ficha de Roblox, 768×432, de una escena del juego sin rótulos ni barras negras. Se mantiene una segunda miniatura oficial como alternativa si la primera no responde.
+- Se retiró el rótulo secundario duplicado. El título de la experiencia («SIEGE») y la frase quedan superpuestos sobre el arte con degradado, integrados en la composición. El texto de compatibilidad queda oculto para el código que todavía lo consulta.
+- La captura anterior del commit `2222347215e77f57badee6f9bd1d6a322ba2c418` mostró el deslizador de RAM visible y funcional, y el panel de portada sin datos técnicos innecesarios. La siguiente captura debe confirmar el nuevo encuadre y la ausencia del rótulo duplicado.
+- La build y WPF UI smoke del commit `2222347215e77f57badee6f9bd1d6a322ba2c418` pasaron. Se requiere repetir ambas tras el cambio de imagen.
+- No modificar `main`, no hacer merge ni publicar release sin autorización explícita.
+
+---
+
 ## Ajuste técnico del perfil y control de memoria — 29 de diciembre de 2026
 
 - Se corrigió el error de compilación del selector de skin: el lector PNG vuelve a cargar archivos con `BitmapCacheOption.OnLoad` y libera el archivo inmediatamente.
