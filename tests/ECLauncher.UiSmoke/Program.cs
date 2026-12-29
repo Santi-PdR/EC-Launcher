@@ -304,6 +304,19 @@ internal static class Program
                 if (!ReferenceEquals(experienceCards.ItemsSource, mainWindow.PublicServers) ||
                     experienceCards.Items.Count != 4)
                     throw new InvalidOperationException("La portada debe mostrar las cuatro experiencias públicas en la biblioteca principal.");
+                var expectedExperienceMonograms = new Dictionary<string, string>
+                {
+                    ["siege"] = "S",
+                    ["ghouls"] = "G",
+                    ["eternal-season-3"] = "E",
+                    ["jobs"] = "J"
+                };
+                foreach (ServerInfo experience in mainWindow.PublicServers)
+                {
+                    if (!expectedExperienceMonograms.TryGetValue(experience.Id, out string? expectedMonogram) ||
+                        experience.Monogram != expectedMonogram)
+                        throw new InvalidOperationException($"La tarjeta de {experience.Name} debe mostrar su monograma correcto.");
+                }
                 ItemsControl serverChoices = Require<ItemsControl>(mainWindow, "SidebarServerList");
                 Border serverChoicesPanel = Require<Border>(mainWindow, "SidebarServerChoicesPanel");
                 if (!ReferenceEquals(serverChoices.ItemsSource, mainWindow.PublicServers) ||
