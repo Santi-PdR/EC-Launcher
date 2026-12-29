@@ -1,0 +1,15 @@
+name: Collect extra covers
+on:
+  push:
+    branches: ['work/eternal-desktop-launcher']
+    paths: ['scripts/collect-extra.cjs', '.github/workflows/collect-extra.yml']
+jobs:
+  collect:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock sharp
+      - run: node scripts/collect-extra.cjs
