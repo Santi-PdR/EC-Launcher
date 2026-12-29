@@ -285,7 +285,7 @@
                                     </Grid.ColumnDefinitions>
                                     <Border x:Name="ExperienceCardAccent" Grid.Column="0" Width="3" Height="58"
                                             CornerRadius="2" Background="{DynamicResource AccentBrush}"
-                                            Opacity="0.22" VerticalAlignment="Center">
+                                            VerticalAlignment="Center">
                                         <Border.Style>
                                             <Style TargetType="Border">
                                                 <Setter Property="Opacity" Value="0.22"/>
