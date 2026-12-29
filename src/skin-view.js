@@ -11,7 +11,7 @@ window.ECSkinView=(()=>{
     image.onload=()=>{
       if(!host.isConnected)return;
       const stage=document.createElement('div');stage.className='skin-stage';host.replaceChildren(stage);
-      const k=6,arm=slim?3:4;
+      const k=7,arm=slim?3:4;
       const parts=[
         [0,4,8,8,8,0,0,32,0],
         [0,14,8,12,4,16,16,16,32],

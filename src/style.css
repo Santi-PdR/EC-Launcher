@@ -153,3 +153,13 @@ body[data-season="winter"] .primary,body[data-season="yearend"] .primary{
 body[data-motion="off"]::before{display:none}
 @media(max-width:900px){.experience .card-art{height:118px}.hero-art{left:18%}}
 @media(max-width:600px){.experience .card-art{height:95px}.cover-title{padding:8px}.cover-title .card-title{font-size:16px}}
+
+/* Keep the artwork clear of embedded lettering on the SIEGE cover. */
+.hero[data-experience="siege"] .hero-art{background-size:165% auto;background-position:right 43%}
+.experience[data-id="siege"] .card-art{background-size:165% auto;background-position:right 43%}
+.cover-title .card-title{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal}
+.experience[data-id="eternal"] .cover-title .card-title{font-size:clamp(15px,1.4vw,21px);line-height:1.12}
+.workspace::before{background:linear-gradient(180deg,#0b111cf7,#0b111cfb 80%),var(--ambient-art) center/cover}
+.workspace:not([data-page="home"])::before{background:linear-gradient(145deg,#111d30,#0b111c 65%)}
+.skin-view{height:300px}
+@media(max-width:900px){.hero[data-experience="siege"] .hero-art{background-size:cover}}

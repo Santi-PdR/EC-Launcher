@@ -66,7 +66,7 @@ function render(){
   document.querySelector('#app').innerHTML=`<div class="shell ${state.compact?'compact':''}"><aside class="sidebar"><div class="brand">${brandLogo()}<div class="brand-copy"><div class="brand-name">Eternal Craft</div><div class="brand-sub">LAUNCHER</div></div></div>
   <div class="nav-caption">NAVEGACIÓN</div><nav class="nav" aria-label="Navegación principal">${navItems.map(([id,label,ic])=>`<button data-page="${id}" title="${label}" class="${page===id?'active':''}" ${page===id?'aria-current="page"':''}>${icon(ic)}<span class="nav-label">${label}</span></button>`).join('')}</nav>
   <div class="sidebar-bottom"><div class="sidebar-version">Eternal Craft &nbsp;·&nbsp; v0.2.0</div><button class="collapse" data-action="collapse" title="Plegar o desplegar navegación">${icon('collapse')}<span>Minimizar menú</span></button></div></aside>
-  <div class="workspace" style="--ambient-art:url('${ambient(selected)}')"><header class="topbar"><div class="breadcrumb"><span>Eternal Craft</span>${icon('right',14)}<strong>${current}</strong></div><button class="account" data-action="account-page"><span class="avatar">${headPreview?`<img src="${headPreview}" alt="">`:icon('user',21)}</span><span><div class="account-name">${esc(state.username||'Invitado')}</div><div class="account-meta">${state.username?'Perfil local':'Cuenta Minecraft'}</div></span><span class="chevron">${icon('down',16)}</span></button></header>
+  <div class="workspace" data-page="${page}" style="--ambient-art:url('${ambient(selected)}')"><header class="topbar"><div class="breadcrumb"><span>Eternal Craft</span>${icon('right',14)}<strong>${current}</strong></div><button class="account" data-action="account-page"><span class="avatar">${headPreview?`<img src="${headPreview}" alt="">`:icon('user',21)}</span><span><div class="account-name">${esc(state.username||'Invitado')}</div><div class="account-meta">${state.username?'Perfil local':'Cuenta Minecraft'}</div></span><span class="chevron">${icon('down',16)}</span></button></header>
   <main class="content">${page==='home'?home():page==='installs'?installs():page==='shots'?captures():page==='settings'?settings():page==='account'?accountPage():page==='community'?communityPage():admin()}</main></div></div>`;
   if(page==='account')window.ECSkinView?.mount(document.querySelector('.skin-view'),skinPreview||defaultSkin,!!skinPreview&&state.skinModel==='slim');
 }
@@ -103,11 +103,11 @@ function captures(){
 }
 function accountPage(){
   const total=Object.values(playStats).reduce((n,x)=>n+(x.milliseconds||0),0);
-  return heading('Cuenta','Tu perfil de Minecraft y actividad registrada en este equipo.')+
+  return heading('Cuenta','Tu perfil de Minecraft.')+
   '<div class="account-layout"><section class="panel"><div class="skin-view" tabindex="0" aria-label="Modelo 3D de skin. Usa las flechas para girar.">'+''+'</div>'+
   '<div class="row">'+btn('Elegir skin PNG','choose-skin')+btn(state.skinModel==='slim'?'Modelo slim':'Modelo clásico','skin-model')+'</div></section>'+
   '<section class="panel"><h2>'+esc(state.username||'Invitado')+'</h2><p>Perfil offline</p>'+btn('Editar perfil','account')+
-  '<h2 class="stats-title">Actividad local</h2><p>'+hours(total)+' en total registrado</p>'+
+  '<h2 class="stats-title">Tiempo de juego</h2><p>'+hours(total)+' en total registrado</p>'+
   experiences.map(e=>{const r=playStats[e.id]||{};return '<div class="stat-row"><span>'+e.name+'</span><strong>'+hours(r.milliseconds||0)+' · '+(r.sessions||0)+' sesiones</strong></div>'}).join('')+
   '</section></div>';
 }
