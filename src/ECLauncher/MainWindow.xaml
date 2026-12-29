@@ -256,10 +256,21 @@
                         <Button Click="SelectServer_Click" IsEnabled="{Binding CanSelect}"
                                 HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
                                 Background="Transparent" BorderBrush="Transparent" Padding="0"
-                                Width="390" Height="132" Margin="0,0,12,12">
+                                Width="320" Height="132" Margin="0,0,12,12" Focusable="False" IsTabStop="False" FocusVisualStyle="{x:Null}">
                             <Border CornerRadius="11" Background="{DynamicResource PanelBrush}"
                                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
                                     Padding="13">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                <Setter Property="Background" Value="{DynamicResource SelectedBrush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="48"/>
@@ -270,7 +281,7 @@
                                             Background="{DynamicResource SelectedBrush}"
                                             BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
                                             VerticalAlignment="Top">
-                                        <TextBlock Text="{Binding Name}" FontSize="10" FontWeight="Bold"
+                                        <TextBlock Text="{Binding Monogram}" FontSize="15" FontWeight="Bold"
                                                    Foreground="{DynamicResource AccentBrush}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"
                                                    TextTrimming="CharacterEllipsis"/>
