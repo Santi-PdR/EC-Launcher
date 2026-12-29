@@ -17,6 +17,9 @@ jobs:
         run: node scripts/check-engine.cjs
       - name: Verify managed Java on Windows
         run: node scripts/smoke-java.cjs
+      - name: Verify Minecraft installation on Windows
+        timeout-minutes: 15
+        run: node scripts/smoke-game.cjs
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:
