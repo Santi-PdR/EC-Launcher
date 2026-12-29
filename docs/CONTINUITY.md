@@ -2738,3 +2738,8 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se extendió el nuevo lenguaje visual a Apariencia, Ejecución, Instalaciones, Actualizaciones del launcher, Recuperación y Actualización del modpack: jerarquía de títulos más clara, superficies con mayor radio y respiración, y tamaños de ventana ligeramente más cómodos donde correspondía.
 - Se mantuvieron nombres de controles, eventos, enlaces de datos y lógica existente. No se añadieron opciones ni funciones.
 - Validación visual y compilación de esta revisión aún pendientes; revisar especialmente la ventana de Instalaciones por su cantidad de controles.
+
+
+### Controles de selección — 2026-12-29
+- Se sustituyó la casilla clásica de Windows por una casilla propia del launcher, con estados marcado, hover y deshabilitado coherentes con la paleta oscura.
+- Se conserva la API estándar de CheckBox y su comportamiento. Revisar captura WPF en el siguiente ciclo.
