@@ -239,6 +239,18 @@ internal static class Program
                 }
                 if (heroImage.Source is not BitmapSource)
                     throw new InvalidOperationException("La portada debe cargar una imagen auténtica de Dummies vs Noobs; no puede quedarse como un rectángulo vacío.");
+                var captureFrame = new DispatcherFrame();
+                var captureTimer = new DispatcherTimer(DispatcherPriority.Background, mainWindow.Dispatcher)
+                {
+                    Interval = TimeSpan.FromMilliseconds(550)
+                };
+                captureTimer.Tick += (_, _) =>
+                {
+                    captureTimer.Stop();
+                    captureFrame.Continue = false;
+                };
+                captureTimer.Start();
+                Dispatcher.PushFrame(captureFrame);
                 if (Require<ColumnDefinition>(mainWindow, "SidebarColumn").Width.Value != 220 ||
                     Require<StackPanel>(mainWindow, "BrandTextPanel").Visibility != Visibility.Visible ||
                     Require<TextBlock>(mainWindow, "ServersNavGlyph").Visibility != Visibility.Collapsed ||
@@ -727,7 +739,7 @@ internal static class Program
 
             ram.Value = 8192;
             minimize.IsChecked = false;
-            if (!ramValue.Text.Contains("8192", StringComparison.Ordinal) ||
+            if (ramValue.Text != "8 GB" ||
                 minimize.IsChecked != false)
                 throw new InvalidOperationException("Los controles de RAM y minimizar no responden a los cambios.");
         }
@@ -764,6 +776,7 @@ internal static class Program
     {
         string[] sources =
         [
+            "https://tr.rbxcdn.com/180DAY-77e316e611d421353fe0fed777690bd6/500/280/Image/Jpeg/noFilter",
             "https://i.ytimg.com/vi/O7wMQSagXws/hqdefault.jpg",
             "https://i.ytimg.com/vi/LqaM33B5lHQ/hqdefault.jpg",
             "https://i.ytimg.com/vi/FyWFcjbhsAE/hqdefault.jpg",
