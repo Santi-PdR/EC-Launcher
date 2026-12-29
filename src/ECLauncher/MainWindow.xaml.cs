@@ -30,6 +30,7 @@ public partial class MainWindow : Window
     private readonly LauncherUpdateService _launcherUpdateService;
     private readonly ModpackSyncService _modpackSyncService;
     private readonly ModpackUpdateCoordinator _modpackUpdateCoordinator;
+    private readonly PlayerStatisticsService _playerStatistics = new();
     private MinecraftInstallation? _selectedInstallation;
     private ServerInfo? _selectedServer;
     private JEGameAccount? _authenticatedAccount;
@@ -99,6 +100,7 @@ public partial class MainWindow : Window
         UpdateInstallationLabel();
         UpdateSelectedServerLabel();
         UpdateServerHero();
+        UpdateInstanceDetails();
         _ = LoadServerHeroImageAsync();
         UpdateInstallationReadinessLabel();
         UpdateRecoveryButtonReadiness();
@@ -568,6 +570,8 @@ public partial class MainWindow : Window
         SidebarServerChoicesPanel.Visibility = Visibility.Collapsed;
         UpdateSelectedServerLabel();
         UpdateServerHero();
+        UpdateInstanceDetails();
+        _ = LoadServerHeroImageAsync();
         UpdateInstallationReadinessLabel();
         UpdateRecoveryButtonReadiness();
         UpdateModpackButtonReadiness();
@@ -678,9 +682,10 @@ public partial class MainWindow : Window
     private void UpdateInstallationLabel()
     {
         SelectedInstallationNameText.Text = _selectedInstallation?.Name ?? "Aún no hay una instalación lista";
-        RamQuickButton.Content = $"RAM · {_executionSettings.MaximumRamMb / 1024d:0.#} GB";
+        RamSummaryText.Text = $"{_executionSettings.MaximumRamMb / 1024d:0.#} GB";
         OpenInstallationFolderButton.IsEnabled = _selectedInstallation is not null &&
             Directory.Exists(_selectedInstallation.GameDirectory);
+        UpdateInstanceDetails();
     }
 
     private void OpenInstallationFolderButton_Click(object sender, RoutedEventArgs e)
@@ -745,6 +750,8 @@ public partial class MainWindow : Window
                 _executionSettings,
                 () => WindowState = WindowState.Minimized);
 
+            _playerStatistics.BeginSession(_selectedServer.Id);
+            UpdateInstanceDetails();
             _gameProcess.EnableRaisingEvents = true;
             _gameProcess.Exited += GameProcess_Exited;
             if (_gameProcess.HasExited)
@@ -785,15 +792,27 @@ public partial class MainWindow : Window
 
         PlayButton.IsEnabled = serverReady && installationReady && accountReady &&
             !_authenticationInProgress && !processRunning;
-        PlayButton.ToolTip = PlayButton.IsEnabled
-            ? "Iniciar Minecraft con la configuración seleccionada."
-            : "Falta una cuenta válida, una instalación lista o un perfil de servidor verificado.";
+        PlayButton.Content = processRunning ? "JUGANDO" : _authenticationInProgress ? "CONECTANDO…" : "JUGAR  ›";
+        string reason = processRunning ? "Minecraft está en ejecución."
+            : _authenticationInProgress ? "Esperando la autenticación de la cuenta."
+            : !serverReady ? "Esta experiencia todavía no tiene un perfil de juego y conexión confirmados."
+            : !installationReady ? "Selecciona o prepara una instalación compatible."
+            : !accountReady ? "Conecta una cuenta Microsoft para iniciar."
+            : "Iniciar Minecraft con la configuración seleccionada.";
+        PlayButton.ToolTip = reason;
+        InstanceStatusText.Text = processRunning ? "Minecraft en ejecución"
+            : _authenticationInProgress ? "Conectando cuenta"
+            : !serverReady ? "Experiencia en preparación"
+            : !installationReady ? "Instalación pendiente"
+            : !accountReady ? "Cuenta necesaria"
+            : "Listo para jugar";
     }
 
     private void GameProcess_Exited(object? sender, EventArgs e)
     {
         Dispatcher.BeginInvoke(new Action(() =>
         {
+            _playerStatistics.CompleteSession();
             if (_gameProcess is not null)
             {
                 _gameProcess.Exited -= GameProcess_Exited;
@@ -924,6 +943,38 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OpenPlayerProfileButton_Click(object sender, RoutedEventArgs e)
+    {
+        string username = _authenticatedSession?.Username ?? OfflineUsernameTextBox.Text.Trim();
+        var names = Servers.Where(server => !server.IsSecret)
+            .ToDictionary(server => server.Id, server => server.Name, StringComparer.OrdinalIgnoreCase);
+        var dialog = new PlayerProfileWindow(username, _playerStatistics, names) { Owner = this };
+        dialog.ShowDialog();
+        UpdateInstanceDetails();
+    }
+
+    private void UpdateInstanceDetails()
+    {
+        if (!IsInitialized)
+            return;
+
+        string profile = _selectedServer?.LaunchProfile is { } launchProfile
+            ? $"Minecraft {launchProfile.MinecraftVersion} · {launchProfile.Loader}"
+            : "Perfil Minecraft pendiente";
+        InstanceVersionText.Text = _selectedInstallation is null
+            ? profile
+            : $"{_selectedInstallation.Name} · {profile}";
+        InstancePlaytimeText.Text = _selectedServer is null
+            ? "Tiempo jugado: —"
+            : $"Tiempo jugado: {PlayerStatisticsService.Format(_playerStatistics.GetPlaytime(_selectedServer.Id))}";
+        ModpackStatusText.Text = _selectedServer?.ManifestUri is not null
+            ? "Modpack oficial · actualizaciones disponibles"
+            : "Modpack oficial · publicación pendiente";
+        RamSummaryText.Text = $"{_executionSettings.MaximumRamMb / 1024d:0.#} GB";
+        OpenInstallationFolderButton.IsEnabled = _selectedInstallation is not null &&
+            Directory.Exists(_selectedInstallation.GameDirectory);
+        UpdateModpackButtonReadiness();
+    }
     private void UpdateServerHero()
     {
         ServerHeroTitleText.Text = _selectedServer?.Name ?? "Experiencias";
