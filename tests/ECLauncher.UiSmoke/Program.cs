@@ -300,6 +300,10 @@ internal static class Program
                 if (Application.Current.Resources["SidebarBrush"] is not SolidColorBrush sidebar ||
                     sidebar.Color != Color.FromRgb(0x0D, 0x17, 0x22))
                     throw new InvalidOperationException("La barra lateral debe usar el nuevo tono azul marino.");
+                ItemsControl experienceCards = Require<ItemsControl>(mainWindow, "ExperienceCards");
+                if (!ReferenceEquals(experienceCards.ItemsSource, mainWindow.PublicServers) ||
+                    experienceCards.Items.Count != 4)
+                    throw new InvalidOperationException("La portada debe mostrar las cuatro experiencias públicas en la biblioteca principal.");
                 ItemsControl serverChoices = Require<ItemsControl>(mainWindow, "SidebarServerList");
                 Border serverChoicesPanel = Require<Border>(mainWindow, "SidebarServerChoicesPanel");
                 if (!ReferenceEquals(serverChoices.ItemsSource, mainWindow.PublicServers) ||
@@ -313,11 +317,11 @@ internal static class Program
                     throw new InvalidOperationException("El selector lateral debe ofrecer solo las cuatro experiencias públicas, iniciar en Siege y mantener oculta la experiencia reservada.");
 
                 InvokePrivateEvent(mainWindow, "ServersNavigationButton_Click");
-                if (serverChoicesPanel.Visibility != Visibility.Visible)
-                    throw new InvalidOperationException("El menú Servidores debe desplegar las experiencias solo cuando el jugador lo solicita.");
+                if (serverChoicesPanel.Visibility != Visibility.Collapsed)
+                    throw new InvalidOperationException("La biblioteca de experiencias no debe abrir una segunda lista flotante al pulsar su navegación.");
                 InvokePrivateEvent(mainWindow, "ServersNavigationButton_Click");
                 if (serverChoicesPanel.Visibility != Visibility.Collapsed)
-                    throw new InvalidOperationException("El selector de experiencias debe poder recogerse después de elegir.");
+                    throw new InvalidOperationException("La navegación de experiencias debe mantener la biblioteca principal visible.");
                 if (mainWindow.FindName("ServerSelectionList") is not null)
                     throw new InvalidOperationException("La portada no debe volver a mostrar tarjetas duplicadas de otras experiencias.");
 
@@ -338,20 +342,19 @@ internal static class Program
                 Border launcherLogo = Require<Border>(mainWindow, "LauncherLogoMark");
                 Image launcherLogoImage = Require<Image>(mainWindow, "LauncherLogoImage");
                 Border activeNavigation = Require<Border>(mainWindow, "SidebarActiveIndicator");
-                if (launcherLogo.Width != 40 || launcherLogo.Height != 40 ||
+                if (launcherLogo.Width != 40 || launcherLogo.Height != 44 ||
                     launcherLogoImage.Source is not BitmapSource { PixelWidth: >= 90, PixelHeight: >= 80 } ||
                     activeNavigation.Background is not SolidColorBrush activeBrush ||
                     activeBrush.Color != accent.Color)
                     throw new InvalidOperationException("El icono original debe cargarse como imagen y el indicador lateral debe conservar el azul de Eternal Craft.");
                 Border heroBanner = Require<Border>(mainWindow, "ServerHeroBorder");
-                if (heroBanner.MinHeight != 320 || heroBanner.MaxHeight != 400 ||
-                    heroBanner.ActualHeight < 320 || heroBanner.ActualHeight > 400)
-                    throw new InvalidOperationException("La portada debe dar protagonismo al arte de la experiencia.");
+                if (heroBanner.ActualHeight < 80 || heroBanner.ActualHeight > 100)
+                    throw new InvalidOperationException("La franja de juego rápido debe ser compacta y mantener todos sus controles en una sola línea.");
 
                 TextBlock heroTitle = Require<TextBlock>(mainWindow, "ServerHeroTitleText");
                 Image heroArtwork = Require<Image>(mainWindow, "ServerHeroImage");
                 Slider homeRamSlider = Require<Slider>(mainWindow, "HomeRamSlider");
-                if (heroTitle.Text != "SIEGE" || heroTitle.FontSize < 40 ||
+                if (heroTitle.Text != "SIEGE" || heroTitle.FontSize > 18 ||
                     heroArtwork.Stretch != Stretch.UniformToFill ||
                     homeRamSlider.Minimum != 1024 || homeRamSlider.Maximum != 12288 ||
                     mainWindow.FindName("RamQuickButton") is not null)
