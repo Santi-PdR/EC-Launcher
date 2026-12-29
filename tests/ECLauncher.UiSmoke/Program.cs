@@ -315,23 +315,10 @@ internal static class Program
                 if (Application.Current.Resources["SidebarBrush"] is not SolidColorBrush sidebar ||
                     sidebar.Color != Color.FromRgb(0x0D, 0x17, 0x22))
                     throw new InvalidOperationException("La barra lateral debe usar el nuevo tono azul marino.");
-                ItemsControl experienceCards = Require<ItemsControl>(mainWindow, "ExperienceCards");
-                if (!ReferenceEquals(experienceCards.ItemsSource, mainWindow.PublicServers) ||
-                    experienceCards.Items.Count != 4)
-                    throw new InvalidOperationException("La portada debe mostrar las cuatro experiencias públicas en la biblioteca principal.");
-                var expectedExperienceMonograms = new Dictionary<string, string>
-                {
-                    ["siege"] = "S",
-                    ["ghouls"] = "G",
-                    ["eternal-season-3"] = "E",
-                    ["jobs"] = "J"
-                };
-                foreach (ServerInfo experience in mainWindow.PublicServers)
-                {
-                    if (!expectedExperienceMonograms.TryGetValue(experience.Id, out string? expectedMonogram) ||
-                        experience.Monogram != expectedMonogram)
-                        throw new InvalidOperationException($"La tarjeta de {experience.Name} debe mostrar su monograma correcto.");
-                }
+                if (mainWindow.FindName("ExperienceCards") is not null ||
+                    mainWindow.FindName("ServerSelectionList") is not null ||
+                    mainWindow.FindName("ExperienceCardsHeading") is not null)
+                    throw new InvalidOperationException("La pantalla principal no debe mostrar listas ni tarjetas de instancias o experiencias.");
                 ItemsControl serverChoices = Require<ItemsControl>(mainWindow, "SidebarServerList");
                 Border serverChoicesPanel = Require<Border>(mainWindow, "SidebarServerChoicesPanel");
                 if (!ReferenceEquals(serverChoices.ItemsSource, mainWindow.PublicServers) ||
@@ -345,14 +332,14 @@ internal static class Program
                         server.Name == "ETERNAL · SEASON 3") ||
                     mainWindow.PublicServers.Count != 4 ||
                     mainWindow.PublicServers.Any(server => server.IsSecret))
-                    throw new InvalidOperationException("El selector lateral debe ofrecer solo las cuatro experiencias públicas, iniciar en Siege y mantener oculta la experiencia reservada.");
+                    throw new InvalidOperationException("El catálogo interno debe conservar las experiencias públicas, iniciar en Siege y mantener oculta la experiencia reservada, sin mostrarlas como tarjetas en la portada.");
 
                 InvokePrivateEvent(mainWindow, "ServersNavigationButton_Click");
                 if (serverChoicesPanel.Visibility != Visibility.Collapsed)
-                    throw new InvalidOperationException("La biblioteca de experiencias no debe abrir una segunda lista flotante al pulsar su navegación.");
+                    throw new InvalidOperationException("La navegación de experiencias no debe volver a mostrar una lista de instancias sobre la portada.");
                 InvokePrivateEvent(mainWindow, "ServersNavigationButton_Click");
                 if (serverChoicesPanel.Visibility != Visibility.Collapsed)
-                    throw new InvalidOperationException("La navegación de experiencias debe mantener la biblioteca principal visible.");
+                    throw new InvalidOperationException("La navegación de experiencias debe mantener limpia la pantalla principal.");
                 if (mainWindow.FindName("ServerSelectionList") is not null)
                     throw new InvalidOperationException("La portada no debe volver a mostrar tarjetas duplicadas de otras experiencias.");
 
