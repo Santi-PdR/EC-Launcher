@@ -37,9 +37,11 @@ const defaultSkin='../assets/steve.png';
 let headPreview='';
 async function updateHead(){try{headPreview=await window.ECSkinView.head(skinPreview||defaultSkin)}catch{headPreview=''}}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const defaults={compact:false,motion:true,backgrounds:{},backgroundFavorites:[],backgroundRotation:'off',theme:'glacier',season:'auto',performance:{},skinModel:'classic',communityFeed:'',communityUrl:'',username:'',selected:'siege',javaMode:'managed',javaPath:'java',memory:4096,root:'',updateUrl:'',instances:{},servers:{},feeds:{},preserve:['saves','screenshots','options.txt','resourcepacks','shaderpacks']};
+const defaults={compact:false,motion:true,backgrounds:{},backgroundFavorites:[],backgroundRotation:'all',rotationSeconds:15,rotationVersion:1,theme:'glacier',season:'auto',performance:{},skinModel:'classic',communityFeed:'',communityUrl:'',username:'',selected:'siege',javaMode:'managed',javaPath:'java',memory:4096,root:'',updateUrl:'',instances:{},servers:{},feeds:{},preserve:['saves','screenshots','options.txt','resourcepacks','shaderpacks']};
 const desktop=window.ecDesktop;
-let downloadStarted=0;
+let downloadStarted=0, lastSceneChange=Date.now(), sceneBusy=false;
+const sceneQuoteIndex={};
+const quoteFor=id=>window.ecScenes.quote(id,sceneQuoteIndex[id]||0);
 let state={...defaults}, page='home', selected='siege', shots=[], busy=false, toastTimer, skinPreview='', playStats={}, overview={}, shotFilter='all', communityMessages=[];
 function previewLoad(){try{return JSON.parse(localStorage.getItem('ec-state')||'{}')}catch{return {}}}
 async function call(method,...args){
@@ -59,6 +61,7 @@ function dialog(title,body,actions){
 const btn=(label,action,primary=false,extra='')=>`<button class="${primary?'primary':'secondary'}" data-action="${action}" ${extra}>${label}</button>`;
 function heading(title,sub){return `<div class="page-heading"><h1>${title}</h1><p>${sub}</p></div>`}
 function render(){
+  lastSceneChange=Date.now();
   document.body.dataset.theme=state.theme;
   document.body.dataset.season=seasonNow();
   document.body.dataset.motion=state.motion===false?'off':'on';
@@ -75,11 +78,11 @@ function home(){
   return heading('Portada','Elige una experiencia y entra al mundo de Eternal Craft.')+
   `<section class="hero" data-experience="${e.id}" data-background="${esc(currentBackground(e.id)?.id||'')}" aria-label="Experiencia seleccionada"><div class="hero-art" style="background-image:url('${art(e.id)}')"></div><div class="hero-shade"></div><div class="season-trim" aria-hidden="true"></div>
   <div class="scene-particles" aria-hidden="true">${Array.from({length:12},(_,i)=>'<i style="--n:'+i+'"></i>').join('')}</div>
-  <div class="hero-content"><div class="hero-tag">${icon('cube',15)} ${e.tag}</div><h2>${e.name}</h2><p class="hero-description">“${esc(e.quote)}”</p>${e.id==='jobs'?`<p class="hero-lore">${esc(e.desc)}</p>`:''}
+  <div class="hero-content"><div class="hero-tag">${icon('cube',15)} ${e.tag}</div><h2>${e.name}</h2><p class="hero-description">“${esc(quoteFor(e.id))}”</p>${e.id==='jobs'?`<p class="hero-lore">${esc(e.desc)}</p>`:''}
   <div class="hero-meta"><span>${icon('globe',16)} Multijugador</span><span>${icon('layers',16)} Modpack oficial</span></div>
   <button class="primary play" data-action="play" data-id="${e.id}">${icon('play',19)} JUGAR</button></div><div class="hero-index">${String(index).padStart(2,'0')} / 04</div>${backgroundsFor(e.id).length>1?`<div class="scene-controls"><button data-action="cycle-background" data-id="${e.id}" data-step="-1" aria-label="Portada anterior">${icon('right',16)}</button><span>Portada ${backgroundsFor(e.id).findIndex(x=>x.id===currentBackground(e.id)?.id)+1} / ${backgroundsFor(e.id).length}</span><button data-action="cycle-background" data-id="${e.id}" data-step="1" aria-label="Portada siguiente">${icon('right',16)}</button><button data-action="open-background" data-id="${e.id}" aria-label="Abrir galería de fondos" title="Galería de fondos">${icon('grid',16)}</button></div>`:''}</section>
   <div class="section-head"><h2>Experiencias</h2><span>4 disponibles</span></div>
-  <div class="experience-grid">${experiences.map(e=>`<button data-action="select" data-id="${e.id}" data-cover="${esc(currentBackground(e.id)?.id||'')}" aria-pressed="${e.id===selected}" class="experience ${e.id===selected?'selected':''}"><div class="card-art" style="background-image:url('${art(e.id)}')"><div class="cover-title"><div class="card-title">${e.name}</div><div class="card-sub">“${esc(e.quote)}”</div></div></div></button>`).join('')}</div>`;
+  <div class="experience-grid">${experiences.map(e=>`<button data-action="select" data-id="${e.id}" data-cover="${esc(currentBackground(e.id)?.id||'')}" aria-pressed="${e.id===selected}" class="experience ${e.id===selected?'selected':''}"><div class="card-art" style="background-image:url('${art(e.id)}')"><div class="cover-title"><div class="card-title">${e.name}</div><div class="card-sub">“${esc(quoteFor(e.id))}”</div></div></div></button>`).join('')}</div>`;
 }
 function seasonNow(){return window.ecSeasons.current(state.season)}
 function installs(){
@@ -215,9 +218,57 @@ function backgroundDialog(experience,reset=true){
     '<div class="background-picker">'+(tiles||'<p class="hint">Todavía no hay favoritos para esta experiencia.</p>')+'</div>',btn('Cancelar','close')+btn('Guardar','save-background',true));
 }
 function rotationDialog(){
-  dialog('Rotación de fondos','<label class="field">Al abrir el launcher<select id="rotation-mode"><option value="off">Mantener el fondo elegido</option><option value="all">Elegir entre todos los fondos</option><option value="favorites">Elegir solo entre favoritos</option></select></label><p>La rotación se realiza una vez al abrir. Si hay menos de dos fondos disponibles, se conserva la elección.</p>',btn('Cancelar','close')+btn('Guardar','save-rotation',true));
-  document.getElementById('rotation-mode').value=state.backgroundRotation||'off';
+  dialog('Rotación de portadas','<label class="field">Rotación automática<select id="rotation-mode"><option value="off">Desactivada</option><option value="all">Todas las portadas</option><option value="favorites">Solo favoritos</option></select></label>'+
+    '<label class="field">Cambiar cada<select id="rotation-seconds">'+[8,15,30,60].map(n=>'<option value="'+n+'">'+n+' segundos</option>').join('')+'</select></label>'+
+    '<p class="hint">La rotación se pausa al salir de Portada o abrir una ventana. Con menos de dos favoritos se mantiene el fondo actual.</p>',
+    btn('Cancelar','close')+btn('Guardar','save-rotation',true));
+  document.getElementById('rotation-mode').value=state.backgroundRotation||'all';
+  document.getElementById('rotation-seconds').value=String(window.ecScenes.seconds(state.rotationSeconds));
 }
+async function advanceScene(){
+  if(sceneBusy||page!=='home'||document.hidden||document.querySelector('.dialog'))return;
+  const id=selected,hero=document.querySelector('.hero');
+  if(!hero)return;
+  const current=currentBackground(id)?.id;
+  const next=window.ecScenes.nextCover(window.EC_COVERS||[],id,current,state.backgroundFavorites,state.backgroundRotation);
+  const cover=backgroundsFor(id).find(x=>x.id===next);
+  if(!cover)return;
+  sceneBusy=true;
+  try{
+    if(next!==current){
+      const img=new Image();img.src='../assets/covers/'+cover.file;
+      await img.decode();
+    }
+    if(!hero.isConnected||selected!==id||document.querySelector('.dialog'))return;
+    sceneQuoteIndex[id]=(sceneQuoteIndex[id]||0)+1;
+    if(next!==current){
+      state.backgrounds={...state.backgrounds,[id]:next};
+      const old=hero.querySelector('.hero-art');
+      const layer=document.createElement('div');
+      layer.className='hero-art scene-next';
+      layer.style.backgroundImage="url('../assets/covers/"+cover.file+"')";
+      old.after(layer);
+      requestAnimationFrame(()=>requestAnimationFrame(()=>layer.classList.add('visible')));
+      setTimeout(()=>{old.remove();layer.classList.add('scene-still');layer.classList.remove('scene-next','visible')},850);
+      hero.dataset.background=next;
+      const card=document.querySelector('.experience[data-id="'+id+'"]');
+      if(card){card.dataset.cover=next;card.querySelector('.card-art').style.backgroundImage="url('../assets/covers/"+cover.file+"')"}
+      const workspace=document.querySelector('.workspace');
+      if(workspace)workspace.style.setProperty('--ambient-art',"url('../assets/covers/"+cover.file+"')");
+      const controls=hero.querySelector('.scene-controls span');
+      if(controls)controls.textContent='Portada '+(backgroundsFor(id).findIndex(x=>x.id===next)+1)+' / '+backgroundsFor(id).length;
+    }
+    const quote='“'+quoteFor(id)+'”';
+    const description=hero.querySelector('.hero-description');
+    if(description){description.textContent=quote;description.classList.remove('quote-change');void description.offsetWidth;description.classList.add('quote-change')}
+    const sub=document.querySelector('.experience[data-id="'+id+'"] .card-sub');
+    if(sub)sub.textContent=quote;
+  }catch{}finally{sceneBusy=false;lastSceneChange=Date.now()}
+}
+setInterval(()=>{
+  if(state.backgroundRotation==='off'||page!=='home'||document.hidden||document.querySelector('.dialog')){lastSceneChange=Date.now();return}
+  if(Date.now()-lastSceneChange>=window.ecScenes.seconds(state.rotationSeconds)*1000)advanceScene();
+},1000);
 document.addEventListener('change',ev=>{if(ev.target.id==='background-experience')backgroundDialog(ev.target.value,false);if(ev.target.id==='shot-filter'){shotFilter=ev.target.value;render()}if(ev.target.id==='perf-preset')applyPreset(ev.target.value);if(ev.target.id==='folder-instance')folderDialog(ev.target.value)});
 function runtimeDialog(){dialog('Configuración de Java',
   '<label>Distribución de Java<select id="java-mode"><option value="managed" '+(state.javaMode!=='custom'?'selected':'')+'>Automática · Eternal Craft</option><option value="custom" '+(state.javaMode==='custom'?'selected':'')+'>Ejecutable personalizado</option></select></label>'+
@@ -315,13 +366,14 @@ document.addEventListener('click',async ev=>{
     }
     if(a==='rotation-settings'){rotationDialog();return}
     if(a==='save-rotation'){
-      const mode=value('rotation-mode');state.backgroundRotation=['all','favorites'].includes(mode)?mode:'off';
+      const mode=value('rotation-mode');state.backgroundRotation=['all','favorites'].includes(mode)?mode:'off';state.rotationSeconds=window.ecScenes.seconds(value('rotation-seconds'));
       await save();closeDialog();render();toast('Rotación guardada');return
     }
     if(a==='cycle-background'){
       const list=backgroundsFor(id);if(list.length<2)return;
       const index=list.findIndex(x=>x.id===currentBackground(id)?.id),step=Number(b.dataset.step)||1;
       state.backgrounds={...state.backgrounds,[id]:list[(index+step+list.length)%list.length].id};
+      sceneQuoteIndex[id]=(sceneQuoteIndex[id]||0)+1;
       await save();render();return
     }
     if(a==='motion'){state.motion=state.motion===false;await save();render();return}
@@ -373,7 +425,7 @@ async function launch(id){await call('launch',id);toast('Minecraft iniciado')}
 if(desktop?.onProgress)desktop.onProgress(message=>{const el=document.getElementById('game-progress');if(el)el.textContent=typeof message==='string'?message:message.file+' · '+(message.done/1048576).toFixed(1)+' / '+(message.total/1048576).toFixed(1)+' MB'+downloadRate(message);const bar=document.querySelector('.progress i');if(bar&&message?.total)bar.style.width=Math.min(100,100*message.done/message.total)+'%'});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!busy)closeDialog()});
 (async()=>{
-  try{state={...defaults,...await call('load')};selected=experiences.some(e=>e.id===state.selected)?state.selected:'siege'}catch{}
+  try{const saved=await call('load');state={...defaults,...saved};if(!saved?.rotationVersion){state.backgroundRotation='all';state.rotationVersion=1;try{await save()}catch{}}selected=experiences.some(e=>e.id===state.selected)?state.selected:'siege'}catch{}
   if(state.backgroundRotation&&state.backgroundRotation!=='off'&&window.ecBackgroundPreferences){
     const next=window.ecBackgroundPreferences.rotate(window.EC_COVERS||[],state.backgrounds,state.backgroundFavorites,state.backgroundRotation);
     if(JSON.stringify(next)!==JSON.stringify(state.backgrounds)){state.backgrounds=next;try{await save()}catch{}}

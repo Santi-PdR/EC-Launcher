@@ -24,14 +24,6 @@ window.EC_COVERS=[
     "credit": "DvN · Miniatura"
   },
   {
-    "id": "siege-card",
-    "experience": "siege",
-    "label": "DvN · Ficha",
-    "file": "siege-card.jpg",
-    "source": "https://www.roblox.com/games/8657806289/Dummies-vs-Noobs",
-    "credit": "DvN · Ficha"
-  },
-  {
     "id": "ghouls-gb",
     "experience": "ghouls",
     "label": "Guts & Blackpowder",
@@ -110,5 +102,101 @@ window.EC_COVERS=[
     "file": "eternal-wild.jpg",
     "source": "https://www.neowin.com/news/minecraft-the-wild-update-comes-out-on-june-7/",
     "credit": "The Wild Update"
+  },
+  {
+    "id": "dvn-official-1",
+    "experience": "siege",
+    "label": "DvN · Escena 5",
+    "file": "dvn-official-1.jpg",
+    "source": "https://www.roblox.com/games/8657806289/Dummies-vs-Noobs",
+    "credit": "DvN · Escena 5"
+  },
+  {
+    "id": "dvn-official-2",
+    "experience": "siege",
+    "label": "DvN · Escena 6",
+    "file": "dvn-official-2.jpg",
+    "source": "https://www.roblox.com/games/8657806289/Dummies-vs-Noobs",
+    "credit": "DvN · Escena 6"
+  },
+  {
+    "id": "dvn-official-3",
+    "experience": "siege",
+    "label": "DvN · Escena 7",
+    "file": "dvn-official-3.jpg",
+    "source": "https://www.roblox.com/games/8657806289/Dummies-vs-Noobs",
+    "credit": "DvN · Escena 7"
+  },
+  {
+    "id": "dvn-official-4",
+    "experience": "siege",
+    "label": "DvN · Escena 8",
+    "file": "dvn-official-4.jpg",
+    "source": "https://www.roblox.com/games/8657806289/Dummies-vs-Noobs",
+    "credit": "DvN · Escena 8"
+  },
+  {
+    "id": "dvn-official-5",
+    "experience": "siege",
+    "label": "DvN · Escena 9",
+    "file": "dvn-official-5.jpg",
+    "source": "https://www.roblox.com/games/8657806289/Dummies-vs-Noobs",
+    "credit": "DvN · Escena 9"
+  },
+  {
+    "id": "gb-scene-1",
+    "experience": "ghouls",
+    "label": "G&B · Escena 1",
+    "file": "gb-scene-1.jpg",
+    "source": "https://www.roblox.com/games/12334109280/Guts-Blackpowder",
+    "credit": "Guts & Blackpowder · Escena 1"
+  },
+  {
+    "id": "gb-scene-2",
+    "experience": "ghouls",
+    "label": "G&B · Escena 2",
+    "file": "gb-scene-2.jpg",
+    "source": "https://www.roblox.com/games/12334109280/Guts-Blackpowder",
+    "credit": "Guts & Blackpowder · Escena 2"
+  },
+  {
+    "id": "gb-scene-3",
+    "experience": "ghouls",
+    "label": "G&B · Escena 3",
+    "file": "gb-scene-3.jpg",
+    "source": "https://www.roblox.com/games/12334109280/Guts-Blackpowder",
+    "credit": "Guts & Blackpowder · Escena 3"
+  },
+  {
+    "id": "gb-scene-4",
+    "experience": "ghouls",
+    "label": "G&B · Escena 4",
+    "file": "gb-scene-4.jpg",
+    "source": "https://www.roblox.com/games/12334109280/Guts-Blackpowder",
+    "credit": "Guts & Blackpowder · Escena 4"
+  },
+  {
+    "id": "jobs-complex-hero",
+    "experience": "jobs",
+    "label": "The Complex · Hero",
+    "file": "jobs-complex-hero.jpg",
+    "source": "https://store.steampowered.com/app/1942120/",
+    "credit": "The Complex · Hero"
+  },
+  {
+    "id": "eternal-extra-1",
+    "experience": "eternal",
+    "label": "Minecraft Key Art",
+    "file": "eternal-extra-1.jpg",
+    "source": "https://www.minecraft.net/en-us/article/key-art-update",
+    "credit": "Minecraft Key Art"
+  },
+  {
+    "id": "eternal-extra-2",
+    "experience": "eternal",
+    "label": "Garden Awakens",
+    "file": "eternal-extra-2.jpg",
+    "source": "https://www.minecraft.net/en-us/article/the-garden-awakens-is-here",
+    "credit": "Garden Awakens"
   }
 ];

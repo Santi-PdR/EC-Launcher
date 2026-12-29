@@ -8,7 +8,7 @@ const profile=fs.mkdtempSync(path.join(os.tmpdir(),'eternal-ui-'));
 app.setPath('userData',profile);
 fs.writeFileSync(path.join(profile,'settings.json'),JSON.stringify({
   root:path.join(profile,'instances'),selected:'siege',theme:'glacier',compact:false,
-  username:'CraftPlayer',javaMode:'managed',memory:4096,
+  backgroundRotation:'off',rotationVersion:1,username:'CraftPlayer',javaMode:'managed',memory:4096,
   instances:{siege:'Siege',ghouls:'Ghouls',eternal:'Eternal Season 3',jobs:'Jobs'},
   servers:{},feeds:{},preserve:['saves','screenshots','options.txt','resourcepacks','shaderpacks']
 }));
@@ -72,22 +72,32 @@ app.whenReady().then(async()=>{
   await click('[data-action="rotation-settings"]');
   await waitFor(()=>evaluate("!!document.getElementById('rotation-mode')"),'rotación');
   await capture('ajustes-rotacion');
-  await evaluate("document.getElementById('rotation-mode').value='all'");
+  await evaluate("document.getElementById('rotation-mode').value='all';document.getElementById('rotation-seconds').value='8'");
   await click('[data-action="save-rotation"]');
   await waitFor(()=>evaluate("!document.querySelector('.dialog')"),'rotación guardada');
+  await click('[data-page="home"]');
+  await click('[data-action="select"][data-id="siege"]');
+  const firstScene=await evaluate("document.querySelector('.hero').dataset.background");
+  const firstQuote=await evaluate("document.querySelector('.hero-description').textContent");
+  await waitFor(()=>evaluate("document.querySelector('.hero')?.dataset.background !== "+JSON.stringify(firstScene)),'rotación temporizada');
+  const nextQuote=await evaluate("document.querySelector('.hero-description').textContent");
+  if(firstQuote===nextQuote)throw new Error('La frase no rotó');
+  await click('[data-page="settings"]');
   await click('[data-action="rotation-settings"]');
   await evaluate("document.getElementById('rotation-mode').value='off'");
   await click('[data-action="save-rotation"]');
   await waitFor(()=>evaluate("!document.querySelector('.dialog')"),'rotación desactivada');
   await click('[data-page="home"]');
-  for(const id of ['siege','jobs']){
+  for(const id of ['siege','ghouls','eternal','jobs']){
     await click('[data-action="select"][data-id="'+id+'"]');
     await waitFor(()=>evaluate("document.querySelector('.hero')?.dataset.experience === "+JSON.stringify(id)),'experiencia '+id);
     const list=await evaluate("window.EC_COVERS.filter(x=>x.experience === "+JSON.stringify(id)+").map(x=>x.id)");
-    for(let i=1;i<list.length;i++){
+    for(let i=1;i<Math.min(list.length,3);i++){
+      const current=await evaluate("document.querySelector('.hero').dataset.background");
+      const next=list[(list.indexOf(current)+1)%list.length];
       await click('[data-action="cycle-background"][data-step="1"]');
-      await waitFor(()=>evaluate("document.querySelector('.hero')?.dataset.background === "+JSON.stringify(list[i])),'fondo '+list[i]);
-      await capture(list[i]);
+      await waitFor(()=>evaluate("document.querySelector('.hero')?.dataset.background === "+JSON.stringify(next)),'fondo '+next);
+      await capture(id+'-fondo-'+i);
     }
   }
   await click('[data-action="account-page"]');

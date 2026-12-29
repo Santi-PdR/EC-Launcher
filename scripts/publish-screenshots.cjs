@@ -11,8 +11,9 @@ const output=path.join(root,'docs','screenshots');
   for(const name of names)await fs.copyFile(path.join(input,name),path.join(output,name));
   const groups=[
     ['Portadas',n=>n.startsWith('portada-')],
-    ['SIEGE',n=>n.startsWith('siege-')],
-    ['JOBS',n=>n.startsWith('jobs-')],
+    ['Fondos de experiencias',n=>/^(siege|ghouls|eternal|jobs)-fondo-/.test(n)],
+    ['SIEGE',n=>n.startsWith('siege-')&&!n.includes('-fondo-')],
+    ['JOBS',n=>n.startsWith('jobs-')&&!n.includes('-fondo-')],
     ['Selector y ajustes',n=>n.startsWith('selector-')||n.startsWith('ajustes-')||n==='settings.png'],
     ['Otras pantallas',n=>!n.startsWith('portada-')&&!n.startsWith('siege-')&&!n.startsWith('jobs-')&&!n.startsWith('selector-')&&!n.startsWith('ajustes-')&&n!=='settings.png']
   ];
