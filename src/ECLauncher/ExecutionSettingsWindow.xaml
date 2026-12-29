@@ -17,12 +17,15 @@
                        Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,6,0,0"/>
         </StackPanel>
         <Border Grid.Row="1" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
-                BorderThickness="1" CornerRadius="12" Padding="18">
+                BorderThickness="1" CornerRadius="15" Padding="23">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="22" ShadowDepth="5" Opacity="0.16"/>
+            </Border.Effect>
             <StackPanel>
                 <TextBlock Text="MEMORIA PARA MINECRAFT" FontSize="10" FontWeight="Bold"
                            Foreground="{DynamicResource MutedBrush}"/>
-                <TextBlock x:Name="RamValueText" Text="6,5 GB" FontSize="22"
-                           FontWeight="SemiBold" Margin="0,10,0,8"/>
+                <TextBlock x:Name="RamValueText" Text="6,5 GB" FontSize="26"
+                           FontWeight="SemiBold" Margin="0,12,0,10"/>
                 <Slider x:Name="RamSlider" Minimum="1024" Maximum="12288" Value="6656"
                         TickFrequency="512" IsSnapToTickEnabled="True"/>
                 <Grid Margin="0,5,0,0">
@@ -30,7 +33,7 @@
                     <TextBlock Text="12 GB" Foreground="{DynamicResource MutedBrush}" FontSize="10"
                                HorizontalAlignment="Right"/>
                 </Grid>
-                <TextBlock Text="Reserva memoria para Windows y otras apps."
+                <TextBlock Text="Deja memoria disponible para Windows, el launcher y las aplicaciones que uses junto a Minecraft."
                            Foreground="{DynamicResource MutedBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,7,0,10"/>
                 <Separator Background="{DynamicResource BorderBrush}" Margin="0,7,0,7"/>
                 <CheckBox x:Name="MinimizeCheckBox" Content="Minimizar el launcher al iniciar Minecraft"
