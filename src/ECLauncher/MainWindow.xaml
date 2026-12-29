@@ -57,21 +57,6 @@
                                        FontWeight="SemiBold" VerticalAlignment="Center" Visibility="Collapsed"/>
                         </Grid>
                     </Button>
-                    <Border x:Name="SidebarServerChoicesPanel" Width="188" MinWidth="176" Visibility="Collapsed"
-                            HorizontalAlignment="Stretch" Background="{DynamicResource PanelBrush}"
-                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="11"
-                            Padding="7" Margin="0,2,0,9">
-                        <ItemsControl x:Name="SidebarServerList" ItemsSource="{Binding PublicServers}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Button Content="{Binding Name}" Click="SelectServer_Click"
-                                            IsEnabled="{Binding CanSelect}" HorizontalContentAlignment="Left"
-                                            Padding="10,8" Margin="0,2" Background="Transparent"
-                                            BorderBrush="Transparent" FontSize="11"/>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </Border>
                     <Button x:Name="InstallationsNavigationButton" Height="46" Padding="0"
                             HorizontalContentAlignment="Center" Background="Transparent" BorderBrush="Transparent"
                             Margin="0,0,0,4" Click="InstallationsButton_Click" ToolTip="Instalaciones de Minecraft">
@@ -263,7 +248,7 @@
                           VerticalAlignment="Top">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <UniformGrid Columns="2" Rows="2"/>
+                        <WrapPanel Orientation="Horizontal"/>
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
@@ -271,10 +256,10 @@
                         <Button Click="SelectServer_Click" IsEnabled="{Binding CanSelect}"
                                 HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
                                 Background="Transparent" BorderBrush="Transparent" Padding="0"
-                                Margin="0,0,12,12">
+                                Width="390" Height="132" Margin="0,0,12,12">
                             <Border CornerRadius="11" Background="{DynamicResource PanelBrush}"
                                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
-                                    Padding="13" MinHeight="126">
+                                    Padding="13">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="48"/>
@@ -322,6 +307,9 @@
             </ItemsControl>
 
             <Grid Visibility="Collapsed">
+                <Border x:Name="SidebarServerChoicesPanel" Width="188" MinWidth="176" Visibility="Collapsed">
+                    <ItemsControl x:Name="SidebarServerList" ItemsSource="{Binding PublicServers}"/>
+                </Border>
                 <TextBlock x:Name="ServerHeroUniverseText"/>
                 <TextBlock x:Name="ServerStatusNameText"/>
                 <TextBlock x:Name="ServerStatusDetailsText"/>
