@@ -191,9 +191,7 @@
                         Background="{DynamicResource HeroBrush}" BorderBrush="{DynamicResource HeroBorderBrush}"
                         BorderThickness="1" CornerRadius="20" ClipToBounds="True">
                     <Grid>
-                        <Image x:Name="ServerHeroImage"
-                               Source="https://tr.rbxcdn.com/180DAY-7dfaac86ba73f94ba298a0bb6000f2e8/768/432/Image/Webp/noFilter"
-                               Stretch="UniformToFill" Opacity="0.72"/>
+                        <Image x:Name="ServerHeroImage" Stretch="UniformToFill" Opacity="0"/>
                         <Border>
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -249,7 +247,7 @@
             <Button x:Name="OpenInstallationFolderButton" Click="OpenInstallationFolderButton_Click"/>
             <Button x:Name="UpdateModpackButton" Click="UpdateModpackButton_Click"/>
             <Button x:Name="RecoveryButtonProxy" Content="Recuperar modpack" Click="RecoveryButton_Click"/>
-            <Button x:Name="AccountButton" IsEnabled="True"/>
+            <Button x:Name="AccountButton" IsEnabled="True" Visibility="Collapsed"/>
         </Grid>
 
         <primitives:Popup x:Name="AccountPopup" PlacementTarget="{Binding ElementName=SidebarAccountButton}"
