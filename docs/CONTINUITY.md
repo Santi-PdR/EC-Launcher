@@ -2719,9 +2719,10 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Artefacto de capturas: `EternalCraftLauncher-Windows-Screenshots`, ID `18108794542`. Paquete de prueba Windows x64: `EternalCraftLauncher-test-win-x64`, ID `18109827708` (generado con el mismo código de aplicación de la revisión; el commit posterior solo ajustó las aserciones del smoke).
 - SHA de la rama tras publicar capturas: `616d56643accb1f494229bdc6f60c2261591cf7d`. `main` sigue en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no hubo merge ni release.
 
-## Portada sin lista de instancias — 29 de diciembre de 2026
+## Aclaración de portada: experiencias sí, instalaciones no — 29 de diciembre de 2026
 
-- Se retiró de la pantalla principal la sección «Tus experiencias» y su cuadrícula de tarjetas (SIEGE, GHOULS, ETERNAL · SEASON 3 y JOBS). La portada ya no presenta una lista de instancias/experiencias.
-- Se conserva el bloque compacto de juego rápido para la experiencia seleccionada, el control de memoria y el botón JUGAR. El catálogo interno no se elimina ni se altera; este cambio solo retira su presentación como tarjetas en Inicio.
-- Se actualizó WPF UI smoke para exigir que no exista la cuadrícula ni su encabezado en la portada, y para confirmar que el catálogo interno siga intacto.
-- Cambios limitados a `src/ECLauncher/MainWindow.xaml`, `tests/ECLauncher.UiSmoke/Program.cs` y este registro. No se toca `main`, no hay merge ni release.
+- Se corrigió la interpretación del pedido: SIEGE, GHOULS, ETERNAL · SEASON 3 y JOBS son experiencias de Eternal Craft, no instalaciones/instancias de Minecraft. Sus tarjetas deben permanecer en la portada.
+- Se restauró la cuadrícula «Tus experiencias» y su presentación desde el catálogo público. La portada no muestra una lista de instalaciones Minecraft; la gestión de instalaciones sigue dentro de su ventana, accesible desde la navegación lateral.
+- Se mantiene el bloque compacto «Juego rápido» para la experiencia seleccionada, RAM y JUGAR. No se añade información de instalación a la portada.
+- Archivos: `src/ECLauncher/MainWindow.xaml`, `tests/ECLauncher.UiSmoke/Program.cs` y `docs/CONTINUITY.md`. El smoke vuelve a exigir las cuatro tarjetas de experiencias y no exige una lista de instalaciones.
+- Esta corrección revierte únicamente la retirada accidental de tarjetas de experiencias del commit `61243dd78af0235854e0e58f459bda6d9e52acc6`. No se modifica `main`, no hay merge ni release. Build y WPF UI smoke de esta restauración: pendientes.
