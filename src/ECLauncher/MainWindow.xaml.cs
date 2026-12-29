@@ -177,9 +177,8 @@ public partial class MainWindow : Window
         {
             "siege" =>
             [
-                "https://i.ytimg.com/vi/Wevv6M-CJR0/maxresdefault.jpg",
-                "https://i.ytimg.com/vi/WT5X134EBGY/maxresdefault.jpg",
-                "https://tr.rbxcdn.com/180DAY-77e316e611d421353fe0fed777690bd6/500/280/Image/Jpeg/noFilter"
+                "https://tr.rbxcdn.com/180DAY-7dfaac86ba73f94ba298a0bb6000f2e8/768/432/Image/Webp/noFilter",
+                "https://tr.rbxcdn.com/180DAY-d76bd43f57b5b6d3f9fab022d1fdf084/768/432/Image/Webp/noFilter"
             ],
             "ghouls" =>
             [
