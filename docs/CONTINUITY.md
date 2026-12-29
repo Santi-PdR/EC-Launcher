@@ -1,3 +1,12 @@
+## Carga segura del fondo de SIEGE — 28 de diciembre de 2026
+
+- La imagen de Dummies vs Noobs ya no se descarga desde el propio XAML, porque una petición remota durante la creación de la ventana podía bloquear el arranque.
+- `MainWindow_Loaded` inicia una descarga en segundo plano con un límite de 8 segundos. Cuando termina, el fondo aparece con un fundido de 420 ms; si está activada la reducción de movimiento, aparece sin animación. Si falla la red o el códec, se conserva el degradado oscuro como alternativa y el launcher sigue abriendo.
+- `tests/ECLauncher.UiSmoke/Program.cs` espera hasta 6 segundos por el fondo antes de tomar la captura de escritorio, sin convertir la imagen remota en requisito para abrir el launcher.
+- La prueba de interfaz debe repetirse sobre el commit final para confirmar que la ventana abre, que el fondo se decodifica en Windows y que la captura queda completa. La validación visual sigue pendiente.
+
+---
+
 ## Pruebas ajustadas al nuevo diseño — 28 de diciembre de 2026
 
 - `tests/ECLauncher.UiSmoke/Program.cs` se actualizó para comprobar la nueva ubicación única de la cuenta en el encabezado, la desaparición de la tarjeta de instalación/RAM de la portada, el tamaño controlado del hero y el botón JUGAR de 52 px.
