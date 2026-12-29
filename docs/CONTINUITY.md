@@ -1,3 +1,16 @@
+## Corrección de portada y skin oficial — 29 de diciembre de 2026
+
+- La portada se reconstruyó como una composición de arte a sangre completa: el fondo de la experiencia ocupa todo el panel superior, con el título y la frase superpuestos en la parte inferior sobre un degradado oscuro. La imagen usa `UniformToFill` para dejar de aparecer como una miniatura pequeña en una columna lateral.
+- Se retiraron de la portada los datos visibles de instancia seleccionada, servidor sin configurar, perfil pendiente, tiempo jugado y estado/publicación del modpack. Se conservan como controles internos ocultos porque otras comprobaciones y servicios del launcher todavía los consultan.
+- La memoria ahora se controla desde un deslizador directamente en la portada, con el valor en GB y límites visibles. El botón «Cambiar RAM» fue eliminado de esa zona; el ajuste sigue sincronizándose con la configuración de ejecución.
+- El perfil dejó de buscar una skin por nombre de usuario y de priorizar una imagen local. Ahora consulta `https://api.minecraftservices.com/minecraft/profile` con el token de la sesión Minecraft autenticada y descarga la skin indicada por el perfil oficial. «Actualizar» vuelve a consultar la cuenta.
+- «Subir skin» envía un PNG 64×64 o 64×32 a `POST /minecraft/profile/skins` usando el token de la sesión. Esta acción requiere una cuenta Microsoft conectada con Minecraft Java; el modo offline no puede modificar la skin oficial. La carga usa por ahora la variante clásica.
+- El constructor del perfil recibe la sesión autenticada desde MainWindow. El smoke visual usa una sesión nula de prueba y debe mostrar el aviso de conectar una cuenta, sin intentar modificar una cuenta real.
+- Validar en Windows que el nuevo hero se encuadre bien en la resolución de escritorio, que el deslizador se vea integrado, que el perfil obtenga la skin de una cuenta real y que el cambio se refleje en el servicio de Minecraft. No afirmar que el cambio real de skin fue probado si no se ejecutó con una cuenta autorizada.
+- Rama de trabajo: `work/launcher-foundation`. No modificar `main`, no hacer merge ni publicar release sin autorización explícita.
+
+---
+
 ## Validación final de perfil y transiciones — 29 de diciembre de 2026
 
 - El perfil intenta cargar automáticamente la skin pública del nombre Minecraft del jugador cuando existe. Si no hay skin pública o no hay conexión, se mantiene el modelo de vista previa y se puede importar un PNG 64×64/64×32 desde el botón «Cambiar skin». La carga remota se cancela al cerrar el perfil.
