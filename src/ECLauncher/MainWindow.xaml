@@ -57,10 +57,10 @@
                                        FontWeight="SemiBold" VerticalAlignment="Center" Visibility="Collapsed"/>
                         </Grid>
                     </Button>
-                    <Border x:Name="SidebarServerChoicesPanel" Width="230" Visibility="Collapsed"
-                            HorizontalAlignment="Left" Background="{DynamicResource PanelBrush}"
-                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10"
-                            Padding="7" Margin="204,-50,0,6">
+                    <Border x:Name="SidebarServerChoicesPanel" Width="Auto" MinWidth="176" Visibility="Collapsed"
+                            HorizontalAlignment="Stretch" Background="{DynamicResource PanelBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="11"
+                            Padding="7" Margin="0,2,0,9">
                         <ItemsControl x:Name="SidebarServerList" ItemsSource="{Binding PublicServers}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -157,10 +157,16 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <Grid Grid.Row="0" Margin="0,0,0,18" Height="48">
+            <Grid Grid.Row="0" Margin="0,0,0,22" Height="54">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <TextBlock Text="EXPERIENCIAS" FontSize="11" FontWeight="Bold"
-                           Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"/>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel>
+                        <TextBlock Text="ETERNAL CRAFT" FontSize="12" FontWeight="Bold"
+                                   Foreground="{DynamicResource TextBrush}" />
+                        <TextBlock Text="EXPERIENCIAS" FontSize="9" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource MutedBrush}" Margin="0,3,0,0"/>
+                    </StackPanel>
+                </StackPanel>
                 <Button x:Name="SidebarAccountButton" Grid.Column="1" Click="AccountButton_Click"
                         Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
                         BorderThickness="1" Padding="8,6" HorizontalContentAlignment="Stretch"
@@ -187,7 +193,7 @@
             </Grid>
 
             <Grid Grid.Row="1" VerticalAlignment="Center">
-                <Border x:Name="ServerHeroBorder" Height="400" MinHeight="330" MaxHeight="440"
+                <Border x:Name="ServerHeroBorder" Height="424" MinHeight="350" MaxHeight="470"
                         Background="{DynamicResource HeroBrush}" BorderBrush="{DynamicResource HeroBorderBrush}"
                         BorderThickness="1" CornerRadius="20" ClipToBounds="True">
                     <Grid>
@@ -195,19 +201,34 @@
                                RenderOptions.BitmapScalingMode="HighQuality"/>
                         <Border>
                             <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#B30A1420" Offset="0"/>
-                                    <GradientStop Color="#3D0A1420" Offset="0.52"/>
-                                    <GradientStop Color="#B30A1420" Offset="1"/>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#E6091420" Offset="0"/>
+                                    <GradientStop Color="#B30A1420" Offset="0.43"/>
+                                    <GradientStop Color="#4D0A1420" Offset="0.72"/>
+                                    <GradientStop Color="#99101825" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
                         </Border>
-                        <Grid Margin="34,30,34,28">
-                            <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                            <StackPanel x:Name="ServerHeroCopy" VerticalAlignment="Center"
+                        <Border IsHitTestVisible="False">
+                            <Border.Background>
+                                <RadialGradientBrush Center="0.48,0.48" GradientOrigin="0.48,0.48" RadiusX="0.78" RadiusY="0.92">
+                                    <GradientStop Color="#00FFFFFF" Offset="0.48"/>
+                                    <GradientStop Color="#55030A12" Offset="1"/>
+                                </RadialGradientBrush>
+                            </Border.Background>
+                        </Border>
+                        <Grid Margin="42,34,42,32">
+                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                            <Border Grid.Row="0" HorizontalAlignment="Left" Background="#55202F40"
+                                    BorderBrush="#667D91A5" BorderThickness="1" CornerRadius="20"
+                                    Padding="11,6" Margin="0,0,0,16">
+                                <TextBlock Text="ETERNAL CRAFT  ·  EXPERIENCIA OFICIAL" FontSize="9"
+                                           FontWeight="Bold" Foreground="#DCEAF5"/>
+                            </Border>
+                            <StackPanel x:Name="ServerHeroCopy" Grid.Row="1" VerticalAlignment="Center"
                                         HorizontalAlignment="Left" MaxWidth="650">
                                 <TextBlock Text="DUMMIES VS NOOBS" FontSize="11" FontWeight="Bold"
-                                           Foreground="#C6E2FA" Margin="0,0,0,16"/>
+                                           Foreground="#D8ECFC" Margin="0,0,0,13"/>
                                 <TextBlock x:Name="ServerHeroTitleText" Text="SIEGE" FontSize="52"
                                            FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,12"/>
                                 <TextBlock x:Name="ServerHeroDescriptionText"
@@ -215,10 +236,14 @@
                                            FontSize="15" Foreground="#F1F5F8" TextWrapping="Wrap"
                                            MaxWidth="560"/>
                             </StackPanel>
-                            <Grid Grid.Row="1">
-                                <TextBlock Text="ETERNAL CRAFT  /  SIEGE" FontSize="10" FontWeight="SemiBold"
-                                           Foreground="#B8C6D3" VerticalAlignment="Center"/>
-                                <Button x:Name="PlayButton" Content="JUGAR  ›" Width="174" Height="52"
+                            <Grid Grid.Row="2">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="LISTO PARA DESPLEGAR" FontSize="9" FontWeight="Bold"
+                                               Foreground="#D3E1EC"/>
+                                    <TextBlock Text="ETERNAL CRAFT  /  SIEGE" FontSize="9"
+                                               Foreground="#B8C6D3" Margin="0,3,0,0"/>
+                                </StackPanel>
+                                <Button x:Name="PlayButton" Content="JUGAR  ›" Width="184" Height="54"
                                         FontSize="14" FontWeight="Bold" IsEnabled="False"
                                         HorizontalAlignment="Right" VerticalAlignment="Center"
                                         Click="PlayButton_Click"
