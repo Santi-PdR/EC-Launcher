@@ -323,8 +323,8 @@ internal static class Program
                     activeBrush.Color != accent.Color)
                     throw new InvalidOperationException("El icono original debe cargarse como imagen y el indicador lateral debe conservar el azul de Eternal Craft.");
                 Border heroBanner = Require<Border>(mainWindow, "ServerHeroBorder");
-                if (heroBanner.MinHeight != 420 || heroBanner.MaxHeight != 560 ||
-                    heroBanner.ActualHeight < 420 || heroBanner.ActualHeight > 560)
+                if (heroBanner.MinHeight != 360 || heroBanner.MaxHeight != 430 ||
+                    heroBanner.ActualHeight < 360 || heroBanner.ActualHeight > 430)
                     throw new InvalidOperationException("La portada cinematográfica debe mantener un tamaño controlado y dejar espacio libre alrededor.");
 
                 TextBlock heroTitle = Require<TextBlock>(mainWindow, "ServerHeroTitleText");
@@ -335,8 +335,8 @@ internal static class Program
                     throw new InvalidOperationException("La portada debe mostrar el nombre de la experiencia sin emblemas ni paneles de escenarios.");
                 Button openFolderButton = Require<Button>(mainWindow, "OpenInstallationFolderButton");
                 Button ramQuickButton = Require<Button>(mainWindow, "RamQuickButton");
-                if (openFolderButton.IsEnabled || openFolderButton.IsVisible ||
-                    ramQuickButton.IsVisible ||
+                if (openFolderButton.IsEnabled || !openFolderButton.IsVisible ||
+                    !ramQuickButton.IsVisible ||
                     mainWindow.FindName("SelectedInstallationNameText") is not TextBlock { IsVisible: false })
                     throw new InvalidOperationException("La portada no debe repetir la instalación, la memoria ni los accesos de carpeta.");
 
@@ -374,11 +374,13 @@ internal static class Program
                 if (updateModpackButton.Visibility != Visibility.Collapsed)
                     throw new InvalidOperationException("La revisión de modpack debe permanecer oculta hasta que el owner configure una URL HTTPS.");
                 Button playButton = Require<Button>(mainWindow, "PlayButton");
+                if (!Require<TextBlock>(mainWindow, "InstanceVersionText").IsVisible ||
+                    !Require<TextBlock>(mainWindow, "InstancePlaytimeText").IsVisible ||
+                    !Require<TextBlock>(mainWindow, "RamSummaryText").IsVisible ||
+                    Require<TextBlock>(mainWindow, "InstanceStatusText").Text != "Experiencia en preparación")
+                    throw new InvalidOperationException("La portada debe mostrar los datos básicos de la instancia sin agrandar el fondo.");
                 Border? disabledPlayBorder = playButton.Template.FindName("ButtonBorder", playButton) as Border;
-                StackPanel heroCopy = Require<StackPanel>(mainWindow, "ServerHeroCopy");
-                if (heroCopy.VerticalAlignment != System.Windows.VerticalAlignment.Center || heroCopy.HorizontalAlignment != System.Windows.HorizontalAlignment.Left)
-                    throw new InvalidOperationException("El título de Siege debe quedar en la zona superior izquierda, sin competir con marcas o elementos del fondo en la parte inferior.");
-                if (playButton.Width != 208 || playButton.Height != 60 || playButton.FontSize != 14 || playButton.Content?.ToString() != "JUGAR  ›" ||
+                if (playButton.Width != 132 || playButton.Height != 48 || playButton.FontSize != 13 || playButton.Content?.ToString() != "JUGAR  ›" ||
                     playButton.IsEnabled || disabledPlayBorder?.Background is not SolidColorBrush disabledPlayBrush ||
                     disabledPlayBrush.Color != accent.Color)
                     throw new InvalidOperationException("Jugar debe destacar en el nuevo panel principal y permanecer deshabilitado hasta validar el inicio real de Minecraft.");
