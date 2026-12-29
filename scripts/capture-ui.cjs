@@ -12,15 +12,6 @@ fs.writeFileSync(path.join(profile,'settings.json'),JSON.stringify({
   instances:{siege:'Siege',ghouls:'Ghouls',eternal:'Eternal Season 3',jobs:'Jobs'},
   servers:{},feeds:{},preserve:['saves','screenshots','options.txt','resourcepacks','shaderpacks']
 }));
-// A synthetic test texture used only by the screenshot runner.
-const {PNG}=require('pngjs');
-const skin=new PNG({width:64,height:64});
-for(let y=0;y<64;y++)for(let x=0;x<64;x++){
-  const i=(y*64+x)*4,shade=((x>>1)+(y>>1))%3;
-  skin.data[i]=[50,66,86][shade];skin.data[i+1]=[110,145,180][shade];
-  skin.data[i+2]=[174,205,235][shade];skin.data[i+3]=255;
-}
-fs.writeFileSync(path.join(profile,'preview-skin.png'),PNG.sync.write(skin));
 require('../src/main.cjs');
 
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));

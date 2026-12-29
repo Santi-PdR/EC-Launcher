@@ -99,3 +99,57 @@ body[data-motion="off"]::before{display:none}
 .community-message{padding:14px 0;border-top:1px solid var(--line)}.community-message small{margin-left:10px;color:var(--muted)}.community-message p{white-space:pre-wrap;overflow-wrap:anywhere}
 .warning{color:#ffcc87}
 @media(max-width:900px){.account-layout{grid-template-columns:1fr}.install-row{flex-wrap:wrap}}
+
+
+/* Artwork and cover composition */
+.brand-mark{border-radius:9px;object-fit:contain;width:42px;height:42px;box-shadow:none}
+.avatar img{width:100%;height:100%;image-rendering:pixelated}
+.workspace{position:relative;isolation:isolate}
+.workspace::before{content:"";position:fixed;inset:0 0 0 var(--side-width);z-index:-1;pointer-events:none;background:linear-gradient(180deg,#0b111cea,#0b111cf7 80%),var(--ambient-art) center/cover}
+.compact .workspace{--side-width:72px}
+body[data-season="winter"] .workspace,body[data-season="yearend"] .workspace{background:none}
+.hero-art{left:24%;background-size:cover;background-position:center}
+.hero-shade{background:linear-gradient(90deg,#0a1528 0%,#0a1528f5 20%,#0a1528b0 39%,#0a152820 68%,transparent 100%),linear-gradient(0deg,#07132255,transparent 40%)}
+.hero[data-experience="ghouls"]{border-color:#683c42}
+.hero[data-experience="jobs"]{border-color:#52445e}
+.hero[data-experience="eternal"]{border-color:#494d83}
+.hero::after{content:"";position:absolute;inset:9px;border:1px solid #ffffff18;border-radius:7px;pointer-events:none}
+.experience .card-art{height:150px;background-size:cover;background-position:center;border:0;display:flex;align-items:end}
+.experience .card-art::after{background:linear-gradient(0deg,#081322ef,#0813225e 48%,transparent 85%)}
+.experience .card-art::before{display:none}
+.cover-title{position:relative;z-index:1;padding:14px;width:100%}
+.cover-title .card-title{font-size:clamp(17px,1.7vw,25px);font-weight:850;letter-spacing:-.7px;line-height:1.05;text-shadow:0 2px 8px #0009}
+.cover-title .card-sub{font-size:11px;color:#d4dfed;margin-top:4px}
+.experience.selected .card-art::after{background:linear-gradient(0deg,#0a1c37f5,#10213b65 50%,transparent 85%)}
+.experience[data-id="ghouls"] .cover-title{border-left:3px solid #c65a52}
+.experience[data-id="eternal"] .cover-title{border-left:3px solid #a293ff}
+.experience[data-id="jobs"] .cover-title{border-left:3px solid #cf826b}
+.experience[data-id="siege"] .cover-title{border-left:3px solid #74c5ff}
+.hero[data-experience="ghouls"] .hero-tag{color:#ffc1b1;background:#54252cbb;border-color:#b55d5288}
+.hero[data-experience="eternal"] .hero-tag{color:#d4c6ff;background:#342954bb;border-color:#826eb788}
+.hero[data-experience="jobs"] .hero-tag{color:#f2c5ae;background:#49313cbb;border-color:#a56c6488}
+.skin-face[data-face="right"]{filter:brightness(.73)}
+.skin-face[data-face="left"]{filter:brightness(.84)}
+.skin-face[data-face="top"]{filter:brightness(1.12)}
+.skin-face[data-face="bottom"]{filter:brightness(.62)}
+.skin-view::after{content:"";position:absolute;bottom:13px;left:25%;width:50%;height:14px;background:#0005;border-radius:50%;filter:blur(5px);pointer-events:none}
+.skin-stage{z-index:2}
+.season-trim{display:none}
+body[data-season="winter"] .season-trim,body[data-season="yearend"] .season-trim{
+  display:block;position:absolute;top:0;left:0;right:0;height:31px;z-index:3;pointer-events:none;
+  background:url("../assets/winter-lights.svg") repeat-x left top/180px 30px
+}
+body[data-season="yearend"] .season-trim{background-image:url("../assets/yearend-lights.svg")}
+body[data-season="winter"] .brand,body[data-season="yearend"] .brand{position:relative}
+body[data-season="winter"] .brand::after,body[data-season="yearend"] .brand::after{
+  content:"";position:absolute;bottom:0;left:-14px;right:-14px;height:22px;pointer-events:none;
+  background:url("../assets/winter-lights.svg") repeat-x center top/132px 22px
+}
+body[data-season="yearend"] .brand::after{background-image:url("../assets/yearend-lights.svg")}
+body[data-season="winter"] .hero-content,body[data-season="yearend"] .hero-content{padding-top:48px}
+body[data-season="winter"] .primary,body[data-season="yearend"] .primary{
+  border-style:dashed;border-width:2px;box-shadow:0 0 0 2px #ffffff18,0 5px 16px #0004
+}
+body[data-motion="off"]::before{display:none}
+@media(max-width:900px){.experience .card-art{height:118px}.hero-art{left:18%}}
+@media(max-width:600px){.experience .card-art{height:95px}.cover-title{padding:8px}.cover-title .card-title{font-size:16px}}

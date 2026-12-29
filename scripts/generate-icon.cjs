@@ -1,19 +1,14 @@
 const fs=require('node:fs'),path=require('node:path');
-const {PNG}=require('pngjs');
+const {Resvg}=require('@resvg/resvg-js');
 const dir=path.join(__dirname,'..','assets');
-const source=PNG.sync.read(fs.readFileSync(path.join(dir,'eternal-server.png')));
-const n=256,out=new PNG({width:n,height:n});
-const scale=Math.min(n/source.width,n/source.height),w=source.width*scale,h=source.height*scale,ox=(n-w)/2,oy=(n-h)/2;
-for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-  if(x<ox||x>=ox+w||y<oy||y>=oy+h)continue;
-  const sx=Math.min(source.width-1,Math.max(0,(x-ox)/scale)),sy=Math.min(source.height-1,Math.max(0,(y-oy)/scale));
-  const x0=Math.floor(sx),y0=Math.floor(sy),x1=Math.min(x0+1,source.width-1),y1=Math.min(y0+1,source.height-1),fx=sx-x0,fy=sy-y0;
-  for(let c=0;c<4;c++){
-    const a=source.data[(y0*source.width+x0)*4+c]*(1-fx)+source.data[(y0*source.width+x1)*4+c]*fx;
-    const b=source.data[(y1*source.width+x0)*4+c]*(1-fx)+source.data[(y1*source.width+x1)*4+c]*fx;
-    out.data[(y*n+x)*4+c]=Math.round(a*(1-fy)+b*fy);
-  }
+const source=fs.readFileSync(path.join(dir,'eternal-mark.svg'),'utf8');
+const winter=source.replace('</svg>','<path d="M15 37 35 18 49 28 58 40 48 35 35 25 23 37ZM70 40 79 28 93 18 113 37 105 37 93 25 80 35Z" fill="#e4fbff"/><path d="m17 91 3-5 3 5-3 5Zm88 0 3-5 3 5-3 5Z" fill="#a8eaff"/></svg>');
+fs.writeFileSync(path.join(dir,'eternal-mark-winter.svg'),winter);
+function build(svg,name){
+  const sizes=[256,64,48,32,16],images=sizes.map(size=>new Resvg(svg,{fitTo:{mode:'width',value:size}}).render().asPng());
+  const header=Buffer.alloc(6+16*sizes.length);header.writeUInt16LE(1,2);header.writeUInt16LE(sizes.length,4);
+  let offset=header.length;
+  images.forEach((b,i)=>{const p=6+16*i;header[p]=sizes[i]===256?0:sizes[i];header[p+1]=header[p];header.writeUInt16LE(1,p+4);header.writeUInt16LE(32,p+6);header.writeUInt32LE(b.length,p+8);header.writeUInt32LE(offset,p+12);offset+=b.length});
+  fs.writeFileSync(path.join(dir,name),Buffer.concat([header,...images]));
 }
-const png=PNG.sync.write(out),ico=Buffer.alloc(22);
-ico.writeUInt16LE(1,2);ico.writeUInt16LE(1,4);ico.writeUInt16LE(1,10);ico.writeUInt16LE(32,12);ico.writeUInt32LE(png.length,14);ico.writeUInt32LE(22,18);
-fs.writeFileSync(path.join(dir,'icon.ico'),Buffer.concat([ico,png]));
+build(source,'icon.ico');build(winter,'icon-winter.ico');

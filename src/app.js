@@ -18,7 +18,7 @@ const icons = {
   tool:'<path d="M14 5a6 6 0 0 0-7 8l-5 5 4 4 5-5a6 6 0 0 0 8-7l-4 4-4-4z"/>'
 };
 function icon(name,size=20){return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]||''}</svg>`}
-function brandLogo(){return `<img class="brand-mark" src="../assets/eternal-${seasonNow()==='normal'?'server':'winter'}.png" alt="">`}
+function brandLogo(){return `<img class="brand-mark" src="../assets/eternal-mark${seasonNow()==='normal'?'':'-winter'}.svg" alt="">`}
 const experiences=[
   {id:'siege',name:'SIEGE',sub:'Asedio táctico',tag:'Combate por equipos',desc:'Defiende la fortaleza y coordina a tu equipo en batallas de asedio inspiradas en Dummies vs Noobs.'},
   {id:'ghouls',name:'GHOULS',sub:'Supervivencia cooperativa',tag:'Supervivencia',desc:'Avanza junto a tu escuadrón por escenarios oscuros y sobrevive a las hordas de una epidemia implacable.'},
@@ -31,7 +31,11 @@ function currentBackground(id){
   const list=backgroundsFor(id);
   return list.find(x=>x.id===state.backgrounds?.[id])||list[0];
 }
-const art=id=>'../assets/backgrounds/'+(currentBackground(id)?.file||id+'.webp');
+const art=id=>'../assets/covers/'+id+(['siege','ghouls'].includes(id)?'.jpg':'.svg');
+const ambient=id=>'../assets/backgrounds/'+(currentBackground(id)?.file||id+'.webp');
+const defaultSkin='../assets/steve.png';
+let headPreview='';
+async function updateHead(){try{headPreview=await window.ECSkinView.head(skinPreview||defaultSkin)}catch{headPreview=''}}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const defaults={compact:false,motion:true,backgrounds:{},backgroundFavorites:[],backgroundRotation:'off',theme:'glacier',season:'auto',performance:{},skinModel:'classic',communityFeed:'',communityUrl:'',username:'',selected:'siege',javaMode:'managed',javaPath:'java',memory:4096,root:'',updateUrl:'',instances:{},servers:{},feeds:{},preserve:['saves','screenshots','options.txt','resourcepacks','shaderpacks']};
 const desktop=window.ecDesktop;
@@ -62,21 +66,20 @@ function render(){
   document.querySelector('#app').innerHTML=`<div class="shell ${state.compact?'compact':''}"><aside class="sidebar"><div class="brand">${brandLogo()}<div class="brand-copy"><div class="brand-name">Eternal Craft</div><div class="brand-sub">LAUNCHER</div></div></div>
   <div class="nav-caption">NAVEGACIÓN</div><nav class="nav" aria-label="Navegación principal">${navItems.map(([id,label,ic])=>`<button data-page="${id}" title="${label}" class="${page===id?'active':''}" ${page===id?'aria-current="page"':''}>${icon(ic)}<span class="nav-label">${label}</span></button>`).join('')}</nav>
   <div class="sidebar-bottom"><div class="sidebar-version">Eternal Craft &nbsp;·&nbsp; v0.2.0</div><button class="collapse" data-action="collapse" title="Plegar o desplegar navegación">${icon('collapse')}<span>Minimizar menú</span></button></div></aside>
-  <div class="workspace"><header class="topbar"><div class="breadcrumb"><span>Eternal Craft</span>${icon('right',14)}<strong>${current}</strong></div><button class="account" data-action="account-page"><span class="avatar">${icon('user',21)}</span><span><div class="account-name">${esc(state.username||'Invitado')}</div><div class="account-meta">${state.username?'Perfil local':'Cuenta Minecraft'}</div></span><span class="chevron">${icon('down',16)}</span></button></header>
+  <div class="workspace" style="--ambient-art:url('${ambient(selected)}')"><header class="topbar"><div class="breadcrumb"><span>Eternal Craft</span>${icon('right',14)}<strong>${current}</strong></div><button class="account" data-action="account-page"><span class="avatar">${headPreview?`<img src="${headPreview}" alt="">`:icon('user',21)}</span><span><div class="account-name">${esc(state.username||'Invitado')}</div><div class="account-meta">${state.username?'Perfil local':'Cuenta Minecraft'}</div></span><span class="chevron">${icon('down',16)}</span></button></header>
   <main class="content">${page==='home'?home():page==='installs'?installs():page==='shots'?captures():page==='settings'?settings():page==='account'?accountPage():page==='community'?communityPage():admin()}</main></div></div>`;
-  if(page==='account'&&skinPreview)window.ECSkinView?.mount(document.querySelector('.skin-view'),skinPreview,state.skinModel==='slim');
+  if(page==='account')window.ECSkinView?.mount(document.querySelector('.skin-view'),skinPreview||defaultSkin,!!skinPreview&&state.skinModel==='slim');
 }
 function home(){
   const e=experiences.find(x=>x.id===selected)||experiences[0], index=experiences.indexOf(e)+1;
   return heading('Portada','Elige una experiencia y entra al mundo de Eternal Craft.')+
-  `<section class="hero" data-experience="${e.id}" data-background="${esc(currentBackground(e.id)?.id||'')}" aria-label="Experiencia seleccionada"><div class="hero-art" style="background-image:url('${art(e.id)}')"></div><div class="hero-shade"></div>
+  `<section class="hero" data-experience="${e.id}" data-background="${esc(currentBackground(e.id)?.id||'')}" aria-label="Experiencia seleccionada"><div class="hero-art" style="background-image:url('${art(e.id)}')"></div><div class="hero-shade"></div><div class="season-trim" aria-hidden="true"></div>
   <div class="scene-particles" aria-hidden="true">${Array.from({length:12},(_,i)=>'<i style="--n:'+i+'"></i>').join('')}</div>
-  <div class="scene-label" aria-hidden="true" title="${esc(currentBackground(e.id)?.credit||'')}">${esc(currentBackground(e.id)?.label||e.name)}</div>
   <div class="hero-content"><div class="hero-tag">${icon('cube',15)} ${e.tag}</div><h2>${e.name}</h2><p class="hero-description">${e.desc}</p>
   <div class="hero-meta"><span>${icon('globe',16)} Multijugador</span><span>${icon('layers',16)} Modpack oficial</span></div>
-  <button class="primary play" data-action="play" data-id="${e.id}">${icon('play',19)} JUGAR</button></div><div class="hero-index">${String(index).padStart(2,'0')} / 04</div>${backgroundsFor(e.id).length>1?`<div class="scene-controls"><button data-action="cycle-background" data-id="${e.id}" data-step="-1" aria-label="Fondo anterior">${icon('right',16)}</button><span>Fondo ${backgroundsFor(e.id).findIndex(x=>x.id===currentBackground(e.id)?.id)+1} / ${backgroundsFor(e.id).length}</span><button data-action="cycle-background" data-id="${e.id}" data-step="1" aria-label="Fondo siguiente">${icon('right',16)}</button><button data-action="open-background" data-id="${e.id}" aria-label="Abrir galería de fondos" title="Galería de fondos">${icon('grid',16)}</button></div>`:''}</section>
+  <button class="primary play" data-action="play" data-id="${e.id}">${icon('play',19)} JUGAR</button></div><div class="hero-index">${String(index).padStart(2,'0')} / 04</div>${backgroundsFor(e.id).length>1?`<div class="scene-controls"><button data-action="cycle-background" data-id="${e.id}" data-step="-1" aria-label="Ambiente anterior">${icon('right',16)}</button><span>Ambiente ${backgroundsFor(e.id).findIndex(x=>x.id===currentBackground(e.id)?.id)+1} / ${backgroundsFor(e.id).length}</span><button data-action="cycle-background" data-id="${e.id}" data-step="1" aria-label="Ambiente siguiente">${icon('right',16)}</button><button data-action="open-background" data-id="${e.id}" aria-label="Abrir galería de fondos" title="Galería de fondos">${icon('grid',16)}</button></div>`:''}</section>
   <div class="section-head"><h2>Experiencias</h2><span>4 disponibles</span></div>
-  <div class="experience-grid">${experiences.map(e=>`<button data-action="select" data-id="${e.id}" aria-pressed="${e.id===selected}" class="experience ${e.id===selected?'selected':''}"><div class="card-art" style="background-image:url('${art(e.id)}')"></div><div class="card-info"><div class="card-title">${e.name}</div><div class="card-sub">${e.sub}</div></div></button>`).join('')}</div>`;
+  <div class="experience-grid">${experiences.map(e=>`<button data-action="select" data-id="${e.id}" aria-pressed="${e.id===selected}" class="experience ${e.id===selected?'selected':''}"><div class="card-art" style="background-image:url('${art(e.id)}')"><div class="cover-title"><div class="card-title">${e.name}</div><div class="card-sub">${e.sub}</div></div></div></button>`).join('')}</div>`;
 }
 function seasonNow(){return window.ecSeasons.current(state.season)}
 function installs(){
@@ -101,12 +104,12 @@ function captures(){
 function accountPage(){
   const total=Object.values(playStats).reduce((n,x)=>n+(x.milliseconds||0),0);
   return heading('Cuenta','Tu perfil de Minecraft y actividad registrada en este equipo.')+
-  '<div class="account-layout"><section class="panel"><div class="skin-view" tabindex="0" aria-label="Modelo 3D de skin. Usa las flechas para girar.">'+(skinPreview?'':'<span class="hint">Selecciona una skin PNG para ver el modelo 3D.</span>')+'</div>'+
-  '<div class="row">'+btn('Elegir skin PNG','choose-skin')+btn(state.skinModel==='slim'?'Modelo slim':'Modelo clásico','skin-model')+'</div><p class="hint">Vista previa local. En modo offline no cambia la skin de Minecraft en servidores.</p></section>'+
-  '<section class="panel"><h2>'+esc(state.username||'Invitado')+'</h2><p>Perfil offline en este equipo</p>'+btn('Editar perfil','account')+
+  '<div class="account-layout"><section class="panel"><div class="skin-view" tabindex="0" aria-label="Modelo 3D de skin. Usa las flechas para girar.">'+''+'</div>'+
+  '<div class="row">'+btn('Elegir skin PNG','choose-skin')+btn(state.skinModel==='slim'?'Modelo slim':'Modelo clásico','skin-model')+'</div></section>'+
+  '<section class="panel"><h2>'+esc(state.username||'Invitado')+'</h2><p>Perfil offline</p>'+btn('Editar perfil','account')+
   '<h2 class="stats-title">Actividad local</h2><p>'+hours(total)+' en total registrado</p>'+
   experiences.map(e=>{const r=playStats[e.id]||{};return '<div class="stat-row"><span>'+e.name+'</span><strong>'+hours(r.milliseconds||0)+' · '+(r.sessions||0)+' sesiones</strong></div>'}).join('')+
-  '<p class="hint">Tiempo de procesos iniciados desde este launcher mientras permanece abierto. Las estadísticas del servidor requieren una integración propia.</p></section></div>';
+  '</section></div>';
 }
 function hours(ms){return (ms/3600000).toFixed(1)+' h'}
 function downloadRate(m){const elapsed=(Date.now()-downloadStarted)/1000;if(!downloadStarted||elapsed<1||!m.done||!m.total)return '';const speed=m.done/elapsed;return ' · '+(speed/1048576).toFixed(1)+' MB/s · '+Math.ceil((m.total-m.done)/speed)+' s restantes'}
@@ -120,7 +123,7 @@ function communityPage(){
 function settings(){
   return heading('Ajustes','Configura tu experiencia de escritorio.')+`<div class="settings-grid">
   <section class="panel"><h2>Cuenta</h2><p>${state.username?'Perfil local: '+esc(state.username):'No hay un perfil local seleccionado.'}</p><button class="secondary" data-action="account-page">Gestionar cuenta</button></section>
-  <section class="panel"><h2>Apariencia</h2><p>Temas de Eternal Craft y efectos visuales.</p><div class="row"><button class="secondary" data-action="season-settings">Temporada</button><button class="secondary" data-action="scene-settings">Elegir fondos</button><button class="secondary" data-action="rotation-settings">Rotación de fondos</button><button class="secondary" data-action="theme">Color de acento</button><button class="secondary" data-action="motion" aria-pressed="${state.motion!==false}">Animaciones ${state.motion!==false?'activadas':'desactivadas'}</button><button class="secondary" data-action="collapse">${state.compact?'Expandir':'Minimizar'} navegación</button></div></section>
+  <section class="panel"><h2>Apariencia</h2><p>Temas de Eternal Craft y efectos visuales.</p><div class="row"><button class="secondary" data-action="season-settings">Temporada</button><button class="secondary" data-action="scene-settings">Elegir ambiente</button><button class="secondary" data-action="rotation-settings">Rotación de ambientes</button><button class="secondary" data-action="theme">Color de acento</button><button class="secondary" data-action="motion" aria-pressed="${state.motion!==false}">Animaciones ${state.motion!==false?'activadas':'desactivadas'}</button><button class="secondary" data-action="collapse">${state.compact?'Expandir':'Minimizar'} navegación</button></div></section>
   <section class="panel"><h2>Comunidad</h2><p>Consulta el canal publicado por el propietario.</p><button class="secondary" data-action="community-page">Abrir comunidad</button></section>
   <section class="panel"><h2>Lanzamiento</h2><p>Configura Java y la memoria para ejecutar Minecraft directamente.</p><button class="secondary" data-action="runtime-settings">Configurar Java</button></section>
   <section class="panel"><h2>Modpacks</h2><p>Configura las fuentes y los archivos personales que deben conservarse.</p><div class="row"><button class="secondary" data-action="feeds">Configurar fuentes</button><button class="secondary" data-action="root">Carpeta de instancias</button></div></section>
@@ -135,7 +138,7 @@ function admin(){return heading('Administración local','Prepara los archivos de
 async function save(){await call('save',state)}
 async function loadShots(){try{shots=await call('shots')}catch(err){toast(err.message)}if(page==='shots')render()}
 async function loadOverview(){try{overview=await call('overview')}catch{}if(page==='installs')render()}
-async function loadAccount(){try{[playStats,skinPreview]=await Promise.all([call('stats'),call('skin')])}catch(err){toast(err.message)}if(page==='account')render()}
+async function loadAccount(){try{[playStats,skinPreview]=await Promise.all([call('stats'),call('skin')]);await updateHead()}catch(err){toast(err.message)}if(page==='account')render()}
 async function loadCommunity(){try{communityMessages=await call('community')}catch(err){toast(err.message)}if(page==='community')render()}
 function field(label,id,value='',type='text',hint=''){return `<label class="field">${label}<input id="${id}" type="${type}" value="${esc(value)}">${hint?`<small>${hint}</small>`:''}</label>`}
 function value(id){return document.getElementById(id)?.value.trim()||''}
@@ -161,7 +164,7 @@ function communityDialog(){
 }
 function folderDialog(id){
   const available=experiences.filter(e=>state.instances[e.id]);
-  if(!available.length){toast('Crea una instalación antes de vincular carpetas.');return}
+  if(!available.length){toast('No hay instalaciones disponibles.');return}
   id=available.some(e=>e.id===id)?id:available[0].id;
   const folders=state.mediaFolders?.[id]||[];
   dialog('Carpetas de galería','<label class="field">Instancia<select id="folder-instance">'+available.map(e=>'<option value="'+e.id+'" '+(e.id===id?'selected':'')+'>'+e.name+'</option>').join('')+'</select></label>'+
@@ -171,12 +174,12 @@ function folderDialog(id){
 }
 function mediaDialog(mode){
   const available=experiences.filter(e=>state.instances[e.id]);
-  if(!available.length){toast('Crea una instalación antes de añadir archivos.');return}
+  if(!available.length){toast('No hay instalaciones disponibles.');return}
   dialog(mode==='paste'?'Pegar captura':'Añadir archivos','<label class="field">Instancia<select id="media-instance">'+available.map(e=>'<option value="'+e.id+'" '+(shotFilter===e.id?'selected':'')+'>'+e.name+'</option>').join('')+'</select></label>'+
   '<p class="hint">'+(mode==='paste'?'Copia primero la imagen al portapapeles.':'Selecciona imágenes o vídeos de tu equipo. Los originales se conservan.')+'</p>',
   btn(mode==='paste'?'Pegar':'Seleccionar archivos',mode==='paste'?'confirm-paste':'confirm-media',true));
 }
-function accountDialog(){dialog('Cuenta de Minecraft',`<p>Configura tu perfil local para servidores que admitan modo offline.</p>${field('Nombre del perfil offline','username',state.username,'text','Entre 3 y 16 letras, números o guiones bajos.')}<p class="hint">El inicio de sesión Microsoft todavía no está disponible.</p>`,btn('Guardar perfil','save-account',true))}
+function accountDialog(){dialog('Cuenta de Minecraft',`<p>Configura tu perfil local para servidores que admitan modo offline.</p>${field('Nombre del perfil offline','username',state.username,'text','Entre 3 y 16 letras, números o guiones bajos.')}<p class="hint">Perfil offline</p>`,btn('Guardar perfil','save-account',true))}
 function versionForm(id,config=null){
   const editing=!!config,loader=config?.loader||'vanilla';
   const body=(editing?'':field('Identificador de instancia','new-name',state.instances[id]||id))+
@@ -208,7 +211,7 @@ function backgroundDialog(experience,reset=true){
       '<button class="favorite-background" data-action="toggle-favorite" data-id="'+esc(x.id)+'" aria-label="'+(favorite?'Quitar de favoritos':'Añadir a favoritos')+'" aria-pressed="'+favorite+'">'+(favorite?'★':'☆')+'</button></div>';
   }).join('');
   const filter='<button class="secondary favorite-filter" data-action="filter-favorites" aria-pressed="'+window.backgroundFavoritesOnly+'">★ Solo favoritos</button>';
-  dialog('Fondos de experiencias','<label class="field">Experiencia<select id="background-experience">'+options+'</select></label>'+filter+
+  dialog('Ambientes de experiencias','<label class="field">Experiencia<select id="background-experience">'+options+'</select></label>'+filter+
     '<div class="background-picker">'+(tiles||'<p class="hint">Todavía no hay favoritos para esta experiencia.</p>')+'</div>',btn('Cancelar','close')+btn('Guardar','save-background',true));
 }
 function rotationDialog(){
@@ -245,7 +248,7 @@ document.addEventListener('click',async ev=>{
     if(a==='save-community'){state.communityFeed=value('community-feed');state.communityUrl=value('community-url');await save();closeDialog();await loadCommunity();return}
     if(a==='refresh-community'){await loadCommunity();return}
     if(a==='open-community'){await call('openCommunity');return}
-    if(a==='choose-skin'){const src=await call('chooseSkin');if(src){skinPreview=src;render()}return}
+    if(a==='choose-skin'){const src=await call('chooseSkin');if(src){skinPreview=src;await updateHead();render()}return}
     if(a==='skin-model'){state.skinModel=state.skinModel==='slim'?'classic':'slim';await save();render();return}
     if(a==='media-folders'){folderDialog(shotFilter);return}
     if(a==='link-folder'){
@@ -339,7 +342,7 @@ document.addEventListener('click',async ev=>{
     if(a==='play'){
       if(busy)return;
       if(!state.username){accountDialog();return}
-      if(!state.instances[id]){dialog('Configurar experiencia','<p>Crea la instalación de esta experiencia antes de jugar.</p>',btn('Ir a instalaciones','go-install',true));return}
+      if(!state.instances[id]){dialog('Configurar experiencia','<p>Esta experiencia todavía no está instalada.</p>',btn('Ir a instalaciones','go-install',true));return}
       busy=true;
       try{
         b.disabled=true;
@@ -375,7 +378,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!busy)closeDialog()
     const next=window.ecBackgroundPreferences.rotate(window.EC_BACKGROUNDS||[],state.backgrounds,state.backgroundFavorites,state.backgroundRotation);
     if(JSON.stringify(next)!==JSON.stringify(state.backgrounds)){state.backgrounds=next;try{await save()}catch{}}
   }
-  render();
+  if(desktop){try{skinPreview=await call('skin')}catch{}}
+  await updateHead();render();
   if(desktop&&state.updateUrl){
     try{const r=await call('checkUpdate');if(r.available)dialog('Actualización disponible',`<p>Versión publicada ${esc(r.version)}.</p>`,btn('Más tarde','close')+btn('Descargar e instalar','install-update',true))}catch{}
   }

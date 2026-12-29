@@ -96,7 +96,7 @@ function register(){
 function applyIcon(){
   if(!win||win.isDestroyed())return;
   const seasonal=seasons.current(settings?.season)!=='normal';
-  win.setIcon(path.join(__dirname,seasonal?'../assets/eternal-winter.png':'../assets/icon.ico'));
+  win.setIcon(path.join(__dirname,seasonal?'../assets/icon-winter.ico':'../assets/icon.ico'));
 }
 function createWindow(){
   win=new BrowserWindow({width:1360,height:850,minWidth:720,minHeight:520,backgroundColor:'#0b111c',title:'Eternal Craft Launcher',icon:path.join(__dirname,'../assets/icon.ico'),webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false}});

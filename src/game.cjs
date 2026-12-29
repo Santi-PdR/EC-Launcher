@@ -12,7 +12,7 @@ function runtime(settings){
 function configPath(settings,id){return path.join(path.dirname(packs.instanceDir(settings,id)),'eternal-instance.json')}
 async function readConfig(settings,id){
   try{return JSON.parse(await fs.readFile(configPath(settings,id),'utf8'))}
-  catch(e){if(e.code==='ENOENT')throw new Error('Crea la instalación desde Eternal Craft.');throw e}
+  catch(e){if(e.code==='ENOENT')throw new Error('Instalación pendiente.');throw e}
 }
 async function installationStatus(settings,id){
   const config=await readConfig(settings,id);
