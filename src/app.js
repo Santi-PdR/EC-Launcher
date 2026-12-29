@@ -28,7 +28,7 @@ const experiences=[
 const navItems=[['home','Portada','home'],['installs','Instalaciones','layers'],['shots','Capturas','image'],['settings','Ajustes','settings']];
 const art=id=>`../assets/${id}.svg`;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const defaults={compact:false,theme:'glacier',username:'',selected:'siege',javaPath:'java',memory:4096,root:'',updateUrl:'',instances:{},servers:{},feeds:{},preserve:['saves','screenshots','options.txt','resourcepacks','shaderpacks']};
+const defaults={compact:false,theme:'glacier',username:'',selected:'siege',javaMode:'managed',javaPath:'java',memory:4096,root:'',updateUrl:'',instances:{},servers:{},feeds:{},preserve:['saves','screenshots','options.txt','resourcepacks','shaderpacks']};
 const desktop=window.ecDesktop;
 let state={...defaults}, page='home', selected='siege', shots=[], busy=false, toastTimer;
 function previewLoad(){try{return JSON.parse(localStorage.getItem('ec-state')||'{}')}catch{return {}}}
@@ -96,7 +96,10 @@ async function loadShots(){try{shots=await call('shots')}catch{shots=[]}if(page=
 function field(label,id,value='',type='text',hint=''){return `<label class="field">${label}<input id="${id}" type="${type}" value="${esc(value)}">${hint?`<small>${hint}</small>`:''}</label>`}
 function value(id){return document.getElementById(id)?.value.trim()||''}
 function accountDialog(){dialog('Cuenta de Minecraft',`<p>Configura tu perfil local para servidores que admitan modo offline.</p>${field('Nombre del perfil offline','username',state.username,'text','Entre 3 y 16 letras, números o guiones bajos.')}<p class="hint">El inicio de sesión Microsoft todavía no está disponible.</p>`,btn('Guardar perfil','save-account',true))}
-function runtimeDialog(){dialog('Configuración de Java',field('Ejecutable de Java','java-path',state.javaPath||'java','text','Usa java si está disponible en PATH o selecciona java.exe.')+btn('Buscar ejecutable','pick-java')+field('Memoria máxima en MB','memory',state.memory||4096,'number'),btn('Guardar','save-runtime',true))}
+function runtimeDialog(){dialog('Configuración de Java',
+  '<label>Distribución de Java<select id="java-mode"><option value="managed" '+(state.javaMode!=='custom'?'selected':'')+'>Automática · Eternal Craft</option><option value="custom" '+(state.javaMode==='custom'?'selected':'')+'>Ejecutable personalizado</option></select></label>'+
+  '<p class="hint">El modo automático descarga la versión requerida por Minecraft.</p>'+
+  field('Ejecutable personalizado','java-path',state.javaPath||'java','text','Se utiliza cuando eliges el modo personalizado.')+btn('Buscar ejecutable','pick-java')+field('Memoria máxima en MB','memory',state.memory||4096,'number'),btn('Guardar','save-runtime',true))}
 function feedsDialog(){dialog('Fuentes de modpacks',experiences.map(e=>field(e.name+' · URL del manifiesto','feed-'+e.id,state.feeds[e.id]||'','url')).join('')+
   field('Rutas personales que se conservan','preserve',state.preserve.join(', '),'text','Separa archivos o carpetas con comas.'),btn('Guardar','save-feeds',true))}
 function updateDialog(){dialog('Actualizaciones del launcher',field('URL del servidor de actualizaciones','update-url',state.updateUrl,'url','Servidor de publicación compatible con electron-builder y latest.yml.'),btn('Guardar y comprobar','check-update',true))}
@@ -114,7 +117,7 @@ document.addEventListener('click',async ev=>{
     if(a==='go-admin'){page='admin';render();return}
     if(a==='runtime-settings'){runtimeDialog();return}
     if(a==='pick-java'){let p=await call('pick','executable');if(p)document.getElementById('java-path').value=p;return}
-    if(a==='save-runtime'){let memory=Number(value('memory'));if(!Number.isSafeInteger(memory)||memory<1024){toast('La memoria mínima es 1024 MB.');return}state.javaPath=value('java-path')||'java';state.memory=memory;await save();closeDialog();toast('Java configurado');return}
+    if(a==='save-runtime'){let memory=Number(value('memory'));if(!Number.isSafeInteger(memory)||memory<1024){toast('La memoria mínima es 1024 MB.');return}state.javaMode=value('java-mode')==='custom'?'custom':'managed';state.javaPath=value('java-path')||'java';state.memory=memory;await save();closeDialog();toast('Java configurado');return}
     if(a==='root'){let p=await call('pick','folder');if(p){state.root=p;await save();toast('Carpeta de instancias guardada')}return}
     if(a==='feeds'){feedsDialog();return}
     if(a==='root'){let p=await call('pick','folder');if(p){state.root=p;await save();toast('Carpeta de instancias guardada')}return}
@@ -147,7 +150,7 @@ document.addEventListener('click',async ev=>{
         b.disabled=true;
         const plan=await call('plan',id);window.pendingPlay=id;window.pendingPlan=plan;
         if(!plan.game.ready||plan.files.length){
-          const gameText=plan.game.ready?'':'<p>Se instalará Minecraft '+esc(plan.game.minecraft)+' con '+esc(plan.game.loader)+'.</p>';
+          const gameText=plan.game.ready?'':'<p>Se instalará Minecraft '+esc(plan.game.minecraft)+' con '+esc(plan.game.loader)+'. También se preparará Java si hace falta.</p>';
           const packText=plan.files.length?'<p>Modpack · '+plan.files.length+' archivos, '+(plan.bytes/1048576).toFixed(1)+' MB.</p>':'';
           dialog('Preparar experiencia',gameText+packText,btn('Cancelar','close')+btn('Descargar y jugar','confirm-play',true));
         }else await launch(id);

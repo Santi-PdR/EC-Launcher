@@ -2,6 +2,7 @@ const fs=require('node:fs/promises');
 const path=require('node:path');
 const crypto=require('node:crypto');
 const packs=require('./packs.cjs');
+const java=require('./java.cjs');
 
 function runtime(settings){
   if(!settings.root)throw new Error('Selecciona una carpeta de instalaciones.');
@@ -15,7 +16,7 @@ async function readConfig(settings,id){
 async function installationStatus(settings,id){
   const config=await readConfig(settings,id);
   const marker=path.join(runtime(settings),'.ready',config.versionId||'pending');
-  let ready=false;try{await fs.access(marker);await fs.access(path.join(runtime(settings),'versions',config.minecraft,config.minecraft+'.jar'));await fs.access(path.join(runtime(settings),'versions',config.versionId,config.versionId+'.json'));ready=true}catch{}
+  let ready=false;try{await fs.access(marker);await fs.access(path.join(runtime(settings),'versions',config.minecraft,config.minecraft+'.jar'));await fs.access(path.join(runtime(settings),'versions',config.versionId,config.versionId+'.json'));ready=!!config.javaComponent&&(settings.javaMode==='custom'||await java.managedReady(runtime(settings),config.javaComponent))}catch{}
   return {ready,minecraft:config.minecraft,loader:config.loader};
 }
 async function prepare(settings,id,progress=()=>{}){
@@ -29,13 +30,16 @@ async function prepare(settings,id,progress=()=>{}){
   if(!meta)throw new Error('La versión de Minecraft no está disponible.');
   progress('Preparando Minecraft');
   await installer.installVersion(meta,root);
+  const base=await Version.parse(root,config.minecraft);
+  const component=base.javaVersion?.component||'jre-legacy';
+  const javaPath=settings.javaMode==='custom'?(settings.javaPath||'java'):await java.installManagedJava(root,component,{progress});
   let version=config.minecraft;
   if(config.loader==='fabric'){
     progress('Instalando Fabric');
     version=await installer.installFabric({minecraftVersion:config.minecraft,version:config.loaderVersion,minecraft:root});
   }else if(config.loader==='forge'){
     progress('Instalando Forge');
-    version=await installer.installForge({mcversion:config.minecraft,version:config.loaderVersion},root,{java:settings.javaPath||'java'});
+    version=await installer.installForge({mcversion:config.minecraft,version:config.loaderVersion},root,{java:javaPath});
   }else if(config.loader!=='vanilla')throw new Error('Cargador no compatible.');
   progress('Descargando recursos y bibliotecas');
   const resolved=await Version.parse(root,version);
@@ -43,6 +47,8 @@ async function prepare(settings,id,progress=()=>{}){
   await fs.mkdir(path.join(root,'.ready'),{recursive:true});
   await fs.writeFile(path.join(root,'.ready',version),'ready');
   config.versionId=version;
+  config.javaComponent=component;
+  config.javaMajor=base.javaVersion?.majorVersion||8;
   await fs.writeFile(configPath(settings,id),JSON.stringify(config,null,2));
   return {version};
 }
@@ -58,7 +64,7 @@ async function launchGame(settings,id){
   const server=settings.servers?.[id]||'';
   const proc=await launch({
     gamePath:packs.instanceDir(settings,id),resourcePath:runtime(settings),
-    javaPath:settings.javaPath||'java',version:config.versionId,
+    javaPath:java.selectedJava(settings,runtime(settings),config.javaComponent),version:config.versionId,
     gameProfile:profile,accessToken:'0',userType:'legacy',
     launcherName:'Eternal Craft',launcherBrand:'Eternal Craft',
     minMemory:1024,maxMemory:Math.max(1024,Number(settings.memory)||4096),

@@ -16,11 +16,11 @@ npm start
 
 ## Minecraft
 
-En Ajustes, configura Java y la memoria. Puedes usar `java` si está disponible en PATH o seleccionar el ejecutable. La versión de Java debe ser compatible con la versión de Minecraft elegida.
+Eternal Craft descarga automáticamente la distribución de Java indicada por Minecraft y la comparte entre instancias. En Ajustes puedes configurar la memoria o elegir un ejecutable Java personalizado compatible.
 
 En Instalaciones, crea una instancia por experiencia con Minecraft Vanilla, Fabric o Forge. Introduce las versiones correspondientes. Al jugar se solicitará confirmación para descargar los archivos necesarios. Los recursos de Minecraft se comparten entre instancias y cada experiencia conserva su propia carpeta de juego.
 
-El perfil offline funciona en servidores que admitan ese modo. El inicio de sesión Microsoft sigue pendiente y no se simula una sesión válida. La descarga automática de Java y los cargadores NeoForge y Quilt también están pendientes.
+El perfil offline funciona en servidores que admitan ese modo. El inicio de sesión Microsoft sigue pendiente y no se simula una sesión válida. Los cargadores NeoForge y Quilt también están pendientes.
 
 ## Modpacks
 
