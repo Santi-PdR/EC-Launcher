@@ -263,7 +263,7 @@ internal static class Program
                 var profileWindow = new PlayerProfileWindow(
                     "ECLauncherSmoke",
                     new PlayerStatisticsService(Path.Combine(settingsDirectory, "profile-statistics.json")),
-                    new Dictionary<string, string> { ["siege"] = "SIEGE", ["ghouls"] = "GHOULS" })
+                    new Dictionary<string, string> { ["siege"] = "SIEGE", ["ghouls"] = "GHOULS" }, null)
                 {
                     Owner = mainWindow
                 };
