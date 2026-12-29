@@ -48,3 +48,48 @@ test('crea una instancia independiente sin reemplazar las existentes',async()=>{
     await assert.rejects(packs.createInstance(settings,options));
   }finally{await fs.rm(tmp,{recursive:true,force:true})}
 });
+
+test('actualiza solo mods oficiales intactos y conserva los personales',async()=>{
+  const tmp=await fs.mkdtemp(path.join(os.tmpdir(),'ec-owned-'));
+  try{
+    const source=path.join(tmp,'source'),dest=path.join(tmp,'dist');
+    await fs.mkdir(path.join(source,'mods'),{recursive:true});
+    await fs.writeFile(path.join(source,'mods','official-1.jar'),'v1');
+    let pub=await packs.publish({source,destination:dest,version:'1',id:'siege'});
+    const settings={root:path.join(tmp,'instances'),instances:{siege:'Siege'},feeds:{siege:pathToFileURL(pub.manifest).href},preserve:[]};
+    await packs.sync(settings,'siege');
+    const mods=path.join(packs.instanceDir(settings,'siege'),'mods');
+    await fs.writeFile(path.join(mods,'personal.jar'),'personal');
+    await fs.unlink(path.join(source,'mods','official-1.jar'));
+    await fs.writeFile(path.join(source,'mods','official-2.jar'),'v2');
+    await packs.publish({source,destination:dest,version:'2',id:'siege'});
+    const p=await packs.plan(settings,'siege');
+    assert.deepEqual(p.removals.map(x=>x.path),['mods/official-1.jar']);
+    await packs.sync(settings,'siege');
+    assert.equal(await fs.readFile(path.join(mods,'personal.jar'),'utf8'),'personal');
+    await assert.rejects(fs.access(path.join(mods,'official-1.jar')));
+    assert.equal(await fs.readFile(path.join(mods,'official-2.jar'),'utf8'),'v2');
+    await fs.writeFile(path.join(mods,'official-2.jar'),'modified');
+    await fs.writeFile(path.join(source,'mods','official-2.jar'),'v3');
+    await packs.publish({source,destination:dest,version:'3',id:'siege'});
+    const conflict=await packs.plan(settings,'siege');
+    assert.equal(conflict.conflicts.length,1);
+    await assert.rejects(packs.sync(settings,'siege'));
+    assert.equal(await fs.readFile(path.join(mods,'official-2.jar'),'utf8'),'modified');
+    await packs.sync(settings,'siege',Object.fromEntries(conflict.conflicts.map(x=>[x.path,x.sha256])));
+    assert.equal(await fs.readFile(path.join(mods,'official-2.jar'),'utf8'),'v3');
+  }finally{await fs.rm(tmp,{recursive:true,force:true})}
+});
+test('una instalación antigua sin registro no elimina mods desconocidos',async()=>{
+  const tmp=await fs.mkdtemp(path.join(os.tmpdir(),'ec-legacy-'));
+  try{
+    const source=path.join(tmp,'source'),dest=path.join(tmp,'dist');
+    await fs.mkdir(source,{recursive:true});await fs.writeFile(path.join(source,'file.txt'),'ok');
+    const pub=await packs.publish({source,destination:dest,version:'1',id:'jobs'});
+    const settings={root:path.join(tmp,'instances'),instances:{jobs:'Jobs'},feeds:{jobs:pathToFileURL(pub.manifest).href}};
+    const mods=path.join(packs.instanceDir(settings,'jobs'),'mods');await fs.mkdir(mods,{recursive:true});
+    await fs.writeFile(path.join(mods,'unknown.jar'),'personal');
+    await packs.sync(settings,'jobs');
+    assert.equal(await fs.readFile(path.join(mods,'unknown.jar'),'utf8'),'personal');
+  }finally{await fs.rm(tmp,{recursive:true,force:true})}
+});

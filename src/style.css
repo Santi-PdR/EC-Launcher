@@ -60,3 +60,42 @@ body[data-motion="off"] .scene-particles{display:none}
 .favorite-filter[aria-pressed="true"]{border-color:#68b6ff;background:#243c59}
 .scene-controls button:focus-visible,.favorite-background:focus-visible{outline-offset:2px}
 .scene-label{text-transform:uppercase;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+
+/* Seasonal appearances */
+.brand-mark{object-fit:cover;border-radius:8px;box-shadow:0 2px 12px #0005}
+body[data-season="winter"],body[data-season="yearend"]{--blue:#91d8ff;--accent:#67baff;--side:#101c30;--line:#29415b}
+body[data-season="winter"] .workspace,body[data-season="yearend"] .workspace{
+  background:linear-gradient(180deg,#0b1423e8,#0b111cf7 75%),url("../assets/eternal-winter.png") center top/cover fixed
+}
+body[data-season="winter"] .topbar,body[data-season="yearend"] .topbar{background:#101c30ed}
+body[data-season="winter"] .brand,body[data-season="yearend"] .brand{border-bottom-color:#527a9d}
+body[data-season="winter"] .brand-sub{color:#a5e2ff}
+body[data-season="winter"] .primary{background:linear-gradient(180deg,#83d0ff,#3184d9);border-color:#a5e2ff;color:#071b30}
+body[data-season="winter"]::before,body[data-season="yearend"]::before{
+  content:"";position:fixed;inset:-30px 0;pointer-events:none;z-index:8;opacity:.32;
+  background-image:radial-gradient(2px 2px at 18px 32px,#d6f3ff 80%,transparent),radial-gradient(1px 1px at 74px 85px,#e5f6ff 75%,transparent);
+  background-size:113px 131px,89px 103px;animation:season-snow 24s linear infinite
+}
+body[data-season="yearend"]{--line:#4a4050}
+body[data-season="yearend"] .brand-sub,body[data-season="yearend"] .nav button.active{color:#ffda8e}
+body[data-season="yearend"] .primary{background:linear-gradient(180deg,#ffd48b,#d69b40);border-color:#ffe1a5;color:#241509}
+body[data-season="yearend"] .topbar{border-bottom:1px solid #98733d}
+body[data-season="yearend"]::before{
+  background-image:radial-gradient(2px 2px at 18px 32px,#ffe1a3 80%,transparent),radial-gradient(1px 1px at 74px 85px,#ffc86b 75%,transparent)
+}
+@keyframes season-snow{from{transform:translateY(-20px)}to{transform:translateY(90px)}}
+body[data-motion="off"]::before{display:none}
+@media(prefers-reduced-motion:reduce){body[data-season]::before{display:none;animation:none}}
+.account-layout{display:grid;grid-template-columns:minmax(230px, .8fr) minmax(280px,1.2fr);gap:18px}
+.skin-view{height:260px;position:relative;perspective:800px;overflow:hidden;touch-action:none;cursor:grab;border-radius:10px;background:radial-gradient(ellipse at center,#294566,#101a2b 70%);display:grid;place-items:center;text-align:center;padding:10px}
+.skin-view:active{cursor:grabbing}.skin-stage{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.skin-cube{position:absolute;transform-style:preserve-3d}.skin-face{position:absolute;background-size:100% 100%;image-rendering:pixelated;backface-visibility:hidden}
+.skin-view+.row{margin-top:14px}.stats-title{margin-top:25px!important}
+.stat-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:13px}.stat-row strong{color:#aacdff}
+.gallery-tools{align-items:end;margin-bottom:16px;flex-wrap:wrap}.gallery-tools .field{margin:0;min-width:160px}
+.media-grid button{position:relative;overflow:hidden}.media-grid video{width:100%;height:100%;object-fit:cover}.media-caption,.video-badge{position:absolute;left:8px;bottom:8px;background:#101827dc;color:#edf4ff;border-radius:5px;padding:4px 7px;font-size:11px}
+.video-badge{left:auto;right:8px;bottom:auto;top:8px}.media-player{display:block;max-width:100%;max-height:60vh;margin:12px auto;border-radius:8px}
+.community-message{padding:14px 0;border-top:1px solid var(--line)}.community-message small{margin-left:10px;color:var(--muted)}.community-message p{white-space:pre-wrap;overflow-wrap:anywhere}
+.warning{color:#ffcc87}
+@media(max-width:900px){.account-layout{grid-template-columns:1fr}.install-row{flex-wrap:wrap}}

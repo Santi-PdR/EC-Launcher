@@ -49,3 +49,24 @@ Consulta [las fuentes de los fondos](docs/backgrounds.md).
 ## Galería
 
 Consulta las [capturas en GitHub](docs/gallery.md). En Ajustes puedes marcar fondos del catálogo como favoritos y activar la rotación al abrir el launcher.
+
+
+## Cuenta, galería y rendimiento
+
+La cuenta muestra el perfil offline y el tiempo registrado por los procesos iniciados desde el launcher. El visor 3D permite cargar una skin PNG de 64 × 64 o 64 × 32 y girarla. La vista previa es local y no cambia la skin de una cuenta Microsoft. El inicio de sesión Microsoft y la edición de la skin oficial siguen pendientes.
+
+La galería detecta capturas F2 en cada instancia. Puedes pegar una imagen del portapapeles, importar imágenes y vídeos de Medal o vincular carpetas por instancia. Los archivos vinculados permanecen en su ubicación original. Windows y Medal no identifican automáticamente la instancia, por lo que debes elegir la carpeta o instancia correspondiente.
+
+En Instalaciones puedes guardar memoria y resolución por instancia, con perfiles predefinidos o valores propios. El tiempo mostrado corresponde a procesos observados mientras el launcher está abierto.
+
+## Mods personales
+
+El launcher registra los mods oficiales instalados. Al actualizar, retira un mod antiguo únicamente si su contenido coincide con el registro oficial. Los mods desconocidos se conservan. Si un mod existente entra en conflicto con un archivo oficial, la preparación solicita confirmación antes de reemplazarlo. Las instalaciones anteriores sin registro conservan sus mods desconocidos.
+
+## Temporadas
+
+Las imágenes oficiales se encuentran en `assets/eternal-server.png` y `assets/eternal-winter.png`. El icono de Windows se genera a partir de la imagen oficial. La apariencia WINTERS utiliza la imagen navideña y nieve suave. Fin de año añade acentos dorados. En Ajustes puedes elegir la temporada manualmente o usar el calendario automático. La animación respeta la preferencia de movimiento reducido.
+
+## Comunidad
+
+La sección Comunidad admite un enlace al canal de Discord y un feed JSON publicado por el propietario. Cada entrada del feed contiene `author`, `text` y `date`. Para mostrar mensajes reales de Discord hace falta que el propietario publique ese feed mediante una integración autorizada. El launcher no lee canales privados directamente.

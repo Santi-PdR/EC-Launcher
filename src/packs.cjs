@@ -43,35 +43,83 @@ async function getManifest(url){
   }
   return m;
 }
-async function plan(settings,id){
+function isMod(rel){return /^mods\/[^/]+\.jar$/i.test(rel)}
+function inventoryPath(root){return path.join(path.dirname(root),'eternal-official-mods.json')}
+async function inventory(root){
+  try{
+    const data=JSON.parse(await fs.readFile(inventoryPath(root),'utf8'));
+    return Object.fromEntries(Object.entries(data).filter(([p,h])=>{try{return relativePath(p)&&isMod(p)&&/^[a-f0-9]{64}$/.test(h)}catch{return false}}));
+  }catch(e){if(e.code==='ENOENT')return {};throw e}
+}
+async function saveInventory(root,data){
+  const file=inventoryPath(root);
+  await fs.mkdir(path.dirname(file),{recursive:true});
+  await fs.writeFile(file+'.tmp',JSON.stringify(data,null,2));
+  await fs.rename(file+'.tmp',file);
+}
+async function plan(settings,id,providedManifest){
   const root=instanceDir(settings,id),url=settings.feeds?.[id];
-  if(!url)return {files:[],bytes:0,configured:false};
-  const manifest=await getManifest(url),files=[];
+  if(!url)return {files:[],removals:[],conflicts:[],bytes:0,configured:false};
+  const manifest=providedManifest||await getManifest(url),files=[],removals=[],conflicts=[],owned=await inventory(root);
+  const official=new Set(manifest.files.map(f=>f.path));
   for(const f of manifest.files){
     const target=inside(root,f.path),present=await exists(target);
     if(present&&preserved(f.path,settings.preserve))continue;
-    if(present&&(await fs.stat(target)).size===f.size&&await hash(target)===f.sha256)continue;
+    if(present){
+      const current=await hash(target);
+      if(current===f.sha256&&(await fs.stat(target)).size===f.size)continue;
+      if(isMod(f.path)&&owned[f.path]!==current)conflicts.push({path:f.path,sha256:current});
+    }
     files.push(f);
   }
-  return {files,bytes:files.reduce((n,f)=>n+f.size,0),configured:true,version:manifest.version};
+  for(const [rel,sha256] of Object.entries(owned)){
+    if(official.has(rel)||preserved(rel,settings.preserve))continue;
+    const target=inside(root,rel);
+    if(await exists(target)&&await hash(target)===sha256)removals.push({path:rel,sha256});
+  }
+  return {files,removals,conflicts,bytes:files.reduce((n,f)=>n+f.size,0),configured:true,version:manifest.version};
 }
-async function sync(settings,id){
-  const p=await plan(settings,id),root=instanceDir(settings,id),base=settings.feeds[id];
+async function sync(settings,id,approved={},progress=()=>{}){
+  const base=settings.feeds[id];
+  if(!base)return {count:0,removed:0};
+  const manifest=await getManifest(base),p=await plan(settings,id,manifest),root=instanceDir(settings,id);
+  if(p.conflicts.some(c=>approved[c.path]!==c.sha256))throw new Error('Hay mods personales en conflicto. Revisa los cambios antes de continuar.');
+  const owned=await inventory(root),total=p.bytes;
+  let completed=0;
   for(const f of p.files){
     const target=inside(root,f.path),tmp=target+'.ec-part';
     const u=new URL('files/'+f.path.split('/').map(encodeURIComponent).join('/'),base);
     await fs.mkdir(path.dirname(target),{recursive:true});
+    progress({phase:'modpack',file:f.path,done:completed,total});
     try{
       if(u.protocol==='file:')await fs.copyFile(fileURLToPath(u),tmp);
       else{
         const res=await fetch(u);if(!res.ok||!res.body)throw new Error('No se pudo descargar '+f.path);
-        await pipeline(Readable.fromWeb(res.body),fsSync.createWriteStream(tmp));
+        let received=0;
+        async function* chunks(){
+          for await(const chunk of Readable.fromWeb(res.body)){
+            received+=chunk.length;progress({phase:'modpack',file:f.path,done:completed+received,total});yield chunk;
+          }
+        }
+        await pipeline(Readable.from(chunks()),fsSync.createWriteStream(tmp));
       }
       if((await fs.stat(tmp)).size!==f.size||await hash(tmp)!==f.sha256)throw new Error('El archivo descargado no coincide con el manifiesto: '+f.path);
       await fs.rename(tmp,target);
+      if(isMod(f.path)){owned[f.path]=f.sha256;await saveInventory(root,owned)}
+      completed+=f.size;progress({phase:'modpack',file:f.path,done:completed,total});
     }catch(e){await fs.rm(tmp,{force:true});throw e}
   }
-  return {count:p.files.length};
+  for(const f of manifest.files){
+    if(!isMod(f.path)||preserved(f.path,settings.preserve))continue;
+    const target=inside(root,f.path);
+    if(await exists(target)&&await hash(target)===f.sha256)owned[f.path]=f.sha256;
+  }
+  for(const r of p.removals){
+    const target=inside(root,r.path);
+    if(await exists(target)&&await hash(target)===r.sha256){await fs.unlink(target);delete owned[r.path]}
+  }
+  await saveInventory(root,owned);
+  return {count:p.files.length,removed:p.removals.length};
 }
 async function walk(root,rel=''){
   const result=[];

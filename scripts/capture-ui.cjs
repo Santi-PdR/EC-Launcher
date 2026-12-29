@@ -12,6 +12,15 @@ fs.writeFileSync(path.join(profile,'settings.json'),JSON.stringify({
   instances:{siege:'Siege',ghouls:'Ghouls',eternal:'Eternal Season 3',jobs:'Jobs'},
   servers:{},feeds:{},preserve:['saves','screenshots','options.txt','resourcepacks','shaderpacks']
 }));
+// A synthetic test texture used only by the screenshot runner.
+const {PNG}=require('pngjs');
+const skin=new PNG({width:64,height:64});
+for(let y=0;y<64;y++)for(let x=0;x<64;x++){
+  const i=(y*64+x)*4,shade=((x>>1)+(y>>1))%3;
+  skin.data[i]=[50,66,86][shade];skin.data[i+1]=[110,145,180][shade];
+  skin.data[i+2]=[174,205,235][shade];skin.data[i+3]=255;
+}
+fs.writeFileSync(path.join(profile,'preview-skin.png'),PNG.sync.write(skin));
 require('../src/main.cjs');
 
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -47,7 +56,7 @@ app.whenReady().then(async()=>{
     await waitFor(()=>evaluate("document.querySelector('.hero h2')?.textContent === "+JSON.stringify(title)),'experiencia '+id);
     await capture('portada-'+id);
   }
-  for(const [page,title] of [['installs','Instalaciones'],['shots','Capturas'],['settings','Ajustes']]){
+  for(const [page,title] of [['installs','Instalaciones'],['shots','Galería'],['settings','Ajustes']]){
     await click('[data-page="'+page+'"]');
     await waitFor(()=>evaluate("document.querySelector('main h1')?.textContent === "+JSON.stringify(title)),'sección '+page);
     await capture(page);
@@ -89,6 +98,19 @@ app.whenReady().then(async()=>{
       await waitFor(()=>evaluate("document.querySelector('.hero')?.dataset.background === "+JSON.stringify(list[i])),'fondo '+list[i]);
       await capture(list[i]);
     }
+  }
+  await click('[data-action="account-page"]');
+  await waitFor(()=>evaluate("!!document.querySelector('.skin-stage')"),'modelo 3D');
+  await capture('cuenta');
+  await click('[data-page="settings"]');
+  await click('[data-action="season-settings"]');
+  for(const season of ['normal','winter','yearend']){
+    await evaluate("document.getElementById('season-mode').value="+JSON.stringify(season));
+    await click('[data-action="save-season"]');
+    await waitFor(()=>evaluate("document.body.dataset.season === "+JSON.stringify(season)),'temporada '+season);
+    await click('[data-page="home"]');
+    await capture('temporada-'+season);
+    if(season!=='yearend'){await click('[data-page="settings"]');await click('[data-action="season-settings"]')}
   }
   await click('[data-action="collapse"]');
   await waitFor(()=>evaluate("!!document.querySelector('.shell.compact')"),'menú minimizado');

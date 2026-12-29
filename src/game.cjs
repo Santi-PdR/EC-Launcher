@@ -3,6 +3,7 @@ const path=require('node:path');
 const crypto=require('node:crypto');
 const packs=require('./packs.cjs');
 const java=require('./java.cjs');
+const library=require('./library.cjs');
 
 function runtime(settings){
   if(!settings.root)throw new Error('Selecciona una carpeta de instalaciones.');
@@ -62,17 +63,19 @@ async function launchGame(settings,id){
   if(profile.name!==name||!profile.id){profile={name,id:crypto.randomUUID().replaceAll('-','')};await fs.writeFile(profileFile,JSON.stringify(profile))}
   const {launch}=require('@xmcl/core');
   const server=settings.servers?.[id]||'';
+  const profileSettings=library.performance(settings,id);
   const proc=await launch({
     gamePath:packs.instanceDir(settings,id),resourcePath:runtime(settings),
     javaPath:java.selectedJava(settings,runtime(settings),config.javaComponent),version:config.versionId,
     gameProfile:profile,accessToken:'0',userType:'legacy',
     launcherName:'Eternal Craft',launcherBrand:'Eternal Craft',
-    minMemory:1024,maxMemory:Math.max(1024,Number(settings.memory)||4096),
+    minMemory:1024,maxMemory:profileSettings.memory,
+    resolution:{width:profileSettings.width,height:profileSettings.height},
     ...(server?{quickPlayMultiplayer:server}:{})
   });
   proc.stdout?.resume();proc.stderr?.resume();
   await new Promise((resolve,reject)=>{if(proc.pid)resolve();else{proc.once('spawn',resolve);proc.once('error',reject)}});
-  return true;
+  return proc;
 }
 let catalogCache;
 async function catalog(){
