@@ -1,3 +1,14 @@
+## Corrección del estado seleccionado en las etiquetas — 29 de diciembre de 2026
+
+- Revisión del XAML detectó que la etiqueta de estado de cada tarjeta declaraba `Background` y `BorderBrush` como valores locales al mismo tiempo que intentaba cambiarlos mediante `Style/DataTrigger`. En WPF, los valores locales tienen prioridad y bloquean esos cambios.
+- Se quitaron esos valores locales para que el estilo pueda cambiar realmente el fondo y el borde cuando la experiencia está seleccionada. El texto de la etiqueta ahora pasa a blanco en el estado seleccionado para conservar el contraste sobre el color de acento.
+- Commit: `0846629ab4a684097ff754180a8c9137be3a590f`.
+- Validación: no hay ejecuciones nuevas de GitHub Actions asociadas a los commits `0ef8626` ni `0846629`. El último conjunto de pruebas SUCCESS corresponde al código anterior `0cdf37cfb7298b1c4b2ab955e829f6f44ab85653` (Build Windows 52450627303, WPF UI smoke 52450627387, paquete Windows 52450627333 e instalación vanilla 52450627414). No atribuir esas pruebas al XAML posterior.
+- Pendiente: ejecutar Build Windows y WPF UI smoke sobre `0846629`, revisar captura de escritorio reciente y confirmar que la etiqueta seleccionada tiene fondo de acento con texto legible. No reutilizar capturas anteriores como validación.
+- Rama `work/launcher-foundation`. No merge ni release. `main` permanece intacta.
+
+---
+
 ## Nueva jerarquía de tarjetas de biblioteca — 29 de diciembre de 2026
 
 - Se refinó la presentación de las tarjetas en `src/ECLauncher/MainWindow.xaml`: monograma más definido, mejor separación entre identidad y descripción, y estado `Elegir / En uso / Próximamente` dentro de una pequeña etiqueta lateral. La experiencia seleccionada usa el color de acento; el hover mantiene el borde de acento sin reemplazar la selección.
