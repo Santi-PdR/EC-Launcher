@@ -230,6 +230,13 @@ internal static class Program
                 mainWindow.WindowStartupLocation = WindowStartupLocation.CenterScreen;
                 mainWindow.Show();
                 mainWindow.Dispatcher.Invoke(DispatcherPriority.Loaded, new Action(() => { }));
+                Image heroImage = Require<Image>(mainWindow, "ServerHeroImage");
+                DateTime heroImageDeadline = DateTime.UtcNow.AddSeconds(6);
+                while (heroImage.Source is null && DateTime.UtcNow < heroImageDeadline)
+                {
+                    mainWindow.Dispatcher.Invoke(DispatcherPriority.Background, new Action(() => { }));
+                    Thread.Sleep(100);
+                }
                 if (Require<ColumnDefinition>(mainWindow, "SidebarColumn").Width.Value != 84 ||
                     Require<StackPanel>(mainWindow, "BrandTextPanel").Visibility != Visibility.Collapsed ||
                     Require<TextBlock>(mainWindow, "ServersNavGlyph").Visibility != Visibility.Visible)
