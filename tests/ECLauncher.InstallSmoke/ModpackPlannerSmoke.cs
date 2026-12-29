@@ -64,7 +64,7 @@ internal static class ModpackPlannerSmoke
                 "Un archivo retirado y sin cambios locales debe marcarse para eliminar.");
             Assert(actions["config/edited.json"].Kind == ModpackSyncActionKind.PreserveLocal,
                 "Un archivo retirado con cambios locales debe conservarse.");
-            Assert(actions["mods/personal-added-by-player.jar"] is null,
+            Assert(!actions.ContainsKey("mods/personal-added-by-player.jar"),
                 "Un mod personal no incluido en el manifiesto oficial debe quedar fuera del plan de cambios.");
             Assert(actions["mods/required-edited.jar"].Kind == ModpackSyncActionKind.PreserveLocal,
                 "Un mod con cambios locales debe conservarse incluso si el manifiesto marca el archivo como obligatorio.");
