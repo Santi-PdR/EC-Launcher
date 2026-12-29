@@ -282,6 +282,7 @@ internal static class Program
                 ItemsControl serverChoices = Require<ItemsControl>(mainWindow, "SidebarServerList");
                 Border serverChoicesPanel = Require<Border>(mainWindow, "SidebarServerChoicesPanel");
                 if (!ReferenceEquals(serverChoices.ItemsSource, mainWindow.PublicServers) ||
+                    serverChoicesPanel.Width != 188 || serverChoicesPanel.Margin.Left != 0 ||
                     serverChoicesPanel.Visibility != Visibility.Collapsed ||
                     mainWindow.Servers.FirstOrDefault(server => server.Id == "siege")?.IsSelected != true ||
                     !mainWindow.PublicServers.Any(server => server.Id == "eternal-season-3" &&
@@ -322,8 +323,8 @@ internal static class Program
                     activeBrush.Color != accent.Color)
                     throw new InvalidOperationException("El icono original debe cargarse como imagen y el indicador lateral debe conservar el azul de Eternal Craft.");
                 Border heroBanner = Require<Border>(mainWindow, "ServerHeroBorder");
-                if (heroBanner.MinHeight != 330 || heroBanner.MaxHeight != 440 ||
-                    heroBanner.ActualHeight < 330 || heroBanner.ActualHeight > 440)
+                if (heroBanner.MinHeight != 350 || heroBanner.MaxHeight != 470 ||
+                    heroBanner.ActualHeight < 350 || heroBanner.ActualHeight > 470)
                     throw new InvalidOperationException("La portada cinematográfica debe mantener un tamaño controlado y dejar espacio libre alrededor.");
 
                 TextBlock heroTitle = Require<TextBlock>(mainWindow, "ServerHeroTitleText");
@@ -377,7 +378,7 @@ internal static class Program
                 StackPanel heroCopy = Require<StackPanel>(mainWindow, "ServerHeroCopy");
                 if (heroCopy.VerticalAlignment != System.Windows.VerticalAlignment.Center || heroCopy.HorizontalAlignment != System.Windows.HorizontalAlignment.Left)
                     throw new InvalidOperationException("El título de Siege debe quedar en la zona superior izquierda, sin competir con marcas o elementos del fondo en la parte inferior.");
-                if (playButton.Height != 48 || playButton.FontSize != 13 || playButton.Content?.ToString() != "JUGAR  ›" ||
+                if (playButton.Width != 184 || playButton.Height != 54 || playButton.FontSize != 14 || playButton.Content?.ToString() != "JUGAR  ›" ||
                     playButton.IsEnabled || disabledPlayBorder?.Background is not SolidColorBrush disabledPlayBrush ||
                     disabledPlayBrush.Color != accent.Color)
                     throw new InvalidOperationException("Jugar debe destacar en el nuevo panel principal y permanecer deshabilitado hasta validar el inicio real de Minecraft.");
