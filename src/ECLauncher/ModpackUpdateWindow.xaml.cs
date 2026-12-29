@@ -137,7 +137,7 @@ public partial class ModpackUpdateWindow : Window
             : string.Empty;
         if (MessageBox.Show(
                 this,
-                $"Se aplicará la versión {_preview.PublishedManifest.Version}.{warning}\n\nLos archivos personales que el owner no haya marcado como obligatorios se conservarán. ¿Continuar?",
+                $"Se aplicará la versión {_preview.PublishedManifest.Version}.{warning}\n\nLos mods que agregaste tú y los archivos personales se conservarán. Los mods oficiales que hayas modificado también se protegerán; solo se actualizarán o retirarán automáticamente los archivos oficiales que sigan intactos. ¿Continuar?",
                 "Confirmar actualización",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Warning) != MessageBoxResult.Yes)
