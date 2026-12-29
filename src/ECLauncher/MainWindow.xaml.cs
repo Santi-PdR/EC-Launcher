@@ -498,11 +498,11 @@ public partial class MainWindow : Window
     private void SidebarToggleButton_Click(object sender, RoutedEventArgs e)
     {
         _isSidebarCollapsed = !_isSidebarCollapsed;
-        SidebarColumn.Width = new GridLength(_isSidebarCollapsed ? 84 : 220);
+        SidebarColumn.Width = new GridLength(_isSidebarCollapsed ? 68 : 208);
         SidebarContent.Margin = _isSidebarCollapsed
-            ? new Thickness(8, 16, 8, 14)
-            : new Thickness(16, 16, 16, 14);
-        BrandHeaderGrid.ColumnDefinitions[0].Width = new GridLength(_isSidebarCollapsed ? 38 : 48);
+            ? new Thickness(8, 14, 8, 12)
+            : new Thickness(14, 14, 14, 12);
+        BrandHeaderGrid.ColumnDefinitions[0].Width = new GridLength(_isSidebarCollapsed ? 34 : 42);
         BrandHeaderGrid.ColumnDefinitions[1].Width = new GridLength(_isSidebarCollapsed ? 0 : 1, GridUnitType.Star);
         BrandHeaderGrid.ColumnDefinitions[2].Width = new GridLength(28);
         LauncherLogoMark.Width = _isSidebarCollapsed ? 34 : 44;
@@ -535,9 +535,9 @@ public partial class MainWindow : Window
     {
         label.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
         glyph.Visibility = _isSidebarCollapsed ? Visibility.Visible : Visibility.Collapsed;
-        button.Padding = _isSidebarCollapsed ? new Thickness(0) : new Thickness(12, 6, 12, 6);
+        button.Padding = _isSidebarCollapsed ? new Thickness(0) : new Thickness(10, 5, 10, 5);
         if (label.Parent is Grid navigationGrid)
-            navigationGrid.Width = _isSidebarCollapsed ? 40 : 164;
+            navigationGrid.Width = _isSidebarCollapsed ? 36 : 148;
         button.HorizontalContentAlignment = _isSidebarCollapsed
             ? HorizontalAlignment.Center
             : HorizontalAlignment.Stretch;
