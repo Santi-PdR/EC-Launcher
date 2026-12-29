@@ -204,7 +204,7 @@
                         <TextBlock x:Name="ServerHeroDescriptionText"
                                    Text="Godspeed, Stronghold 5-5. May the gods bless you in the afterlife."
                                    FontSize="10" Foreground="{DynamicResource MutedBrush}"
-                                   TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                                   TextWrapping="Wrap" MaxHeight="30" Margin="0,3,0,0"/>
                     </StackPanel>
                     <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="8,0,18,0">
                         <Grid>

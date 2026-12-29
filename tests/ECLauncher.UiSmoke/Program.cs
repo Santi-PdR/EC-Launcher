@@ -383,9 +383,11 @@ internal static class Program
                     throw new InvalidOperationException("La franja de juego rápido debe ser compacta y mantener todos sus controles en una sola línea.");
 
                 TextBlock heroTitle = Require<TextBlock>(mainWindow, "ServerHeroTitleText");
+                TextBlock heroDescription = Require<TextBlock>(mainWindow, "ServerHeroDescriptionText");
                 Image heroArtwork = Require<Image>(mainWindow, "ServerHeroImage");
                 Slider homeRamSlider = Require<Slider>(mainWindow, "HomeRamSlider");
                 if (heroTitle.Text != "SIEGE" || heroTitle.FontSize > 18 ||
+                    heroDescription.TextWrapping != TextWrapping.Wrap || heroDescription.MaxHeight > 32 ||
                     heroArtwork.Stretch != Stretch.UniformToFill ||
                     homeRamSlider.Minimum != 1024 || homeRamSlider.Maximum != 12288 ||
                     mainWindow.FindName("RamQuickButton") is not null)
