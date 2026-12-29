@@ -323,8 +323,8 @@ internal static class Program
                     activeBrush.Color != accent.Color)
                     throw new InvalidOperationException("El icono original debe cargarse como imagen y el indicador lateral debe conservar el azul de Eternal Craft.");
                 Border heroBanner = Require<Border>(mainWindow, "ServerHeroBorder");
-                if (heroBanner.MinHeight != 350 || heroBanner.MaxHeight != 470 ||
-                    heroBanner.ActualHeight < 350 || heroBanner.ActualHeight > 470)
+                if (heroBanner.MinHeight != 420 || heroBanner.MaxHeight != 560 ||
+                    heroBanner.ActualHeight < 420 || heroBanner.ActualHeight > 560)
                     throw new InvalidOperationException("La portada cinematográfica debe mantener un tamaño controlado y dejar espacio libre alrededor.");
 
                 TextBlock heroTitle = Require<TextBlock>(mainWindow, "ServerHeroTitleText");
@@ -378,7 +378,7 @@ internal static class Program
                 StackPanel heroCopy = Require<StackPanel>(mainWindow, "ServerHeroCopy");
                 if (heroCopy.VerticalAlignment != System.Windows.VerticalAlignment.Center || heroCopy.HorizontalAlignment != System.Windows.HorizontalAlignment.Left)
                     throw new InvalidOperationException("El título de Siege debe quedar en la zona superior izquierda, sin competir con marcas o elementos del fondo en la parte inferior.");
-                if (playButton.Width != 184 || playButton.Height != 54 || playButton.FontSize != 14 || playButton.Content?.ToString() != "JUGAR  ›" ||
+                if (playButton.Width != 208 || playButton.Height != 60 || playButton.FontSize != 14 || playButton.Content?.ToString() != "JUGAR  ›" ||
                     playButton.IsEnabled || disabledPlayBorder?.Background is not SolidColorBrush disabledPlayBrush ||
                     disabledPlayBrush.Color != accent.Color)
                     throw new InvalidOperationException("Jugar debe destacar en el nuevo panel principal y permanecer deshabilitado hasta validar el inicio real de Minecraft.");
