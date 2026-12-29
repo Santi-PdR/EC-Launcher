@@ -155,13 +155,18 @@ body[data-motion="off"]::before{display:none}
 @media(max-width:600px){.experience .card-art{height:95px}.cover-title{padding:8px}.cover-title .card-title{font-size:16px}}
 
 /* Keep the artwork clear of embedded lettering on the SIEGE cover. */
-.hero[data-experience="siege"] .hero-art{background-size:165% auto;background-position:right 43%}
-.experience[data-id="siege"] .card-art{background-size:165% auto;background-position:right 43%}
+.hero[data-background="siege-main"] .hero-art{background-size:165% auto;background-position:right 43%}
+.experience[data-cover="siege-main"] .card-art{background-size:165% auto;background-position:right 43%}
 .cover-title .card-title{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal}
 .experience[data-id="eternal"] .cover-title .card-title{font-size:clamp(15px,1.4vw,21px);line-height:1.12}
 .workspace::before{background:linear-gradient(180deg,#0b111cf7,#0b111cfb 80%),var(--ambient-art) center/cover}
 .workspace:not([data-page="home"])::before{background:linear-gradient(145deg,#111d30,#0b111c 65%)}
 .skin-view{height:300px}
-@media(max-width:900px){.hero[data-experience="siege"] .hero-art{background-size:cover}}
+@media(max-width:900px){.hero[data-background="siege-main"] .hero-art{background-size:cover}}
 
-.hero[data-experience="siege"] .hero-art{background-position:right 8%}
+.hero[data-background="siege-main"] .hero-art{background-position:right 8%}
+
+.hero-lore{color:#d2deed;font-size:13px;line-height:1.5;max-width:390px;margin:-8px 0 16px}
+.hero[data-experience="jobs"] .hero-description{margin-bottom:12px}
+
+.cover-title .card-sub{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

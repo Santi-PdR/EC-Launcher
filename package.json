@@ -21,7 +21,7 @@
   "devDependencies": {
     "electron": "^35.0.0",
     "electron-builder": "^26.0.0",
-    "@resvg/resvg-js": "^2.6.2"
+    "pngjs": "^7.0.0"
   },
   "build": {
     "appId": "craft.eternal.launcher",

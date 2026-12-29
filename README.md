@@ -34,7 +34,7 @@ La versión instalada puede consultar un servidor compatible con electron-update
 
 ## Componentes
 
-El motor integrado utiliza las bibliotecas Node de [XMCL](https://xmcl.app/en/core/) para instalar y ejecutar Minecraft. Los fondos de la portada se descargan de sus fuentes acreditadas con `npm run art` y se incluyen en el instalador.
+El motor integrado utiliza las bibliotecas Node de [XMCL](https://xmcl.app/en/core/) para instalar y ejecutar Minecraft. Las portadas acreditadas se incluyen en el repositorio y en el instalador. `npm run art` prepara los iconos a partir de las imágenes originales.
 
 ## Capturas
 
@@ -42,7 +42,7 @@ Consulta [las capturas de la interfaz](docs/screenshots.md) en los artefactos de
 
 ## Apariencia
 
-Cada experiencia utiliza imágenes externas acreditadas y acentos propios. En Ajustes puedes elegir fondos por experiencia y desactivar las animaciones. SIEGE ofrece imágenes de DvN y JOBS utiliza galerías de mods de terror de Minecraft. El launcher también respeta la preferencia de movimiento reducido de Windows.
+Cada experiencia utiliza imágenes externas acreditadas y acentos propios. En Ajustes puedes elegir fondos por experiencia y desactivar las animaciones. SIEGE ofrece portadas de DvN, GHOULS de Guts & Blackpowder y Left 4 Dead 2, y JOBS utiliza referencias de dimensiones y laberintos. El launcher también respeta la preferencia de movimiento reducido de Windows.
 
 Consulta [las fuentes de los fondos](docs/backgrounds.md).
 
@@ -65,7 +65,7 @@ El launcher registra los mods oficiales instalados. Al actualizar, retira un mod
 
 ## Temporadas
 
-Las imágenes oficiales se encuentran en `assets/eternal-server.png` y `assets/eternal-winter.png`. El icono de Windows se genera a partir de la imagen oficial. La apariencia WINTERS utiliza la imagen navideña y nieve suave. Fin de año añade acentos dorados. En Ajustes puedes elegir la temporada manualmente o usar el calendario automático. La animación respeta la preferencia de movimiento reducido.
+Las imágenes oficiales se encuentran en `assets/eternal-server.png` y `assets/eternal-winter.png`. El icono de Windows se genera a partir de la imagen oficial. La apariencia WINTERS utiliza el icono original editado y luces estacionales. Fin de año añade acentos dorados. En Ajustes puedes elegir la temporada manualmente o usar el calendario automático. La animación respeta la preferencia de movimiento reducido.
 
 ## Comunidad
 

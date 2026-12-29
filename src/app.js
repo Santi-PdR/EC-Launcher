@@ -18,21 +18,21 @@ const icons = {
   tool:'<path d="M14 5a6 6 0 0 0-7 8l-5 5 4 4 5-5a6 6 0 0 0 8-7l-4 4-4-4z"/>'
 };
 function icon(name,size=20){return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]||''}</svg>`}
-function brandLogo(){return `<img class="brand-mark" src="../assets/eternal-mark${seasonNow()==='normal'?'':'-winter'}.svg" alt="">`}
+function brandLogo(){return `<img class="brand-mark" src="../assets/eternal-icon${seasonNow()==='normal'?'':'-winter'}.png" alt="">`}
 const experiences=[
-  {id:'siege',name:'SIEGE',sub:'Asedio táctico',tag:'Combate por equipos',desc:'Defiende la fortaleza y coordina a tu equipo en batallas de asedio inspiradas en Dummies vs Noobs.'},
-  {id:'ghouls',name:'GHOULS',sub:'Supervivencia cooperativa',tag:'Supervivencia',desc:'Avanza junto a tu escuadrón por escenarios oscuros y sobrevive a las hordas de una epidemia implacable.'},
-  {id:'eternal',name:'ETERNAL · SEASON 3',sub:'Mundo de temporada',tag:'Aventura',desc:'Explora un mundo de temporada lleno de lugares por descubrir, recursos y aventuras en comunidad.'},
-  {id:'jobs',name:'JOBS',sub:'Economía y profesiones',tag:'Economía',desc:'Construye tu trayectoria en la comunidad con profesiones, recursos y una economía compartida.'}
+  {id:'siege',name:'SIEGE',sub:'Asedio táctico',tag:'Combate por equipos',quote:'Nothing to say, after all this time?',desc:'Dummies vs Noobs'},
+  {id:'ghouls',name:'GHOULS',sub:'Supervivencia cooperativa',tag:'Supervivencia',quote:'Hold steady!',desc:'Supervivencia cooperativa'},
+  {id:'eternal',name:'ETERNAL · SEASON 3',sub:'Mundo de temporada',tag:'Aventura',quote:'And the universe said I love you.',desc:'Mundo de temporada'},
+  {id:'jobs',name:'JOBS',sub:'Ascenso dimensional',tag:'Objetivos por dimensión',quote:'Find your way back to the Overworld.',desc:'Fuiste secuestrado y llevado a otra dimensión. Cumple objetivos para ascender hasta regresar al Overworld.'}
 ];
 const navItems=[['home','Portada','home'],['installs','Instalaciones','layers'],['shots','Galería','image'],['community','Comunidad','globe'],['settings','Ajustes','settings']];
-const backgroundsFor=id=>(window.EC_BACKGROUNDS||[]).filter(x=>x.experience===id);
+const backgroundsFor=id=>(window.EC_COVERS||[]).filter(x=>x.experience===id);
 function currentBackground(id){
   const list=backgroundsFor(id);
   return list.find(x=>x.id===state.backgrounds?.[id])||list[0];
 }
-const art=id=>'../assets/covers/'+id+(['siege','ghouls'].includes(id)?'.jpg':'.svg');
-const ambient=id=>'../assets/backgrounds/'+(currentBackground(id)?.file||id+'.webp');
+const art=id=>'../assets/covers/'+(currentBackground(id)?.file||id+'.jpg');
+const ambient=id=>art(id);
 const defaultSkin='../assets/steve.png';
 let headPreview='';
 async function updateHead(){try{headPreview=await window.ECSkinView.head(skinPreview||defaultSkin)}catch{headPreview=''}}
@@ -75,11 +75,11 @@ function home(){
   return heading('Portada','Elige una experiencia y entra al mundo de Eternal Craft.')+
   `<section class="hero" data-experience="${e.id}" data-background="${esc(currentBackground(e.id)?.id||'')}" aria-label="Experiencia seleccionada"><div class="hero-art" style="background-image:url('${art(e.id)}')"></div><div class="hero-shade"></div><div class="season-trim" aria-hidden="true"></div>
   <div class="scene-particles" aria-hidden="true">${Array.from({length:12},(_,i)=>'<i style="--n:'+i+'"></i>').join('')}</div>
-  <div class="hero-content"><div class="hero-tag">${icon('cube',15)} ${e.tag}</div><h2>${e.name}</h2><p class="hero-description">${e.desc}</p>
+  <div class="hero-content"><div class="hero-tag">${icon('cube',15)} ${e.tag}</div><h2>${e.name}</h2><p class="hero-description">“${esc(e.quote)}”</p>${e.id==='jobs'?`<p class="hero-lore">${esc(e.desc)}</p>`:''}
   <div class="hero-meta"><span>${icon('globe',16)} Multijugador</span><span>${icon('layers',16)} Modpack oficial</span></div>
-  <button class="primary play" data-action="play" data-id="${e.id}">${icon('play',19)} JUGAR</button></div><div class="hero-index">${String(index).padStart(2,'0')} / 04</div>${backgroundsFor(e.id).length>1?`<div class="scene-controls"><button data-action="cycle-background" data-id="${e.id}" data-step="-1" aria-label="Ambiente anterior">${icon('right',16)}</button><span>Ambiente ${backgroundsFor(e.id).findIndex(x=>x.id===currentBackground(e.id)?.id)+1} / ${backgroundsFor(e.id).length}</span><button data-action="cycle-background" data-id="${e.id}" data-step="1" aria-label="Ambiente siguiente">${icon('right',16)}</button><button data-action="open-background" data-id="${e.id}" aria-label="Abrir galería de fondos" title="Galería de fondos">${icon('grid',16)}</button></div>`:''}</section>
+  <button class="primary play" data-action="play" data-id="${e.id}">${icon('play',19)} JUGAR</button></div><div class="hero-index">${String(index).padStart(2,'0')} / 04</div>${backgroundsFor(e.id).length>1?`<div class="scene-controls"><button data-action="cycle-background" data-id="${e.id}" data-step="-1" aria-label="Portada anterior">${icon('right',16)}</button><span>Portada ${backgroundsFor(e.id).findIndex(x=>x.id===currentBackground(e.id)?.id)+1} / ${backgroundsFor(e.id).length}</span><button data-action="cycle-background" data-id="${e.id}" data-step="1" aria-label="Portada siguiente">${icon('right',16)}</button><button data-action="open-background" data-id="${e.id}" aria-label="Abrir galería de fondos" title="Galería de fondos">${icon('grid',16)}</button></div>`:''}</section>
   <div class="section-head"><h2>Experiencias</h2><span>4 disponibles</span></div>
-  <div class="experience-grid">${experiences.map(e=>`<button data-action="select" data-id="${e.id}" aria-pressed="${e.id===selected}" class="experience ${e.id===selected?'selected':''}"><div class="card-art" style="background-image:url('${art(e.id)}')"><div class="cover-title"><div class="card-title">${e.name}</div><div class="card-sub">${e.sub}</div></div></div></button>`).join('')}</div>`;
+  <div class="experience-grid">${experiences.map(e=>`<button data-action="select" data-id="${e.id}" data-cover="${esc(currentBackground(e.id)?.id||'')}" aria-pressed="${e.id===selected}" class="experience ${e.id===selected?'selected':''}"><div class="card-art" style="background-image:url('${art(e.id)}')"><div class="cover-title"><div class="card-title">${e.name}</div><div class="card-sub">“${esc(e.quote)}”</div></div></div></button>`).join('')}</div>`;
 }
 function seasonNow(){return window.ecSeasons.current(state.season)}
 function installs(){
@@ -123,7 +123,7 @@ function communityPage(){
 function settings(){
   return heading('Ajustes','Configura tu experiencia de escritorio.')+`<div class="settings-grid">
   <section class="panel"><h2>Cuenta</h2><p>${state.username?'Perfil local: '+esc(state.username):'No hay un perfil local seleccionado.'}</p><button class="secondary" data-action="account-page">Gestionar cuenta</button></section>
-  <section class="panel"><h2>Apariencia</h2><p>Temas de Eternal Craft y efectos visuales.</p><div class="row"><button class="secondary" data-action="season-settings">Temporada</button><button class="secondary" data-action="scene-settings">Elegir ambiente</button><button class="secondary" data-action="rotation-settings">Rotación de ambientes</button><button class="secondary" data-action="theme">Color de acento</button><button class="secondary" data-action="motion" aria-pressed="${state.motion!==false}">Animaciones ${state.motion!==false?'activadas':'desactivadas'}</button><button class="secondary" data-action="collapse">${state.compact?'Expandir':'Minimizar'} navegación</button></div></section>
+  <section class="panel"><h2>Apariencia</h2><p>Temas de Eternal Craft y efectos visuales.</p><div class="row"><button class="secondary" data-action="season-settings">Temporada</button><button class="secondary" data-action="scene-settings">Elegir portada</button><button class="secondary" data-action="rotation-settings">Rotación de portadas</button><button class="secondary" data-action="theme">Color de acento</button><button class="secondary" data-action="motion" aria-pressed="${state.motion!==false}">Animaciones ${state.motion!==false?'activadas':'desactivadas'}</button><button class="secondary" data-action="collapse">${state.compact?'Expandir':'Minimizar'} navegación</button></div></section>
   <section class="panel"><h2>Comunidad</h2><p>Consulta el canal publicado por el propietario.</p><button class="secondary" data-action="community-page">Abrir comunidad</button></section>
   <section class="panel"><h2>Lanzamiento</h2><p>Configura Java y la memoria para ejecutar Minecraft directamente.</p><button class="secondary" data-action="runtime-settings">Configurar Java</button></section>
   <section class="panel"><h2>Modpacks</h2><p>Configura las fuentes y los archivos personales que deben conservarse.</p><div class="row"><button class="secondary" data-action="feeds">Configurar fuentes</button><button class="secondary" data-action="root">Carpeta de instancias</button></div></section>
@@ -207,11 +207,11 @@ function backgroundDialog(experience,reset=true){
   const options=experiences.map(e=>'<option value="'+e.id+'" '+(e.id===experience?'selected':'')+'>'+esc(e.name)+'</option>').join('');
   const tiles=list.map(x=>{
     const favorite=window.pendingFavorites.includes(x.id);
-    return '<div class="background-option"><button class="background-tile" data-action="pick-background" data-id="'+esc(x.id)+'" aria-pressed="'+(x.id===selected)+'"><img src="../assets/backgrounds/'+esc(x.file)+'" alt=""><span>'+esc(x.label)+'</span><small>'+esc(x.credit)+'</small></button>'+
+    return '<div class="background-option"><button class="background-tile" data-action="pick-background" data-id="'+esc(x.id)+'" aria-pressed="'+(x.id===selected)+'"><img src="../assets/covers/'+esc(x.file)+'" alt=""><span>'+esc(x.label)+'</span><small>'+esc(x.credit)+'</small></button>'+
       '<button class="favorite-background" data-action="toggle-favorite" data-id="'+esc(x.id)+'" aria-label="'+(favorite?'Quitar de favoritos':'Añadir a favoritos')+'" aria-pressed="'+favorite+'">'+(favorite?'★':'☆')+'</button></div>';
   }).join('');
   const filter='<button class="secondary favorite-filter" data-action="filter-favorites" aria-pressed="'+window.backgroundFavoritesOnly+'">★ Solo favoritos</button>';
-  dialog('Ambientes de experiencias','<label class="field">Experiencia<select id="background-experience">'+options+'</select></label>'+filter+
+  dialog('Portadas de experiencias','<label class="field">Experiencia<select id="background-experience">'+options+'</select></label>'+filter+
     '<div class="background-picker">'+(tiles||'<p class="hint">Todavía no hay favoritos para esta experiencia.</p>')+'</div>',btn('Cancelar','close')+btn('Guardar','save-background',true));
 }
 function rotationDialog(){
@@ -375,7 +375,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!busy)closeDialog()
 (async()=>{
   try{state={...defaults,...await call('load')};selected=experiences.some(e=>e.id===state.selected)?state.selected:'siege'}catch{}
   if(state.backgroundRotation&&state.backgroundRotation!=='off'&&window.ecBackgroundPreferences){
-    const next=window.ecBackgroundPreferences.rotate(window.EC_BACKGROUNDS||[],state.backgrounds,state.backgroundFavorites,state.backgroundRotation);
+    const next=window.ecBackgroundPreferences.rotate(window.EC_COVERS||[],state.backgrounds,state.backgroundFavorites,state.backgroundRotation);
     if(JSON.stringify(next)!==JSON.stringify(state.backgrounds)){state.backgrounds=next;try{await save()}catch{}}
   }
   if(desktop){try{skinPreview=await call('skin')}catch{}}

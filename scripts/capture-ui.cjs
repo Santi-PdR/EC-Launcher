@@ -28,7 +28,7 @@ app.whenReady().then(async()=>{
   const wc=win.webContents;
   const evaluate=code=>wc.executeJavaScript(code);
   await waitFor(()=>evaluate("!!document.querySelector('.hero h2')"),'portada');
-  await evaluate("Promise.all(window.EC_BACKGROUNDS.map(bg=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>img.naturalWidth?resolve(true):reject(new Error(bg.id));img.onerror=()=>reject(new Error('Imagen no disponible: '+bg.id));img.src=new URL('../assets/backgrounds/'+bg.file,document.baseURI).href})))");
+  await evaluate("Promise.all(window.EC_COVERS.map(bg=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>img.naturalWidth?resolve(true):reject(new Error(bg.id));img.onerror=()=>reject(new Error('Imagen no disponible: '+bg.id));img.src=new URL('../assets/covers/'+bg.file,document.baseURI).href})))");
   const folder=path.join(__dirname,'..','artifacts','screenshots');
   await fsp.mkdir(folder,{recursive:true});
   async function click(selector){
@@ -83,7 +83,7 @@ app.whenReady().then(async()=>{
   for(const id of ['siege','jobs']){
     await click('[data-action="select"][data-id="'+id+'"]');
     await waitFor(()=>evaluate("document.querySelector('.hero')?.dataset.experience === "+JSON.stringify(id)),'experiencia '+id);
-    const list=await evaluate("window.EC_BACKGROUNDS.filter(x=>x.experience === "+JSON.stringify(id)+").map(x=>x.id)");
+    const list=await evaluate("window.EC_COVERS.filter(x=>x.experience === "+JSON.stringify(id)+").map(x=>x.id)");
     for(let i=1;i<list.length;i++){
       await click('[data-action="cycle-background"][data-step="1"]');
       await waitFor(()=>evaluate("document.querySelector('.hero')?.dataset.background === "+JSON.stringify(list[i])),'fondo '+list[i]);
