@@ -1,3 +1,16 @@
+## Refinamiento final de tarjetas y validación visual — 29 de diciembre de 2026
+
+- Se detectó en la primera captura de escritorio posterior al hover que las tarjetas seleccionadas podían mostrar un marco azul exterior duplicado y que el contenido no ocupaba toda la altura del botón.
+- Se corrigió el template de los botones de experiencia para que solo se dibuje la tarjeta interior, que ocupa todo el espacio disponible. La captura nueva confirma cuatro tarjetas uniformes, sin marco duplicado, con el fondo seleccionado y la línea de acento lateral claramente visibles.
+- Se eliminaron los valores locales de fondo y borde que impedían que los estilos de hover/selección pudieran aplicarse. El estado seleccionado mantiene prioridad frente al hover.
+- El WPF UI smoke ahora comprueba también los monogramas de las cuatro experiencias (S/G/E/J).
+- Captura real inspeccionada: `launcher-main.png`, tomada en Windows Server 2025 con escritorio y barra de tareas visibles. También se inspeccionaron las ventanas de Apariencia y Ejecución; ambas caben completas y mantienen sus controles visibles.
+- Validación del código `0cdf37cfb7298b1c4b2ab955e829f6f44ab85653`: Build Windows run 52450627303 SUCCESS; WPF UI smoke run 52450627387 SUCCESS; paquete Windows x64 run 52450627333 SUCCESS. La instalación vanilla run 52450627414 seguía en ejecución al escribir esta nota.
+- Artefacto de capturas: `EternalCraftLauncher-Windows-Screenshots`, ID 18114887852. Capturas publicadas en `docs/screenshots`: [portada](https://github.com/Santi-PdR/EC-Launcher/blob/work/launcher-foundation/docs/screenshots/launcher-main.png), [selector](https://github.com/Santi-PdR/EC-Launcher/blob/work/launcher-foundation/docs/screenshots/experience-picker.png), [apariencia](https://github.com/Santi-PdR/EC-Launcher/blob/work/launcher-foundation/docs/screenshots/appearance-settings.png), [ejecución](https://github.com/Santi-PdR/EC-Launcher/blob/work/launcher-foundation/docs/screenshots/execution-settings.png) y [perfil](https://github.com/Santi-PdR/EC-Launcher/blob/work/launcher-foundation/docs/screenshots/player-profile.png).
+- Rama `work/launcher-foundation`. No merge ni release. `main` no fue modificada.
+
+---
+
 ## Pulido de tarjetas de experiencias — 29 de diciembre de 2026
 
 - Se confirmó que la prueba de instalación vanilla del commit de base `93d8fb681f907d047b5c7a5b3617bab489b93e27` terminó SUCCESS: el job `install-vanilla` descargó y verificó una versión real de Minecraft sin errores (run 52448876713).
