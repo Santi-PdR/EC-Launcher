@@ -2743,3 +2743,13 @@ No saltar directamente a despliegue/instalador si la base no compila.
 ### Controles de selección — 2026-12-29
 - Se sustituyó la casilla clásica de Windows por una casilla propia del launcher, con estados marcado, hover y deshabilitado coherentes con la paleta oscura.
 - Se conserva la API estándar de CheckBox y su comportamiento. Revisar captura WPF en el siguiente ciclo.
+
+
+## Tarjetas de experiencias con arte y mejor escala — 29 de diciembre de 2026
+
+- Se amplió moderadamente la tarjeta de experiencia a 360×152 px para aprovechar el ancho disponible y mejorar la lectura, manteniendo dos columnas en el escritorio de referencia de 1024 px.
+- SIEGE y GHOULS cargan arte remoto de sus referencias ya usadas por el launcher; la imagen queda dentro de un panel vertical con degradado para conservar legible el monograma. Si falla la descarga, la tarjeta mantiene su identidad tipográfica.
+- ETERNAL · SEASON 3 y JOBS conservan su identidad propia sin reutilizar imágenes de otras experiencias ni inventar arte. Las cuatro experiencias permanecen en Inicio; las instalaciones Minecraft siguen fuera de esa pantalla.
+- Archivos: `src/ECLauncher/Models/ServerInfo.cs`, `src/ECLauncher/MainWindow.xaml.cs`, `src/ECLauncher/MainWindow.xaml`, `docs/CONTINUITY.md`.
+- Validación de compilación, WPF UI smoke, paquete y captura de escritorio pendiente. No se considera aceptado hasta inspeccionar la nueva captura.
+- Rama `work/launcher-foundation`; `main` intacta; sin merge ni release.

@@ -104,6 +104,7 @@ public partial class MainWindow : Window
         UpdateServerHero();
         UpdateInstanceDetails();
         _ = LoadServerHeroImageAsync();
+        _ = LoadExperienceCardArtworksAsync();
         UpdateInstallationReadinessLabel();
         UpdateRecoveryButtonReadiness();
         UpdateModpackButtonReadiness();
@@ -117,6 +118,7 @@ public partial class MainWindow : Window
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
         _ = LoadServerHeroImageAsync();
+        _ = LoadExperienceCardArtworksAsync();
         _ = CheckForLauncherUpdateQuietlyAsync();
         JEGameAccount? savedAccount = ReadSavedAccountSafely(
             () => _authenticationService.GetMostRecentAccount(),
@@ -169,6 +171,42 @@ public partial class MainWindow : Window
     }
 
     private int _heroImageRequestId;
+
+    private async Task LoadExperienceCardArtworksAsync()
+    {
+        var sources = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["siege"] = "https://tr.rbxcdn.com/180DAY-7dfaac86ba73f94ba298a0bb6000f2e8/768/432/Image/Jpeg/noFilter",
+            ["ghouls"] = "https://i.ytimg.com/vi/MHwirLp-tF4/maxresdefault.jpg"
+        };
+
+        foreach (ServerInfo server in PublicServers)
+        {
+            if (!sources.TryGetValue(server.Id, out string? imageUrl))
+                continue;
+
+            try
+            {
+                byte[] bytes = await _modpackHttpClient.GetByteArrayAsync(
+                    imageUrl, _launcherUpdateCancellation.Token);
+                using var stream = new MemoryStream(bytes);
+                var bitmap = new BitmapImage();
+                bitmap.BeginInit();
+                bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                bitmap.StreamSource = stream;
+                bitmap.DecodePixelWidth = 240;
+                bitmap.EndInit();
+                bitmap.Freeze();
+                server.SetCardArtwork(bitmap);
+            }
+            catch (Exception exception) when (
+                exception is HttpRequestException or TaskCanceledException or
+                IOException or InvalidOperationException)
+            {
+                // Si el arte remoto no está disponible, se conserva la tarjeta tipográfica.
+            }
+        }
+    }
 
     private async Task LoadServerHeroImageAsync()
     {

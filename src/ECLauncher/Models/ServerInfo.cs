@@ -10,6 +10,7 @@ public sealed class ServerInfo : INotifyPropertyChanged
     private string _playersText = "Jugadores: —";
     private Brush _statusBrush = Brushes.Gray;
     private bool _isSelected;
+    private ImageSource? _cardArtwork;
 
     public ServerInfo(string id, string name, string description, string? host = null, ushort port = 25565, bool isSecret = false, bool requiresMicrosoftAuthentication = true, ServerLaunchProfile? launchProfile = null, Uri? manifestUri = null)
     {
@@ -36,6 +37,19 @@ public sealed class ServerInfo : INotifyPropertyChanged
         "jobs" => "J",
         _ => "?"
     };
+    public ImageSource? CardArtwork
+    {
+        get => _cardArtwork;
+        private set
+        {
+            if (ReferenceEquals(_cardArtwork, value)) return;
+            _cardArtwork = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public void SetCardArtwork(ImageSource? artwork) => CardArtwork = artwork;
+
     public string? Host { get; }
     public ushort Port { get; }
     public bool IsSecret { get; }
