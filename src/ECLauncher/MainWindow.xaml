@@ -256,7 +256,7 @@
                         <Button Click="SelectServer_Click" IsEnabled="{Binding CanSelect}"
                                 HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
                                 Background="Transparent" BorderBrush="Transparent" Padding="0"
-                                Width="344" Height="148" Margin="0,0,12,12" Focusable="False" IsTabStop="False" FocusVisualStyle="{x:Null}">
+                                Width="330" Height="148" Margin="0,0,12,12" Focusable="False" IsTabStop="False" FocusVisualStyle="{x:Null}">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -321,9 +321,6 @@
                                                     </LinearGradientBrush>
                                                 </Border.Background>
                                             </Border>
-                                            <TextBlock Text="{Binding Monogram}" FontSize="28" FontWeight="Bold"
-                                                       Foreground="#EAF4FA" Opacity="0"
-                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             <Border Height="3" Width="24" CornerRadius="1.5"
                                                     Background="{DynamicResource AccentBrush}"
                                                     VerticalAlignment="Bottom" Margin="0,0,0,10"/>
