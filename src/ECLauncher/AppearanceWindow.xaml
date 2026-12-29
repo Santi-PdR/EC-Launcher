@@ -17,7 +17,7 @@
             <StackPanel>
                 <TextBlock Text="LAUNCHER" FontSize="9" FontWeight="Bold"
                            Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,6"/>
-                <TextBlock Text="Apariencia" FontSize="25" FontWeight="SemiBold"/>
+                <TextBlock Text="Apariencia" FontSize="27" FontWeight="SemiBold"/>
                 <TextBlock Text="Ajustes visuales de Eternal Craft."
                            Foreground="{DynamicResource MutedBrush}" FontSize="11"
                            Margin="0,5,0,0"/>
@@ -26,11 +26,14 @@
 
         <Border Grid.Row="1" Background="{DynamicResource PanelBrush}"
                 BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
-                CornerRadius="15" Padding="21">
+                CornerRadius="15" Padding="24">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="22" ShadowDepth="5" Opacity="0.16"/>
+            </Border.Effect>
             <StackPanel>
                 <TextBlock Text="COLOR DE ACENTO" FontSize="9" FontWeight="Bold"
                            Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,7"/>
-                <TextBlock Text="Elige el color que destaca acciones y estados."
+                <TextBlock Text="Elige el color que identifica acciones y estados en todo el launcher."
                            FontSize="11" Foreground="{DynamicResource MutedBrush}"
                            Margin="0,0,0,12"/>
                 <ComboBox x:Name="AccentColorComboBox" Height="42"
