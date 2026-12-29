@@ -2,7 +2,7 @@ using System.IO;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text.Json;
-using CmlLib.Core.Auth.Microsoft.Sessions;
+using CmlLib.Core.Auth;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -180,45 +180,6 @@ public sealed class PlayerProfileWindow : Window
         _dragAngle += (current.X - _dragOrigin.X) * 0.8;
         _dragOrigin = current;
         _rotation.Angle = _dragAngle;
-    }
-
-    private void ChangeSkin_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new OpenFileDialog
-        {
-            Title = "Elegir skin de Minecraft",
-            Filter = "Imagen PNG (*.png)|*.png",
-            CheckFileExists = true,
-            Multiselect = false
-        };
-        if (dialog.ShowDialog(this) != true)
-            return;
-
-        try
-        {
-            BitmapImage bitmap = LoadBitmap(dialog.FileName);
-            if (bitmap.PixelWidth != 64 || bitmap.PixelHeight is not (64 or 32))
-            {
-                MessageBox.Show(this, "La skin debe ser PNG de 64×64 o 64×32 píxeles.",
-                    "Skin no compatible", MessageBoxButton.OK, MessageBoxImage.Information);
-                return;
-            }
-
-            string folder = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "EternalCraftLauncher", "profile");
-            Directory.CreateDirectory(folder);
-            string destination = Path.Combine(folder, "player-skin.png");
-            File.Copy(dialog.FileName, destination, overwrite: true);
-            _skin = bitmap;
-            BuildAvatar();
-            _skinStatus.Text = "Skin cargada desde " + Path.GetFileName(dialog.FileName);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException)
-        {
-            MessageBox.Show(this, "No se pudo cargar esa skin. Comprueba que sea un PNG válido.",
-                "Error al cargar skin", MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
     }
 
     private async Task LoadOnlineSkinAsync(bool forceRefresh = false)
