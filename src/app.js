@@ -33,7 +33,7 @@ function currentBackground(id){
 }
 const art=id=>'../assets/backgrounds/'+(currentBackground(id)?.file||id+'.webp');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const defaults={compact:false,motion:true,backgrounds:{},theme:'glacier',username:'',selected:'siege',javaMode:'managed',javaPath:'java',memory:4096,root:'',updateUrl:'',instances:{},servers:{},feeds:{},preserve:['saves','screenshots','options.txt','resourcepacks','shaderpacks']};
+const defaults={compact:false,motion:true,backgrounds:{},backgroundFavorites:[],backgroundRotation:'off',theme:'glacier',username:'',selected:'siege',javaMode:'managed',javaPath:'java',memory:4096,root:'',updateUrl:'',instances:{},servers:{},feeds:{},preserve:['saves','screenshots','options.txt','resourcepacks','shaderpacks']};
 const desktop=window.ecDesktop;
 let state={...defaults}, page='home', selected='siege', shots=[], busy=false, toastTimer;
 function previewLoad(){try{return JSON.parse(localStorage.getItem('ec-state')||'{}')}catch{return {}}}
@@ -68,10 +68,10 @@ function home(){
   return heading('Portada','Elige una experiencia y entra al mundo de Eternal Craft.')+
   `<section class="hero" data-experience="${e.id}" data-background="${esc(currentBackground(e.id)?.id||'')}" aria-label="Experiencia seleccionada"><div class="hero-art" style="background-image:url('${art(e.id)}')"></div><div class="hero-shade"></div>
   <div class="scene-particles" aria-hidden="true">${Array.from({length:12},(_,i)=>'<i style="--n:'+i+'"></i>').join('')}</div>
-  <div class="scene-label" aria-hidden="true">${({siege:'DUMMIES VS NOOBS',ghouls:'GUTS & BLACKPOWDER',eternal:'CAVES & CLIFFS',jobs:'MINECRAFT HORROR'})[e.id]}</div>
+  <div class="scene-label" aria-hidden="true" title="${esc(currentBackground(e.id)?.credit||'')}">${esc(currentBackground(e.id)?.label||e.name)}</div>
   <div class="hero-content"><div class="hero-tag">${icon('cube',15)} ${e.tag}</div><h2>${e.name}</h2><p class="hero-description">${e.desc}</p>
   <div class="hero-meta"><span>${icon('globe',16)} Multijugador</span><span>${icon('layers',16)} Modpack oficial</span></div>
-  <button class="primary play" data-action="play" data-id="${e.id}">${icon('play',19)} JUGAR</button></div><div class="hero-index">${String(index).padStart(2,'0')} / 04</div>${backgroundsFor(e.id).length>1?`<div class="scene-controls"><button data-action="cycle-background" data-id="${e.id}" data-step="-1" aria-label="Fondo anterior">${icon('right',16)}</button><span>Fondo ${backgroundsFor(e.id).findIndex(x=>x.id===currentBackground(e.id)?.id)+1} / ${backgroundsFor(e.id).length}</span><button data-action="cycle-background" data-id="${e.id}" data-step="1" aria-label="Fondo siguiente">${icon('right',16)}</button></div>`:''}</section>
+  <button class="primary play" data-action="play" data-id="${e.id}">${icon('play',19)} JUGAR</button></div><div class="hero-index">${String(index).padStart(2,'0')} / 04</div>${backgroundsFor(e.id).length>1?`<div class="scene-controls"><button data-action="cycle-background" data-id="${e.id}" data-step="-1" aria-label="Fondo anterior">${icon('right',16)}</button><span>Fondo ${backgroundsFor(e.id).findIndex(x=>x.id===currentBackground(e.id)?.id)+1} / ${backgroundsFor(e.id).length}</span><button data-action="cycle-background" data-id="${e.id}" data-step="1" aria-label="Fondo siguiente">${icon('right',16)}</button><button data-action="open-background" data-id="${e.id}" aria-label="Abrir galería de fondos" title="Galería de fondos">${icon('grid',16)}</button></div>`:''}</section>
   <div class="section-head"><h2>Experiencias</h2><span>4 disponibles</span></div>
   <div class="experience-grid">${experiences.map(e=>`<button data-action="select" data-id="${e.id}" aria-pressed="${e.id===selected}" class="experience ${e.id===selected?'selected':''}"><div class="card-art" style="background-image:url('${art(e.id)}')"></div><div class="card-info"><div class="card-title">${e.name}</div><div class="card-sub">${e.sub}</div></div></button>`).join('')}</div>`;
 }
@@ -88,7 +88,7 @@ function captures(){
 function settings(){
   return heading('Ajustes','Configura tu experiencia de escritorio.')+`<div class="settings-grid">
   <section class="panel"><h2>Cuenta</h2><p>${state.username?'Perfil local: '+esc(state.username):'No hay un perfil local seleccionado.'}</p><button class="secondary" data-action="account">Gestionar cuenta</button></section>
-  <section class="panel"><h2>Apariencia</h2><p>Interfaz oscura de Eternal Craft.</p><div class="row"><button class="secondary" data-action="scene-settings">Elegir fondos</button><button class="secondary" data-action="theme">Color de acento</button><button class="secondary" data-action="motion" aria-pressed="${state.motion!==false}">Animaciones ${state.motion!==false?'activadas':'desactivadas'}</button><button class="secondary" data-action="collapse">${state.compact?'Expandir':'Minimizar'} navegación</button></div></section>
+  <section class="panel"><h2>Apariencia</h2><p>Interfaz oscura de Eternal Craft.</p><div class="row"><button class="secondary" data-action="scene-settings">Elegir fondos</button><button class="secondary" data-action="rotation-settings">Rotación de fondos</button><button class="secondary" data-action="theme">Color de acento</button><button class="secondary" data-action="motion" aria-pressed="${state.motion!==false}">Animaciones ${state.motion!==false?'activadas':'desactivadas'}</button><button class="secondary" data-action="collapse">${state.compact?'Expandir':'Minimizar'} navegación</button></div></section>
   <section class="panel"><h2>Lanzamiento</h2><p>Configura Java y la memoria para ejecutar Minecraft directamente.</p><button class="secondary" data-action="runtime-settings">Configurar Java</button></section>
   <section class="panel"><h2>Modpacks</h2><p>Configura las fuentes y los archivos personales que deben conservarse.</p><div class="row"><button class="secondary" data-action="feeds">Configurar fuentes</button><button class="secondary" data-action="root">Carpeta de instancias</button></div></section>
   <section class="panel"><h2>Administración local</h2><p>Prepara una publicación de modpack desde una carpeta de archivos.</p><button class="secondary" data-action="go-admin">Abrir herramientas</button></section>
@@ -119,14 +119,30 @@ function versionForm(id,config=null){
     status.textContent='Selecciona una versión publicada o escribe su identificador.';
   }).catch(()=>{const status=document.getElementById('catalog-status');if(status)status.textContent='Catálogo no disponible. Puedes escribir la versión.'});
 }
-function backgroundDialog(experience){
-  const list=backgroundsFor(experience),selected=currentBackground(experience)?.id;
-  window.pendingBackground=selected;
+function backgroundDialog(experience,reset=true){
+  if(reset){
+    window.pendingBackgrounds={...state.backgrounds};
+    window.pendingFavorites=[...(state.backgroundFavorites||[])];
+    window.backgroundFavoritesOnly=false;
+  }
+  const all=backgroundsFor(experience);
+  const selected=window.pendingBackgrounds[experience]||currentBackground(experience)?.id;
+  const list=window.backgroundFavoritesOnly?all.filter(x=>window.pendingFavorites.includes(x.id)):all;
   const options=experiences.map(e=>'<option value="'+e.id+'" '+(e.id===experience?'selected':'')+'>'+esc(e.name)+'</option>').join('');
-  const tiles=list.map(x=>'<button class="background-tile" data-action="pick-background" data-id="'+esc(x.id)+'" aria-pressed="'+(x.id===selected)+'"><img src="../assets/backgrounds/'+esc(x.file)+'" alt=""><span>'+esc(x.label)+'</span><small>'+esc(x.credit)+'</small></button>').join('');
-  dialog('Fondos de experiencias','<label class="field">Experiencia<select id="background-experience">'+options+'</select></label><div class="background-picker">'+tiles+'</div>',btn('Cancelar','close')+btn('Guardar','save-background',true));
+  const tiles=list.map(x=>{
+    const favorite=window.pendingFavorites.includes(x.id);
+    return '<div class="background-option"><button class="background-tile" data-action="pick-background" data-id="'+esc(x.id)+'" aria-pressed="'+(x.id===selected)+'"><img src="../assets/backgrounds/'+esc(x.file)+'" alt=""><span>'+esc(x.label)+'</span><small>'+esc(x.credit)+'</small></button>'+
+      '<button class="favorite-background" data-action="toggle-favorite" data-id="'+esc(x.id)+'" aria-label="'+(favorite?'Quitar de favoritos':'Añadir a favoritos')+'" aria-pressed="'+favorite+'">'+(favorite?'★':'☆')+'</button></div>';
+  }).join('');
+  const filter='<button class="secondary favorite-filter" data-action="filter-favorites" aria-pressed="'+window.backgroundFavoritesOnly+'">★ Solo favoritos</button>';
+  dialog('Fondos de experiencias','<label class="field">Experiencia<select id="background-experience">'+options+'</select></label>'+filter+
+    '<div class="background-picker">'+(tiles||'<p class="hint">Todavía no hay favoritos para esta experiencia.</p>')+'</div>',btn('Cancelar','close')+btn('Guardar','save-background',true));
 }
-document.addEventListener('change',ev=>{if(ev.target.id==='background-experience')backgroundDialog(ev.target.value)});
+function rotationDialog(){
+  dialog('Rotación de fondos','<label class="field">Al abrir el launcher<select id="rotation-mode"><option value="off">Mantener el fondo elegido</option><option value="all">Elegir entre todos los fondos</option><option value="favorites">Elegir solo entre favoritos</option></select></label><p>La rotación se realiza una vez al abrir. Si hay menos de dos fondos disponibles, se conserva la elección.</p>',btn('Cancelar','close')+btn('Guardar','save-rotation',true));
+  document.getElementById('rotation-mode').value=state.backgroundRotation||'off';
+}
+document.addEventListener('change',ev=>{if(ev.target.id==='background-experience')backgroundDialog(ev.target.value,false)});
 function runtimeDialog(){dialog('Configuración de Java',
   '<label>Distribución de Java<select id="java-mode"><option value="managed" '+(state.javaMode!=='custom'?'selected':'')+'>Automática · Eternal Craft</option><option value="custom" '+(state.javaMode==='custom'?'selected':'')+'>Ejecutable personalizado</option></select></label>'+
   '<p class="hint">El modo automático descarga la versión requerida por Minecraft.</p>'+
@@ -167,16 +183,33 @@ document.addEventListener('click',async ev=>{
     if(a==='confirm-instance'){let name=value('new-name');b.disabled=true;try{await call('createInstance',{id,name,minecraft:value('mc-version'),loader:value('loader'),loaderVersion:value('loader-version')});state.instances[id]=name;await save();closeDialog();render();toast('Instalación creada')}finally{b.disabled=false}return}
     if(a==='save-instance'){state.instances[id]=value('instance-name');state.servers[id]=value('server');await save();closeDialog();render();return}
     if(a==='scene-settings'){backgroundDialog('siege');return}
+    if(a==='open-background'){backgroundDialog(id);return}
     if(a==='pick-background'){
-      document.querySelectorAll('[data-action="pick-background"]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.id===id)));
-      window.pendingBackground=id;return
+      const experience=document.getElementById('background-experience').value;
+      window.pendingBackgrounds[experience]=id;
+      document.querySelectorAll('[data-action="pick-background"]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.id===id)));return
+    }
+    if(a==='toggle-favorite'){
+      const experience=document.getElementById('background-experience').value;
+      const favorites=window.pendingFavorites;
+      const favorite=!favorites.includes(id);
+      window.pendingFavorites=favorite?[...favorites,id]:favorites.filter(x=>x!==id);
+      if(window.backgroundFavoritesOnly)backgroundDialog(experience,false);
+      else{b.textContent=favorite?'★':'☆';b.setAttribute('aria-pressed',String(favorite));b.setAttribute('aria-label',favorite?'Quitar de favoritos':'Añadir a favoritos')}
+      return
+    }
+    if(a==='filter-favorites'){
+      const experience=document.getElementById('background-experience').value;
+      window.backgroundFavoritesOnly=!window.backgroundFavoritesOnly;backgroundDialog(experience,false);return
     }
     if(a==='save-background'){
-      const experience=document.getElementById('background-experience').value;
-      if(backgroundsFor(experience).some(x=>x.id===window.pendingBackground)){
-        state.backgrounds={...state.backgrounds,[experience]:window.pendingBackground};await save();
-      }
-      closeDialog();render();return
+      state.backgrounds={...window.pendingBackgrounds};state.backgroundFavorites=[...window.pendingFavorites];
+      await save();closeDialog();render();return
+    }
+    if(a==='rotation-settings'){rotationDialog();return}
+    if(a==='save-rotation'){
+      const mode=value('rotation-mode');state.backgroundRotation=['all','favorites'].includes(mode)?mode:'off';
+      await save();closeDialog();render();toast('Rotación guardada');return
     }
     if(a==='cycle-background'){
       const list=backgroundsFor(id);if(list.length<2)return;
@@ -232,6 +265,10 @@ if(desktop?.onProgress)desktop.onProgress(message=>{const el=document.getElement
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!busy)closeDialog()});
 (async()=>{
   try{state={...defaults,...await call('load')};selected=experiences.some(e=>e.id===state.selected)?state.selected:'siege'}catch{}
+  if(state.backgroundRotation&&state.backgroundRotation!=='off'&&window.ecBackgroundPreferences){
+    const next=window.ecBackgroundPreferences.rotate(window.EC_BACKGROUNDS||[],state.backgrounds,state.backgroundFavorites,state.backgroundRotation);
+    if(JSON.stringify(next)!==JSON.stringify(state.backgrounds)){state.backgrounds=next;try{await save()}catch{}}
+  }
   render();
   if(desktop&&state.updateUrl){
     try{const r=await call('checkUpdate');if(r.available)dialog('Actualización disponible',`<p>Versión publicada ${esc(r.version)}.</p>`,btn('Más tarde','close')+btn('Descargar e instalar','install-update',true))}catch{}

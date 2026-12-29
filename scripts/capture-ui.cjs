@@ -62,7 +62,23 @@ app.whenReady().then(async()=>{
   await evaluate("(()=>{const s=document.getElementById('background-experience');s.value='jobs';s.dispatchEvent(new Event('change',{bubbles:true}))})()");
   await waitFor(()=>evaluate("document.getElementById('background-experience')?.value === 'jobs'"),'selector JOBS');
   await capture('selector-jobs');
+  await evaluate("(()=>{const s=document.getElementById('background-experience');s.value='siege';s.dispatchEvent(new Event('change',{bubbles:true}))})()");
+  await click('[data-action="toggle-favorite"]');
+  await waitFor(()=>evaluate("document.querySelector('[data-action=toggle-favorite][aria-pressed=true]')!==null"),'favorito');
+  await click('[data-action="filter-favorites"]');
+  await waitFor(()=>evaluate("document.querySelectorAll('.background-tile').length===1"),'filtro de favoritos');
+  await capture('selector-favoritos');
   await click('[data-action="close"]');
+  await click('[data-action="rotation-settings"]');
+  await waitFor(()=>evaluate("!!document.getElementById('rotation-mode')"),'rotación');
+  await capture('ajustes-rotacion');
+  await evaluate("document.getElementById('rotation-mode').value='all'");
+  await click('[data-action="save-rotation"]');
+  await waitFor(()=>evaluate("!document.querySelector('.dialog')"),'rotación guardada');
+  await click('[data-action="rotation-settings"]');
+  await evaluate("document.getElementById('rotation-mode').value='off'");
+  await click('[data-action="save-rotation"]');
+  await waitFor(()=>evaluate("!document.querySelector('.dialog')"),'rotación desactivada');
   await click('[data-page="home"]');
   for(const id of ['siege','jobs']){
     await click('[data-action="select"][data-id="'+id+'"]');
