@@ -13,18 +13,23 @@ Capturas de la aplicación Electron ejecutada en Windows con un perfil de ejempl
 [![portada siege](screenshots/portada-siege.png)](screenshots/portada-siege.png)
 
 
-## SIEGE
+## Fondos de experiencias
 
-[![siege anniversary](screenshots/siege-anniversary.png)](screenshots/siege-anniversary.png)
+[![eternal fondo 1](screenshots/eternal-fondo-1.png)](screenshots/eternal-fondo-1.png)
 
-[![siege card](screenshots/siege-card.png)](screenshots/siege-card.png)
+[![eternal fondo 2](screenshots/eternal-fondo-2.png)](screenshots/eternal-fondo-2.png)
 
-[![siege current](screenshots/siege-current.png)](screenshots/siege-current.png)
+[![ghouls fondo 1](screenshots/ghouls-fondo-1.png)](screenshots/ghouls-fondo-1.png)
 
+[![ghouls fondo 2](screenshots/ghouls-fondo-2.png)](screenshots/ghouls-fondo-2.png)
 
-## JOBS
+[![jobs fondo 1](screenshots/jobs-fondo-1.png)](screenshots/jobs-fondo-1.png)
 
-[![jobs depths](screenshots/jobs-depths.png)](screenshots/jobs-depths.png)
+[![jobs fondo 2](screenshots/jobs-fondo-2.png)](screenshots/jobs-fondo-2.png)
+
+[![siege fondo 1](screenshots/siege-fondo-1.png)](screenshots/siege-fondo-1.png)
+
+[![siege fondo 2](screenshots/siege-fondo-2.png)](screenshots/siege-fondo-2.png)
 
 
 ## Selector y ajustes
@@ -43,6 +48,14 @@ Capturas de la aplicación Electron ejecutada en Windows con un perfil de ejempl
 ## Otras pantallas
 
 [![cuenta](screenshots/cuenta.png)](screenshots/cuenta.png)
+
+[![eternal fondo 1](screenshots/eternal-fondo-1.png)](screenshots/eternal-fondo-1.png)
+
+[![eternal fondo 2](screenshots/eternal-fondo-2.png)](screenshots/eternal-fondo-2.png)
+
+[![ghouls fondo 1](screenshots/ghouls-fondo-1.png)](screenshots/ghouls-fondo-1.png)
+
+[![ghouls fondo 2](screenshots/ghouls-fondo-2.png)](screenshots/ghouls-fondo-2.png)
 
 [![installs](screenshots/installs.png)](screenshots/installs.png)
 
