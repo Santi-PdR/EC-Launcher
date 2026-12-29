@@ -806,7 +806,7 @@ internal static class Program
             "https://i.ytimg.com/vi/O7wMQSagXws/hqdefault.jpg",
             "https://i.ytimg.com/vi/LqaM33B5lHQ/hqdefault.jpg",
             "https://i.ytimg.com/vi/FyWFcjbhsAE/hqdefault.jpg",
-            "https://tr.rbxcdn.com/180DAY-7dfaac86ba73f94ba298a0bb6000f2e8/768/432/Image/Webp/noFilter",
+            "https://tr.rbxcdn.com/180DAY-7dfaac86ba73f94ba298a0bb6000f2e8/768/432/Image/Jpeg/noFilter",
             "https://i.ytimg.com/vi/WT5X134EBGY/maxresdefault.jpg",
             "https://i.ytimg.com/vi/-MfV8OUkALA/hqdefault.jpg"
         ];
