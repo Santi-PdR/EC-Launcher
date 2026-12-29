@@ -25,6 +25,7 @@ const experiences=[
   {id:'eternal',name:'ETERNAL · SEASON 3',sub:'Mundo de temporada',tag:'Aventura',quote:'And the universe said I love you.',desc:'Mundo de temporada'},
   {id:'jobs',name:'JOBS',sub:'Ascenso dimensional',tag:'Objetivos por dimensión',quote:'Find your way back to the Overworld.',desc:'Fuiste secuestrado y llevado a otra dimensión. Cumple objetivos para ascender hasta regresar al Overworld.'}
 ];
+const packTasks=new Map(),taskProgress=new Map(),seenPacks=new Set(),packQueue=[];let packChecking=false;
 const navItems=[['home','Portada','home'],['installs','Instalaciones','layers'],['shots','Galería','image'],['community','Comunidad','globe'],['settings','Ajustes','settings']];
 const backgroundsFor=id=>(window.EC_COVERS||[]).filter(x=>x.experience===id);
 function currentBackground(id){
@@ -92,7 +93,7 @@ function installs(){
     const o=overview[e.id],configured=!!state.instances[e.id];
     const status=!configured?'Sin configurar':o?.error?o.error:o?.ready?'Lista para jugar':o?'Preparación pendiente':'Comprobando instalación…';
     return '<div class="install-row"><div class="mini-art" style="background-image:url('+art(e.id)+')"></div><div class="grow"><h3>'+e.name+'</h3><div class="hint">'+esc(state.instances[e.id]||'Instancia sin configurar')+' · '+esc(status)+'</div></div>'+
-      (configured?'<button class="secondary" data-action="performance" data-id="'+e.id+'">Rendimiento</button><button class="secondary" data-action="instance" data-id="'+e.id+'">Configurar</button>':'<button class="secondary" data-action="new-instance" data-id="'+e.id+'">Crear</button>')+'</div>';
+      (configured?'<button class="secondary" data-action="performance" data-id="'+e.id+'">Rendimiento</button><button class="secondary" data-action="personal-mods" data-id="'+e.id+'">Mods personales</button><button class="secondary" data-action="restore-pack" data-id="'+e.id+'">Restaurar</button><button class="secondary" data-action="instance" data-id="'+e.id+'">Configurar</button>':'<button class="secondary" data-action="new-instance" data-id="'+e.id+'">Crear</button>')+'</div>';
   }).join('')+'</section><button class="secondary" data-action="go-settings">'+icon('settings',16)+' Ajustes de instalaciones</button>';
 }
 function captures(){
@@ -164,11 +165,9 @@ function settings(){
   account:()=>settingRow('user','Perfil de Minecraft','Nombre y tipo de perfil utilizado para iniciar el juego.','account-page',state.username||'Abrir cuenta')+
     settingRow('image','Skin y estadísticas','Consulta tu modelo 3D y el tiempo registrado por instancia.','account-page','Ver cuenta'),
   game:()=>settingRow('tool','Java y memoria','Selecciona Java automático o personalizado y la memoria máxima.','runtime-settings','Configurar')+
-    settingRow('folder','Carpeta de instancias','Ubicación de las instalaciones y sus archivos.','root','Elegir carpeta')+
-    settingRow('layers','Fuentes de modpacks','Configura las publicaciones oficiales y las rutas que se conservan al actualizar.','feeds','Configurar'),
-  community:()=>settingRow('globe','Noticias y canales','Consulta las publicaciones de los canales disponibles.','community-page','Abrir comunidad')+
-    settingRow('tool','Fuente de publicaciones','Para el propietario. Define el feed JSON y el enlace general de Discord.','community-settings','Configurar fuente'),
-  advanced:()=>settingRow('folder','Herramientas del propietario','Prepara una publicación de modpack desde una carpeta de este equipo.','go-admin','Abrir herramientas')+
+    settingRow('folder','Carpeta de instancias','Ubicación de las instalaciones y sus archivos.','root','Elegir carpeta'),
+  community:()=>settingRow('globe','Noticias y canales','Consulta las publicaciones de los canales disponibles.','community-page','Abrir comunidad'),
+  advanced:()=>settingRow('folder','Herramientas del propietario','Prepara publicaciones y configura las fuentes de distribución.','go-admin','Abrir herramientas')+
     settingRow('refresh','Actualizaciones del launcher','Configura la dirección de distribución y comprueba nuevas versiones.','update-settings','Configurar')
  };
  const title=sections.find(x=>x[0]===settingsSection)||sections[0];
@@ -177,10 +176,12 @@ function settings(){
  <section class="settings-content"><header><div class="settings-heading-icon">${icon(title[2],23)}</div><div><h2>${title[1]}</h2><p>Opciones de ${title[1].toLowerCase()}.</p></div></header>
  <div class="settings-rows">${rows[title[0]]()}</div></section></div>`;
 }
-function admin(){return heading('Publicación de modpacks','Herramientas del propietario para preparar una publicación desde una carpeta de este equipo.')+`<section class="panel"><h2>Publicar modpack</h2><p>Selecciona una carpeta de origen y una carpeta de publicación. Se generará un manifiesto con las versiones de cada archivo.</p><label class="field">Experiencia<select id="admin-id">${experiences.map(e=>`<option value="${e.id}">${e.name}</option>`).join('')}</select></label>
+function admin(){return heading('Herramientas del propietario','Prepara publicaciones y exporta la configuración que se incluye en la distribución.')+`<section class="panel"><h2>Publicar modpack</h2><p>Selecciona una carpeta de origen y una carpeta de publicación. Se generará un manifiesto con las versiones de cada archivo.</p><label class="field">Experiencia<select id="admin-id">${experiences.map(e=>`<option value="${e.id}">${e.name}</option>`).join('')}</select></label>
   <label class="field">Carpeta de origen<div class="row"><input id="source" class="grow" readonly placeholder="Seleccionar carpeta"><button class="secondary" data-action="pick-source">Elegir</button></div></label>
   <label class="field">Carpeta de publicación<div class="row"><input id="destination" class="grow" readonly placeholder="Seleccionar carpeta"><button class="secondary" data-action="pick-destination">Elegir</button></div></label>
   <label class="field">Versión<input id="pack-version" value="1.0.0"></label>
+  <label class="field">Notas de versión<textarea id="pack-notes" maxlength="4000" placeholder="Describe los cambios de esta publicación"></textarea></label>
+  <div class="row"><button class="secondary" data-action="export-distribution">Exportar distribución</button><button class="secondary" data-action="feeds">Fuentes de modpacks</button><button class="secondary" data-action="community-settings">Fuente de noticias</button><button class="secondary" data-action="update-settings">Distribución del launcher</button></div>
   <div class="row"><button class="secondary" data-action="import-file">Añadir o reemplazar archivo</button><button class="primary" data-action="publish">Generar publicación</button></div></section>`;}
 async function save(){await call('save',state)}
 async function loadShots(){try{shots=await call('shots')}catch(err){toast(err.message)}if(page==='shots')render()}
@@ -326,11 +327,23 @@ document.addEventListener('click',async ev=>{
   try{
     if(b.dataset.page){page=b.dataset.page;closeDialog();render();if(page==='shots')await loadShots();if(page==='installs')await loadOverview();if(page==='community')await loadCommunity();return}
     const a=b.dataset.action,id=b.dataset.id;
+    if(a==='review-pack'){await reviewPack(id);return}
+    if(a==='background-pack'){await backgroundPack(window.packReview.id);return}
+    if(a==='personal-mods'){await personalMods(id);return}
+    if(a==='add-personal'){const file=await call('pick','file');if(file){await call('addPersonal',id,file);await personalMods(id)}return}
+    if(a==='export-distribution'){if(await call('exportDistribution'))toast('Configuración exportada');return}
+    if(a==='save-personal'){
+      const paths=[...document.querySelectorAll('[data-mod]:checked:not(:disabled)')].map(x=>x.dataset.mod);
+      await call('setPersonal',id,paths);closeDialog();toast('Selección guardada');return
+    }
+    if(a==='restore-pack'){dialog('Restaurar modpack','<p>Se recuperará la última copia de archivos oficiales. Los mods personales se conservarán.</p>',btn('Cancelar','close')+btn('Restaurar','confirm-restore',true,'data-id="'+id+'"'));return}
+    if(a==='confirm-restore'){await call('restorePack',id);closeDialog();seenPacks.clear();toast('Copia restaurada');return}
+    if(a==='check-packs'){await checkPackNotices(true);return}
     if(a==='settings-section'){settingsSection=id;render();return}
     if(a==='community-channel'){communityChannel=id;render();return}
     if(a==='open-channel'){await call('openCommunity',b.dataset.url);return}
     if(a==='account-gallery'){shotFilter=id;page='shots';render();await loadShots();return}
-    if(a==='close'){closeDialog();return}
+    if(a==='close'){closeDialog();setTimeout(showPackNotice,300);return}
     if(a==='collapse'){state.compact=!state.compact;await save();render();return}
     if(a==='select'){selected=id;state.selected=id;await save();render();return}
     if(a==='account-page'){page='account';render();await loadAccount();return}
@@ -438,21 +451,22 @@ document.addEventListener('click',async ev=>{
       dialog('Añadir archivo',field('Ruta relativa de destino','relative','','text','Por ejemplo mods/archivo.jar.'),btn('Elegir archivo','confirm-import',true));return}
     if(a==='confirm-import'){let relative=value('relative');if(!relative){toast('Indica la ruta de destino.');return}let file=await call('pick','file');if(file){await call('importFile',{source:value('source'),relative,file});closeDialog();toast('Archivo incorporado')}return}
     if(a==='publish'){if(!value('source')||!value('destination')||!value('pack-version')){toast('Completa las carpetas y la versión.');return}
-      b.disabled=true;try{let r=await call('publish',{source:value('source'),destination:value('destination'),version:value('pack-version'),id:value('admin-id')});toast(`Publicación preparada: ${r.count} archivos`)}finally{b.disabled=false}return}
+      b.disabled=true;try{let r=await call('publish',{source:value('source'),destination:value('destination'),version:value('pack-version'),notes:value('pack-notes'),id:value('admin-id')});toast(`Publicación preparada: ${r.count} archivos`)}finally{b.disabled=false}return}
     if(a==='play'){
       if(busy)return;
       if(!state.username){accountDialog();return}
       if(!state.instances[id]){dialog('Configurar experiencia','<p>Esta experiencia todavía no está instalada.</p>',btn('Ir a instalaciones','go-install',true));return}
-      busy=true;
+      busy=true;b.disabled=true;
       try{
-        b.disabled=true;
+        if(packTasks.has(id))await packTasks.get(id);
         const plan=await call('plan',id);window.pendingPlay=id;window.pendingPlan=plan;
-        if(!plan.game.ready||plan.files.length||plan.removals?.length){
-          const gameText=plan.game.ready?'':'<p>Se instalará Minecraft '+esc(plan.game.minecraft)+' con '+esc(plan.game.loader)+'. También se preparará Java si hace falta.</p>';
-          const packText=(plan.files.length||plan.removals?.length)?'<p>Modpack · '+plan.files.length+' archivos, '+(plan.bytes/1048576).toFixed(1)+' MB. Mods oficiales antiguos a retirar: '+(plan.removals?.length||0)+'.</p>':'';
-          const conflicts=plan.conflicts?.length?'<p class="warning">Estos mods existentes no coinciden con el registro oficial y se reemplazarán si confirmas.</p><ul>'+plan.conflicts.map(c=>'<li>'+esc(c.path)+'</li>').join('')+'</ul>':'';
-          dialog('Preparar experiencia',gameText+packText+conflicts,btn('Cancelar','close')+btn(plan.conflicts?.length?'Reemplazar y jugar':'Descargar y jugar','confirm-play',true));
-        }else{if(plan.adopt?.length)await call('sync',id,{});await launch(id)}
+        if(plan.conflicts?.length){
+          dialog('Mods personales en conflicto',packDetails(plan),btn('Cancelar','close')+btn('Gestionar mods','personal-mods',true,'data-id="'+id+'"'));return
+        }
+        if(!plan.game.ready||plan.files.length||plan.removals?.length||plan.needsRecord||plan.adopt?.length){
+          const gameText=plan.game.ready?'':'<p>Se preparará Minecraft '+esc(plan.game.minecraft)+' con '+esc(plan.game.loader)+'.</p>';
+          dialog('Preparar experiencia',gameText+packDetails(plan),btn('Cancelar','close')+btn('Confirmar y jugar','confirm-play',true));
+        }else await launch(id);
       }finally{busy=false;b.disabled=false}return
     }
     if(a==='go-install'){page='installs';closeDialog();render();await loadOverview();return}
@@ -462,16 +476,73 @@ document.addEventListener('click',async ev=>{
       dialog('Preparando experiencia','<p id="game-progress">Preparando archivos…</p><div class="progress"><i style="width:35%"></i></div>','');
       try{
         if(!plan.game.ready)await call('prepareGame',id);
-        if(plan.files.length||plan.removals?.length){const label=document.getElementById('game-progress');if(label)label.textContent='Actualizando modpack…';const approved=Object.fromEntries((plan.conflicts||[]).map(c=>[c.path,c.sha256]));downloadStarted=Date.now();await call('sync',id,approved)}
+        if(plan.configured&&(plan.files.length||plan.removals?.length||plan.needsRecord||plan.adopt?.length)){
+          downloadStarted=Date.now();await call('sync',id,{});
+        }
         closeDialog();await launch(id);
-      }catch(e){closeDialog();throw e}finally{busy=false}
-      return
+      }catch(e){closeDialog();throw e}finally{busy=false}return
     }
   }catch(err){toast(err.message||'No se pudo completar la acción.')}
 });
 async function launch(id){await call('launch',id);toast('Minecraft iniciado')}
-if(desktop?.onProgress)desktop.onProgress(message=>{const el=document.getElementById('game-progress');if(el)el.textContent=typeof message==='string'?message:message.file+' · '+(message.done/1048576).toFixed(1)+' / '+(message.total/1048576).toFixed(1)+' MB'+downloadRate(message);const bar=document.querySelector('.progress i');if(bar&&message?.total)bar.style.width=Math.min(100,100*message.done/message.total)+'%'});
+if(desktop?.onProgress)desktop.onProgress(message=>{if(message?.instance&&packTasks.has(message.instance)){taskProgress.set(message.instance,message);drawTasks()}const el=document.getElementById('game-progress');if(el)el.textContent=typeof message==='string'?message:message.file+' · '+(message.done/1048576).toFixed(1)+' / '+(message.total/1048576).toFixed(1)+' MB'+downloadRate(message);const bar=document.querySelector('.progress i');if(bar&&message?.total)bar.style.width=Math.min(100,100*message.done/message.total)+'%'});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!busy)closeDialog()});
+function packDetails(plan){
+ return `<div class="pack-summary"><strong>Versión ${esc(plan.version||'publicada')}</strong><span>${(plan.bytes/1048576).toFixed(1)} MB</span></div>
+ ${plan.notes?`<p>${esc(plan.notes)}</p>`:''}
+ <p>Se añadirán o actualizarán ${plan.files.length} archivos y se retirarán ${plan.removals?.length||0} mods oficiales. Tus mods personales se conservan.</p>
+ <details><summary>Ver cambios</summary><ul class="change-list">${plan.files.map(f=>`<li>+ ${esc(f.path)}</li>`).join('')}${(plan.removals||[]).map(f=>`<li>− ${esc(f.path)}</li>`).join('')}</ul></details>
+ ${plan.conflicts?.length?`<p class="warning">Hay mods personales con el mismo nombre que archivos oficiales. Renómbralos o muévelos antes de actualizar.</p><ul>${plan.conflicts.map(c=>`<li>${esc(c.path)}</li>`).join('')}</ul>`:''}`;
+}
+async function checkPackNotices(manual=false){
+ if(!desktop||packChecking)return;
+ packChecking=true;
+ try{
+  const updates=await call('packUpdates');
+  for(const u of updates)if(!seenPacks.has(u.fingerprint)&&!packQueue.some(x=>x.fingerprint===u.fingerprint))packQueue.push(u);
+  if(manual&&!updates.length)toast('No hay publicaciones nuevas disponibles.');
+ }catch(e){if(manual)toast(e.message)}finally{packChecking=false}
+ showPackNotice();
+}
+function showPackNotice(){
+ if(busy||document.querySelector('.dialog')||!packQueue.length)return;
+ const u=packQueue.shift();seenPacks.add(u.fingerprint);
+ const name=experiences.find(e=>e.id===u.id)?.name||u.id;
+ dialog('Se ha actualizado el modpack de '+name,
+ `<p>Hay una nueva publicación${u.version?' · '+esc(u.version):''}.</p>${u.notes?`<p>${esc(u.notes)}</p>`:''}<p>Los mods personales se conservarán. ¿Quieres revisar y actualizar los archivos oficiales?</p>`,
+ btn('Ahora no','close')+btn('Revisar actualización','review-pack',true,`data-id="${u.id}"`));
+}
+async function reviewPack(id){
+ const plan=await call('plan',id);window.packReview={id,plan};
+ dialog('Actualizar '+experiences.find(e=>e.id===id).name,packDetails(plan),
+ btn('Cancelar','close')+(plan.conflicts?.length?btn('Gestionar mods','personal-mods',true,`data-id="${id}"`):btn('Actualizar en segundo plano','background-pack',true)));
+}
+async function backgroundPack(id){
+ if(packTasks.has(id))return;
+ closeDialog();
+ const job=call('sync',id,{});packTasks.set(id,job);drawTasks();
+ try{await job;toast('Modpack de '+experiences.find(e=>e.id===id).name+' actualizado.')}
+ catch(e){toast(e.message||'No se pudo actualizar el modpack.')}
+ finally{packTasks.delete(id);taskProgress.delete(id);drawTasks();showPackNotice()}
+}
+function drawTasks(){
+ const el=document.getElementById('taskbar');if(!el)return;
+ el.innerHTML=[...packTasks.keys()].map(id=>{
+  const p=taskProgress.get(id),name=experiences.find(e=>e.id===id)?.name||id;
+  const pct=p?.total?Math.min(100,100*p.done/p.total):0;
+  return `<div class="task-item"><strong>Actualizando ${esc(name)}</strong><span>${p?esc(p.file||''):'Preparando…'}</span><div class="progress"><i style="width:${pct}%"></i></div></div>`;
+ }).join('');
+}
+async function personalMods(id){
+ const mods=await call('listMods',id);
+ dialog('Mods de '+experiences.find(e=>e.id===id).name,
+ `<p>Marca los mods que quieres conservar como personales. Los archivos ajenos al modpack se conservan automáticamente.</p>
+ <div class="mod-list">${mods.length?mods.map(m=>`<label class="mod-option"><input type="checkbox" data-mod="${esc(m.path)}" ${!m.official||m.marked?'checked':''} ${!m.managed&&!m.marked?'disabled':''}><span>${esc(m.path)}</span><small>${m.official?'Oficial':'Personal'}</small></label>`).join(''):'<p>No hay mods instalados.</p>'}</div>`,
+ btn('Añadir JAR','add-personal',false,`data-id="${id}"`)+btn('Guardar selección','save-personal',true,`data-id="${id}"`));
+}
+setInterval(()=>{checkPackNotices();showPackNotice()},300000);
+setInterval(showPackNotice,12000);
+setTimeout(()=>checkPackNotices(),6000);
 (async()=>{
   try{const saved=await call('load');state={...defaults,...saved};if(!saved?.rotationVersion){state.backgroundRotation='all';state.rotationVersion=1;try{await save()}catch{}}selected=experiences.some(e=>e.id===state.selected)?state.selected:'siege'}catch{}
   if(state.backgroundRotation&&state.backgroundRotation!=='off'&&window.ecBackgroundPreferences){

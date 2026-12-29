@@ -13,7 +13,11 @@ async function readSettings(){
   const root=path.join(app.getPath('userData'),'instances');
   let stored={};
   try{stored=JSON.parse(await fs.readFile(settingsFile,'utf8'))}catch(e){if(e.code!=='ENOENT')console.warn('No se pudieron leer los ajustes',e.message)}
-  return {root,...stored};
+  let distribution={};
+  try{distribution=JSON.parse(await fs.readFile(path.join(__dirname,'distribution.json'),'utf8'))}catch(e){if(e.code!=='ENOENT')throw e}
+  return {root,...stored,feeds:{...stored.feeds,...distribution.feeds},preserve:distribution.preserve||stored.preserve||['saves','screenshots','options.txt','resourcepacks','shaderpacks'],
+    communityFeed:distribution.communityFeed||stored.communityFeed,communityUrl:distribution.communityUrl||stored.communityUrl,
+    updateUrl:distribution.updateUrl||stored.updateUrl};
 }
 async function writeSettings(s){
   settings=s;
@@ -39,7 +43,12 @@ function register(){
   });
   handle('plan',async id=>({...await packs.plan(settings,id),game:await game.installationStatus(settings,id)}));
   handle('prepareGame',id=>game.prepare(settings,id,message=>win?.webContents.send('ec:progress',message)));
-  handle('sync',(id,approved)=>packs.sync(settings,id,approved,message=>win?.webContents.send('ec:progress',message)));
+  handle('sync',(id,approved)=>packs.sync(settings,id,approved,message=>win?.webContents.send('ec:progress',{...message,instance:id})));
+  handle('packUpdates',()=>packs.checkUpdates(settings));
+  handle('listMods',id=>packs.listMods(settings,id));
+  handle('setPersonal',(id,paths)=>packs.setPersonal(settings,id,paths));
+  handle('addPersonal',(id,file)=>packs.addPersonal(settings,id,file));
+  handle('restorePack',id=>packs.restoreLatest(settings,id));
   handle('launch',async id=>{const proc=await game.launchGame(settings,id);stats.track(id,proc,settings.username);return true});
   handle('shots',()=>library.listMedia(settings));
   handle('openShot',async index=>{const list=await library.listMedia(settings);if(!list[index])throw new Error('Archivo no encontrado.');const error=await shell.openPath(list[index].file);if(error)throw new Error(error);return true});
@@ -77,6 +86,12 @@ function register(){
     const url=new URL(channelUrl||settings.communityUrl);
     if(url.protocol!=='https:'||!['discord.com','discord.gg'].includes(url.hostname))throw new Error('Configura un enlace de Discord válido.');
     await shell.openExternal(url.href);
+  });
+  handle('exportDistribution',async()=>{
+    const r=await dialog.showSaveDialog(win,{defaultPath:'distribution.json',filters:[{name:'Configuración JSON',extensions:['json']}]});
+    if(r.canceled)return false;
+    const {feeds,preserve,communityFeed,communityUrl,updateUrl}=settings;
+    await fs.writeFile(r.filePath,JSON.stringify({feeds,preserve,communityFeed,communityUrl,updateUrl},null,2));return true;
   });
   handle('publish',options=>packs.publish(options));
   handle('importFile',options=>packs.importFile(options));

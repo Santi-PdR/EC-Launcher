@@ -57,14 +57,62 @@ async function saveInventory(root,data){
   await fs.writeFile(file+'.tmp',JSON.stringify(data,null,2));
   await fs.rename(file+'.tmp',file);
 }
+function statePath(root,name){return path.join(path.dirname(root),'eternal-'+name+'.json')}
+async function readState(root,name,fallback){
+  try{return JSON.parse(await fs.readFile(statePath(root,name),'utf8'))}catch(e){if(e.code==='ENOENT')return fallback;throw e}
+}
+async function writeState(root,name,data){
+  const file=statePath(root,name);await fs.mkdir(path.dirname(file),{recursive:true});
+  await fs.writeFile(file+'.tmp',JSON.stringify(data,null,2));await fs.rename(file+'.tmp',file);
+}
+function fingerprint(m){
+  const files=m.files.map(f=>[f.path,f.sha256,f.size]).sort((a,b)=>a[0].localeCompare(b[0]));
+  return crypto.createHash('sha256').update(JSON.stringify([m.version||'',files])).digest('hex');
+}
+async function personal(root){return new Set((await readState(root,'personal-mods',[])).filter(p=>typeof p==='string'&&isMod(p)))}
+async function listMods(settings,id){
+  const root=instanceDir(settings,id),owned=await inventory(root),marked=await personal(root);
+  let entries;try{entries=await fs.readdir(path.join(root,'mods'),{withFileTypes:true})}catch(e){if(e.code==='ENOENT')return [];throw e}
+  const result=[];
+  for(const e of entries){if(!e.isFile()||!e.name.toLowerCase().endsWith('.jar'))continue;
+    const rel='mods/'+e.name,sha=await hash(inside(root,rel));
+    result.push({path:rel,official:!marked.has(rel)&&owned[rel]===sha,marked:marked.has(rel)});
+  }
+  return result.sort((a,b)=>a.path.localeCompare(b.path));
+}
+async function setPersonal(settings,id,paths){
+  const root=instanceDir(settings,id),available=new Set((await listMods(settings,id)).map(x=>x.path));
+  if(!Array.isArray(paths)||paths.some(p=>!available.has(p)))throw new Error('Selecciona mods existentes.');
+  await writeState(root,'personal-mods',[...new Set(paths)]);return true;
+}
+async function addPersonal(settings,id,file){
+  if(typeof file!=='string'||!file.toLowerCase().endsWith('.jar'))throw new Error('Selecciona un archivo JAR.');
+  const root=instanceDir(settings,id),rel='mods/'+path.basename(file);relativePath(rel);
+  const dest=inside(root,rel);await fs.mkdir(path.dirname(dest),{recursive:true});
+  await fs.copyFile(file,dest,fsSync.constants.COPYFILE_EXCL);
+  const marked=await personal(root);marked.add(rel);await writeState(root,'personal-mods',[...marked]);return rel;
+}
+async function checkUpdates(settings){
+  const result=[];
+  for(const id of ids){
+    if(!settings.instances?.[id]||!settings.feeds?.[id])continue;
+    try{
+      const root=instanceDir(settings,id);if(!(await fs.stat(root)).isDirectory())continue;
+      const m=await getManifest(settings.feeds[id]),applied=await readState(root,'pack-state',{});
+      if(applied.fingerprint!==fingerprint(m))result.push({id,version:String(m.version||''),notes:String(m.notes||''),fingerprint:fingerprint(m)});
+    }catch(e){if(e.code!=='ENOENT')console.warn('No se pudo consultar '+id,e.message)}
+  }
+  return result;
+}
 async function plan(settings,id,providedManifest){
   const root=instanceDir(settings,id),url=settings.feeds?.[id];
   if(!url)return {files:[],removals:[],conflicts:[],bytes:0,configured:false};
-  const manifest=providedManifest||await getManifest(url),files=[],removals=[],conflicts=[],adopt=[],owned=await inventory(root);
+  const manifest=providedManifest||await getManifest(url),files=[],removals=[],conflicts=[],adopt=[],owned=await inventory(root),marked=await personal(root);
   const official=new Set(manifest.files.map(f=>f.path));
   for(const f of manifest.files){
     const target=inside(root,f.path),present=await exists(target);
     if(present&&preserved(f.path,settings.preserve))continue;
+    if(present&&isMod(f.path)&&marked.has(f.path)){const sha=await hash(target);if(sha!==f.sha256)conflicts.push({path:f.path,sha256:sha});continue}
     if(present){
       const current=await hash(target);
       if(current===f.sha256&&(await fs.stat(target)).size===f.size){
@@ -76,18 +124,54 @@ async function plan(settings,id,providedManifest){
     files.push(f);
   }
   for(const [rel,sha256] of Object.entries(owned)){
-    if(official.has(rel)||preserved(rel,settings.preserve))continue;
+    if(official.has(rel)||marked.has(rel)||preserved(rel,settings.preserve))continue;
     const target=inside(root,rel);
     if(await exists(target)&&await hash(target)===sha256)removals.push({path:rel,sha256});
   }
-  return {files,removals,conflicts,adopt,bytes:files.reduce((n,f)=>n+f.size,0),configured:true,version:manifest.version};
+  const applied=await readState(root,'pack-state',{});
+  return {needsRecord:applied.fingerprint!==fingerprint(manifest),files,removals,conflicts,adopt,bytes:files.reduce((n,f)=>n+f.size,0),configured:true,version:manifest.version,notes:manifest.notes||'',fingerprint:fingerprint(manifest)};
+}
+async function backupPack(root,owned,marked){
+  const previous=await readState(root,'pack-state',{});
+  const files=Array.isArray(previous.files)?previous.files:Object.entries(owned).map(([path,sha256])=>({path,sha256}));
+  if(!files.length)return;
+  const name=Date.now()+'-'+crypto.randomUUID(),dest=path.join(path.dirname(root),'.eternal-backups',name),saved=[];
+  for(const f of files){
+    relativePath(f.path);if(marked.has(f.path))continue;
+    const from=inside(root,f.path);if(!await exists(from)||await hash(from)!==f.sha256)continue;
+    const to=inside(path.join(dest,'files'),f.path);await fs.mkdir(path.dirname(to),{recursive:true});await fs.copyFile(from,to);saved.push(f);
+  }
+  if(!saved.length)return;
+  await fs.writeFile(path.join(dest,'snapshot.json'),JSON.stringify({previous,owned,files:saved},null,2));
+  await writeState(root,'latest-backup',name);
+}
+async function restoreLatest(settings,id){
+  const root=instanceDir(settings,id),name=await readState(root,'latest-backup','');
+  if(!/^[0-9]+-[a-f0-9-]+$/.test(name))throw new Error('No hay una copia anterior.');
+  const dir=path.join(path.dirname(root),'.eternal-backups',name),snap=JSON.parse(await fs.readFile(path.join(dir,'snapshot.json'),'utf8'));
+  const current=await readState(root,'pack-state',{}),marked=await personal(root),old=new Map(snap.files.map(f=>[f.path,f])),now=new Map((current.files||[]).map(f=>[f.path,f])),changes=[];
+  for(const rel of new Set([...old.keys(),...now.keys()])){
+    relativePath(rel);if(marked.has(rel)||preserved(rel,settings.preserve))continue;
+    const target=inside(root,rel),present=await exists(target),sha=present?await hash(target):null;
+    if(present&&sha!==old.get(rel)?.sha256&&sha!==now.get(rel)?.sha256)throw new Error('Archivo personalizado en conflicto: '+rel);
+    if(old.has(rel)&&await hash(inside(path.join(dir,'files'),rel))!==old.get(rel).sha256)throw new Error('Copia incompleta: '+rel);
+    changes.push({rel,target,restore:old.has(rel),present});
+  }
+  for(const c of changes){
+    if(c.restore){await fs.mkdir(path.dirname(c.target),{recursive:true});await fs.copyFile(inside(path.join(dir,'files'),c.rel),c.target)}
+    else if(c.present)await fs.unlink(c.target);
+  }
+  await saveInventory(root,Object.fromEntries(Object.entries(snap.owned||{}).filter(([p])=>old.has(p)&&!marked.has(p))));
+  await writeState(root,'pack-state',{...snap.previous,files:snap.files});await writeState(root,'latest-backup','');
+  return {version:snap.previous.version||''};
 }
 async function sync(settings,id,approved={},progress=()=>{}){
   const base=settings.feeds[id];
   if(!base)return {count:0,removed:0};
   const manifest=await getManifest(base),p=await plan(settings,id,manifest),root=instanceDir(settings,id);
-  if(p.conflicts.some(c=>approved[c.path]!==c.sha256))throw new Error('Hay mods personales en conflicto. Revisa los cambios antes de continuar.');
-  const owned=await inventory(root),total=p.bytes;
+  if(p.conflicts.length)throw new Error('Hay mods personales en conflicto. Renómbralos antes de actualizar.');
+  const owned=await inventory(root),marked=await personal(root),total=p.bytes;
+  await backupPack(root,owned,marked);
   let completed=0;
   for(const f of p.files){
     const target=inside(root,f.path),tmp=target+'.ec-part';
@@ -113,7 +197,7 @@ async function sync(settings,id,approved={},progress=()=>{}){
     }catch(e){await fs.rm(tmp,{force:true});throw e}
   }
   for(const f of manifest.files){
-    if(!isMod(f.path)||preserved(f.path,settings.preserve))continue;
+    if(!isMod(f.path)||marked.has(f.path)||preserved(f.path,settings.preserve))continue;
     const target=inside(root,f.path);
     if(await exists(target)&&await hash(target)===f.sha256)owned[f.path]=f.sha256;
   }
@@ -122,6 +206,7 @@ async function sync(settings,id,approved={},progress=()=>{}){
     if(await exists(target)&&await hash(target)===r.sha256){await fs.unlink(target);delete owned[r.path]}
   }
   await saveInventory(root,owned);
+  await writeState(root,'pack-state',{fingerprint:fingerprint(manifest),version:manifest.version||'',files:manifest.files,notes:manifest.notes||''});
   return {count:p.files.length,removed:p.removals.length};
 }
 async function walk(root,rel=''){
@@ -133,7 +218,7 @@ async function walk(root,rel=''){
   }
   return result.sort();
 }
-async function publish({source,destination,version,id}){
+async function publish({source,destination,version,id,notes=''}){
   if(!ids.includes(id)||!version)throw new Error('Publicación no válida.');
   const src=path.resolve(source),dest=path.resolve(destination,id);
   const relation=path.relative(src,dest);
@@ -146,7 +231,9 @@ async function publish({source,destination,version,id}){
     files.push({path:rel,size:(await fs.stat(to)).size,sha256:await hash(to)});
   }
   await fs.mkdir(dest,{recursive:true});
-  await fs.writeFile(path.join(dest,'manifest.json'),JSON.stringify({version,files},null,2));
+  const manifest=path.join(dest,'manifest.json');
+  await fs.writeFile(manifest+'.tmp',JSON.stringify({version,notes:String(notes).slice(0,4000),files},null,2));
+  await fs.rename(manifest+'.tmp',manifest);
   return {count:files.length,manifest:path.join(dest,'manifest.json')};
 }
 async function importFile({source,relative,file}){
@@ -166,4 +253,4 @@ async function createInstance(settings,{id,name,minecraft,loader,loaderVersion})
   await fs.writeFile(path.join(dir,'eternal-instance.json'),JSON.stringify({minecraft,loader,loaderVersion:loaderVersion||''},null,2));
   return true;
 }
-module.exports={ids,relativePath,instanceDir,hash,preserved,plan,sync,publish,importFile,createInstance,walk};
+module.exports={ids,relativePath,instanceDir,hash,preserved,plan,sync,publish,importFile,createInstance,walk,checkUpdates,listMods,setPersonal,addPersonal,restoreLatest,fingerprint};

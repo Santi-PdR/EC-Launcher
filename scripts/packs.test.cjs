@@ -76,8 +76,8 @@ test('actualiza solo mods oficiales intactos y conserva los personales',async()=
     assert.equal(conflict.conflicts.length,1);
     await assert.rejects(packs.sync(settings,'siege'));
     assert.equal(await fs.readFile(path.join(mods,'official-2.jar'),'utf8'),'modified');
-    await packs.sync(settings,'siege',Object.fromEntries(conflict.conflicts.map(x=>[x.path,x.sha256])));
-    assert.equal(await fs.readFile(path.join(mods,'official-2.jar'),'utf8'),'v3');
+    await assert.rejects(packs.sync(settings,'siege',Object.fromEntries(conflict.conflicts.map(x=>[x.path,x.sha256]))));
+    assert.equal(await fs.readFile(path.join(mods,'official-2.jar'),'utf8'),'modified');
   }finally{await fs.rm(tmp,{recursive:true,force:true})}
 });
 test('una instalación antigua sin registro no elimina mods desconocidos',async()=>{
@@ -92,4 +92,22 @@ test('una instalación antigua sin registro no elimina mods desconocidos',async(
     await packs.sync(settings,'jobs');
     assert.equal(await fs.readFile(path.join(mods,'unknown.jar'),'utf8'),'personal');
   }finally{await fs.rm(tmp,{recursive:true,force:true})}
+});
+
+test('avisos, selección personal y restauración conservan archivos propios',async()=>{
+ const tmp=await fs.mkdtemp(path.join(os.tmpdir(),'ec-update-'));
+ try{
+  const source=path.join(tmp,'src'),dest=path.join(tmp,'out');await fs.mkdir(path.join(source,'mods'),{recursive:true});
+  await fs.writeFile(path.join(source,'mods','a.jar'),'one');
+  const pub=await packs.publish({source,destination:dest,version:'1',id:'siege'});
+  const settings={root:path.join(tmp,'instances'),instances:{siege:'Siege'},feeds:{siege:pathToFileURL(pub.manifest).href},preserve:[]};
+  await packs.sync(settings,'siege');assert.equal((await packs.checkUpdates(settings)).length,0);
+  const root=packs.instanceDir(settings,'siege');await fs.writeFile(path.join(root,'mods','personal.jar'),'mine');
+  await packs.setPersonal(settings,'siege',['mods/personal.jar']);
+  await fs.writeFile(path.join(source,'mods','a.jar'),'two');await packs.publish({source,destination:dest,version:'2',id:'siege',notes:'Cambios'});
+  assert.equal((await packs.checkUpdates(settings))[0].version,'2');await packs.sync(settings,'siege');
+  await packs.restoreLatest(settings,'siege');
+  assert.equal(await fs.readFile(path.join(root,'mods','a.jar'),'utf8'),'one');
+  assert.equal(await fs.readFile(path.join(root,'mods','personal.jar'),'utf8'),'mine');
+ }finally{await fs.rm(tmp,{recursive:true,force:true})}
 });
