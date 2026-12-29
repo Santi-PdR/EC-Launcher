@@ -552,7 +552,7 @@ public partial class MainWindow : Window
                 new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(170))
                 { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
         }
-        return ShowDialogWithTransition(dialog);
+        return dialog.ShowDialog();
     }
 
     private void SetExperiencePickerVisible(bool visible)
