@@ -216,9 +216,6 @@
                             <Border Background="#22070B10"/>
                             <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Left"
                                         Margin="42,24,42,30" MaxWidth="760">
-                                <TextBlock x:Name="ServerHeroUniverseText" Text="DUMMIES VS NOOBS"
-                                           FontSize="11" FontWeight="Bold" Foreground="#D6E5F2"
-                                           Margin="2,0,0,8"/>
                                 <TextBlock x:Name="ServerHeroTitleText" Text="SIEGE" FontSize="64"
                                            FontWeight="ExtraBold" Foreground="#FFFFFF"
                                            Margin="0,0,0,6"/>
@@ -272,6 +269,7 @@
 
         <!-- Controles auxiliares no visibles en la portada. -->
         <Grid Visibility="Collapsed">
+            <TextBlock x:Name="ServerHeroUniverseText"/>
             <TextBlock x:Name="ServerStatusNameText"/>
             <TextBlock x:Name="ServerStatusDetailsText"/>
             <TextBlock x:Name="SelectedServerText"/>
