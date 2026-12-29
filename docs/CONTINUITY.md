@@ -2501,3 +2501,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Barra superior: se reforzó la identidad de Eternal Craft en el encabezado sin duplicar el perfil del jugador, que continúa apareciendo solo una vez a la derecha.
 - Archivos: `MainWindow.xaml`, `App.xaml`, `AppearanceWindow.xaml`, `ExecutionSettingsWindow.xaml`. La prueba WPF debe verificar el panel inline, el hero, el encabezado y que las ventanas de ajustes sigan entrando en el escritorio de prueba.
 - No se modificó `main`, no se creó release. Rama: `work/launcher-foundation`.
+
+
+- Validación completada el 2026-12-29 para el rediseño aprobado: Build Windows [52439007393](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52439007393) SUCCESS; WPF UI smoke [52439007395](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52439007395) SUCCESS; paquete Windows x64 [52438952332](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52438952332) SUCCESS; instalación vanilla [52438952371](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52438952371) SUCCESS.
+- El smoke generó y publicó cuatro capturas reales del escritorio Windows: `launcher-main.png`, `experience-picker.png`, `appearance-settings.png` y `execution-settings.png`. Se revisaron visualmente; el selector ahora queda dentro del rail, las cuatro ventanas capturan completas y el perfil aparece una sola vez en el encabezado.
+- Artefacto de capturas: `EternalCraftLauncher-Windows-Screenshots`, ID `18108794542`. Paquete de prueba Windows x64: `EternalCraftLauncher-test-win-x64`, ID `18109827708` (generado con el mismo código de aplicación de la revisión; el commit posterior solo ajustó las aserciones del smoke).
+- SHA de la rama tras publicar capturas: `616d56643accb1f494229bdc6f60c2261591cf7d`. `main` sigue en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no hubo merge ni release.
