@@ -257,8 +257,7 @@
                                 HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
                                 Background="Transparent" BorderBrush="Transparent" Padding="0"
                                 Width="320" Height="132" Margin="0,0,12,12" Focusable="False" IsTabStop="False" FocusVisualStyle="{x:Null}">
-                            <Border CornerRadius="11" Background="{DynamicResource PanelBrush}"
-                                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                            <Border CornerRadius="11" BorderThickness="1"
                                     Padding="12">
                                 <Border.Style>
                                     <Style TargetType="Border">
