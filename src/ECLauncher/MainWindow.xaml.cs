@@ -542,21 +542,54 @@ public partial class MainWindow : Window
             : HorizontalAlignment.Stretch;
     }
 
+    private bool? ShowDialogWithTransition(Window dialog)
+    {
+        if (!_reduceMotion)
+        {
+            dialog.Opacity = 0;
+            dialog.Loaded += (_, _) => dialog.BeginAnimation(
+                Window.OpacityProperty,
+                new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(170))
+                { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+        }
+        return ShowDialogWithTransition(dialog);
+    }
+
+    private void SetExperiencePickerVisible(bool visible)
+    {
+        if (!visible)
+        {
+            SidebarServerChoicesPanel.BeginAnimation(UIElement.OpacityProperty, null);
+            SidebarServerChoicesPanel.Visibility = Visibility.Collapsed;
+            SidebarServerChoicesPanel.Opacity = 1;
+            return;
+        }
+
+        SidebarServerChoicesPanel.Visibility = Visibility.Visible;
+        if (_reduceMotion)
+        {
+            SidebarServerChoicesPanel.Opacity = 1;
+            return;
+        }
+        SidebarServerChoicesPanel.Opacity = 0;
+        SidebarServerChoicesPanel.BeginAnimation(
+            UIElement.OpacityProperty,
+            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150))
+            { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+    }
+
     private void ServersNavigationButton_Click(object sender, RoutedEventArgs e)
     {
         if (_isSidebarCollapsed)
             SidebarToggleButton_Click(sender, e);
-        SidebarServerChoicesPanel.Visibility =
-            SidebarServerChoicesPanel.Visibility == Visibility.Visible
-                ? Visibility.Collapsed
-                : Visibility.Visible;
+        SetExperiencePickerVisible(SidebarServerChoicesPanel.Visibility != Visibility.Visible);
     }
 
     private void ChangeExperience_Click(object sender, RoutedEventArgs e)
     {
         if (_isSidebarCollapsed)
             SidebarToggleButton_Click(sender, e);
-        SidebarServerChoicesPanel.Visibility = Visibility.Visible;
+        SetExperiencePickerVisible(true);
     }
 
     private void SelectServer_Click(object sender, RoutedEventArgs e)
@@ -567,7 +600,7 @@ public partial class MainWindow : Window
         _selectedServer?.SetSelected(false);
         _selectedServer = server;
         _selectedServer.SetSelected(true);
-        SidebarServerChoicesPanel.Visibility = Visibility.Collapsed;
+        SetExperiencePickerVisible(false);
         UpdateSelectedServerLabel();
         UpdateServerHero();
         UpdateInstanceDetails();
@@ -585,7 +618,7 @@ public partial class MainWindow : Window
             Owner = this
         };
 
-        if (dialog.ShowDialog() != true || dialog.SelectedInstallation is null)
+        if (ShowDialogWithTransition(dialog) != true || dialog.SelectedInstallation is null)
             return;
 
         ApplyInstallationSelection(dialog.Installations, dialog.SelectedInstallation, dialog.SelectedJavaPath);
@@ -900,7 +933,7 @@ public partial class MainWindow : Window
     private void AppearanceButton_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new AppearanceWindow(_accentColor, _reduceMotion) { Owner = this };
-        ApplyAppearanceDialogResult(dialog, dialog.ShowDialog() == true);
+        ApplyAppearanceDialogResult(dialog, ShowDialogWithTransition(dialog) == true);
     }
 
     private void ApplyAppearanceDialogResult(AppearanceWindow dialog, bool accepted)
