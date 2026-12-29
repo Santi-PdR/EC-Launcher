@@ -28,6 +28,14 @@ public sealed class ServerInfo : INotifyPropertyChanged
     public string Id { get; }
     public string Name { get; }
     public string Description { get; }
+    public string Monogram => Id switch
+    {
+        "siege" => "S",
+        "ghouls" => "G",
+        "eternal-season-3" => "E",
+        "jobs" => "J",
+        _ => "?"
+    };
     public string? Host { get; }
     public ushort Port { get; }
     public bool IsSecret { get; }
