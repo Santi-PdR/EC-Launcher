@@ -152,7 +152,7 @@
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="INICIO" FontSize="17" FontWeight="SemiBold"
                                Foreground="{DynamicResource TextBrush}"/>
-                    <TextBlock Text="Eternal Craft" FontSize="10"
+                    <TextBlock Text="Eternal Craft" FontSize="11"
                                Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0"/>
                 </StackPanel>
                 <Button x:Name="SidebarAccountButton" Grid.Column="1" Click="AccountButton_Click"
@@ -197,18 +197,18 @@
                                Opacity="0.95" RenderOptions.BitmapScalingMode="HighQuality"/>
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,14,0">
-                        <TextBlock Text="JUEGO RÁPIDO" FontSize="8" FontWeight="Bold"
+                        <TextBlock Text="JUEGO RÁPIDO" FontSize="9" FontWeight="Bold"
                                    Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
                         <TextBlock x:Name="ServerHeroTitleText" Text="SIEGE" FontSize="15"
                                    FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
                         <TextBlock x:Name="ServerHeroDescriptionText"
                                    Text="Godspeed, Stronghold 5-5. May the gods bless you in the afterlife."
-                                   FontSize="9" Foreground="{DynamicResource MutedBrush}"
+                                   FontSize="10" Foreground="{DynamicResource MutedBrush}"
                                    TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
                     </StackPanel>
                     <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="8,0,18,0">
                         <Grid>
-                            <TextBlock Text="MEMORIA" FontSize="8" FontWeight="Bold"
+                            <TextBlock Text="MEMORIA" FontSize="9" FontWeight="Bold"
                                        Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"/>
                             <TextBlock x:Name="HomeRamValueText" Text="6,5 GB" FontSize="11"
                                        FontWeight="SemiBold" HorizontalAlignment="Right"/>
@@ -220,8 +220,8 @@
                                 PreviewMouseLeftButtonUp="HomeRamSlider_Commit"
                                 KeyUp="HomeRamSlider_Commit"/>
                         <Grid Margin="0,1,0,0">
-                            <TextBlock Text="1 GB" FontSize="8" Foreground="{DynamicResource MutedBrush}"/>
-                            <TextBlock Text="12 GB" FontSize="8" Foreground="{DynamicResource MutedBrush}"
+                            <TextBlock Text="1 GB" FontSize="9" Foreground="{DynamicResource MutedBrush}"/>
+                            <TextBlock Text="12 GB" FontSize="9" Foreground="{DynamicResource MutedBrush}"
                                        HorizontalAlignment="Right"/>
                         </Grid>
                     </StackPanel>
@@ -238,7 +238,7 @@
                 <StackPanel>
                     <TextBlock Text="Tus experiencias" FontSize="18" FontWeight="SemiBold"
                                Foreground="{DynamicResource TextBrush}"/>
-                    <TextBlock Text="Elige dónde quieres jugar." FontSize="10"
+                    <TextBlock Text="Elige dónde quieres jugar." FontSize="11"
                                Foreground="{DynamicResource MutedBrush}" Margin="0,3,0,0"/>
                 </StackPanel>
             </Grid>
@@ -256,7 +256,7 @@
                         <Button Click="SelectServer_Click" IsEnabled="{Binding CanSelect}"
                                 HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
                                 Background="Transparent" BorderBrush="Transparent" Padding="0"
-                                Width="320" Height="132" Margin="0,0,12,12" Focusable="False" IsTabStop="False" FocusVisualStyle="{x:Null}">
+                                Width="320" Height="140" Margin="0,0,12,12" Focusable="False" IsTabStop="False" FocusVisualStyle="{x:Null}">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -264,7 +264,7 @@
                                                       RecognizesAccessKey="True"/>
                                 </ControlTemplate>
                             </Button.Template>
-                            <Border CornerRadius="11" BorderThickness="1" Padding="13">
+                            <Border CornerRadius="11" BorderThickness="1" Padding="14">
                                 <Border.Style>
                                     <Style TargetType="Border">
                                         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
@@ -284,7 +284,7 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="3"/>
-                                        <ColumnDefinition Width="52"/>
+                                        <ColumnDefinition Width="56"/>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
@@ -305,12 +305,12 @@
                                             </Style>
                                         </Border.Style>
                                     </Border>
-                                    <Border Grid.Column="1" Width="44" Height="44" CornerRadius="10"
+                                    <Border Grid.Column="1" Width="48" Height="48" CornerRadius="10"
                                             Background="{DynamicResource SelectedBrush}"
                                             BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
                                             VerticalAlignment="Center">
                                         <Grid>
-                                            <TextBlock Text="{Binding Monogram}" FontSize="17" FontWeight="Bold"
+                                            <TextBlock Text="{Binding Monogram}" FontSize="18" FontWeight="Bold"
                                                        Foreground="{DynamicResource AccentBrush}"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             <Border Height="2" Width="15" CornerRadius="1"
@@ -319,12 +319,12 @@
                                         </Grid>
                                     </Border>
                                     <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="11,0,7,0">
-                                        <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold"
+                                        <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource TextBrush}"
                                                    TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Text="{Binding Description}" FontSize="9"
+                                        <TextBlock Text="{Binding Description}" FontSize="10"
                                                    Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
-                                                   Margin="0,6,0,0" MaxHeight="36"/>
+                                                   Margin="0,6,0,0" MaxHeight="40"/>
                                     </StackPanel>
                                     <Border Grid.Column="3" CornerRadius="7" Padding="8,5"
                                             VerticalAlignment="Center" BorderThickness="1">
@@ -343,7 +343,7 @@
                                                 </Style.Triggers>
                                             </Style>
                                         </Border.Style>
-                                        <TextBlock Text="{Binding SelectButtonText}" FontSize="8" FontWeight="SemiBold"
+                                        <TextBlock Text="{Binding SelectButtonText}" FontSize="9" FontWeight="SemiBold"
                                                    VerticalAlignment="Center">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
