@@ -221,7 +221,7 @@
                             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                             <StackPanel x:Name="ServerHeroCopy" Grid.Row="1" VerticalAlignment="Center"
                                         HorizontalAlignment="Left" MaxWidth="650">
-                                <TextBlock Text="DUMMIES VS NOOBS" FontSize="12" FontWeight="Bold"
+                                <TextBlock x:Name="ServerHeroUniverseText" Text="DUMMIES VS NOOBS" FontSize="12" FontWeight="Bold"
                                            Foreground="#D8ECFC" Margin="0,0,0,13"/>
                                 <TextBlock x:Name="ServerHeroTitleText" Text="SIEGE" FontSize="60"
                                            FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,12"/>
