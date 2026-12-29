@@ -34,6 +34,16 @@ Capturas de la aplicación Electron ejecutada en Windows con un perfil de ejempl
 
 ## Selector y ajustes
 
+[![ajustes account](screenshots/ajustes-account.png)](screenshots/ajustes-account.png)
+
+[![ajustes advanced](screenshots/ajustes-advanced.png)](screenshots/ajustes-advanced.png)
+
+[![ajustes appearance](screenshots/ajustes-appearance.png)](screenshots/ajustes-appearance.png)
+
+[![ajustes community](screenshots/ajustes-community.png)](screenshots/ajustes-community.png)
+
+[![ajustes game](screenshots/ajustes-game.png)](screenshots/ajustes-game.png)
+
 [![ajustes rotacion](screenshots/ajustes-rotacion.png)](screenshots/ajustes-rotacion.png)
 
 [![selector favoritos](screenshots/selector-favoritos.png)](screenshots/selector-favoritos.png)
@@ -46,6 +56,8 @@ Capturas de la aplicación Electron ejecutada en Windows con un perfil de ejempl
 
 
 ## Otras pantallas
+
+[![comunidad ejemplo](screenshots/comunidad-ejemplo.png)](screenshots/comunidad-ejemplo.png)
 
 [![cuenta](screenshots/cuenta.png)](screenshots/cuenta.png)
 
