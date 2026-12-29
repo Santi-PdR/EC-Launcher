@@ -1,3 +1,15 @@
+## Nueva pasada de portada y fondos por experiencia — 29 de diciembre de 2026
+
+- Se redujo la repetición de la marca: la barra superior conserva la identidad principal, mientras que la marca lateral pasa a decir «LAUNCHER». Se retiraron de la portada el distintivo «ETERNAL CRAFT · EXPERIENCIA OFICIAL», el pie «ETERNAL CRAFT / SIEGE» y el mensaje «LISTO PARA DESPLEGAR».
+- La composición principal ganó espacio: hero de 500 px (límites 420–560), mayor margen interior, título de 60 px y botón JUGAR de 208×60. El objetivo es que la escena de la experiencia tenga más presencia sin añadir tarjetas ni repetir información de instalación.
+- El fondo ahora se elige según la experiencia activa. SIEGE conserva imágenes de Dummies vs Noobs; GHOULS usa la miniatura del tráiler oficial de Guts & Blackpowder (https://www.youtube.com/watch?v=MHwirLp-tF4). Al cambiar de experiencia se carga el arte correspondiente y se aplica un fundido; las solicitudes antiguas no pueden sobrescribir la selección más reciente. Las experiencias sin arte confirmado mantienen el fondo neutro en vez de mostrar imágenes de otro juego.
+- Se confirmó que el juego recordado como «algo de powder» es Guts & Blackpowder, Roblox ID 12334109280. La ficha oficial lo describe como una experiencia cooperativa de supervivencia zombi ambientada en las Guerras Napoleónicas y armada con mosquetes y espadas: https://www.roblox.com/games/12334109280/Guts-Blackpowder. Dummies vs Noobs es la experiencia de SIEGE: https://www.roblox.com/games/8657806289/Dummies-vs-Noobs.
+- tests/ECLauncher.UiSmoke/Program.cs actualiza los límites del hero y las dimensiones del botón. Build Windows y UI smoke deben pasar antes de aceptar el nuevo diseño; las capturas previas ya no representan esta revisión.
+- Pendiente de esta fase: ampliar el perfil del jugador con un visor 3D real basado en la skin, controles para rotar/cambiar skin y estadísticas de tiempo por instancia. No se debe presentar un render plano como si fuera un modelo 3D interactivo. También queda pendiente revisar los estados visibles de JUGAR y transiciones de navegación/ventanas.
+- No modificar main, no hacer merge ni publicar release sin autorización explícita.
+
+---
+
 ## Referencia visual SKlauncher 4.0.63 — 28 de diciembre de 2026
 
 Se tomó SKlauncher 4.0.63 como referencia de jerarquía, navegación y claridad, sin copiar su identidad visual ni convertir Eternal Craft en un launcher genérico.
