@@ -260,6 +260,27 @@ internal static class Program
                 InvokePrivateEvent(mainWindow, "ServersNavigationButton_Click");
                 CaptureWindowContent(mainWindow, "experience-picker.png");
                 InvokePrivateEvent(mainWindow, "ServersNavigationButton_Click");
+                var profileWindow = new PlayerProfileWindow(
+                    "ECLauncherSmoke",
+                    new PlayerStatisticsService(Path.Combine(settingsDirectory, "profile-statistics.json")),
+                    new Dictionary<string, string> { ["siege"] = "SIEGE", ["ghouls"] = "GHOULS" })
+                {
+                    Owner = mainWindow
+                };
+                try
+                {
+                    profileWindow.Show();
+                    profileWindow.Dispatcher.Invoke(DispatcherPriority.Render, new Action(() => { }));
+                    Viewport3D profileViewport = GetPrivateField<Viewport3D>(profileWindow, "_viewport");
+                    if (profileViewport.Children.Count != 2)
+                        throw new InvalidOperationException("El perfil debe mostrar un modelo 3D rotatable.");
+                    CaptureWindowContent(profileWindow, "player-profile.png");
+                }
+                finally
+                {
+                    profileWindow.Close();
+                }
+
                 Button accountButton = Require<Button>(mainWindow, "AccountButton");
                 TextBlock playerName = Require<TextBlock>(mainWindow, "PlayerNameText");
                 Popup accountPopup = Require<Popup>(mainWindow, "AccountPopup");
