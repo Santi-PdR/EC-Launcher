@@ -284,7 +284,7 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="3"/>
-                                        <ColumnDefinition Width="84"/>
+                                        <ColumnDefinition Width="104"/>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
@@ -305,26 +305,12 @@
                                             </Style>
                                         </Border.Style>
                                     </Border>
-                                    <Border Grid.Column="1" Width="74" Height="118" CornerRadius="9"
+                                    <Border Grid.Column="1" Width="96" Height="72" CornerRadius="8"
                                             Background="{DynamicResource SelectedBrush}"
                                             BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
                                             VerticalAlignment="Center" ClipToBounds="True">
-                                        <Grid>
-                                            <Image Source="{Binding CardArtwork}" Stretch="UniformToFill"
-                                                   Opacity="0.88" RenderOptions.BitmapScalingMode="HighQuality"/>
-                                            <Border>
-                                                <Border.Background>
-                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                                        <GradientStop Color="#B8081420" Offset="0"/>
-                                                        <GradientStop Color="#35101B29" Offset="0.55"/>
-                                                        <GradientStop Color="#D8081420" Offset="1"/>
-                                                    </LinearGradientBrush>
-                                                </Border.Background>
-                                            </Border>
-                                            <Border Height="3" Width="24" CornerRadius="1.5"
-                                                    Background="{DynamicResource AccentBrush}"
-                                                    VerticalAlignment="Bottom" Margin="0,0,0,10"/>
-                                        </Grid>
+                                        <Image Source="{Binding CardArtwork}" Stretch="UniformToFill"
+                                               Opacity="1" RenderOptions.BitmapScalingMode="HighQuality"/>
                                     </Border>
                                     <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="11,0,7,0">
                                         <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold"

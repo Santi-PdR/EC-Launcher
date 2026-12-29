@@ -2764,3 +2764,11 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Validar de nuevo en captura WPF real antes de aceptar el resultado. `main` permanece intacta.
 
 - Ajuste de precisión tras medir el ancho útil de la captura de 1024 px: las dos tarjetas deben ocupar 684 px, no 712 px, para evitar que el WrapPanel vuelva a apilarlas.
+
+
+## Ajuste de proporción del arte en las tarjetas — 29 de diciembre de 2026
+- La captura de Windows del commit `1f6ad890` confirmó que la cuadrícula 2×2 ya funciona en ventana normal y compacta. También mostró que el panel vertical 74×118 recortaba demasiado las imágenes panorámicas y que el degradado las oscurecía en exceso.
+- Se cambió el panel de arte a formato horizontal 96×72, se le dio algo más de espacio dentro de la tarjeta y se retiraron el velo oscuro y la línea decorativa que tapaban parte de la imagen. El nombre, descripción, selector y comportamiento de cada experiencia permanecen iguales.
+- No se inventaron imágenes para ETERNAL · SEASON 3 ni JOBS. El arte actual de GHOULS sigue pendiente de sustituirse por una imagen oficial más representativa; esta ronda solo mejora la presentación del recurso existente.
+- Archivos: `src/ECLauncher/MainWindow.xaml`, `docs/CONTINUITY.md`. Pendientes: compilación, pruebas y nueva captura WPF para comprobar lectura, recorte y cuadrícula 2×2 en ambos modos.
+- Rama `work/launcher-foundation`; `main` intacta; sin merge ni release.
