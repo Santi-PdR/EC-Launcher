@@ -12,6 +12,11 @@ fs.writeFileSync(path.join(profile,'settings.json'),JSON.stringify({
   instances:{siege:'Siege',ghouls:'Ghouls',eternal:'Eternal Season 3',jobs:'Jobs'},
   servers:{},feeds:{},preserve:['saves','screenshots','options.txt','resourcepacks','shaderpacks']
 }));
+fs.writeFileSync(path.join(profile,'play-stats.json'),JSON.stringify({profiles:{craftplayer:{
+ siege:{milliseconds:86400000,sessions:12,lastPlayed:'2026-12-28T18:00:00.000Z'},
+ ghouls:{milliseconds:14400000,sessions:4,lastPlayed:'2026-12-23T18:00:00.000Z'},
+ jobs:{milliseconds:7200000,sessions:2,lastPlayed:'2026-12-20T18:00:00.000Z'}
+}}}));
 require('../src/main.cjs');
 
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -52,6 +57,18 @@ app.whenReady().then(async()=>{
     await waitFor(()=>evaluate("document.querySelector('main h1')?.textContent === "+JSON.stringify(title)),'sección '+page);
     await capture(page);
   }
+  for(const section of ['game','community','advanced','account','appearance']){
+    await click('[data-action="settings-section"][data-id="'+section+'"]');
+    await waitFor(()=>evaluate("document.querySelector('.settings-nav .active')?.dataset.id === "+JSON.stringify(section)),'ajustes '+section);
+    await capture('ajustes-'+section);
+  }
+  await click('[data-page="community"]');
+  await waitFor(()=>evaluate("!!document.querySelector('.empty-community')"),'comunidad vacía');
+  await evaluate("communityData={channels:[{id:'channel-0',name:'Anuncios',description:'Noticias del servidor',url:'https://discord.gg/example',messages:[{title:'Ejemplo de anuncio',text:'Publicación de muestra para la galería.',author:'Eternal Craft',date:'28 dic 2026'}]},{id:'channel-1',name:'Eventos',description:'Eventos de la comunidad',url:'',messages:[]}]};communityChannel='channel-0';render()");
+  await capture('comunidad-ejemplo');
+  await click('[data-action="community-channel"][data-id="channel-1"]');
+  await waitFor(()=>evaluate("!!document.querySelector('.empty-community')"),'canal vacío');
+  await click('[data-page="settings"]');
   await click('[data-action="motion"]');
   await waitFor(()=>evaluate("document.body.dataset.motion === 'off'"),'movimiento desactivado');
   await click('[data-action="motion"]');

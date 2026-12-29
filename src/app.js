@@ -42,13 +42,14 @@ const desktop=window.ecDesktop;
 let downloadStarted=0, lastSceneChange=Date.now(), sceneBusy=false;
 const sceneQuoteIndex={};
 const quoteFor=id=>window.ecScenes.quote(id,sceneQuoteIndex[id]||0);
-let state={...defaults}, page='home', selected='siege', shots=[], busy=false, toastTimer, skinPreview='', playStats={}, overview={}, shotFilter='all', communityMessages=[];
+let state={...defaults}, page='home', selected='siege', shots=[], busy=false, toastTimer, skinPreview='', playStats={}, overview={}, shotFilter='all', communityData={channels:[]}, communityChannel='', settingsSection='appearance';
 function previewLoad(){try{return JSON.parse(localStorage.getItem('ec-state')||'{}')}catch{return {}}}
 async function call(method,...args){
   if(desktop)return desktop[method](...args);
   if(method==='load')return previewLoad();
   if(method==='save'){localStorage.setItem('ec-state',JSON.stringify(args[0]));return true}
   if(method==='shots')return [];
+  if(method==='community')return {channels:[]};
   if(method==='plan')return {files:[],bytes:0,configured:false};
   throw new Error('Esta acción requiere abrir la aplicación de escritorio.');
 }
@@ -105,35 +106,78 @@ function captures(){
   '<section class="panel empty"><div>'+icon('image',34)+'<h2>No hay archivos en esta vista</h2><p>Las capturas F2 aparecen desde la carpeta de la instancia. Añade imágenes o vídeos de Medal, o pega una captura de Windows.</p></div></section>');
 }
 function accountPage(){
-  const total=Object.values(playStats).reduce((n,x)=>n+(x.milliseconds||0),0);
-  return heading('Cuenta','Tu perfil de Minecraft.')+
-  '<div class="account-layout"><section class="panel"><div class="skin-view" tabindex="0" aria-label="Modelo 3D de skin. Usa las flechas para girar.">'+''+'</div>'+
-  '<div class="row">'+btn('Elegir skin PNG','choose-skin')+btn(state.skinModel==='slim'?'Modelo slim':'Modelo clásico','skin-model')+'</div></section>'+
-  '<section class="panel"><h2>'+esc(state.username||'Invitado')+'</h2><p>Perfil offline</p>'+btn('Editar perfil','account')+
-  '<h2 class="stats-title">Tiempo de juego</h2><p>'+hours(total)+' en total registrado</p>'+
-  experiences.map(e=>{const r=playStats[e.id]||{};return '<div class="stat-row"><span>'+e.name+'</span><strong>'+hours(r.milliseconds||0)+' · '+(r.sessions||0)+' sesiones</strong></div>'}).join('')+
-  '</section></div>';
+ const rows=experiences.map(e=>({e,...(playStats[e.id]||{})}));
+ const total=rows.reduce((n,r)=>n+(r.milliseconds||0),0),sessions=rows.reduce((n,r)=>n+(r.sessions||0),0);
+ const top=[...rows].sort((a,b)=>(b.milliseconds||0)-(a.milliseconds||0))[0];
+ const last=rows.filter(r=>r.lastPlayed).sort((a,b)=>Date.parse(b.lastPlayed)-Date.parse(a.lastPlayed))[0];
+ const date=last?new Date(last.lastPlayed).toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'}):'Sin registro';
+ return heading('Cuenta','Tu perfil, skin y actividad de juego.')+
+ `<section class="account-banner"><div class="account-avatar">${headPreview?`<img src="${esc(headPreview)}" alt="">`:icon('user',30)}</div>
+ <div class="grow"><div class="eyebrow">PERFIL DE MINECRAFT</div><h2>${esc(state.username||'Invitado')}</h2><span class="profile-badge">Perfil offline</span></div>
+ ${btn('Editar perfil','account')}</section>
+ <div class="account-layout account-detail"><section class="panel skin-panel"><div class="account-panel-head"><h2>Tu skin</h2><span>${state.skinModel==='slim'?'Modelo slim':'Modelo clásico'}</span></div>
+ <div class="skin-view" tabindex="0" aria-label="Modelo 3D de skin. Usa las flechas para girar."></div>
+ <p class="skin-hint">Arrastra el modelo o usa las flechas para girarlo.</p>
+ <div class="row">${btn('Elegir skin PNG','choose-skin')}${btn('Cambiar modelo','skin-model')}</div></section>
+ <section class="panel activity-panel"><div class="account-panel-head"><h2>Actividad</h2><span>En este equipo</span></div>
+ <div class="activity-summary"><div><small>Tiempo total</small><strong>${hours(total)}</strong></div><div><small>Sesiones</small><strong>${sessions}</strong></div></div>
+ <div class="activity-highlight"><span>Más jugada</span><strong>${total?esc(top.e.name):'Sin sesiones'}</strong></div>
+ <div class="activity-highlight"><span>Última sesión</span><strong>${esc(date)}</strong></div>
+ <h3 class="stats-title">Por experiencia</h3>
+ ${rows.map(r=>`<div class="activity-row"><div><strong>${esc(r.e.name)}</strong><small>${r.sessions||0} sesiones · ${hours(r.milliseconds||0)}</small></div>
+ <div class="activity-bar"><i style="width:${total?Math.min(100,100*(r.milliseconds||0)/total):0}%"></i></div>
+ <button class="setting-action" data-action="account-gallery" data-id="${r.e.id}" aria-label="Galería de ${esc(r.e.name)}">${icon('image',17)}</button></div>`).join('')}
+ </section></div>`;
 }
 function hours(ms){return (ms/3600000).toFixed(1)+' h'}
 function downloadRate(m){const elapsed=(Date.now()-downloadStarted)/1000;if(!downloadStarted||elapsed<1||!m.done||!m.total)return '';const speed=m.done/elapsed;return ' · '+(speed/1048576).toFixed(1)+' MB/s · '+Math.ceil((m.total-m.done)/speed)+' s restantes'}
 function communityPage(){
-  return heading('Comunidad','Mensajes publicados por la comunidad de Eternal Craft.')+
-  '<section class="panel"><div class="row spread"><h2>Canal de comunidad</h2>'+btn('Abrir Discord','open-community')+'</div>'+
-  (communityMessages.length?communityMessages.map(m=>'<article class="community-message"><strong>'+esc(m.author)+'</strong><small>'+esc(m.date)+'</small><p>'+esc(m.text)+'</p></article>').join(''):
-  '<p>Configura una fuente de mensajes publicada por el propietario para mostrar novedades aquí.</p>')+
-  '<div class="row">'+btn('Actualizar','refresh-community')+btn('Configurar fuente','community-settings')+'</div></section>';
+ const channels=communityData.channels||[],channel=channels.find(c=>c.id===communityChannel)||channels[0];
+ return heading('Comunidad','Noticias y anuncios de Eternal Craft.')+
+ `<div class="community-layout"><nav class="community-nav" aria-label="Canales de comunidad"><div class="eyebrow">CANALES</div>
+ ${channels.map(c=>`<button data-action="community-channel" data-id="${c.id}" class="${channel?.id===c.id?'active':''}" ${channel?.id===c.id?'aria-current="page"':''}><span>#</span>${esc(c.name)}</button>`).join('')}
+ </nav><section class="community-content"><header class="community-head"><div><h2>${channel?'# '+esc(channel.name):'Noticias'}</h2><p>${esc(channel?.description||'Publicaciones de la comunidad')}</p></div>
+ <div class="row">${btn('Actualizar','refresh-community')}${channel?.url?`<button class="secondary" data-action="open-channel" data-url="${esc(channel.url)}">Abrir en Discord</button>`:''}</div></header>
+ ${channel?.messages?.length?channel.messages.map(m=>`<article class="news-card">${m.title?`<h3>${esc(m.title)}</h3>`:''}<p>${esc(m.text)}</p><footer><span>${esc(m.author)}</span><time>${esc(m.date)}</time></footer></article>`).join(''):
+ `<div class="empty-community">${icon('globe',28)}<h3>Sin publicaciones</h3><p>${channel?'Este canal todavía no tiene anuncios.':'Cuando el propietario publique un canal, aparecerá aquí.'}</p>
+ ${state.communityUrl?btn('Abrir Discord','open-community'):''}</div>`}
+ </section></div>`;
+}
+function settingRow(ic,title,desc,action,value,kind='button'){
+ const toggle=kind==='toggle', on=value===true;
+ const control=toggle?`<button class="settings-switch ${on?'on':''}" role="switch" aria-checked="${on}" aria-label="${esc(title)}" data-action="${action}"><span></span></button>`:
+ `<button class="setting-action" data-action="${action}"><span>${esc(value||'Configurar')}</span>${icon('right',16)}</button>`;
+ return `<div class="setting-row"><div class="setting-icon">${icon(ic,21)}</div><div class="setting-copy"><h3>${esc(title)}</h3><p>${esc(desc)}</p></div>${control}</div>`;
 }
 function settings(){
-  return heading('Ajustes','Configura tu experiencia de escritorio.')+`<div class="settings-grid">
-  <section class="panel"><h2>Cuenta</h2><p>${state.username?'Perfil local: '+esc(state.username):'No hay un perfil local seleccionado.'}</p><button class="secondary" data-action="account-page">Gestionar cuenta</button></section>
-  <section class="panel"><h2>Apariencia</h2><p>Temas de Eternal Craft y efectos visuales.</p><div class="row"><button class="secondary" data-action="season-settings">Temporada</button><button class="secondary" data-action="scene-settings">Elegir portada</button><button class="secondary" data-action="rotation-settings">Rotación de portadas</button><button class="secondary" data-action="theme">Color de acento</button><button class="secondary" data-action="motion" aria-pressed="${state.motion!==false}">Animaciones ${state.motion!==false?'activadas':'desactivadas'}</button><button class="secondary" data-action="collapse">${state.compact?'Expandir':'Minimizar'} navegación</button></div></section>
-  <section class="panel"><h2>Comunidad</h2><p>Consulta el canal publicado por el propietario.</p><button class="secondary" data-action="community-page">Abrir comunidad</button></section>
-  <section class="panel"><h2>Lanzamiento</h2><p>Configura Java y la memoria para ejecutar Minecraft directamente.</p><button class="secondary" data-action="runtime-settings">Configurar Java</button></section>
-  <section class="panel"><h2>Modpacks</h2><p>Configura las fuentes y los archivos personales que deben conservarse.</p><div class="row"><button class="secondary" data-action="feeds">Configurar fuentes</button><button class="secondary" data-action="root">Carpeta de instancias</button></div></section>
-  <section class="panel"><h2>Administración local</h2><p>Prepara una publicación de modpack desde una carpeta de archivos.</p><button class="secondary" data-action="go-admin">Abrir herramientas</button></section>
-  <section class="panel"><h2>Actualizaciones</h2><p>Comprueba la versión publicada del launcher.</p><button class="secondary" data-action="update-settings">Configurar y comprobar</button></section></div>`;
+ const sections=[['appearance','Apariencia','image'],['account','Cuenta','user'],['game','Juego e instalaciones','layers'],['community','Comunidad','globe'],['advanced','Avanzado','settings']];
+ const season={auto:'Automática',normal:'Normal',winter:'WINTERS',yearend:'Fin de año'}[state.season||'auto'];
+ const theme={glacier:'Azul glaciar',sapphire:'Azul zafiro',indigo:'Azul índigo'}[state.theme]||'Azul glaciar';
+ const rotation=state.backgroundRotation==='off'?'Desactivada':(state.rotationSeconds||15)+' s';
+ const rows={
+  appearance:()=>settingRow('image','Temporada','Decoración y detalles visuales del launcher.','season-settings',season)+
+    settingRow('grid','Portadas','Elige imágenes y guarda tus favoritas por experiencia.','scene-settings','Elegir')+
+    settingRow('refresh','Rotación de portadas','Alterna fondos y frases mientras visitas la portada.','rotation-settings',rotation)+
+    settingRow('settings','Color de acento','Color de botones y elementos seleccionados.','theme',theme)+
+    settingRow('layers','Animaciones','Transiciones y efectos decorativos.','motion',state.motion!==false,'toggle')+
+    settingRow('collapse','Menú lateral compacto','Reduce la navegación a sus iconos.','collapse',!!state.compact,'toggle'),
+  account:()=>settingRow('user','Perfil de Minecraft','Nombre y tipo de perfil utilizado para iniciar el juego.','account-page',state.username||'Abrir cuenta')+
+    settingRow('image','Skin y estadísticas','Consulta tu modelo 3D y el tiempo registrado por instancia.','account-page','Ver cuenta'),
+  game:()=>settingRow('tool','Java y memoria','Selecciona Java automático o personalizado y la memoria máxima.','runtime-settings','Configurar')+
+    settingRow('folder','Carpeta de instancias','Ubicación de las instalaciones y sus archivos.','root','Elegir carpeta')+
+    settingRow('layers','Fuentes de modpacks','Configura las publicaciones oficiales y las rutas que se conservan al actualizar.','feeds','Configurar'),
+  community:()=>settingRow('globe','Noticias y canales','Consulta las publicaciones de los canales disponibles.','community-page','Abrir comunidad')+
+    settingRow('tool','Fuente de publicaciones','Para el propietario. Define el feed JSON y el enlace general de Discord.','community-settings','Configurar fuente'),
+  advanced:()=>settingRow('folder','Herramientas del propietario','Prepara una publicación de modpack desde una carpeta de este equipo.','go-admin','Abrir herramientas')+
+    settingRow('refresh','Actualizaciones del launcher','Configura la dirección de distribución y comprueba nuevas versiones.','update-settings','Configurar')
+ };
+ const title=sections.find(x=>x[0]===settingsSection)||sections[0];
+ return heading('Ajustes','Personaliza el launcher y configura tus instalaciones.')+
+ `<div class="settings-layout"><nav class="settings-nav" aria-label="Secciones de ajustes">${sections.map(([id,label,ic])=>`<button data-action="settings-section" data-id="${id}" class="${title[0]===id?'active':''}" ${title[0]===id?'aria-current="page"':''}>${icon(ic,19)}<span>${label}</span></button>`).join('')}</nav>
+ <section class="settings-content"><header><div class="settings-heading-icon">${icon(title[2],23)}</div><div><h2>${title[1]}</h2><p>Opciones de ${title[1].toLowerCase()}.</p></div></header>
+ <div class="settings-rows">${rows[title[0]]()}</div></section></div>`;
 }
-function admin(){return heading('Administración local','Prepara los archivos de distribución desde este equipo.')+`<section class="panel"><h2>Publicar modpack</h2><p>Selecciona una carpeta de origen y una carpeta de publicación. Se generará un manifiesto con las versiones de cada archivo.</p><label class="field">Experiencia<select id="admin-id">${experiences.map(e=>`<option value="${e.id}">${e.name}</option>`).join('')}</select></label>
+function admin(){return heading('Publicación de modpacks','Herramientas del propietario para preparar una publicación desde una carpeta de este equipo.')+`<section class="panel"><h2>Publicar modpack</h2><p>Selecciona una carpeta de origen y una carpeta de publicación. Se generará un manifiesto con las versiones de cada archivo.</p><label class="field">Experiencia<select id="admin-id">${experiences.map(e=>`<option value="${e.id}">${e.name}</option>`).join('')}</select></label>
   <label class="field">Carpeta de origen<div class="row"><input id="source" class="grow" readonly placeholder="Seleccionar carpeta"><button class="secondary" data-action="pick-source">Elegir</button></div></label>
   <label class="field">Carpeta de publicación<div class="row"><input id="destination" class="grow" readonly placeholder="Seleccionar carpeta"><button class="secondary" data-action="pick-destination">Elegir</button></div></label>
   <label class="field">Versión<input id="pack-version" value="1.0.0"></label>
@@ -142,7 +186,7 @@ async function save(){await call('save',state)}
 async function loadShots(){try{shots=await call('shots')}catch(err){toast(err.message)}if(page==='shots')render()}
 async function loadOverview(){try{overview=await call('overview')}catch{}if(page==='installs')render()}
 async function loadAccount(){try{[playStats,skinPreview]=await Promise.all([call('stats'),call('skin')]);await updateHead()}catch(err){toast(err.message)}if(page==='account')render()}
-async function loadCommunity(){try{communityMessages=await call('community')}catch(err){toast(err.message)}if(page==='community')render()}
+async function loadCommunity(){try{communityData=await call('community')}catch(err){toast(err.message)}if(page==='community')render()}
 function field(label,id,value='',type='text',hint=''){return `<label class="field">${label}<input id="${id}" type="${type}" value="${esc(value)}">${hint?`<small>${hint}</small>`:''}</label>`}
 function value(id){return document.getElementById(id)?.value.trim()||''}
 function performanceDialog(id){
@@ -163,7 +207,7 @@ function seasonDialog(){
 function communityDialog(){
   dialog('Fuente de comunidad',field('URL del feed JSON publicado por el propietario','community-feed',state.communityFeed,'url')+
   field('Enlace del canal de Discord','community-url',state.communityUrl,'url')+
-  '<p class="hint">El feed debe contener una lista de mensajes con text, author y date. El propietario decide qué mensajes publica.</p>',btn('Guardar','save-community',true));
+  '<p class="hint">El propietario publica un feed JSON con canales y mensajes. Puede incluir un enlace de Discord por canal. Consulta docs/community-feed.md para ver el formato.</p>',btn('Guardar','save-community',true));
 }
 function folderDialog(id){
   const available=experiences.filter(e=>state.instances[e.id]);
@@ -282,6 +326,10 @@ document.addEventListener('click',async ev=>{
   try{
     if(b.dataset.page){page=b.dataset.page;closeDialog();render();if(page==='shots')await loadShots();if(page==='installs')await loadOverview();if(page==='community')await loadCommunity();return}
     const a=b.dataset.action,id=b.dataset.id;
+    if(a==='settings-section'){settingsSection=id;render();return}
+    if(a==='community-channel'){communityChannel=id;render();return}
+    if(a==='open-channel'){await call('openCommunity',b.dataset.url);return}
+    if(a==='account-gallery'){shotFilter=id;page='shots';render();await loadShots();return}
     if(a==='close'){closeDialog();return}
     if(a==='collapse'){state.compact=!state.compact;await save();render();return}
     if(a==='select'){selected=id;state.selected=id;await save();render();return}

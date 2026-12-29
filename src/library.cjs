@@ -68,7 +68,7 @@ function createStats(file){
     const key=account(name),result=JSON.parse(JSON.stringify(data.profiles?.[key]||{}));
     for(const entry of active.values()){
       if(entry.account!==key)continue;
-      const row=result[entry.id]??={milliseconds:0,sessions:0};row.milliseconds+=Date.now()-entry.start;row.sessions++;
+      const row=result[entry.id]??={milliseconds:0,sessions:0};row.milliseconds+=Date.now()-entry.start;row.sessions++;row.lastPlayed=new Date(entry.start).toISOString();
     }
     return result;
   }
@@ -80,7 +80,7 @@ function createStats(file){
       pending=pending.catch(()=>{}).then(async()=>{
         let data={};try{data=JSON.parse(await fs.readFile(file,'utf8'))}catch(e){if(e.code!=='ENOENT')throw e}
         data.profiles??={};const rows=data.profiles[profile]??={};
-        const row=rows[id]??={milliseconds:0,sessions:0};row.milliseconds+=duration;row.sessions++;
+        const row=rows[id]??={milliseconds:0,sessions:0};row.milliseconds+=duration;row.sessions++;row.lastPlayed=new Date(start).toISOString();
         await fs.mkdir(path.dirname(file),{recursive:true});await fs.writeFile(file,JSON.stringify(data));
       });pending.catch(e=>console.warn('No se pudieron guardar las estadísticas',e.message));
     });

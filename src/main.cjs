@@ -5,6 +5,7 @@ const game=require('./game.cjs');
 const {pathToFileURL}=require('node:url');
 const packs=require('./packs.cjs');
 const library=require('./library.cjs');
+const {normalizeFeed}=require('./community-feed.js');
 const seasons=require('./seasons.js');
 let stats;
 let win,settingsFile,settings,updater,updateReady=false;
@@ -65,16 +66,15 @@ function register(){
     return rows;
   });
   handle('community',async()=>{
-    if(!settings.communityFeed)return [];
+    if(!settings.communityFeed)return {channels:[]};
     const url=new URL(settings.communityFeed);
     if(!['http:','https:'].includes(url.protocol))throw new Error('Fuente no válida.');
     const r=await fetch(url,{signal:AbortSignal.timeout(12000)});
     if(!r.ok)throw new Error('No se pudo consultar la comunidad.');
-    const data=await r.json();if(!Array.isArray(data))throw new Error('Formato de comunidad no válido.');
-    return data.slice(0,30).filter(x=>x&&typeof x.text==='string').map(x=>({text:x.text.slice(0,2000),author:String(x.author||'Comunidad').slice(0,80),date:String(x.date||'').slice(0,40)}));
+    return normalizeFeed(await r.json());
   });
-  handle('openCommunity',async()=>{
-    const url=new URL(settings.communityUrl);
+  handle('openCommunity',async channelUrl=>{
+    const url=new URL(channelUrl||settings.communityUrl);
     if(url.protocol!=='https:'||!['discord.com','discord.gg'].includes(url.hostname))throw new Error('Configura un enlace de Discord válido.');
     await shell.openExternal(url.href);
   });

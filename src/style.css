@@ -176,3 +176,40 @@ body[data-motion="off"]::before{display:none}
 
 /* Suaviza el encuentro entre la ilustración y el fondo de la portada. */
 .hero-art{mask-image:linear-gradient(90deg,transparent 0%,#000 25%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 25%)}
+
+/* Ajustes */
+.settings-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;align-items:start}
+.settings-nav,.community-nav{display:flex;flex-direction:column;gap:5px;padding:10px;background:#111e30;border:1px solid var(--line);border-radius:13px}
+.settings-nav button,.community-nav button{display:flex;align-items:center;gap:12px;text-align:left;padding:13px 12px;color:#a6b8cf;border:1px solid transparent;border-radius:8px;font-size:14px;font-weight:600}
+.settings-nav button:hover,.community-nav button:hover{background:#1c3048;color:#e5f1ff}
+.settings-nav button.active,.community-nav button.active{background:linear-gradient(100deg,#24476a,#1b304b);color:#d9edff;border-color:#355b82}
+.settings-content,.community-content{min-width:0;background:linear-gradient(145deg,#17263a,#111d2e);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.settings-content>header{display:flex;align-items:center;gap:15px;padding:23px 24px;background:linear-gradient(110deg,#203955,#152338);border-bottom:1px solid var(--line)}
+.settings-heading-icon,.setting-icon{display:grid;place-items:center;flex:none;color:#82c3ff;background:#203c58;border:1px solid #345673;border-radius:11px}
+.settings-heading-icon{width:47px;height:47px}.settings-content h2,.community-head h2{margin:0;font-size:23px;letter-spacing:-.5px}
+.settings-content header p,.community-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.settings-rows{padding:0 24px}.setting-row{display:flex;align-items:center;gap:14px;padding:19px 0;border-bottom:1px solid var(--line)}.setting-row:last-child{border:0}
+.setting-icon{width:40px;height:40px;background:#1a3048;border-color:#2d465f}.setting-copy{flex:1;min-width:0}
+.setting-copy h3{font-size:15px;margin:0 0 4px;color:#e8f2ff}.setting-copy p{font-size:13px;line-height:1.45;margin:0;color:var(--muted)}
+.setting-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#20334b;color:#cfe3fa;border:1px solid #334b65;border-radius:8px;padding:9px 11px;font-size:12px;white-space:nowrap}
+.setting-action:hover{background:#294461}.settings-switch{width:42px;height:24px;border:1px solid #455771;background:#25344a;border-radius:20px;padding:3px;flex:none}
+.settings-switch span{display:block;width:16px;height:16px;background:#a0aec1;border-radius:50%;transition:transform .18s ease,background .18s ease}
+.settings-switch.on{background:#276fa6;border-color:#4799d1}.settings-switch.on span{transform:translateX(17px);background:#e4f4ff}
+.account-banner{display:flex;align-items:center;gap:16px;padding:18px 21px;margin-bottom:17px;border:1px solid #365675;border-radius:13px;background:linear-gradient(110deg,#203c5b,#14243a 75%)}
+.account-avatar{display:grid;place-items:center;width:58px;height:58px;border:1px solid #50749a;border-radius:12px;background:#142840;color:#a6d5ff;overflow:hidden}.account-avatar img{width:43px;height:43px;image-rendering:pixelated}
+.account-banner h2{margin:3px 0 5px;font-size:23px}.eyebrow{font-size:10px;letter-spacing:1.5px;font-weight:700;color:#88a6c5}
+.profile-badge,.account-panel-head span{display:inline-block;border:1px solid #375878;background:#1d3853;color:#a9d6ff;border-radius:20px;padding:3px 9px;font-size:11px}
+.account-detail{grid-template-columns:minmax(250px,.85fr) minmax(300px,1.15fr)}.account-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}.account-panel-head h2{margin:0}
+.skin-panel .skin-view{height:340px}.skin-panel p.skin-hint{font-size:12px;margin:10px 0 13px;color:var(--muted)}
+.activity-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.activity-summary>div{padding:14px;background:#1a2e46;border:1px solid #304760;border-radius:10px}
+.activity-summary small,.activity-row small{display:block;color:var(--muted);font-size:12px}.activity-summary strong{display:block;margin-top:4px;font-size:24px;color:#d5e9ff}
+.activity-highlight{display:flex;justify-content:space-between;gap:12px;padding:9px 0;color:var(--muted);font-size:13px}.activity-highlight strong{color:#c8e1fa}
+.activity-row{display:grid;grid-template-columns:minmax(0,1fr) 36px;align-items:center;gap:6px 10px;padding:12px 0;border-top:1px solid var(--line)}.activity-row>div:first-child{grid-column:1}.activity-row strong{font-size:14px}.activity-row .setting-action{grid-column:2;grid-row:1 / span 2;padding:8px}
+.activity-bar{height:5px;overflow:hidden;background:#24354b;border-radius:9px}.activity-bar i{display:block;height:100%;background:linear-gradient(90deg,#3989d3,#82caff);border-radius:9px}
+.community-layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;align-items:start}.community-nav .eyebrow{padding:9px 10px}.community-nav button span{color:#83b5e7;font-size:18px}
+.community-content{padding:22px}.community-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.news-card{background:#172a40;border:1px solid #30465f;border-radius:11px;padding:17px;margin-top:12px}.news-card h3{margin:0 0 7px}.news-card p{white-space:pre-wrap;line-height:1.55;margin:0;color:#d0dcec}.news-card footer{display:flex;justify-content:space-between;gap:10px;margin-top:14px;font-size:12px;color:var(--muted)}
+.empty-community{padding:36px 12px;text-align:center;color:#93b4d4}.empty-community h3{color:#d8e9fa;margin:10px 0 4px}.empty-community p{font-size:13px;color:var(--muted);margin:0 0 13px}
+@media(max-width:1050px){.settings-layout,.community-layout{grid-template-columns:175px minmax(0,1fr);gap:12px}.settings-rows{padding:0 16px}.settings-content>header{padding:18px 16px}}
+@media(max-width:800px){.settings-layout,.community-layout,.account-detail{grid-template-columns:1fr}.settings-nav,.community-nav{flex-direction:row;overflow:auto}.settings-nav button,.community-nav button{white-space:nowrap}.setting-row{gap:9px}.setting-icon{width:33px;height:33px}.setting-action{white-space:normal}.account-banner{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.settings-switch span{transition:none}}
