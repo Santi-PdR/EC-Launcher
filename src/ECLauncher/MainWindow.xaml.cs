@@ -103,6 +103,8 @@ public partial class MainWindow : Window
         UpdateRecoveryButtonReadiness();
         UpdateModpackButtonReadiness();
         UpdateAccountLabel();
+        // Start with readable navigation labels, like SKlauncher 4's modern layout.
+        SidebarToggleButton_Click(this, new RoutedEventArgs());
         Loaded += MainWindow_Loaded;
         Closing += MainWindow_Closing;
     }
@@ -163,39 +165,57 @@ public partial class MainWindow : Window
 
     private async Task LoadServerHeroImageAsync()
     {
-        const string imageUrl = "https://tr.rbxcdn.com/180DAY-7dfaac86ba73f94ba298a0bb6000f2e8/768/432/Image/Webp/noFilter";
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8));
-        try
+        // These are real Dummies vs Noobs video thumbnails already checked by the Windows UI smoke test.
+        string[] imageSources =
+        [
+            "https://i.ytimg.com/vi/Wevv6M-CJR0/maxresdefault.jpg",
+            "https://i.ytimg.com/vi/WT5X134EBGY/maxresdefault.jpg"
+        ];
+
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(12));
+        foreach (string imageUrl in imageSources)
         {
-            byte[] imageBytes = await _modpackHttpClient.GetByteArrayAsync(imageUrl, timeout.Token);
-            using var stream = new MemoryStream(imageBytes);
-            var bitmap = new BitmapImage();
-            bitmap.BeginInit();
-            bitmap.CacheOption = BitmapCacheOption.OnLoad;
-            bitmap.StreamSource = stream;
-            bitmap.EndInit();
-            bitmap.Freeze();
-
-            if (Dispatcher.HasShutdownStarted)
-                return;
-
-            ServerHeroImage.Source = bitmap;
-            if (_reduceMotion)
+            try
             {
-                ServerHeroImage.Opacity = 0.72;
+                byte[] imageBytes = await _modpackHttpClient.GetByteArrayAsync(imageUrl, timeout.Token);
+                using var stream = new MemoryStream(imageBytes);
+                var bitmap = new BitmapImage();
+                bitmap.BeginInit();
+                bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                bitmap.StreamSource = stream;
+                bitmap.EndInit();
+                bitmap.Freeze();
+
+                if (Dispatcher.HasShutdownStarted)
+                    return;
+
+                ServerHeroImage.Source = bitmap;
+                if (_reduceMotion)
+                {
+                    ServerHeroImage.Opacity = 0.88;
+                    return;
+                }
+
+                ServerHeroImage.BeginAnimation(
+                    UIElement.OpacityProperty,
+                    new DoubleAnimation(0, 0.88, TimeSpan.FromMilliseconds(460))
+                    {
+                        EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                    });
                 return;
             }
-
-            ServerHeroImage.BeginAnimation(
-                UIElement.OpacityProperty,
-                new DoubleAnimation(0, 0.72, TimeSpan.FromMilliseconds(420))
-                {
-                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-                });
+            catch (OperationCanceledException)
+            {
+                break;
+            }
+            catch (Exception)
+            {
+                // Try the next known DvN scene before falling back to the dark gradient.
+            }
         }
-        catch (Exception)
+
+        if (!Dispatcher.HasShutdownStarted)
         {
-            // If the network or image codec is unavailable, the cinematic gradient remains as a safe fallback.
             ServerHeroImage.Source = null;
             ServerHeroImage.Opacity = 0;
         }
