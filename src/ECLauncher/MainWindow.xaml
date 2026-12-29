@@ -264,8 +264,7 @@
                                                       RecognizesAccessKey="True"/>
                                 </ControlTemplate>
                             </Button.Template>
-                            <Border CornerRadius="11" BorderThickness="1"
-                                    Padding="12">
+                            <Border CornerRadius="11" BorderThickness="1" Padding="13">
                                 <Border.Style>
                                     <Style TargetType="Border">
                                         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
@@ -285,11 +284,11 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="3"/>
-                                        <ColumnDefinition Width="48"/>
+                                        <ColumnDefinition Width="52"/>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <Border x:Name="ExperienceCardAccent" Grid.Column="0" Width="3" Height="58"
+                                    <Border x:Name="ExperienceCardAccent" Grid.Column="0" Width="3" Height="62"
                                             CornerRadius="2" Background="{DynamicResource AccentBrush}"
                                             VerticalAlignment="Center">
                                         <Border.Style>
@@ -306,28 +305,48 @@
                                             </Style>
                                         </Border.Style>
                                     </Border>
-                                    <Border Grid.Column="1" Width="40" Height="40" CornerRadius="9"
+                                    <Border Grid.Column="1" Width="44" Height="44" CornerRadius="10"
                                             Background="{DynamicResource SelectedBrush}"
                                             BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
-                                            VerticalAlignment="Center" Margin="0,0,0,0">
-                                        <TextBlock Text="{Binding Monogram}" FontSize="15" FontWeight="Bold"
-                                                   Foreground="{DynamicResource AccentBrush}"
-                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                   TextTrimming="CharacterEllipsis"/>
+                                            VerticalAlignment="Center">
+                                        <Grid>
+                                            <TextBlock Text="{Binding Monogram}" FontSize="17" FontWeight="Bold"
+                                                       Foreground="{DynamicResource AccentBrush}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <Border Height="2" Width="15" CornerRadius="1"
+                                                    Background="{DynamicResource AccentBrush}"
+                                                    VerticalAlignment="Bottom" Margin="0,0,0,5" Opacity="0.65"/>
+                                        </Grid>
                                     </Border>
-                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="10,0,8,0">
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="11,0,7,0">
                                         <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource TextBrush}"/>
+                                                   Foreground="{DynamicResource TextBrush}"
+                                                   TextTrimming="CharacterEllipsis"/>
                                         <TextBlock Text="{Binding Description}" FontSize="9"
                                                    Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
-                                                   Margin="0,5,0,0" MaxHeight="34"/>
-                                        <TextBlock Text="{Binding SelectButtonText}" FontSize="9"
-                                                   FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
-                                                   Margin="0,9,0,0"/>
+                                                   Margin="0,6,0,0" MaxHeight="36"/>
                                     </StackPanel>
-                                    <TextBlock Grid.Column="3" Text="›" FontSize="20"
-                                               Foreground="{DynamicResource MutedBrush}"
-                                               VerticalAlignment="Center" Margin="4,0,2,0"/>
+                                    <Border Grid.Column="3" CornerRadius="7" Padding="8,5"
+                                            VerticalAlignment="Center" Background="{DynamicResource PanelSoftBrush}"
+                                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="{DynamicResource PanelSoftBrush}"/>
+                                                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=IsMouseOver}" Value="True">
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{Binding SelectButtonText}" FontSize="8" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                                    </Border>
                                 </Grid>
                             </Border>
                         </Button>
