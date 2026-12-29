@@ -2482,3 +2482,12 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Capturas del último smoke revisadas: Personalizar entra completa en el escritorio de 1024×768, la vista previa es mayor y la galería queda uniforme; la portada conserva más escena que el recorte agresivo y el degradado inferior reduce mucho la visibilidad del crédito incrustado incluso con el rail expandido. El crédito ya no domina la composición; el fondo no fue reemplazado ni alterado en disco.
 - Galería actualizada en `docs/screenshots`: portada, Personalizar, Ejecución y Selector. Todos los PNG muestran el escritorio y la barra de tareas del runner Windows Server 2025.
 - Paquete de prueba: artifact `EternalCraftLauncher-test-win-x64`, ID `18078368727`, en run `52364135463`. No se publicó release ni se modificó `main`; cambios siguen en `work/launcher-foundation`.
+
+
+### Refinamiento visual según SKLauncher 4.0.63 — 2026-12-29
+- Se revisaron las cuatro capturas reales de Windows generadas por el WPF UI smoke del commit `5a53f126`. La portada carga correctamente el arte de DvN; se detectaron bajo contraste del botón JUGAR deshabilitado, tipografía secundaria demasiado pequeña y el menú de experiencias superpuesto sobre las opciones de navegación.
+- La navegación conserva su ancho expandido y sus etiquetas. Se refuerzan ligeramente los encabezados de sección y el título de la experiencia, sin sumar opciones ni cambiar el flujo.
+- El selector de experiencias se desplaza hacia el borde derecho del panel lateral para que no tape Instalaciones ni los accesos de Launcher. Se mantiene como panel existente para no alterar el comportamiento del selector.
+- El botón JUGAR conserva su estado deshabilitado hasta que el flujo de inicio esté validado, pero ahora mantiene más contraste visual y texto blanco; no se habilita una acción incompleta.
+- Ajustes de esta ronda: `MainWindow.xaml` y `App.xaml`. La nueva captura WPF debe confirmar que el menú no cubre la navegación y que el botón sigue legible en estado deshabilitado.
+- Rama de trabajo: `work/launcher-foundation`. No modificar `main`, no crear release.
