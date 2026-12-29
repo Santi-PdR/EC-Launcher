@@ -1,3 +1,15 @@
+## Rediseño integral de interfaz — 28 de diciembre de 2026
+
+Se inició una nueva dirección visual en la rama `work/launcher-foundation`, replanteando la portada y la ventana de apariencia en lugar de seguir ajustando la composición anterior.
+
+- `MainWindow.xaml`: se eliminó la columna lateral derecha que duplicaba acciones e información. La portada ahora usa una navegación lateral y un área central amplia, con cabecera sencilla, experiencia principal y una tarjeta independiente para la instalación de Minecraft.
+- La instalación se presenta como **«Tu instalación»**, sin el rótulo «Instancia activa». El estado vacío ahora dice «Sin instalación seleccionada» y se mantiene en segundo plano. Se agruparon las acciones de administración y carpeta, y la RAM aparece como un acceso secundario.
+- La acción JUGAR tiene una zona propia dentro de la experiencia seleccionada. Continúa deshabilitada hasta que el launcher confirme una cuenta, una instalación preparada y un perfil de servidor válido.
+- `AppearanceWindow.xaml`: se reconstruyó la ventana con una composición más compacta y ordenada. Conserva únicamente color de acento y reducción de animaciones; no ofrece temas, temporadas ni fondos de servidor.
+- Se mantiene la navegación, selección de experiencias, gestión de instalaciones, cuenta, ajustes de ejecución y servicios existentes. No se modificó `main`.
+- `tests/ECLauncher.UiSmoke/Program.cs`: se actualizaron las expectativas de la jerarquía y tamaño del botón principal y de la presentación de RAM.
+- Validación pendiente: Build Windows, WPF UI smoke y revisión de capturas reales. No considerar el rediseño cerrado hasta inspeccionar la nueva portada y la ventana de apariencia.
+
 ## Estado de interfaz actual — 28 de diciembre de 2026
 
 La revisión actual de interfaz está en `work/launcher-foundation`.
