@@ -193,53 +193,91 @@
             </Grid>
 
             <Grid Grid.Row="1" VerticalAlignment="Center">
-                <Border x:Name="ServerHeroBorder" Height="500" MinHeight="420" MaxHeight="560"
+                <Border x:Name="ServerHeroBorder" Height="404" MinHeight="360" MaxHeight="430"
                         Background="{DynamicResource HeroBrush}" BorderBrush="{DynamicResource HeroBorderBrush}"
-                        BorderThickness="1" CornerRadius="20" ClipToBounds="True">
+                        BorderThickness="1" CornerRadius="18" ClipToBounds="True">
                     <Grid>
-                        <Image x:Name="ServerHeroImage" Stretch="UniformToFill" Opacity="0"
-                               RenderOptions.BitmapScalingMode="HighQuality"/>
-                        <Border>
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#E6091420" Offset="0"/>
-                                    <GradientStop Color="#B30A1420" Offset="0.43"/>
-                                    <GradientStop Color="#4D0A1420" Offset="0.72"/>
-                                    <GradientStop Color="#99101825" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Border.Background>
-                        </Border>
-                        <Border IsHitTestVisible="False">
-                            <Border.Background>
-                                <RadialGradientBrush Center="0.48,0.48" GradientOrigin="0.48,0.48" RadiusX="0.78" RadiusY="0.92">
-                                    <GradientStop Color="#00FFFFFF" Offset="0.48"/>
-                                    <GradientStop Color="#55030A12" Offset="1"/>
-                                </RadialGradientBrush>
-                            </Border.Background>
-                        </Border>
-                        <Grid Margin="48,42,48,40">
-                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                            <StackPanel x:Name="ServerHeroCopy" Grid.Row="1" VerticalAlignment="Center"
-                                        HorizontalAlignment="Left" MaxWidth="650">
-                                <TextBlock x:Name="ServerHeroUniverseText" Text="DUMMIES VS NOOBS" FontSize="12" FontWeight="Bold"
-                                           Foreground="#D8ECFC" Margin="0,0,0,13"/>
-                                <TextBlock x:Name="ServerHeroTitleText" Text="SIEGE" FontSize="60"
-                                           FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,12"/>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="218"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0" ClipToBounds="True">
+                            <Image x:Name="ServerHeroImage" Stretch="UniformToFill" Opacity="0.9"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                            <Border>
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#E6091420" Offset="0"/>
+                                        <GradientStop Color="#B30A1420" Offset="0.55"/>
+                                        <GradientStop Color="#220A1420" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                            <StackPanel Margin="30,24,30,20" VerticalAlignment="Center" HorizontalAlignment="Left">
+                                <TextBlock x:Name="ServerHeroUniverseText" Text="DUMMIES VS NOOBS" FontSize="10"
+                                           FontWeight="Bold" Foreground="#D8ECFC" Margin="0,0,0,8"/>
+                                <TextBlock x:Name="ServerHeroTitleText" Text="SIEGE" FontSize="42"
+                                           FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,7"/>
                                 <TextBlock x:Name="ServerHeroDescriptionText"
                                            Text="Godspeed, Stronghold 5-5. May the gods bless you in the afterlife."
-                                           FontSize="15" Foreground="#F1F5F8" TextWrapping="Wrap"
-                                           MaxWidth="560"/>
+                                           FontSize="13" Foreground="#F1F5F8" TextWrapping="Wrap"
+                                           MaxWidth="580"/>
                             </StackPanel>
-                            <Grid Grid.Row="2">
-                                <Button x:Name="PlayButton" Content="JUGAR  ›" Width="208" Height="60"
-                                        FontSize="14" FontWeight="Bold" IsEnabled="False"
-                                        HorizontalAlignment="Right" VerticalAlignment="Center"
-                                        Click="PlayButton_Click"
+                            <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,18,20,0"
+                                    Background="#B30B1722" BorderBrush="#668CA3B7" BorderThickness="1"
+                                    CornerRadius="12" Padding="11,7">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="7" Height="7" Fill="#E6C47E" Margin="0,0,7,0"/>
+                                    <TextBlock x:Name="InstanceStatusText" Text="Configuración pendiente"
+                                               FontSize="10" Foreground="#F2F5F8"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <Border Grid.Row="1" Background="{DynamicResource PanelBrush}" Padding="22,17">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                    <TextBlock Text="INSTANCIA SELECCIONADA" FontSize="9" FontWeight="Bold"
+                                               Foreground="{DynamicResource MutedBrush}"/>
+                                    <TextBlock x:Name="InstanceVersionText" Text="Minecraft · perfil pendiente"
+                                               FontSize="12" FontWeight="SemiBold" Margin="0,6,0,0"/>
+                                    <TextBlock x:Name="InstancePlaytimeText" Text="Tiempo jugado: —"
+                                               FontSize="10" Foreground="{DynamicResource MutedBrush}" Margin="0,5,0,0"/>
+                                    <TextBlock x:Name="ModpackStatusText" Text="Modpack oficial · sin comprobar"
+                                               FontSize="10" Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,0"/>
+                                </StackPanel>
+                                <Border Grid.Column="1" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1,0,0,0"
+                                        Padding="17,0" Margin="0,0,10,0" VerticalAlignment="Center">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="MEMORIA" FontSize="9" FontWeight="Bold"
+                                                   Foreground="{DynamicResource MutedBrush}"/>
+                                        <TextBlock x:Name="RamSummaryText" Text="6,5 GB" FontSize="16"
+                                                   FontWeight="SemiBold" Margin="0,5,0,0"/>
+                                        <Button x:Name="RamQuickButton" Content="Cambiar RAM" Click="ExecutionButton_Click"
+                                                Padding="8,5" FontSize="10" Margin="0,7,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <Button x:Name="OpenInstallationFolderButton" Content="Abrir carpeta"
+                                            Click="OpenInstallationFolderButton_Click" Padding="12,9"
+                                            FontSize="10" ToolTip="Abrir la carpeta para añadir mods personales, resource packs y configuraciones."/>
+                                    <Button x:Name="UpdateModpackButton" Content="Actualizar modpack"
+                                            Click="UpdateModpackButton_Click" Padding="12,9" FontSize="10"
+                                            Margin="0,7,0,0" Visibility="Collapsed"/>
+                                </StackPanel>
+                                <Button x:Name="PlayButton" Grid.Column="3" Content="JUGAR  ›" Width="132" Height="48"
+                                        FontSize="13" FontWeight="Bold" IsEnabled="False"
+                                        VerticalAlignment="Center" Click="PlayButton_Click"
                                         ToolTip="El inicio estará disponible cuando se completen las comprobaciones."
                                         Background="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource AccentBrush}"
                                         Foreground="#FFFFFF"/>
                             </Grid>
-                        </Grid>
+                        </Border>
                     </Grid>
                 </Border>
             </Grid>
@@ -249,7 +287,7 @@
             </Grid>
         </Grid>
 
-        <!-- Controles de compatibilidad usados por los servicios y las pruebas; no forman parte de la portada. -->
+        <!-- Controles auxiliares no visibles en la portada. -->
         <Grid Visibility="Collapsed">
             <TextBlock x:Name="ServerStatusNameText"/>
             <TextBlock x:Name="ServerStatusDetailsText"/>
@@ -257,9 +295,6 @@
             <TextBlock x:Name="SelectedServerDetailsText"/>
             <TextBlock x:Name="SelectedInstallationNameText"/>
             <TextBlock x:Name="InstallationReadinessText"/>
-            <Button x:Name="RamQuickButton" Click="ExecutionButton_Click"/>
-            <Button x:Name="OpenInstallationFolderButton" Click="OpenInstallationFolderButton_Click"/>
-            <Button x:Name="UpdateModpackButton" Click="UpdateModpackButton_Click"/>
             <Button x:Name="RecoveryButtonProxy" Content="Recuperar modpack" Click="RecoveryButton_Click"/>
             <Button x:Name="AccountButton" IsEnabled="True" Visibility="Collapsed"/>
         </Grid>
@@ -287,6 +322,9 @@
                     <TextBox x:Name="OfflineUsernameTextBox" Text="SantiPDR" MaxLength="16"
                              Padding="9,7" Margin="0,8,0,9"
                              ToolTip="Nombre local de 3 a 16 letras, números o guion bajo."/>
+                    <Button x:Name="OpenPlayerProfileButton" Content="Ver perfil 3D y estadísticas"
+                            HorizontalAlignment="Stretch" Padding="11,8" Margin="0,12,0,0"
+                            Click="OpenPlayerProfileButton_Click"/>
                     <Button x:Name="OfflineSessionButton" Content="Usar modo offline"
                             HorizontalAlignment="Left" Padding="11,8"
                             Click="OfflineSessionButton_Click"/>
