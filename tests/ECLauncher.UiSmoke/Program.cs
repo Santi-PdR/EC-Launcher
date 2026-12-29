@@ -481,7 +481,7 @@ internal static class Program
                 reopenedMainWindow.Close();
             }
 
-            Console.WriteLine("WPF UI SMOKE OK");
+            Console.WriteLine("WPF UI SMOKE OK — captura del estado actual de la portada.");
             Console.WriteLine($"Loaders presentes: {string.Join(", ", loaderIds)}");
             Console.WriteLine("Instancia WPF y controles Java disponibles.");
             Console.WriteLine("El acceso Microsoft está visible y disponible sin abrir el navegador; salir permanece bloqueado sin sesión.");
