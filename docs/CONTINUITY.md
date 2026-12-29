@@ -1,3 +1,15 @@
+## Validación final de perfil y transiciones — 29 de diciembre de 2026
+
+- El perfil intenta cargar automáticamente la skin pública del nombre Minecraft del jugador cuando existe. Si no hay skin pública o no hay conexión, se mantiene el modelo de vista previa y se puede importar un PNG 64×64/64×32 desde el botón «Cambiar skin». La carga remota se cancela al cerrar el perfil.
+- El visor 3D muestra la cara y las partes frontales de la skin en el modelo; el personaje gira arrastrando el ratón. La skin importada queda guardada localmente en `%LOCALAPPDATA%/EternalCraftLauncher/profile/player-skin.png`.
+- Se añadieron transiciones breves al abrir ventanas y al desplegar el selector de experiencias. Respetan la preferencia «Reducir movimiento»: cuando está activada, los diálogos y el selector aparecen sin animación. El cambio de experiencia conserva el fundido del arte.
+- La etiqueta de estado de la portada dice «Servidor sin configurar» cuando todavía no hay perfil de conexión listo; no se utiliza «Experiencia en preparación» ni mensajes de despliegue.
+- La prueba WPF del commit `f51c35fd08b51160f2544707103caa40fe63c16c` terminó correctamente y publicó cinco capturas reales, incluida `player-profile.png`: [portada](https://github.com/Santi-PdR/EC-Launcher/blob/work/launcher-foundation/docs/screenshots/launcher-main.png), [perfil 3D](https://github.com/Santi-PdR/EC-Launcher/blob/work/launcher-foundation/docs/screenshots/player-profile.png), [selector](https://github.com/Santi-PdR/EC-Launcher/blob/work/launcher-foundation/docs/screenshots/experience-picker.png), [apariencia](https://github.com/Santi-PdR/EC-Launcher/blob/work/launcher-foundation/docs/screenshots/appearance-settings.png) y [ejecución](https://github.com/Santi-PdR/EC-Launcher/blob/work/launcher-foundation/docs/screenshots/execution-settings.png).
+- Build Windows y WPF UI smoke aprobados en el commit `f51c35fd08b51160f2544707103caa40fe63c16c`. La prueba de instalación vanilla que incluye los escenarios de protección de mods personales y persistencia de estadísticas continúa ejecutándose.
+- `main` permanece intacta. No se hizo merge ni release.
+
+---
+
 ## Portada compacta, perfil 3D y protección de mods personales — 29 de diciembre de 2026
 
 - Se corrigió el tamaño de la portada: panel de instancia de 380 px (límites 340–400), con un encabezado dividido entre texto y arte en proporción 1.25:1. La imagen se muestra con `Stretch=Uniform`, sin deformarla ni recortarla para llenar toda la ventana. La navegación izquierda conserva su espacio.
