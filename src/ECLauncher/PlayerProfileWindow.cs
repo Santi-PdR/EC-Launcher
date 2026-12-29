@@ -1,5 +1,8 @@
 using System.IO;
 using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Text.Json;
+using CmlLib.Core.Auth.Microsoft.Sessions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -14,6 +17,7 @@ namespace ECLauncher;
 public sealed class PlayerProfileWindow : Window
 {
     private readonly string _username;
+    private readonly MSession? _session;
     private readonly HttpClient _skinHttpClient = new() { Timeout = TimeSpan.FromSeconds(6) };
     private readonly CancellationTokenSource _skinLoadCancellation = new();
     private readonly PlayerStatisticsService _statistics;
@@ -30,11 +34,13 @@ public sealed class PlayerProfileWindow : Window
     public PlayerProfileWindow(
         string username,
         PlayerStatisticsService statistics,
-        IReadOnlyDictionary<string, string> experienceNames)
+        IReadOnlyDictionary<string, string> experienceNames,
+        MSession? session)
     {
         _username = string.IsNullOrWhiteSpace(username) ? "Jugador" : username;
         _statistics = statistics;
         _experienceNames = experienceNames;
+        _session = session;
 
         Title = "Perfil del jugador";
         Width = 820;
@@ -103,9 +109,14 @@ public sealed class PlayerProfileWindow : Window
             TextWrapping = TextWrapping.Wrap, FontSize = 11, Foreground = Brush("#92A0AE"),
             Margin = new Thickness(0, 6, 0, 12)
         });
-        var changeSkin = new Button { Content = "Cambiar skin", Padding = new Thickness(12, 9, 12, 9), HorizontalAlignment = HorizontalAlignment.Left };
+        var skinActions = new StackPanel { Orientation = Orientation.Horizontal };
+        var changeSkin = new Button { Content = "Subir skin", Padding = new Thickness(12, 9, 12, 9), HorizontalAlignment = HorizontalAlignment.Left };
         changeSkin.Click += ChangeSkin_Click;
-        details.Children.Add(changeSkin);
+        skinActions.Children.Add(changeSkin);
+        var refreshSkin = new Button { Content = "Actualizar", Padding = new Thickness(12, 9, 12, 9), Margin = new Thickness(8, 0, 0, 0) };
+        refreshSkin.Click += async (_, _) => await LoadOnlineSkinAsync(forceRefresh: true);
+        skinActions.Children.Add(refreshSkin);
+        details.Children.Add(skinActions);
         _skinStatus = new TextBlock
         {
             Text = "Modelo de vista previa", FontSize = 10, Foreground = Brush("#92A0AE"),
@@ -136,9 +147,8 @@ public sealed class PlayerProfileWindow : Window
         }
 
         Content = root;
-        LoadSavedSkin();
         BuildAvatar();
-        Loaded += async (_, _) => await LoadOnlineSkinAsync();
+        Loaded += async (_, _) => await LoadOnlineSkinAsync(forceRefresh: true);
         Closed += (_, _) =>
         {
             _skinLoadCancellation.Cancel();
@@ -211,16 +221,39 @@ public sealed class PlayerProfileWindow : Window
         }
     }
 
-    private async Task LoadOnlineSkinAsync()
+    private async Task LoadOnlineSkinAsync(bool forceRefresh = false)
     {
-        if (_skin is not null || string.IsNullOrWhiteSpace(_username))
+        if (_session is null || string.IsNullOrWhiteSpace(_session.AccessToken))
+        {
+            _skinStatus.Text = "Conecta una cuenta Microsoft con Minecraft Java para ver y cambiar tu skin oficial.";
             return;
+        }
+
+        if (_skin is not null && !forceRefresh)
+            return;
+
         try
         {
-            string url = $"https://minotar.net/skin/{Uri.EscapeDataString(_username)}";
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_skinLoadCancellation.Token);
-            timeout.CancelAfter(TimeSpan.FromSeconds(6));
-            byte[] bytes = await _skinHttpClient.GetByteArrayAsync(url, timeout.Token);
+            _skinStatus.Text = "Consultando la skin de tu cuenta…";
+            using var request = new HttpRequestMessage(HttpMethod.Get, "https://api.minecraftservices.com/minecraft/profile");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _session.AccessToken);
+            using var response = await _skinHttpClient.SendAsync(request, _skinLoadCancellation.Token);
+            response.EnsureSuccessStatusCode();
+            using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(_skinLoadCancellation.Token));
+            if (!document.RootElement.TryGetProperty("skins", out var skins) ||
+                skins.ValueKind != JsonValueKind.Array || skins.GetArrayLength() == 0)
+            {
+                _skin = null;
+                BuildAvatar();
+                _skinStatus.Text = "Esta cuenta todavía no tiene una skin configurada.";
+                return;
+            }
+
+            string? skinUrl = skins[0].TryGetProperty("url", out var urlElement) ? urlElement.GetString() : null;
+            if (string.IsNullOrWhiteSpace(skinUrl))
+                throw new InvalidDataException("La cuenta no devolvió una dirección de skin válida.");
+
+            byte[] bytes = await _skinHttpClient.GetByteArrayAsync(skinUrl, _skinLoadCancellation.Token);
             using var stream = new MemoryStream(bytes);
             var bitmap = new BitmapImage();
             bitmap.BeginInit();
@@ -230,44 +263,77 @@ public sealed class PlayerProfileWindow : Window
             bitmap.Freeze();
             if (bitmap.PixelWidth != 64 || bitmap.PixelHeight is not (64 or 32) || !IsVisible)
                 return;
+
             _skin = bitmap;
             BuildAvatar();
-            _skinStatus.Text = "Skin pública de Minecraft cargada.";
+            _skinStatus.Text = "Skin oficial de tu cuenta cargada.";
         }
-        catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException or IOException or NotSupportedException or ObjectDisposedException)
+        catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException or IOException or NotSupportedException or ObjectDisposedException or JsonException or InvalidDataException)
         {
-            // The local preview remains usable when the player has no public skin or the network is unavailable.
+            if (exception is not OperationCanceledException)
+                _skinStatus.Text = "No se pudo consultar la skin. Comprueba tu conexión o vuelve a iniciar sesión.";
         }
     }
 
-    private void LoadSavedSkin()
+    private async void ChangeSkin_Click(object sender, RoutedEventArgs e)
     {
-        string path = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "EternalCraftLauncher", "profile", "player-skin.png");
-        if (!File.Exists(path))
+        if (_session is null || string.IsNullOrWhiteSpace(_session.AccessToken))
+        {
+            MessageBox.Show(this, "Primero conecta una cuenta Microsoft que tenga Minecraft Java.",
+                "Cuenta necesaria", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
+        }
+
+        var dialog = new OpenFileDialog
+        {
+            Title = "Elegir nueva skin de Minecraft",
+            Filter = "Imagen PNG (*.png)|*.png",
+            CheckFileExists = true,
+            Multiselect = false
+        };
+        if (dialog.ShowDialog(this) != true)
+            return;
+
         try
         {
-            BitmapImage bitmap = LoadBitmap(path);
-            if (bitmap.PixelWidth == 64 && bitmap.PixelHeight is 64 or 32)
-                _skin = bitmap;
-        }
-        catch (Exception exception) when (exception is IOException or NotSupportedException)
-        {
-            _skinStatus.Text = "La skin guardada no se pudo leer; se muestra el modelo base.";
-        }
-    }
+            BitmapImage bitmap = LoadBitmap(dialog.FileName);
+            if (bitmap.PixelWidth != 64 || bitmap.PixelHeight is not (64 or 32))
+            {
+                MessageBox.Show(this, "La skin debe ser PNG de 64×64 o 64×32 píxeles.",
+                    "Skin no compatible", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
 
-    private static BitmapImage LoadBitmap(string path)
-    {
-        var bitmap = new BitmapImage();
-        bitmap.BeginInit();
-        bitmap.CacheOption = BitmapCacheOption.OnLoad;
-        bitmap.UriSource = new Uri(path, UriKind.Absolute);
-        bitmap.EndInit();
-        bitmap.Freeze();
-        return bitmap;
+            using var content = new MultipartFormDataContent();
+            content.Add(new StringContent("classic"), "variant");
+            var imageContent = new ByteArrayContent(await File.ReadAllBytesAsync(dialog.FileName));
+            imageContent.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+            content.Add(imageContent, "file", Path.GetFileName(dialog.FileName));
+
+            using var request = new HttpRequestMessage(HttpMethod.Post, "https://api.minecraftservices.com/minecraft/profile/skins")
+            {
+                Content = content
+            };
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _session.AccessToken);
+            _skinStatus.Text = "Subiendo la skin a tu cuenta…";
+            using var response = await _skinHttpClient.SendAsync(request, _skinLoadCancellation.Token);
+            if (!response.IsSuccessStatusCode)
+            {
+                string details = await response.Content.ReadAsStringAsync(_skinLoadCancellation.Token);
+                throw new HttpRequestException($"Minecraft rechazó la skin ({(int)response.StatusCode}). {details}");
+            }
+
+            _skin = null;
+            await LoadOnlineSkinAsync(forceRefresh: true);
+            MessageBox.Show(this, "La skin se actualizó en tu cuenta de Minecraft.",
+                "Skin actualizada", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException or IOException or NotSupportedException)
+        {
+            _skinStatus.Text = "No se pudo actualizar la skin.";
+            MessageBox.Show(this, "Minecraft no pudo actualizar la skin. Comprueba el formato y vuelve a intentarlo.",
+                "Error al actualizar", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
     }
 
     private void BuildAvatar()
