@@ -26,8 +26,8 @@ public partial class ExecutionSettingsWindow : Window
     private void UpdateRamLabel()
     {
         int megabytes = (int)Math.Round(RamSlider.Value);
-        string gigabytes = (megabytes / 1024d).ToString("0.0", CultureInfo.CurrentCulture);
-        RamValueText.Text = $"{gigabytes} GB · {megabytes} MB";
+        string gigabytes = (megabytes / 1024d).ToString("0.#", CultureInfo.CurrentCulture);
+        RamValueText.Text = $"{gigabytes} GB";
     }
 
     private void SaveButton_Click(object sender, RoutedEventArgs e)
