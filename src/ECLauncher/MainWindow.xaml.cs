@@ -168,6 +168,7 @@ public partial class MainWindow : Window
         // These are real Dummies vs Noobs video thumbnails already checked by the Windows UI smoke test.
         string[] imageSources =
         [
+            "https://tr.rbxcdn.com/180DAY-77e316e611d421353fe0fed777690bd6/500/280/Image/Jpeg/noFilter",
             "https://i.ytimg.com/vi/Wevv6M-CJR0/maxresdefault.jpg",
             "https://i.ytimg.com/vi/WT5X134EBGY/maxresdefault.jpg"
         ];
