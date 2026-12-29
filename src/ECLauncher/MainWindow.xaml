@@ -57,7 +57,7 @@
                                        FontWeight="SemiBold" VerticalAlignment="Center" Visibility="Collapsed"/>
                         </Grid>
                     </Button>
-                    <Border x:Name="SidebarServerChoicesPanel" Width="Auto" MinWidth="176" Visibility="Collapsed"
+                    <Border x:Name="SidebarServerChoicesPanel" Width="188" MinWidth="176" Visibility="Collapsed"
                             HorizontalAlignment="Stretch" Background="{DynamicResource PanelBrush}"
                             BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="11"
                             Padding="7" Margin="0,2,0,9">
