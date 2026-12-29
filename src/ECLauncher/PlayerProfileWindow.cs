@@ -210,7 +210,18 @@ public sealed class PlayerProfileWindow : Window
                 return;
             }
 
-            string? skinUrl = skins[0].TryGetProperty("url", out var urlElement) ? urlElement.GetString() : null;
+            JsonElement selectedSkin = skins[0];
+            foreach (JsonElement candidate in skins.EnumerateArray())
+            {
+                if (candidate.TryGetProperty("state", out var state) &&
+                    string.Equals(state.GetString(), "ACTIVE", StringComparison.OrdinalIgnoreCase))
+                {
+                    selectedSkin = candidate;
+                    break;
+                }
+            }
+
+            string? skinUrl = selectedSkin.TryGetProperty("url", out var urlElement) ? urlElement.GetString() : null;
             if (string.IsNullOrWhiteSpace(skinUrl))
                 throw new InvalidDataException("La cuenta no devolvió una dirección de skin válida.");
 
@@ -222,7 +233,7 @@ public sealed class PlayerProfileWindow : Window
             bitmap.StreamSource = stream;
             bitmap.EndInit();
             bitmap.Freeze();
-            if (bitmap.PixelWidth != 64 || bitmap.PixelHeight is not (64 or 32) || !IsVisible)
+            if (bitmap.PixelWidth != 64 || bitmap.PixelHeight != 64 || !IsVisible)
                 return;
 
             _skin = bitmap;
@@ -258,9 +269,9 @@ public sealed class PlayerProfileWindow : Window
         try
         {
             BitmapImage bitmap = LoadBitmap(dialog.FileName);
-            if (bitmap.PixelWidth != 64 || bitmap.PixelHeight is not (64 or 32))
+            if (bitmap.PixelWidth != 64 || bitmap.PixelHeight != 64)
             {
-                MessageBox.Show(this, "La skin debe ser PNG de 64×64 o 64×32 píxeles.",
+                MessageBox.Show(this, "Para actualizar la skin oficial, usa un PNG de 64×64 píxeles.",
                     "Skin no compatible", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
@@ -297,66 +308,107 @@ public sealed class PlayerProfileWindow : Window
         }
     }
 
+    private static BitmapImage LoadBitmap(string path)
+    {
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        var bitmap = new BitmapImage();
+        bitmap.BeginInit();
+        bitmap.CacheOption = BitmapCacheOption.OnLoad;
+        bitmap.StreamSource = stream;
+        bitmap.EndInit();
+        bitmap.Freeze();
+        return bitmap;
+    }
+
     private void BuildAvatar()
     {
         _avatar.Children.Clear();
-        Color head = Sample(8, 8, Color.FromRgb(190, 145, 110));
-        Color hair = Sample(8, 0, Color.FromRgb(65, 45, 35));
-        Color torso = Sample(20, 20, Color.FromRgb(50, 85, 125));
-        Color arm = Sample(44, 20, _skin is null ? head : torso);
-        Color leg = Sample(4, 20, Color.FromRgb(45, 55, 70));
-        AddBox(0, 2.05, 0, 0.52, 0.52, 0.52, head);
-        AddBox(0, 2.34, -0.01, 0.53, 0.12, 0.53, hair);
-        AddBox(0, 1.38, 0, 0.52, 0.76, 0.28, torso);
-        AddBox(-0.40, 1.39, 0, 0.23, 0.74, 0.25, arm);
-        AddBox(0.40, 1.39, 0, 0.23, 0.74, 0.25, arm);
-        AddBox(-0.14, 0.55, 0, 0.25, 0.82, 0.27, leg);
-        AddBox(0.14, 0.55, 0, 0.25, 0.82, 0.27, leg);
-
         if (_skin is null)
         {
+            AddBox(0, 2.05, 0, 0.52, 0.52, 0.52, Color.FromRgb(190, 145, 110));
+            AddBox(0, 2.34, -0.01, 0.53, 0.12, 0.53, Color.FromRgb(65, 45, 35));
+            AddBox(0, 1.38, 0, 0.52, 0.76, 0.28, Color.FromRgb(50, 85, 125));
+            AddBox(-0.40, 1.39, 0, 0.23, 0.74, 0.25, Color.FromRgb(190, 145, 110));
+            AddBox(0.40, 1.39, 0, 0.23, 0.74, 0.25, Color.FromRgb(190, 145, 110));
+            AddBox(-0.14, 0.55, 0, 0.25, 0.82, 0.27, Color.FromRgb(45, 55, 70));
+            AddBox(0.14, 0.55, 0, 0.25, 0.82, 0.27, Color.FromRgb(45, 55, 70));
             Color eye = Color.FromRgb(38, 43, 52);
             AddBox(-0.12, 2.08, 0.265, 0.055, 0.055, 0.012, eye);
             AddBox(0.12, 2.08, 0.265, 0.055, 0.055, 0.012, eye);
             AddBox(0, 1.94, 0.265, 0.09, 0.025, 0.012, Color.FromRgb(105, 62, 54));
+            return;
         }
 
-        if (_skin is not null)
-        {
-            AddTexturedFrontFace(0, 2.05, 0.262, 0.52, 0.52, new Rect(8, 8, 8, 8));
-            AddTexturedFrontFace(0, 1.38, 0.142, 0.52, 0.76, new Rect(20, 20, 8, 12));
-            AddTexturedFrontFace(-0.40, 1.39, 0.127, 0.23, 0.74, new Rect(44, 20, 4, 12));
-            AddTexturedFrontFace(0.40, 1.39, 0.127, 0.23, 0.74, new Rect(36, _skin.PixelHeight == 32 ? 20 : 52, 4, 12));
-            AddTexturedFrontFace(-0.14, 0.55, 0.137, 0.25, 0.82, new Rect(4, 20, 4, 12));
-            AddTexturedFrontFace(0.14, 0.55, 0.137, 0.25, 0.82, new Rect(20, _skin.PixelHeight == 32 ? 20 : 52, 4, 12));
-        }
+        AddSkinBox(0, 2.05, 0, 0.52, 0.52, 0.52,
+            new Rect(8,8,8,8), new Rect(24,8,8,8), new Rect(8,0,8,8),
+            new Rect(16,0,8,8), new Rect(0,8,8,8), new Rect(16,8,8,8));
+        AddSkinBox(0, 1.38, 0, 0.52, 0.76, 0.28,
+            new Rect(20,20,8,12), new Rect(32,20,8,12), new Rect(20,16,8,4),
+            new Rect(28,16,8,4), new Rect(16,20,4,12), new Rect(28,20,4,12));
+        AddSkinBox(-0.40, 1.39, 0, 0.23, 0.74, 0.25,
+            new Rect(44,20,4,12), new Rect(52,20,4,12), new Rect(44,16,4,4),
+            new Rect(48,16,4,4), new Rect(40,20,4,12), new Rect(48,20,4,12));
+        AddSkinBox(0.40, 1.39, 0, 0.23, 0.74, 0.25,
+            new Rect(36,52,4,12), new Rect(44,52,4,12), new Rect(36,48,4,4),
+            new Rect(40,48,4,4), new Rect(32,52,4,12), new Rect(40,52,4,12));
+        AddSkinBox(-0.14, 0.55, 0, 0.25, 0.82, 0.27,
+            new Rect(4,20,4,12), new Rect(12,20,4,12), new Rect(4,16,4,4),
+            new Rect(8,16,4,4), new Rect(0,20,4,12), new Rect(8,20,4,12));
+        AddSkinBox(0.14, 0.55, 0, 0.25, 0.82, 0.27,
+            new Rect(20,52,4,12), new Rect(28,52,4,12), new Rect(20,48,4,4),
+            new Rect(24,48,4,4), new Rect(16,52,4,12), new Rect(24,52,4,12));
+
+        AddSkinBox(0, 2.05, 0, 0.545, 0.545, 0.545,
+            new Rect(40,8,8,8), new Rect(56,8,8,8), new Rect(40,0,8,8),
+            new Rect(48,0,8,8), new Rect(32,8,8,8), new Rect(48,8,8,8));
+        AddSkinBox(0, 1.38, 0, 0.545, 0.785, 0.305,
+            new Rect(20,36,8,12), new Rect(32,36,8,12), new Rect(20,32,8,4),
+            new Rect(28,32,8,4), new Rect(16,36,4,12), new Rect(28,36,4,12));
+        AddSkinBox(-0.40, 1.39, 0, 0.245, 0.765, 0.275,
+            new Rect(44,36,4,12), new Rect(52,36,4,12), new Rect(44,32,4,4),
+            new Rect(48,32,4,4), new Rect(40,36,4,12), new Rect(48,36,4,12));
+        AddSkinBox(0.40, 1.39, 0, 0.245, 0.765, 0.275,
+            new Rect(52,52,4,12), new Rect(60,52,4,12), new Rect(52,48,4,4),
+            new Rect(56,48,4,4), new Rect(48,52,4,12), new Rect(56,52,4,12));
+        AddSkinBox(-0.14, 0.55, 0, 0.265, 0.845, 0.295,
+            new Rect(4,36,4,12), new Rect(12,36,4,12), new Rect(4,32,4,4),
+            new Rect(8,32,4,4), new Rect(0,36,4,12), new Rect(8,36,4,12));
+        AddSkinBox(0.14, 0.55, 0, 0.265, 0.845, 0.295,
+            new Rect(4,52,4,12), new Rect(12,52,4,12), new Rect(4,48,4,4),
+            new Rect(8,48,4,4), new Rect(0,52,4,12), new Rect(8,52,4,12));
     }
 
-    private void AddTexturedFrontFace(double x, double y, double z, double width, double height, Rect skinRegion)
+    private void AddSkinBox(
+        double x, double y, double z, double width, double height, double depth,
+        Rect front, Rect back, Rect top, Rect bottom, Rect left, Rect right)
+    {
+        double x0 = x - width / 2, x1 = x + width / 2;
+        double y0 = y - height / 2, y1 = y + height / 2;
+        double z0 = z - depth / 2, z1 = z + depth / 2;
+        AddSkinFace([new(x0,y0,z1), new(x1,y0,z1), new(x1,y1,z1), new(x0,y1,z1)], front);
+        AddSkinFace([new(x1,y0,z0), new(x0,y0,z0), new(x0,y1,z0), new(x1,y1,z0)], back);
+        AddSkinFace([new(x0,y1,z1), new(x1,y1,z1), new(x1,y1,z0), new(x0,y1,z0)], top);
+        AddSkinFace([new(x0,y0,z0), new(x1,y0,z0), new(x1,y0,z1), new(x0,y0,z1)], bottom);
+        AddSkinFace([new(x0,y0,z0), new(x0,y0,z1), new(x0,y1,z1), new(x0,y1,z0)], left);
+        AddSkinFace([new(x1,y0,z1), new(x1,y0,z0), new(x1,y1,z0), new(x1,y1,z1)], right);
+    }
+
+    private void AddSkinFace(Point3D[] points, Rect region)
     {
         if (_skin is null)
             return;
-        double x0 = x - width / 2, x1 = x + width / 2;
-        double y0 = y - height / 2, y1 = y + height / 2;
         var mesh = new MeshGeometry3D
         {
-            Positions = new Point3DCollection
-            {
-                new(x0, y0, z), new(x1, y0, z), new(x1, y1, z), new(x0, y1, z)
-            },
+            Positions = new Point3DCollection(points),
             TextureCoordinates = new PointCollection
             {
-                new(0, 1), new(1, 1), new(1, 0), new(0, 0)
+                new(0,1), new(1,1), new(1,0), new(0,0)
             },
-            TriangleIndices = new Int32Collection { 0, 1, 2, 0, 2, 3 }
+            TriangleIndices = new Int32Collection { 0,1,2, 0,2,3 }
         };
         var brush = new ImageBrush(_skin)
         {
-            Viewbox = new Rect(
-                skinRegion.X / 64d,
-                skinRegion.Y / _skin.PixelHeight,
-                skinRegion.Width / 64d,
-                skinRegion.Height / _skin.PixelHeight),
+            Viewbox = new Rect(region.X / 64d, region.Y / 64d, region.Width / 64d, region.Height / 64d),
             ViewboxUnits = BrushMappingMode.RelativeToBoundingBox,
             Stretch = Stretch.Fill
         };
