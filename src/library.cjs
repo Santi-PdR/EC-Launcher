@@ -61,20 +61,26 @@ function performance(settings,id){
 }
 function createStats(file){
   let pending=Promise.resolve(),active=new Map();
-  async function read(){
-    await pending;let data={};try{data=JSON.parse(await fs.readFile(file,'utf8'))}catch(e){if(e.code!=='ENOENT')throw e}
-    const result=JSON.parse(JSON.stringify(data));
-    for(const {id,start} of active.values()){const row=result[id]??={milliseconds:0,sessions:0};row.milliseconds+=Date.now()-start;row.sessions++}
+  const account=name=>String(name||'').toLowerCase();
+  async function read(name){
+    await pending.catch(()=>{});
+    let data={};try{data=JSON.parse(await fs.readFile(file,'utf8'))}catch(e){if(e.code!=='ENOENT')throw e}
+    const key=account(name),result=JSON.parse(JSON.stringify(data.profiles?.[key]||{}));
+    for(const entry of active.values()){
+      if(entry.account!==key)continue;
+      const row=result[entry.id]??={milliseconds:0,sessions:0};row.milliseconds+=Date.now()-entry.start;row.sessions++;
+    }
     return result;
   }
-  function track(id,proc){
-    const key=Symbol(),start=Date.now();active.set(key,{id,start});
+  function track(id,proc,name){
+    const key=Symbol(),start=Date.now(),profile=account(name);active.set(key,{id,start,account:profile});
     proc.once('close',()=>{
-      const entry=active.get(key);if(!entry)return;
+      if(!active.has(key))return;
       active.delete(key);const duration=Math.max(0,Date.now()-start);
       pending=pending.catch(()=>{}).then(async()=>{
         let data={};try{data=JSON.parse(await fs.readFile(file,'utf8'))}catch(e){if(e.code!=='ENOENT')throw e}
-        const row=data[id]??={milliseconds:0,sessions:0};row.milliseconds+=duration;row.sessions++;
+        data.profiles??={};const rows=data.profiles[profile]??={};
+        const row=rows[id]??={milliseconds:0,sessions:0};row.milliseconds+=duration;row.sessions++;
         await fs.mkdir(path.dirname(file),{recursive:true});await fs.writeFile(file,JSON.stringify(data));
       });pending.catch(e=>console.warn('No se pudieron guardar las estadísticas',e.message));
     });

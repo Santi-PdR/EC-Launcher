@@ -102,6 +102,8 @@ app.whenReady().then(async()=>{
   await click('[data-action="account-page"]');
   await waitFor(()=>evaluate("!!document.querySelector('.skin-stage')"),'modelo 3D');
   await capture('cuenta');
+  await click('[data-page="home"]');
+  await click('[data-action="select"][data-id="siege"]');
   await click('[data-page="settings"]');
   await click('[data-action="season-settings"]');
   for(const season of ['normal','winter','yearend']){
@@ -109,6 +111,7 @@ app.whenReady().then(async()=>{
     await click('[data-action="save-season"]');
     await waitFor(()=>evaluate("document.body.dataset.season === "+JSON.stringify(season)),'temporada '+season);
     await click('[data-page="home"]');
+    await sleep(4200);
     await capture('temporada-'+season);
     if(season!=='yearend'){await click('[data-page="settings"]');await click('[data-action="season-settings"]')}
   }

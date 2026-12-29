@@ -35,6 +35,7 @@ const art=id=>'../assets/backgrounds/'+(currentBackground(id)?.file||id+'.webp')
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const defaults={compact:false,motion:true,backgrounds:{},backgroundFavorites:[],backgroundRotation:'off',theme:'glacier',season:'auto',performance:{},skinModel:'classic',communityFeed:'',communityUrl:'',username:'',selected:'siege',javaMode:'managed',javaPath:'java',memory:4096,root:'',updateUrl:'',instances:{},servers:{},feeds:{},preserve:['saves','screenshots','options.txt','resourcepacks','shaderpacks']};
 const desktop=window.ecDesktop;
+let downloadStarted=0;
 let state={...defaults}, page='home', selected='siege', shots=[], busy=false, toastTimer, skinPreview='', playStats={}, overview={}, shotFilter='all', communityMessages=[];
 function previewLoad(){try{return JSON.parse(localStorage.getItem('ec-state')||'{}')}catch{return {}}}
 async function call(method,...args){
@@ -108,6 +109,7 @@ function accountPage(){
   '<p class="hint">Tiempo de procesos iniciados desde este launcher mientras permanece abierto. Las estadísticas del servidor requieren una integración propia.</p></section></div>';
 }
 function hours(ms){return (ms/3600000).toFixed(1)+' h'}
+function downloadRate(m){const elapsed=(Date.now()-downloadStarted)/1000;if(!downloadStarted||elapsed<1||!m.done||!m.total)return '';const speed=m.done/elapsed;return ' · '+(speed/1048576).toFixed(1)+' MB/s · '+Math.ceil((m.total-m.done)/speed)+' s restantes'}
 function communityPage(){
   return heading('Comunidad','Mensajes publicados por la comunidad de Eternal Craft.')+
   '<section class="panel"><div class="row spread"><h2>Canal de comunidad</h2>'+btn('Abrir Discord','open-community')+'</div>'+
@@ -347,7 +349,7 @@ document.addEventListener('click',async ev=>{
           const packText=(plan.files.length||plan.removals?.length)?'<p>Modpack · '+plan.files.length+' archivos, '+(plan.bytes/1048576).toFixed(1)+' MB. Mods oficiales antiguos a retirar: '+(plan.removals?.length||0)+'.</p>':'';
           const conflicts=plan.conflicts?.length?'<p class="warning">Estos mods existentes no coinciden con el registro oficial y se reemplazarán si confirmas.</p><ul>'+plan.conflicts.map(c=>'<li>'+esc(c.path)+'</li>').join('')+'</ul>':'';
           dialog('Preparar experiencia',gameText+packText+conflicts,btn('Cancelar','close')+btn(plan.conflicts?.length?'Reemplazar y jugar':'Descargar y jugar','confirm-play',true));
-        }else await launch(id);
+        }else{if(plan.adopt?.length)await call('sync',id,{});await launch(id)}
       }finally{busy=false;b.disabled=false}return
     }
     if(a==='go-install'){page='installs';closeDialog();render();await loadOverview();return}
@@ -357,7 +359,7 @@ document.addEventListener('click',async ev=>{
       dialog('Preparando experiencia','<p id="game-progress">Preparando archivos…</p><div class="progress"><i style="width:35%"></i></div>','');
       try{
         if(!plan.game.ready)await call('prepareGame',id);
-        if(plan.files.length||plan.removals?.length){const label=document.getElementById('game-progress');if(label)label.textContent='Actualizando modpack…';const approved=Object.fromEntries((plan.conflicts||[]).map(c=>[c.path,c.sha256]));await call('sync',id,approved)}
+        if(plan.files.length||plan.removals?.length){const label=document.getElementById('game-progress');if(label)label.textContent='Actualizando modpack…';const approved=Object.fromEntries((plan.conflicts||[]).map(c=>[c.path,c.sha256]));downloadStarted=Date.now();await call('sync',id,approved)}
         closeDialog();await launch(id);
       }catch(e){closeDialog();throw e}finally{busy=false}
       return
@@ -365,7 +367,7 @@ document.addEventListener('click',async ev=>{
   }catch(err){toast(err.message||'No se pudo completar la acción.')}
 });
 async function launch(id){await call('launch',id);toast('Minecraft iniciado')}
-if(desktop?.onProgress)desktop.onProgress(message=>{const el=document.getElementById('game-progress');if(el)el.textContent=typeof message==='string'?message:message.file+' · '+(message.done/1048576).toFixed(1)+' / '+(message.total/1048576).toFixed(1)+' MB';const bar=document.querySelector('.progress i');if(bar&&message?.total)bar.style.width=Math.min(100,100*message.done/message.total)+'%'});
+if(desktop?.onProgress)desktop.onProgress(message=>{const el=document.getElementById('game-progress');if(el)el.textContent=typeof message==='string'?message:message.file+' · '+(message.done/1048576).toFixed(1)+' / '+(message.total/1048576).toFixed(1)+' MB'+downloadRate(message);const bar=document.querySelector('.progress i');if(bar&&message?.total)bar.style.width=Math.min(100,100*message.done/message.total)+'%'});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!busy)closeDialog()});
 (async()=>{
   try{state={...defaults,...await call('load')};selected=experiences.some(e=>e.id===state.selected)?state.selected:'siege'}catch{}

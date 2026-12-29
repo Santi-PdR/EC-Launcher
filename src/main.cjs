@@ -39,7 +39,7 @@ function register(){
   handle('plan',async id=>({...await packs.plan(settings,id),game:await game.installationStatus(settings,id)}));
   handle('prepareGame',id=>game.prepare(settings,id,message=>win?.webContents.send('ec:progress',message)));
   handle('sync',(id,approved)=>packs.sync(settings,id,approved,message=>win?.webContents.send('ec:progress',message)));
-  handle('launch',async id=>{const proc=await game.launchGame(settings,id);stats.track(id,proc);return true});
+  handle('launch',async id=>{const proc=await game.launchGame(settings,id);stats.track(id,proc,settings.username);return true});
   handle('shots',()=>library.listMedia(settings));
   handle('openShot',async index=>{const list=await library.listMedia(settings);if(!list[index])throw new Error('Archivo no encontrado.');const error=await shell.openPath(list[index].file);if(error)throw new Error(error);return true});
   handle('importMedia',async id=>{
@@ -55,7 +55,7 @@ function register(){
     const r=await dialog.showOpenDialog(win,{properties:['openFile'],filters:[{name:'Skin PNG',extensions:['png']}]});
     return r.canceled?'':library.saveSkin(app.getPath('userData'),r.filePaths[0]);
   });
-  handle('stats',()=>stats.read());
+  handle('stats',()=>stats.read(settings.username));
   handle('overview',async()=>{
     const rows={};
     for(const id of packs.ids){

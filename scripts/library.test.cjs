@@ -20,3 +20,15 @@ test('rechaza skins con formato o dimensiones incorrectas',()=>{
   png.write('IHDR',12);png.writeUInt32BE(64,16);png.writeUInt32BE(64,20);
   assert.equal(library.validateSkin(png),png);png.writeUInt32BE(128,16);assert.throws(()=>library.validateSkin(png));
 });
+
+test('las estadísticas se separan por perfil offline',async()=>{
+  const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
+  const {EventEmitter}=require('node:events');
+  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'ec-stats-'));
+  try{
+    const stats=library.createStats(path.join(dir,'stats.json')),proc=new EventEmitter();
+    stats.track('siege',proc,'PlayerOne');proc.emit('close');
+    assert.equal((await stats.read('playerone')).siege.sessions,1);
+    assert.deepEqual(await stats.read('PlayerTwo'),{});
+  }finally{await fs.rm(dir,{recursive:true,force:true})}
+});
