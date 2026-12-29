@@ -1,3 +1,16 @@
+## Referencia visual SKlauncher 4.0.63 — 28 de diciembre de 2026
+
+Se tomó SKlauncher 4.0.63 como referencia de jerarquía, navegación y claridad, sin copiar su identidad visual ni convertir Eternal Craft en un launcher genérico.
+
+- Referencia: [SKlauncher 4.0.63](https://github.com/sklauncher/binaries/releases/tag/v4.0.63) y su interfaz moderna publicada en [sklauncher.pl](https://sklauncher.pl/en). Se rescatan la navegación lateral con etiquetas legibles, los iconos coherentes, los controles claros y el uso medido de superficies.
+- `MainWindow.xaml`: la navegación lateral ahora inicia expandida (220 px) con etiquetas y tipografía de iconos Segoe MDL2, manteniendo el botón para contraerla. La marca original permanece en el encabezado de la barra lateral y el perfil del jugador continúa una sola vez arriba a la derecha.
+- La portada conserva la composición cinematográfica elegida: un único panel SIEGE, sin tarjeta de instalación ni datos duplicados. El panel se redujo a 400 px (límites 330–440), el título y el botón JUGAR se hicieron algo más contenidos, y el degradado deja ver mejor la escena.
+- Se corrigió el origen de la imagen: el anterior endpoint de Roblox no entregaba una escena visible. Ahora se prueban dos miniaturas 1280×720 de vídeos de DvN que el smoke de Windows ya había podido decodificar. La carga es asíncrona, tiene límite de tiempo y conserva el degradado como alternativa.
+- `tests/ECLauncher.UiSmoke/Program.cs`: se actualizó para verificar navegación expandida al iniciar, el nuevo tamaño de portada y que la imagen DvN realmente se haya cargado antes de capturar. La comprobación de controles ocultos usa `IsVisible`, no `Visibility`, porque siguen existiendo dentro de un contenedor de compatibilidad oculto.
+- Pendiente: Build Windows y WPF UI smoke del último commit; inspeccionar la nueva captura de Windows antes de aceptar visualmente el resultado. `main` sigue intacta y no se publicó release.
+
+---
+
 ## Carga segura del fondo de SIEGE — 28 de diciembre de 2026
 
 - La imagen de Dummies vs Noobs ya no se descarga desde el propio XAML, porque una petición remota durante la creación de la ventana podía bloquear el arranque.
