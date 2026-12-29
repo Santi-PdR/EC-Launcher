@@ -1,4 +1,5 @@
 using System.IO;
+using System.Net.Http;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -13,6 +14,7 @@ namespace ECLauncher;
 public sealed class PlayerProfileWindow : Window
 {
     private readonly string _username;
+    private readonly HttpClient _skinHttpClient = new() { Timeout = TimeSpan.FromSeconds(6) };
     private readonly PlayerStatisticsService _statistics;
     private readonly IReadOnlyDictionary<string, string> _experienceNames;
     private readonly Viewport3D _viewport;
@@ -135,6 +137,8 @@ public sealed class PlayerProfileWindow : Window
         Content = root;
         LoadSavedSkin();
         BuildAvatar();
+        Loaded += async (_, _) => await LoadOnlineSkinAsync();
+        Closed += (_, _) => _skinHttpClient.Dispose();
     }
 
     private static SolidColorBrush Brush(string color) =>
@@ -202,6 +206,34 @@ public sealed class PlayerProfileWindow : Window
         }
     }
 
+    private async Task LoadOnlineSkinAsync()
+    {
+        if (_skin is not null || string.IsNullOrWhiteSpace(_username))
+            return;
+        try
+        {
+            string url = $"https://minotar.net/skin/{Uri.EscapeDataString(_username)}";
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(6));
+            byte[] bytes = await _skinHttpClient.GetByteArrayAsync(url, timeout.Token);
+            using var stream = new MemoryStream(bytes);
+            var bitmap = new BitmapImage();
+            bitmap.BeginInit();
+            bitmap.CacheOption = BitmapCacheOption.OnLoad;
+            bitmap.StreamSource = stream;
+            bitmap.EndInit();
+            bitmap.Freeze();
+            if (bitmap.PixelWidth != 64 || bitmap.PixelHeight is not (64 or 32) || !IsVisible)
+                return;
+            _skin = bitmap;
+            BuildAvatar();
+            _skinStatus.Text = "Skin pública de Minecraft cargada.";
+        }
+        catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException or IOException or NotSupportedException)
+        {
+            // The local preview remains usable when the player has no public skin or the network is unavailable.
+        }
+    }
+
     private void LoadSavedSkin()
     {
         string path = Path.Combine(
@@ -238,7 +270,7 @@ public sealed class PlayerProfileWindow : Window
         Color head = Sample(8, 8, Color.FromRgb(190, 145, 110));
         Color hair = Sample(8, 0, Color.FromRgb(65, 45, 35));
         Color torso = Sample(20, 20, Color.FromRgb(50, 85, 125));
-        Color arm = Sample(44, 20, torso);
+        Color arm = Sample(44, 20, _skin is null ? head : torso);
         Color leg = Sample(4, 20, Color.FromRgb(45, 55, 70));
         AddBox(0, 2.05, 0, 0.52, 0.52, 0.52, head);
         AddBox(0, 2.34, -0.01, 0.53, 0.12, 0.53, hair);
@@ -247,6 +279,14 @@ public sealed class PlayerProfileWindow : Window
         AddBox(0.40, 1.39, 0, 0.23, 0.74, 0.25, arm);
         AddBox(-0.14, 0.55, 0, 0.25, 0.82, 0.27, leg);
         AddBox(0.14, 0.55, 0, 0.25, 0.82, 0.27, leg);
+
+        if (_skin is null)
+        {
+            Color eye = Color.FromRgb(38, 43, 52);
+            AddBox(-0.12, 2.08, 0.265, 0.055, 0.055, 0.012, eye);
+            AddBox(0.12, 2.08, 0.265, 0.055, 0.055, 0.012, eye);
+            AddBox(0, 1.94, 0.265, 0.09, 0.025, 0.012, Color.FromRgb(105, 62, 54));
+        }
 
         if (_skin is not null)
         {
