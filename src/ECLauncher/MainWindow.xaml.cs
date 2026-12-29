@@ -99,6 +99,7 @@ public partial class MainWindow : Window
         UpdateInstallationLabel();
         UpdateSelectedServerLabel();
         UpdateServerHero();
+        _ = LoadServerHeroImageAsync();
         UpdateInstallationReadinessLabel();
         UpdateRecoveryButtonReadiness();
         UpdateModpackButtonReadiness();
@@ -163,15 +164,33 @@ public partial class MainWindow : Window
         }
     }
 
+    private int _heroImageRequestId;
+
     private async Task LoadServerHeroImageAsync()
     {
-        // These are real Dummies vs Noobs video thumbnails already checked by the Windows UI smoke test.
-        string[] imageSources =
-        [
-            "https://tr.rbxcdn.com/180DAY-77e316e611d421353fe0fed777690bd6/500/280/Image/Jpeg/noFilter",
-            "https://i.ytimg.com/vi/Wevv6M-CJR0/maxresdefault.jpg",
-            "https://i.ytimg.com/vi/WT5X134EBGY/maxresdefault.jpg"
-        ];
+        int requestId = Interlocked.Increment(ref _heroImageRequestId);
+        string[] imageSources = _selectedServer?.Id switch
+        {
+            "siege" =>
+            [
+                "https://i.ytimg.com/vi/Wevv6M-CJR0/maxresdefault.jpg",
+                "https://i.ytimg.com/vi/WT5X134EBGY/maxresdefault.jpg",
+                "https://tr.rbxcdn.com/180DAY-77e316e611d421353fe0fed777690bd6/500/280/Image/Jpeg/noFilter"
+            ],
+            "ghouls" =>
+            [
+                "https://i.ytimg.com/vi/MHwirLp-tF4/maxresdefault.jpg"
+            ],
+            _ => []
+        };
+
+        if (imageSources.Length == 0)
+        {
+            ServerHeroImage.BeginAnimation(UIElement.OpacityProperty, null);
+            ServerHeroImage.Source = null;
+            ServerHeroImage.Opacity = 0;
+            return;
+        }
 
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(12));
         foreach (string imageUrl in imageSources)
@@ -187,9 +206,10 @@ public partial class MainWindow : Window
                 bitmap.EndInit();
                 bitmap.Freeze();
 
-                if (Dispatcher.HasShutdownStarted)
+                if (Dispatcher.HasShutdownStarted || requestId != Volatile.Read(ref _heroImageRequestId))
                     return;
 
+                ServerHeroImage.BeginAnimation(UIElement.OpacityProperty, null);
                 ServerHeroImage.Source = bitmap;
                 if (_reduceMotion)
                 {
@@ -199,7 +219,7 @@ public partial class MainWindow : Window
 
                 ServerHeroImage.BeginAnimation(
                     UIElement.OpacityProperty,
-                    new DoubleAnimation(0, 0.88, TimeSpan.FromMilliseconds(460))
+                    new DoubleAnimation(0.12, 0.88, TimeSpan.FromMilliseconds(520))
                     {
                         EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
                     });
@@ -211,11 +231,11 @@ public partial class MainWindow : Window
             }
             catch (Exception)
             {
-                // Try the next known DvN scene before falling back to the dark gradient.
+                // Try the next official game image; the hero gradient remains a safe fallback.
             }
         }
 
-        if (!Dispatcher.HasShutdownStarted)
+        if (!Dispatcher.HasShutdownStarted && requestId == Volatile.Read(ref _heroImageRequestId))
         {
             ServerHeroImage.Source = null;
             ServerHeroImage.Opacity = 0;
@@ -906,10 +926,19 @@ public partial class MainWindow : Window
 
     private void UpdateServerHero()
     {
-        ServerHeroTitleText.Text = _selectedServer?.Name ?? "Eternal Craft";
-        ServerHeroDescriptionText.Text = _selectedServer?.Id == "siege"
-            ? "Godspeed, Stronghold 5-5. May the gods bless you in the afterlife."
-            : _selectedServer?.Description ?? "Elige una experiencia para empezar.";
+        ServerHeroTitleText.Text = _selectedServer?.Name ?? "Experiencias";
+        ServerHeroDescriptionText.Text = _selectedServer?.Id switch
+        {
+            "siege" => "Godspeed, Stronghold 5-5. May the gods bless you in the afterlife.",
+            "ghouls" => "Hold the line. The dead are coming.",
+            _ => _selectedServer?.Description ?? "Elige una experiencia para empezar."
+        };
+        ServerHeroUniverseText.Text = _selectedServer?.Id switch
+        {
+            "siege" => "DUMMIES VS NOOBS",
+            "ghouls" => "GUTS & BLACKPOWDER",
+            _ => "ETERNAL CRAFT"
+        };
         ServerStatusNameText.Text = _selectedServer?.Name ?? "Sin experiencia seleccionada";
         ServerStatusDetailsText.Text = _selectedServer?.Description ?? "Elige una experiencia pública de Eternal Craft.";
         ServerHeroTitleText.Foreground = (Brush)Application.Current.Resources["TextBrush"];
