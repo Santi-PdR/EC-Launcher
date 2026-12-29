@@ -247,7 +247,6 @@
             <TextBlock x:Name="InstallationReadinessText"/>
             <Button x:Name="RamQuickButton" Click="ExecutionButton_Click"/>
             <Button x:Name="OpenInstallationFolderButton" Click="OpenInstallationFolderButton_Click"/>
-            <TextBlock x:Name="PlayerProfileStatusText"/>
             <Button x:Name="UpdateModpackButton" Click="UpdateModpackButton_Click"/>
             <Button x:Name="RecoveryButtonProxy" Content="Recuperar modpack" Click="RecoveryButton_Click"/>
             <Button x:Name="AccountButton" IsEnabled="True"/>
