@@ -1,3 +1,15 @@
+## Corrección de navegación compacta y validación visual — 29 de diciembre de 2026
+
+- La revisión de la captura anterior detectó que los encabezados de grupo «BIBLIOTECA» y «LAUNCHER» quedaban visibles/cortados cuando la barra lateral estaba contraída.
+- Se ajustó `MainWindow.xaml` y `MainWindow.xaml.cs` para ocultar esos dos encabezados al contraer la barra y restaurarlos al expandirla. El smoke WPF comprueba que los encabezados estén ocultos, que los iconos sigan visibles y que las etiquetas de navegación no aparezcan en el modo compacto.
+- Commit de código: `26a1efff799c3cde7fdb5c6530f025041d495de8`.
+- Validación del commit: Build Windows [52454127278](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52454127278) SUCCESS; paquete Windows [52454127262](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52454127262) SUCCESS; WPF UI smoke [52454127280](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52454127280) SUCCESS; instalación vanilla [52454127286](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52454127286) SUCCESS.
+- Se descargó e inspeccionó el artefacto de capturas `EternalCraftLauncher-Windows-Screenshots`, ID `18115384021`. La captura `launcher-compact.png` confirma que el rail queda en 68 px, conserva los iconos y ya no muestra los encabezados de grupo. También muestra el escritorio y la barra de tareas de Windows del runner.
+- El workflow publicó las capturas en el commit `80a1dd0767d05f277825b22592a582e7bb85abbe` («Publish latest launcher UI screenshots»). La captura compacta se puede abrir en [GitHub](https://github.com/Santi-PdR/EC-Launcher/blob/work/launcher-foundation/docs/screenshots/launcher-compact.png).
+- Estado de la rama al documentar: `work/launcher-foundation`, SHA `80a1dd0767d05f277825b22592a582e7bb85abbe`. `main` permanece intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`. No hubo merge ni release.
+
+---
+
 ## Corrección del estado seleccionado y revisión de capturas — 29 de diciembre de 2026
 
 - Se corrigió la etiqueta de estado de las tarjetas en `src/ECLauncher/MainWindow.xaml`: se retiraron valores locales que bloqueaban los `Style/DataTrigger`, y el texto pasa a blanco cuando la experiencia está seleccionada.
