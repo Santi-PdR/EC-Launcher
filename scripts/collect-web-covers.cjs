@@ -5,7 +5,7 @@ const sources=[
  ['siege-current','siege','DvN · Miniatura','https://tr.rbxcdn.com/180DAY-6a17ee5959013e267311573792301e04/768/432/Image/Webp/noFilter','https://www.roblox.com/games/8657806289/Dummies-vs-Noobs'],
  ['siege-card','siege','DvN · Ficha','https://tr.rbxcdn.com/180DAY-77e316e611d421353fe0fed777690bd6/500/280/Image/Jpeg/noFilter','https://www.roblox.com/games/8657806289/Dummies-vs-Noobs'],
  ['ghouls-gb','ghouls','Guts & Blackpowder','repo:assets/covers/ghouls.jpg','https://www.sportskeeda.com/roblox-news/5-best-classes-guts-blackpowder'],
- ['ghouls-gb-art','ghouls','Guts & Blackpowder · Arte','https://static.tvtropes.org/pmwiki/pub/images/guts_and_blackpowder.jpg','https://tvtropes.org/pmwiki/pmwiki.php/VideoGame/GutsAndBlackpowder'],
+ ['ghouls-l4d2-capsule','ghouls','Left 4 Dead 2 · Portada','https://cdn.akamai.steamstatic.com/steam/apps/550/capsule_616x353.jpg','https://store.steampowered.com/app/550/Left_4_Dead_2/'],
  ['ghouls-l4d2','ghouls','Left 4 Dead 2','https://cdn.akamai.steamstatic.com/steam/apps/550/header.jpg','https://store.steampowered.com/app/550/Left_4_Dead_2/'],
  ['ghouls-l4d2-hero','ghouls','Left 4 Dead 2 · Hero','https://cdn.akamai.steamstatic.com/steam/apps/550/library_hero.jpg','https://store.steampowered.com/app/550/Left_4_Dead_2/'],
  ['jobs-backrooms','jobs','Dimensión · Laberinto','https://cdn.akamai.steamstatic.com/steam/apps/1943950/header.jpg','https://store.steampowered.com/app/1943950/Escape_the_Backrooms/'],
@@ -20,6 +20,10 @@ async function read(url){
  let r=await fetch(url,{signal:AbortSignal.timeout(35000)});if(!r.ok)throw Error('HTTP '+r.status);return Buffer.from(await r.arrayBuffer());
 }
 (async()=>{
+ try{
+  const r=await fetch('https://thumbnails.roblox.com/v1/games/multiget/thumbnails?universeIds=4342047058&countPerUniverse=10&defaults=true&size=768x432&format=Webp&isCircular=false',{signal:AbortSignal.timeout(15000)});
+  if(r.ok){const data=await r.json();const thumbs=data.data?.[0]?.thumbnails||[];let n=0;for(const t of thumbs){if(t.imageUrl&&t.state==='Completed'&&n<3){n++;sources.push(['ghouls-gb-'+n,'ghouls','Guts & Blackpowder · '+n,t.imageUrl,'https://www.roblox.com/games/12334109280/Guts-Blackpowder'])}}}
+ }catch(e){console.log('Roblox thumbnails unavailable '+e.message)}
  const dir='artifacts/covers';await fs.mkdir(dir,{recursive:true});const catalog=[],seen=new Set();
  for(const [id,experience,label,url,source] of sources){
   try{
