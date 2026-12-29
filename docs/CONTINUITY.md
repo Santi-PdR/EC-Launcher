@@ -1,3 +1,14 @@
+## Capturas y validación tras la corrección visual — 29 de diciembre de 2026
+
+- WPF UI smoke terminó correctamente en el commit f2ed5ce3fc09c43aa99bd599d61106373450bc3a (run 52446314000). Publicó nuevas capturas de escritorio con la barra de tareas y el entorno de Windows visibles.
+- Se inspeccionó launcher-main.png: la escena oficial de Dummies vs Noobs ya no tiene las bandas negras del thumbnail anterior, el rótulo del juego no se duplica y «SIEGE» con su frase queda integrado sobre la imagen. El deslizador de memoria se ve directamente en la portada.
+- Capturas publicadas en esta rama: [portada](https://github.com/Santi-PdR/EC-Launcher/blob/work/launcher-foundation/docs/screenshots/launcher-main.png), [perfil](https://github.com/Santi-PdR/EC-Launcher/blob/work/launcher-foundation/docs/screenshots/player-profile.png), [selector](https://github.com/Santi-PdR/EC-Launcher/blob/work/launcher-foundation/docs/screenshots/experience-picker.png), [apariencia](https://github.com/Santi-PdR/EC-Launcher/blob/work/launcher-foundation/docs/screenshots/appearance-settings.png) y [ejecución](https://github.com/Santi-PdR/EC-Launcher/blob/work/launcher-foundation/docs/screenshots/execution-settings.png).
+- Build Windows aprobada en el commit f2ed5ce3fc09c43aa99bd599d61106373450bc3a (run 52446313925). Paquete Windows aprobado en 065d20b9e97d0fbd3c258d5fa3c02d002ea38b54 (run 52446308875). La prueba de instalación vanilla de ese mismo commit seguía ejecutándose al documentar este estado.
+- La captura del perfil de smoke usa intencionalmente una sesión nula y muestra el aviso de conectar una cuenta; no demuestra la skin real de una cuenta. La consulta y subida oficiales requieren probar con una sesión Microsoft/Minecraft Java válida.
+- main sigue en 3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc. No hacer merge ni publicar release sin autorización explícita.
+
+---
+
 ## Revisión de captura real de portada — 29 de diciembre de 2026
 
 - Se inspeccionó la captura de escritorio publicada por WPF UI smoke (Windows Server 2025, 1024×768). La imagen anterior de SIEGE contenía bandas negras dentro del propio thumbnail y el rótulo «DUMMIES VS NOOBS» se repetía como texto de interfaz.
