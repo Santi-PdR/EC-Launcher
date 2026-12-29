@@ -35,3 +35,7 @@ La versión instalada puede consultar un servidor compatible con electron-update
 ## Componentes
 
 El motor integrado utiliza las bibliotecas Node de [XMCL](https://xmcl.app/en/core/) para instalar y ejecutar Minecraft. Las ilustraciones de la portada se generan con `npm run art`.
+
+## Capturas
+
+Consulta [las capturas de la interfaz](docs/screenshots.md) en los artefactos de GitHub Actions.

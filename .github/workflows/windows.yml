@@ -21,6 +21,14 @@ jobs:
         timeout-minutes: 15
         run: node scripts/smoke-game.cjs
       - run: npm run build
+      - name: Capture launcher interface
+        timeout-minutes: 5
+        run: npm exec -- electron scripts/capture-ui.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eternal-craft-screenshots
+          path: artifacts/screenshots/*.png
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: eternal-craft-windows

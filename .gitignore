@@ -3,3 +3,4 @@ dist/
 assets/*.svg
 assets/*.ico
 *.log
+artifacts/
