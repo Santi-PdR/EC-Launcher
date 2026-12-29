@@ -104,7 +104,6 @@ public partial class MainWindow : Window
         UpdateServerHero();
         UpdateInstanceDetails();
         _ = LoadServerHeroImageAsync();
-        _ = LoadExperienceCardArtworksAsync();
         UpdateInstallationReadinessLabel();
         UpdateRecoveryButtonReadiness();
         UpdateModpackButtonReadiness();

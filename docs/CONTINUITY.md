@@ -2753,3 +2753,12 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Archivos: `src/ECLauncher/Models/ServerInfo.cs`, `src/ECLauncher/MainWindow.xaml.cs`, `src/ECLauncher/MainWindow.xaml`, `docs/CONTINUITY.md`.
 - Validación de compilación, WPF UI smoke, paquete y captura de escritorio pendiente. No se considera aceptado hasta inspeccionar la nueva captura.
 - Rama `work/launcher-foundation`; `main` intacta; sin merge ni release.
+
+
+## Distribución de la biblioteca en dos columnas — 29 de diciembre de 2026
+
+- La captura real de Windows mostró que las tarjetas de 360 px no cabían de a dos dentro del área útil en una ventana de 1024 px; el WrapPanel las apilaba y dejaba media portada vacía.
+- Se redujo la anchura a 344 px (incluido margen lateral, dos tarjetas ocupan 712 px) y la altura a 148 px para que las cuatro experiencias entren en una cuadrícula 2×2 en esa resolución.
+- Se compactó ligeramente el panel de imagen y se quitó la letra superpuesta sobre el arte, que competía con la imagen y repetía el nombre de la experiencia.
+- Se eliminó una segunda llamada de descarga de arte que se ejecutaba al construir la ventana y nuevamente al cargarla; ahora se solicita una vez al cargar la interfaz.
+- Validar de nuevo en captura WPF real antes de aceptar el resultado. `main` permanece intacta.
