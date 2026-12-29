@@ -512,6 +512,8 @@ public partial class MainWindow : Window
         SidebarToggleButton.ToolTip = _isSidebarCollapsed ? "Expandir panel lateral" : "Contraer panel lateral";
         SidebarToggleButton.Width = 28;
         SidebarActiveIndicator.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        LibrarySectionLabel.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        LauncherSectionLabel.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
 
         SetSidebarNavigationCollapsed(ServersNavLabel, ServersNavGlyph, ServersNavigationButton);
         SetSidebarNavigationCollapsed(InstallationsNavLabel, InstallationsNavGlyph, InstallationsNavigationButton);

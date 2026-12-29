@@ -40,7 +40,7 @@
                                 Click="SidebarToggleButton_Click" ToolTip="Expandir navegación"/>
                     </Grid>
 
-                    <TextBlock Text="BIBLIOTECA" FontSize="9" FontWeight="Bold"
+                    <TextBlock x:Name="LibrarySectionLabel" Text="BIBLIOTECA" FontSize="9" FontWeight="Bold"
                                Foreground="{DynamicResource MutedBrush}" Margin="10,0,0,8"/>
                     <Button x:Name="ServersNavigationButton" Height="40" Padding="0"
                             HorizontalContentAlignment="Center" Background="{DynamicResource SelectedBrush}"
@@ -71,7 +71,7 @@
                     </Button>
 
                     <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="9,12,9,12"/>
-                    <TextBlock Text="LAUNCHER" FontSize="9" FontWeight="Bold"
+                    <TextBlock x:Name="LauncherSectionLabel" Text="LAUNCHER" FontSize="9" FontWeight="Bold"
                                Foreground="{DynamicResource MutedBrush}" Margin="10,0,0,8"/>
                     <Button x:Name="AppearanceNavigationButton" Height="39" Padding="0"
                             HorizontalContentAlignment="Center" Background="Transparent" BorderBrush="Transparent"

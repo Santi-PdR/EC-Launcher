@@ -262,9 +262,11 @@ internal static class Program
                 mainWindow.Dispatcher.Invoke(DispatcherPriority.Render, new Action(() => { }));
                 if (Require<ColumnDefinition>(mainWindow, "SidebarColumn").Width.Value != 68 ||
                     Require<StackPanel>(mainWindow, "BrandTextPanel").Visibility != Visibility.Collapsed ||
+                    Require<TextBlock>(mainWindow, "LibrarySectionLabel").Visibility != Visibility.Collapsed ||
+                    Require<TextBlock>(mainWindow, "LauncherSectionLabel").Visibility != Visibility.Collapsed ||
                     Require<TextBlock>(mainWindow, "ServersNavGlyph").Visibility != Visibility.Visible ||
                     Require<TextBlock>(mainWindow, "ServersNavLabel").Visibility != Visibility.Collapsed)
-                    throw new InvalidOperationException("La navegación compacta debe conservar los iconos y ocultar las etiquetas.");
+                    throw new InvalidOperationException("La navegación compacta debe conservar los iconos y ocultar todas las etiquetas de sección.");
                 CaptureWindowContent(mainWindow, "launcher-compact.png");
 
                 InvokePrivateEvent(mainWindow, "SidebarToggleButton_Click");
