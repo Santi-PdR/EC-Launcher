@@ -1,3 +1,14 @@
+## Pulido de tarjetas de experiencias — 29 de diciembre de 2026
+
+- Se confirmó que la prueba de instalación vanilla del commit de base `93d8fb681f907d047b5c7a5b3617bab489b93e27` terminó SUCCESS: el job `install-vanilla` descargó y verificó una versión real de Minecraft sin errores (run 52448876713).
+- Se refinó el estado visual de las tarjetas de la biblioteca en `src/ECLauncher/MainWindow.xaml`: el borde y el fondo responden al hover, la experiencia seleccionada conserva prioridad visual y una línea de acento lateral hace más fácil identificar la selección. Se mantuvieron las dimensiones, el contenido y las cuatro experiencias; no se añadieron funciones.
+- Se corrigió la prioridad de estilo de la línea de acento para que sus estados de hover/selección puedan cambiar la opacidad.
+- Commits de esta pasada: `4ae252ddf930fbdc8a58ede72402fdebe972367a` y `e93725d2deff6e0643ee330f1f5a5933a78685ec`.
+- Validación visual/build pendiente para estos dos commits: todavía no hay ejecuciones de Actions asociadas al último commit. No considerar el pulido terminado ni publicar capturas nuevas hasta que Build Windows y WPF UI smoke pasen y se inspeccione la captura de escritorio.
+- Rama `work/launcher-foundation`. `main` permanece intacta; no merge ni release.
+
+---
+
 ## Revisión de la nueva composición SKlauncher — 29 de diciembre de 2026
 
 - Captura real inspeccionada: el launcher ya no utiliza el banner gigante. En escritorio 1024×768 la barra lateral expandida muestra claramente Experiencias, Instalaciones, Apariencia, Ejecución, Actualizaciones y Recuperar modpack; el encabezado mantiene el perfil una sola vez arriba a la derecha.
