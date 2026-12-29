@@ -1,3 +1,14 @@
+## Rediseño estructural inspirado en SKlauncher 4.0.63 — 29 de diciembre de 2026
+
+- El usuario aclaró que quiere tomar como referencia el diseño real de SKlauncher 4.0.63, no limitarse a reducir tamaños. Captura de referencia inspeccionada: https://sklauncher.pl/launcher-home.jpg. Se adoptan su jerarquía de escritorio, barra lateral legible, encabezado discreto, acción de juego horizontal y biblioteca en tarjetas moderadas; no se copia la identidad ni se transforma Eternal Craft en un launcher genérico.
+- `MainWindow.xaml`: la portada deja de ser un banner cinematográfico gigante. Ahora tiene navegación lateral expandida (208 px), encabezado compacto con perfil único, franja horizontal de juego rápido con experiencia seleccionada, memoria y botón JUGAR, y biblioteca de las cuatro experiencias públicas en tarjetas de tamaño fijo. Se elimina el segundo selector flotante duplicado; la biblioteca principal ya permite seleccionar experiencias.
+- Se conservan los flujos y controles existentes: selección de experiencia, RAM, JUGAR, perfil, instalaciones, apariencia, ejecución, actualizaciones y recuperación. No se añadieron búsqueda, noticias ni servicios que no existen. El arte de la experiencia queda como miniatura contenida en el bloque de juego rápido, no como imagen gigante de fondo.
+- `MainWindow.xaml.cs`: la navegación de Experiencias mantiene la biblioteca principal y no abre un menú superpuesto. `tests/ECLauncher.UiSmoke/Program.cs`: las aserciones ahora comprueban la barra de juego rápido, las cuatro tarjetas y la ausencia del popup duplicado.
+- Validación pendiente: Build Windows, WPF UI smoke, inspección de las nuevas capturas de escritorio y paquete de prueba. No dar por terminado el rediseño hasta revisar la captura real y corregir cualquier solapamiento o escala incorrecta.
+- Rama `work/launcher-foundation`. `main` debe permanecer intacta; no merge ni release sin autorización explícita.
+
+---
+
 ## Replanteo de escala y navegación según SKlauncher — 29 de diciembre de 2026
 
 - La revisión del usuario señaló que la interfaz seguía pareciendo ampliada, con elementos demasiado grandes y una barra izquierda poco trabajada. Se toma como referencia visual principal la pantalla moderna de SKlauncher 4.0.63: navegación lateral legible, controles compactos, jerarquía clara y superficies contenidas. Prism Launcher y CurseForge quedan como referencias secundarias para organización y densidad.
