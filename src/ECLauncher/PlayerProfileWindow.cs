@@ -100,7 +100,7 @@ public sealed class PlayerProfileWindow : Window
             TextWrapping = TextWrapping.Wrap, FontSize = 11, Foreground = Brush("#92A0AE"),
             Margin = new Thickness(0, 6, 0, 12)
         });
-        var changeSkin = new Button { Content = "Cambiar skin", Padding = new Thickness(12, 9), HorizontalAlignment = HorizontalAlignment.Left };
+        var changeSkin = new Button { Content = "Cambiar skin", Padding = new Thickness(12, 9, 12, 9), HorizontalAlignment = HorizontalAlignment.Left };
         changeSkin.Click += ChangeSkin_Click;
         details.Children.Add(changeSkin);
         _skinStatus = new TextBlock
