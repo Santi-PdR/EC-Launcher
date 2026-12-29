@@ -2726,3 +2726,9 @@ No saltar directamente a despliegue/instalador si la base no compila.
 - Se mantiene el bloque compacto «Juego rápido» para la experiencia seleccionada, RAM y JUGAR. No se añade información de instalación a la portada.
 - Archivos: `src/ECLauncher/MainWindow.xaml`, `tests/ECLauncher.UiSmoke/Program.cs` y `docs/CONTINUITY.md`. El smoke vuelve a exigir las cuatro tarjetas de experiencias y no exige una lista de instalaciones.
 - Esta corrección revierte únicamente la retirada accidental de tarjetas de experiencias del commit `61243dd78af0235854e0e58f459bda6d9e52acc6`. No se modifica `main`, no hay merge ni release. Build y WPF UI smoke de esta restauración: pendientes.
+
+
+### Nueva base visual global — 2026-12-29
+- Se inicia una renovación del lenguaje visual compartido del launcher, no un cambio aislado de portada. La paleta pasa a fondos más profundos y azul acero, con un azul de acento más luminoso; se conserva el recurso dinámico AccentBrush para respetar la personalización existente.
+- Los botones globales ganan proporciones, esquinas y estados hover/pressed más definidos; se refuerza la tipografía común y el espaciado de los campos de texto. No se cambian acciones, controles ni preferencias existentes.
+- Archivo modificado: `src/ECLauncher/App.xaml`. Validación de compilación y capturas WPF pendiente. Rama `work/launcher-foundation`; `main` permanece intacta y no se publica release.
