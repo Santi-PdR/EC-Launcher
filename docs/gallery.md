@@ -1,48 +1,32 @@
 # Galería de Eternal Craft Launcher
 
-Capturas reales de Windows. El perfil y la skin de la vista de cuenta son datos de prueba. [Capturas completas en PNG e instalador](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52622562987).
+Capturas reales de la aplicación en Windows. El nombre de cuenta mostrado es de prueba. [Capturas PNG e instalador de Windows](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52627621163).
 
-## SIEGE · Apariencia normal
+## SIEGE
 
-![SIEGE · Apariencia normal](screenshots/temporada-normal.jpg)
+![SIEGE](screenshots/portada-siege.jpg)
 
-## SIEGE · WINTERS
+## GHOULS
 
-![SIEGE · WINTERS](screenshots/temporada-winter.jpg)
+![GHOULS](screenshots/portada-ghouls.jpg)
 
-## SIEGE · Fin de año
+## ETERNAL · SEASON 3
 
-![SIEGE · Fin de año](screenshots/temporada-yearend.jpg)
+![ETERNAL · SEASON 3](screenshots/portada-eternal.jpg)
 
-## Cuenta y visor 3D con una skin de prueba
+## JOBS
 
-![Cuenta y visor 3D con una skin de prueba](screenshots/cuenta.jpg)
+![JOBS](screenshots/portada-jobs.jpg)
 
-## Centro de instalaciones
+## Cuenta y Steve predeterminado
 
-![Centro de instalaciones](screenshots/installs.jpg)
+![Cuenta y Steve predeterminado](screenshots/cuenta.jpg)
 
-## Vistas anteriores
+## Temporada WINTERS
 
-Capturas reales de la aplicación ejecutada en Windows mediante GitHub Actions. Estas vistas son una selección en JPEG. Las capturas completas en PNG están disponibles en el [artefacto de Windows](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52617985671).
+![Temporada WINTERS](screenshots/temporada-winter.jpg)
 
-## Portada de SIEGE
+## Temporada de fin de año
 
-![Portada de SIEGE](screenshots/portada-siege.jpg)
-
-## Portada de GHOULS
-
-![Portada de GHOULS](screenshots/portada-ghouls.jpg)
-
-## Portada de JOBS
-
-![Portada de JOBS](screenshots/portada-jobs.jpg)
-
-## Selector de fondos de SIEGE
-
-![Selector de fondos de SIEGE](screenshots/selector-siege.jpg)
-
-## Ajustes de rotación
-
-![Ajustes de rotación](screenshots/ajustes-rotacion.jpg)
+![Temporada de fin de año](screenshots/temporada-yearend.jpg)
 
