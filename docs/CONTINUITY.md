@@ -1,3 +1,13 @@
+## Replanteo de escala y navegación según SKlauncher — 29 de diciembre de 2026
+
+- La revisión del usuario señaló que la interfaz seguía pareciendo ampliada, con elementos demasiado grandes y una barra izquierda poco trabajada. Se toma como referencia visual principal la pantalla moderna de SKlauncher 4.0.63: navegación lateral legible, controles compactos, jerarquía clara y superficies contenidas. Prism Launcher y CurseForge quedan como referencias secundarias para organización y densidad.
+- Se reduce la ventana inicial de 1320×800 a 1160×720 (mínimos 900×620), el margen del contenido, el encabezado y el hero principal. El hero pasa de 500 px a 360 px, el título de 64 px a 44 px y el área inferior de acciones de 116 px a 84 px. El botón JUGAR también se reduce.
+- La barra lateral pasa a un ancho expandido de 208 px y compacto de 68 px; se ajustan el margen interior, el tamaño del logo, la altura de navegación y la separación entre grupos. Se conservan las mismas secciones y acciones.
+- Se actualiza el smoke visual para comprobar la escala nueva. Pendiente: build Windows, WPF UI smoke y revisión de capturas reales del escritorio antes de aceptar el rediseño. No afirmar que la apariencia quedó resuelta hasta inspeccionar las capturas.
+- No modificar `main`, no hacer merge ni publicar release sin autorización explícita.
+
+---
+
 ## Capturas y validación tras la corrección visual — 29 de diciembre de 2026
 
 - WPF UI smoke terminó correctamente en el commit f2ed5ce3fc09c43aa99bd599d61106373450bc3a (run 52446314000). Publicó nuevas capturas de escritorio con la barra de tareas y el entorno de Windows visibles.
