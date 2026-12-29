@@ -72,6 +72,8 @@ public partial class MainWindow : Window
         _selectedJavaPath = savedSettings.SelectedJavaPath;
         _executionSettings = new MinecraftExecutionSettings(
             savedSettings.MaximumRamMb, savedSettings.MinimizeOnGameStart);
+        HomeRamSlider.Value = _executionSettings.MaximumRamMb;
+        UpdateHomeRamLabel();
         _accentColor = savedSettings.AccentColor;
         _reduceMotion = savedSettings.ReduceMotion;
         ApplyTheme();
@@ -746,6 +748,31 @@ public partial class MainWindow : Window
         ShowDialogWithTransition(dialog);
     }
 
+    private void HomeRamSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (HomeRamValueText is null)
+            return;
+        UpdateHomeRamLabel();
+    }
+
+    private void UpdateHomeRamLabel()
+    {
+        if (HomeRamValueText is null)
+            return;
+        double gigabytes = HomeRamSlider.Value / 1024d;
+        HomeRamValueText.Text = $"{gigabytes:0.#} GB";
+    }
+
+    private void HomeRamSlider_Commit(object sender, RoutedEventArgs e)
+    {
+        if (!IsInitialized)
+            return;
+        int ram = (int)Math.Round(HomeRamSlider.Value / 512d) * 512;
+        ram = Math.Clamp(ram, 1024, 12288);
+        _executionSettings = new MinecraftExecutionSettings(ram, _executionSettings.MinimizeOnGameStart);
+        SaveSettings();
+    }
+
     private void ExecutionButton_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new ExecutionSettingsWindow(_executionSettings) { Owner = this };
@@ -753,6 +780,8 @@ public partial class MainWindow : Window
             return;
 
         _executionSettings = dialog.SelectedSettings;
+        HomeRamSlider.Value = _executionSettings.MaximumRamMb;
+        UpdateHomeRamLabel();
         UpdateInstallationLabel();
         SaveSettings();
     }
@@ -981,7 +1010,7 @@ public partial class MainWindow : Window
         string username = _authenticatedSession?.Username ?? OfflineUsernameTextBox.Text.Trim();
         var names = Servers.Where(server => !server.IsSecret)
             .ToDictionary(server => server.Id, server => server.Name, StringComparer.OrdinalIgnoreCase);
-        var dialog = new PlayerProfileWindow(username, _playerStatistics, names) { Owner = this };
+        var dialog = new PlayerProfileWindow(username, _playerStatistics, names, _isOfflineSession ? null : _authenticatedSession) { Owner = this };
         ShowDialogWithTransition(dialog);
         UpdateInstanceDetails();
     }
@@ -994,15 +1023,9 @@ public partial class MainWindow : Window
         string profile = _selectedServer?.LaunchProfile is { } launchProfile
             ? $"Minecraft {launchProfile.MinecraftVersion} · {launchProfile.Loader}"
             : "Perfil Minecraft pendiente";
-        InstanceVersionText.Text = _selectedInstallation is null
-            ? profile
-            : $"{_selectedInstallation.Name} · {profile}";
-        InstancePlaytimeText.Text = _selectedServer is null
-            ? "Tiempo jugado: —"
-            : $"Tiempo jugado: {PlayerStatisticsService.Format(_playerStatistics.GetPlaytime(_selectedServer.Id))}";
-        ModpackStatusText.Text = _selectedServer?.ManifestUri is not null
-            ? "Modpack oficial · actualizaciones disponibles"
-            : "Modpack oficial · publicación pendiente";
+        InstanceVersionText.Text = string.Empty;
+        InstancePlaytimeText.Text = string.Empty;
+        ModpackStatusText.Text = string.Empty;
         RamSummaryText.Text = $"{_executionSettings.MaximumRamMb / 1024d:0.#} GB";
         OpenInstallationFolderButton.IsEnabled = _selectedInstallation is not null &&
             Directory.Exists(_selectedInstallation.GameDirectory);
