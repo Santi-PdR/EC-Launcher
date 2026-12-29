@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Media.Animation;
 using System.Windows.Resources;
 using System.Windows.Threading;
 using CmlLib.Core.Auth;
@@ -108,6 +109,7 @@ public partial class MainWindow : Window
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
+        _ = LoadServerHeroImageAsync();
         _ = CheckForLauncherUpdateQuietlyAsync();
         JEGameAccount? savedAccount = ReadSavedAccountSafely(
             () => _authenticationService.GetMostRecentAccount(),
@@ -156,6 +158,46 @@ public partial class MainWindow : Window
         {
             // A status lookup must never prevent the launcher window from finishing startup.
             siege.SetStatus(false);
+        }
+    }
+
+    private async Task LoadServerHeroImageAsync()
+    {
+        const string imageUrl = "https://tr.rbxcdn.com/180DAY-7dfaac86ba73f94ba298a0bb6000f2e8/768/432/Image/Webp/noFilter";
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+        try
+        {
+            byte[] imageBytes = await _modpackHttpClient.GetByteArrayAsync(imageUrl, timeout.Token);
+            using var stream = new MemoryStream(imageBytes);
+            var bitmap = new BitmapImage();
+            bitmap.BeginInit();
+            bitmap.CacheOption = BitmapCacheOption.OnLoad;
+            bitmap.StreamSource = stream;
+            bitmap.EndInit();
+            bitmap.Freeze();
+
+            if (Dispatcher.HasShutdownStarted)
+                return;
+
+            ServerHeroImage.Source = bitmap;
+            if (_reduceMotion)
+            {
+                ServerHeroImage.Opacity = 0.72;
+                return;
+            }
+
+            ServerHeroImage.BeginAnimation(
+                UIElement.OpacityProperty,
+                new DoubleAnimation(0, 0.72, TimeSpan.FromMilliseconds(420))
+                {
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                });
+        }
+        catch (Exception)
+        {
+            // If the network or image codec is unavailable, the cinematic gradient remains as a safe fallback.
+            ServerHeroImage.Source = null;
+            ServerHeroImage.Opacity = 0;
         }
     }
 
