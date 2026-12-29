@@ -1,3 +1,12 @@
+## Pruebas ajustadas al nuevo diseño — 28 de diciembre de 2026
+
+- `tests/ECLauncher.UiSmoke/Program.cs` se actualizó para comprobar la nueva ubicación única de la cuenta en el encabezado, la desaparición de la tarjeta de instalación/RAM de la portada, el tamaño controlado del hero y el botón JUGAR de 52 px.
+- La prueba de restauración de SIEGE ahora verifica la frase de DvN en lugar de esperar la descripción genérica anterior.
+- Estas expectativas aún deben pasar en una ejecución de WPF UI smoke del commit actualizado. La captura de escritorio también debe inspeccionarse para comprobar el encuadre, la legibilidad y la carga real del fondo WebP.
+- No se modificó `main` ni se publicó una versión.
+
+---
+
 ## Nueva dirección de portada cinematográfica — 28 de diciembre de 2026
 
 Se corrigió el enfoque visual de la portada en `work/launcher-foundation` tras la revisión del usuario. La versión anterior acumulaba información redundante y ocupaba casi todo el espacio con tarjetas.
