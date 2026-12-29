@@ -1,3 +1,13 @@
+## Nueva jerarquía de tarjetas de biblioteca — 29 de diciembre de 2026
+
+- Se refinó la presentación de las tarjetas en `src/ECLauncher/MainWindow.xaml`: monograma más definido, mejor separación entre identidad y descripción, y estado `Elegir / En uso / Próximamente` dentro de una pequeña etiqueta lateral. La experiencia seleccionada usa el color de acento; el hover mantiene el borde de acento sin reemplazar la selección.
+- Se conservaron las cuatro experiencias, el ancho/alto de las tarjetas (320×132), el comportamiento de selección y el diseño de dos columnas. No se agregaron funciones ni contenido nuevo.
+- Commit: `0ef8626539ecf32e99e76f6bc18e3b655f16255a`.
+- Validación pendiente: el commit creado desde la integración de GitHub no generó ejecuciones nuevas de Actions al consultar sus runs. No se afirma que esta modificación compile ni que su captura haya sido validada. Antes de darla por terminada, ejecutar Build Windows y WPF UI smoke, inspeccionar una captura de escritorio nueva y corregir cualquier problema visual.
+- Rama `work/launcher-foundation`. No merge ni release. `main` debe permanecer intacta.
+
+---
+
 ## Refinamiento final de tarjetas y validación visual — 29 de diciembre de 2026
 
 - Se detectó en la primera captura de escritorio posterior al hover que las tarjetas seleccionadas podían mostrar un marco azul exterior duplicado y que el contenido no ocupaba toda la altura del botón.
