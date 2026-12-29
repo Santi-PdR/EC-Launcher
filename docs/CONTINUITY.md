@@ -1,3 +1,15 @@
+## Revisión de la nueva composición SKlauncher — 29 de diciembre de 2026
+
+- Captura real inspeccionada: el launcher ya no utiliza el banner gigante. En escritorio 1024×768 la barra lateral expandida muestra claramente Experiencias, Instalaciones, Apariencia, Ejecución, Actualizaciones y Recuperar modpack; el encabezado mantiene el perfil una sola vez arriba a la derecha.
+- La franja de juego rápido muestra una miniatura contenida de la experiencia seleccionada, el nombre y frase, el deslizador de RAM y JUGAR en una sola línea. La biblioteca muestra las cuatro experiencias públicas en dos columnas, con tarjetas de 320×132, monogramas y selección destacada sin borde de foco duplicado.
+- La primera captura del nuevo diseño reveló que las tarjetas de 390 px se apilaban en una sola columna y quedaban parcialmente fuera del área visible. Se redujeron a 320 px, se añadió monograma y se quitó el foco de teclado visual del botón de tarjeta. La captura final `launcher-main.png` confirma dos columnas y las cuatro experiencias visibles.
+- Capturas de escritorio publicadas en `docs/screenshots`: [portada](https://github.com/Santi-PdR/EC-Launcher/blob/work/launcher-foundation/docs/screenshots/launcher-main.png), [biblioteca](https://github.com/Santi-PdR/EC-Launcher/blob/work/launcher-foundation/docs/screenshots/experience-picker.png), [perfil](https://github.com/Santi-PdR/EC-Launcher/blob/work/launcher-foundation/docs/screenshots/player-profile.png), [apariencia](https://github.com/Santi-PdR/EC-Launcher/blob/work/launcher-foundation/docs/screenshots/appearance-settings.png) y [ejecución](https://github.com/Santi-PdR/EC-Launcher/blob/work/launcher-foundation/docs/screenshots/execution-settings.png).
+- Build Windows SUCCESS (run 52448876742), WPF UI smoke SUCCESS (run 52448876788) y paquete Windows SUCCESS (run 52448876717), todos con código de aplicación del commit `a8f30f7243ebe88f1a4361cf90958e3a2afebf18`. La prueba de instalación vanilla seguía ejecutándose al redactar esta nota (run 52448876713).
+- El artefacto de capturas de Windows tiene ID `18114396822`. La captura muestra el escritorio Windows Server 2025 y la barra de tareas, no el equipo personal del usuario.
+- Estado actual de la rama tras publicar capturas: `6d9f59fda150228d039a7afbfa18642f0d716333`. `main` sigue intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`. No hubo merge ni release.
+
+---
+
 ## Rediseño estructural inspirado en SKlauncher 4.0.63 — 29 de diciembre de 2026
 
 - El usuario aclaró que quiere tomar como referencia el diseño real de SKlauncher 4.0.63, no limitarse a reducir tamaños. Captura de referencia inspeccionada: https://sklauncher.pl/launcher-home.jpg. Se adoptan su jerarquía de escritorio, barra lateral legible, encabezado discreto, acción de juego horizontal y biblioteca en tarjetas moderadas; no se copia la identidad ni se transforma Eternal Craft en un launcher genérico.
