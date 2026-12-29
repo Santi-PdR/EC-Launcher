@@ -1,0 +1,71 @@
+const fs=require('node:fs/promises');
+const path=require('node:path');
+const crypto=require('node:crypto');
+const packs=require('./packs.cjs');
+
+function runtime(settings){
+  if(!settings.root)throw new Error('Selecciona una carpeta de instalaciones.');
+  return path.join(settings.root,'.eternal-runtime');
+}
+function configPath(settings,id){return path.join(path.dirname(packs.instanceDir(settings,id)),'eternal-instance.json')}
+async function readConfig(settings,id){
+  try{return JSON.parse(await fs.readFile(configPath(settings,id),'utf8'))}
+  catch(e){if(e.code==='ENOENT')throw new Error('Crea la instalación desde Eternal Craft.');throw e}
+}
+async function installationStatus(settings,id){
+  const config=await readConfig(settings,id);
+  const marker=path.join(runtime(settings),'.ready',config.versionId||'pending');
+  let ready=false;try{await fs.access(marker);await fs.access(path.join(runtime(settings),'versions',config.minecraft,config.minecraft+'.jar'));await fs.access(path.join(runtime(settings),'versions',config.versionId,config.versionId+'.json'));ready=true}catch{}
+  return {ready,minecraft:config.minecraft,loader:config.loader};
+}
+async function prepare(settings,id,progress=()=>{}){
+  const config=await readConfig(settings,id),root=runtime(settings);
+  const {Version}=require('@xmcl/core');
+  const installer=require('@xmcl/installer');
+  await fs.mkdir(root,{recursive:true});
+  progress('Consultando versiones de Minecraft');
+  const list=await installer.getVersionList();
+  const meta=list.versions.find(v=>v.id===config.minecraft);
+  if(!meta)throw new Error('La versión de Minecraft no está disponible.');
+  progress('Preparando Minecraft');
+  await installer.installMinecraft(meta,root);
+  let version=config.minecraft;
+  if(config.loader==='fabric'){
+    progress('Instalando Fabric');
+    version=await installer.installFabric({minecraftVersion:config.minecraft,version:config.loaderVersion,minecraft:root});
+  }else if(config.loader==='forge'){
+    progress('Instalando Forge');
+    version=await installer.installForge({mcversion:config.minecraft,version:config.loaderVersion},root,{java:settings.javaPath||'java'});
+  }else if(config.loader!=='vanilla')throw new Error('Cargador no compatible.');
+  progress('Descargando recursos y bibliotecas');
+  const resolved=await Version.parse(root,version);
+  await installer.completeInstallation(resolved);
+  await fs.mkdir(path.join(root,'.ready'),{recursive:true});
+  await fs.writeFile(path.join(root,'.ready',version),'ready');
+  config.versionId=version;
+  await fs.writeFile(configPath(settings,id),JSON.stringify(config,null,2));
+  return {version};
+}
+async function launchGame(settings,id){
+  const config=await readConfig(settings,id);
+  const name=(settings.username||'').trim();
+  if(!/^[A-Za-z0-9_]{3,16}$/.test(name))throw new Error('Introduce un nombre offline de 3 a 16 caracteres.');
+  if(!config.versionId)throw new Error('Prepara la instalación antes de jugar.');
+  const profileFile=path.join(settings.root,'.offline-profile.json');
+  let profile;try{profile=JSON.parse(await fs.readFile(profileFile,'utf8'))}catch(e){if(e.code!=='ENOENT')throw e;profile={}}
+  if(profile.name!==name||!profile.id){profile={name,id:crypto.randomUUID().replaceAll('-','')};await fs.writeFile(profileFile,JSON.stringify(profile))}
+  const {launch}=require('@xmcl/core');
+  const server=settings.servers?.[id]||'';
+  const proc=await launch({
+    gamePath:packs.instanceDir(settings,id),resourcePath:runtime(settings),
+    javaPath:settings.javaPath||'java',version:config.versionId,
+    gameProfile:profile,accessToken:'0',userType:'legacy',
+    launcherName:'Eternal Craft',launcherBrand:'Eternal Craft',
+    minMemory:1024,maxMemory:Math.max(1024,Number(settings.memory)||4096),
+    ...(server?{quickPlayMultiplayer:server}:{})
+  });
+  proc.stdout?.resume();proc.stderr?.resume();
+  await new Promise((resolve,reject)=>{if(proc.pid)resolve();else{proc.once('spawn',resolve);proc.once('error',reject)}});
+  return true;
+}
+module.exports={runtime,readConfig,installationStatus,prepare,launchGame};

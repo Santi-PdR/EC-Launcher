@@ -28,7 +28,7 @@ const experiences=[
 const navItems=[['home','Portada','home'],['installs','Instalaciones','layers'],['shots','Capturas','image'],['settings','Ajustes','settings']];
 const art=id=>`../assets/${id}.svg`;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const defaults={compact:false,theme:'glacier',username:'',selected:'siege',launcher:'',args:'["--launch","{instance}"]',root:'',updateUrl:'',instances:{},servers:{},feeds:{},preserve:['saves','screenshots','options.txt','resourcepacks','shaderpacks']};
+const defaults={compact:false,theme:'glacier',username:'',selected:'siege',javaPath:'java',memory:4096,root:'',updateUrl:'',instances:{},servers:{},feeds:{},preserve:['saves','screenshots','options.txt','resourcepacks','shaderpacks']};
 const desktop=window.ecDesktop;
 let state={...defaults}, page='home', selected='siege', shots=[], busy=false, toastTimer;
 function previewLoad(){try{return JSON.parse(localStorage.getItem('ec-state')||'{}')}catch{return {}}}
@@ -53,7 +53,7 @@ function render(){
   let current=navItems.find(n=>n[0]===page)?.[1]||'Administración';
   document.querySelector('#app').innerHTML=`<div class="shell ${state.compact?'compact':''}"><aside class="sidebar"><div class="brand">${logo}<div class="brand-copy"><div class="brand-name">Eternal Craft</div><div class="brand-sub">LAUNCHER</div></div></div>
   <div class="nav-caption">NAVEGACIÓN</div><nav class="nav" aria-label="Navegación principal">${navItems.map(([id,label,ic])=>`<button data-page="${id}" title="${label}" class="${page===id?'active':''}" ${page===id?'aria-current="page"':''}>${icon(ic)}<span class="nav-label">${label}</span></button>`).join('')}</nav>
-  <div class="sidebar-bottom"><div class="sidebar-version">Eternal Craft &nbsp;·&nbsp; v0.1.0</div><button class="collapse" data-action="collapse" title="Plegar o desplegar navegación">${icon('collapse')}<span>Minimizar menú</span></button></div></aside>
+  <div class="sidebar-bottom"><div class="sidebar-version">Eternal Craft &nbsp;·&nbsp; v0.2.0</div><button class="collapse" data-action="collapse" title="Plegar o desplegar navegación">${icon('collapse')}<span>Minimizar menú</span></button></div></aside>
   <div class="workspace"><header class="topbar"><div class="breadcrumb"><span>Eternal Craft</span>${icon('right',14)}<strong>${current}</strong></div><button class="account" data-action="account"><span class="avatar">${icon('user',21)}</span><span><div class="account-name">${esc(state.username||'Invitado')}</div><div class="account-meta">${state.username?'Perfil local':'Cuenta Minecraft'}</div></span><span class="chevron">${icon('down',16)}</span></button></header>
   <main class="content">${page==='home'?home():page==='installs'?installs():page==='shots'?captures():page==='settings'?settings():admin()}</main></div></div>`;
 }
@@ -81,7 +81,7 @@ function settings(){
   return heading('Ajustes','Configura tu experiencia de escritorio.')+`<div class="settings-grid">
   <section class="panel"><h2>Cuenta</h2><p>${state.username?'Perfil local: '+esc(state.username):'No hay un perfil local seleccionado.'}</p><button class="secondary" data-action="account">Gestionar cuenta</button></section>
   <section class="panel"><h2>Apariencia</h2><p>Interfaz oscura de Eternal Craft.</p><div class="row"><button class="secondary" data-action="theme">Color de acento</button><button class="secondary" data-action="collapse">${state.compact?'Expandir':'Minimizar'} navegación</button></div></section>
-  <section class="panel"><h2>Lanzamiento</h2><p>Conecta un lanzador de Minecraft instalado, como Prism Launcher.</p><button class="secondary" data-action="launcher-settings">Configurar lanzador</button></section>
+  <section class="panel"><h2>Lanzamiento</h2><p>Configura Java y la memoria para ejecutar Minecraft directamente.</p><button class="secondary" data-action="runtime-settings">Configurar Java</button></section>
   <section class="panel"><h2>Modpacks</h2><p>Configura las fuentes y los archivos personales que deben conservarse.</p><div class="row"><button class="secondary" data-action="feeds">Configurar fuentes</button><button class="secondary" data-action="root">Carpeta de instancias</button></div></section>
   <section class="panel"><h2>Administración local</h2><p>Prepara una publicación de modpack desde una carpeta de archivos.</p><button class="secondary" data-action="go-admin">Abrir herramientas</button></section>
   <section class="panel"><h2>Actualizaciones</h2><p>Comprueba la versión publicada del launcher.</p><button class="secondary" data-action="update-settings">Configurar y comprobar</button></section></div>`;
@@ -95,11 +95,8 @@ async function save(){await call('save',state)}
 async function loadShots(){try{shots=await call('shots')}catch{shots=[]}if(page==='shots')render()}
 function field(label,id,value='',type='text',hint=''){return `<label class="field">${label}<input id="${id}" type="${type}" value="${esc(value)}">${hint?`<small>${hint}</small>`:''}</label>`}
 function value(id){return document.getElementById(id)?.value.trim()||''}
-function accountDialog(){dialog('Cuenta de Minecraft',`<p>Usa la cuenta activa de Prism o selecciona un perfil offline existente.</p>${field('Nombre del perfil offline','username',state.username)}<p class="hint">Deja el nombre vacío para usar la cuenta activa. Inicia sesión con Microsoft o crea el perfil offline desde Prism.</p>`,btn('Abrir lanzador','open-launcher')+btn('Guardar perfil','save-account',true))}
-function launcherDialog(){dialog('Configurar lanzador',`<p>Selecciona el ejecutable de un lanzador instalado. Para Prism, usa una instancia existente por experiencia.</p>
-  ${field('Ejecutable','launcher',state.launcher)}${btn('Buscar ejecutable','pick-launcher')}
-  ${field('Argumentos en formato JSON','args',state.args,'text','Ejemplo para Prism: ["--launch","{instance}"]. Se admiten {instance}, {username} y {root}.')}`,
-  btn('Guardar','save-launcher',true))}
+function accountDialog(){dialog('Cuenta de Minecraft',`<p>Configura tu perfil local para servidores que admitan modo offline.</p>${field('Nombre del perfil offline','username',state.username,'text','Entre 3 y 16 letras, números o guiones bajos.')}<p class="hint">El inicio de sesión Microsoft todavía no está disponible.</p>`,btn('Guardar perfil','save-account',true))}
+function runtimeDialog(){dialog('Configuración de Java',field('Ejecutable de Java','java-path',state.javaPath||'java','text','Usa java si está disponible en PATH o selecciona java.exe.')+btn('Buscar ejecutable','pick-java')+field('Memoria máxima en MB','memory',state.memory||4096,'number'),btn('Guardar','save-runtime',true))}
 function feedsDialog(){dialog('Fuentes de modpacks',experiences.map(e=>field(e.name+' · URL del manifiesto','feed-'+e.id,state.feeds[e.id]||'','url')).join('')+
   field('Rutas personales que se conservan','preserve',state.preserve.join(', '),'text','Separa archivos o carpetas con comas.'),btn('Guardar','save-feeds',true))}
 function updateDialog(){dialog('Actualizaciones del launcher',field('URL del servidor de actualizaciones','update-url',state.updateUrl,'url','Servidor de publicación compatible con electron-builder y latest.yml.'),btn('Guardar y comprobar','check-update',true))}
@@ -113,19 +110,18 @@ document.addEventListener('click',async ev=>{
     if(a==='select'){selected=id;state.selected=id;await save();render();return}
     if(a==='account'){accountDialog();return}
     if(a==='save-account'){state.username=value('username');await save();closeDialog();render();toast('Perfil guardado');return}
-    if(a==='open-launcher'){if(!state.launcher){launcherDialog();return}await call('openLauncher');closeDialog();return}
     if(a==='go-settings'){page='settings';render();return}
     if(a==='go-admin'){page='admin';render();return}
-    if(a==='launcher-settings'){launcherDialog();return}
-    if(a==='pick-launcher'){let p=await call('pick','executable');if(p)document.getElementById('launcher').value=p;return}
-    if(a==='save-launcher'){let args=value('args');try{if(!Array.isArray(JSON.parse(args))||!JSON.parse(args).every(x=>typeof x==='string'))throw 0}catch{toast('Introduce los argumentos como una lista JSON.');return}
-      state.launcher=value('launcher');state.args=args;await save();closeDialog();render();toast('Lanzador configurado');return}
+    if(a==='runtime-settings'){runtimeDialog();return}
+    if(a==='pick-java'){let p=await call('pick','executable');if(p)document.getElementById('java-path').value=p;return}
+    if(a==='save-runtime'){let memory=Number(value('memory'));if(!Number.isSafeInteger(memory)||memory<1024){toast('La memoria mínima es 1024 MB.');return}state.javaPath=value('java-path')||'java';state.memory=memory;await save();closeDialog();toast('Java configurado');return}
+    if(a==='root'){let p=await call('pick','folder');if(p){state.root=p;await save();toast('Carpeta de instancias guardada')}return}
     if(a==='feeds'){feedsDialog();return}
     if(a==='root'){let p=await call('pick','folder');if(p){state.root=p;await save();toast('Carpeta de instancias guardada')}return}
     if(a==='save-feeds'){for(const e of experiences)state.feeds[e.id]=value('feed-'+e.id);state.preserve=value('preserve').split(',').map(x=>x.trim()).filter(Boolean);await save();closeDialog();toast('Fuentes guardadas');return}
-    if(a==='instance'){dialog('Configurar instancia',field('Identificador en el lanzador','instance-name',state.instances[id]||id)+field('Servidor de Minecraft','server',state.servers[id]||'','text','Dirección y puerto opcional. Prism abrirá el servidor al jugar.'),btn('Guardar','save-instance',true,`data-id="${id}"`));return}
+    if(a==='instance'){dialog('Configurar instancia',field('Carpeta de instancia','instance-name',state.instances[id]||id)+field('Servidor de Minecraft','server',state.servers[id]||'','text','Dirección y puerto opcional para conectar al jugar.'),btn('Guardar','save-instance',true,`data-id="${id}"`));return}
     if(a==='new-instance'){dialog('Crear instalación',field('Identificador de instancia','new-name',state.instances[id]||id)+field('Versión de Minecraft','mc-version','','text','Por ejemplo 1.20.1')+
-      `<label class="field">Cargador<select id="loader"><option value="vanilla">Vanilla</option><option value="fabric">Fabric</option><option value="forge">Forge</option><option value="neoforge">NeoForge</option><option value="quilt">Quilt</option></select></label>`+
+      `<label class="field">Cargador<select id="loader"><option value="vanilla">Vanilla</option><option value="fabric">Fabric</option><option value="forge">Forge</option></select></label>`+
       field('Versión del cargador','loader-version','','text','Déjalo vacío para Vanilla.'),btn('Crear instalación','confirm-instance',true,`data-id="${id}"`));return}
     if(a==='confirm-instance'){let name=value('new-name');b.disabled=true;try{await call('createInstance',{id,name,minecraft:value('mc-version'),loader:value('loader'),loaderVersion:value('loader-version')});state.instances[id]=name;await save();closeDialog();render();toast('Instalación creada')}finally{b.disabled=false}return}
     if(a==='save-instance'){state.instances[id]=value('instance-name');state.servers[id]=value('server');await save();closeDialog();render();return}
@@ -142,17 +138,38 @@ document.addEventListener('click',async ev=>{
     if(a==='confirm-import'){let relative=value('relative');if(!relative){toast('Indica la ruta de destino.');return}let file=await call('pick','file');if(file){await call('importFile',{source:value('source'),relative,file});closeDialog();toast('Archivo incorporado')}return}
     if(a==='publish'){if(!value('source')||!value('destination')||!value('pack-version')){toast('Completa las carpetas y la versión.');return}
       b.disabled=true;try{let r=await call('publish',{source:value('source'),destination:value('destination'),version:value('pack-version'),id:value('admin-id')});toast(`Publicación preparada: ${r.count} archivos`)}finally{b.disabled=false}return}
-    if(a==='play'){if(busy)return;if(!state.launcher||!state.instances[id]){dialog('Configurar experiencia','<p>Conecta un lanzador y configura la instancia de esta experiencia antes de jugar.</p>',btn('Ir a instalaciones','go-install',true));return}
-      busy=true;try{b.disabled=true;let plan=await call('plan',id);window.pendingPlay=id;
-        if(plan.files.length){dialog('Actualizar modpack',`<p>Hay ${plan.files.length} archivos nuevos o modificados. Descarga prevista ${(plan.bytes/1048576).toFixed(1)} MB.</p>`,btn('Cancelar','close')+btn('Actualizar y jugar','confirm-play',true))}
-        else await launch(id);
-      }finally{busy=false;b.disabled=false}return}
+    if(a==='play'){
+      if(busy)return;
+      if(!state.username){accountDialog();return}
+      if(!state.instances[id]){dialog('Configurar experiencia','<p>Crea la instalación de esta experiencia antes de jugar.</p>',btn('Ir a instalaciones','go-install',true));return}
+      busy=true;
+      try{
+        b.disabled=true;
+        const plan=await call('plan',id);window.pendingPlay=id;window.pendingPlan=plan;
+        if(!plan.game.ready||plan.files.length){
+          const gameText=plan.game.ready?'':'<p>Se instalará Minecraft '+esc(plan.game.minecraft)+' con '+esc(plan.game.loader)+'.</p>';
+          const packText=plan.files.length?'<p>Modpack · '+plan.files.length+' archivos, '+(plan.bytes/1048576).toFixed(1)+' MB.</p>':'';
+          dialog('Preparar experiencia',gameText+packText,btn('Cancelar','close')+btn('Descargar y jugar','confirm-play',true));
+        }else await launch(id);
+      }finally{busy=false;b.disabled=false}return
+    }
     if(a==='go-install'){page='installs';closeDialog();render();return}
-    if(a==='confirm-play'){let id=window.pendingPlay;b.disabled=true;try{await call('sync',id);closeDialog();await launch(id)}finally{b.disabled=false}return}
+    if(a==='confirm-play'){
+      if(busy)return;busy=true;b.disabled=true;
+      const id=window.pendingPlay,plan=window.pendingPlan;
+      dialog('Preparando experiencia','<p id="game-progress">Preparando archivos…</p><div class="progress"><i style="width:35%"></i></div>','');
+      try{
+        if(!plan.game.ready)await call('prepareGame',id);
+        if(plan.files.length){const label=document.getElementById('game-progress');if(label)label.textContent='Actualizando modpack…';await call('sync',id)}
+        closeDialog();await launch(id);
+      }catch(e){closeDialog();throw e}finally{busy=false}
+      return
+    }
   }catch(err){toast(err.message||'No se pudo completar la acción.')}
 });
-async function launch(id){await call('launch',id);toast('Lanzador de Minecraft abierto')}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDialog()});
+async function launch(id){await call('launch',id);toast('Minecraft iniciado')}
+if(desktop?.onProgress)desktop.onProgress(message=>{const el=document.getElementById('game-progress');if(el)el.textContent=message});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!busy)closeDialog()});
 (async()=>{
   try{state={...defaults,...await call('load')};selected=experiences.some(e=>e.id===state.selected)?state.selected:'siege'}catch{}
   render();

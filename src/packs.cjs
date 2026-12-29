@@ -105,18 +105,14 @@ async function importFile({source,relative,file}){
   return true;
 }
 async function createInstance(settings,{id,name,minecraft,loader,loaderVersion}){
-  if(!ids.includes(id)||!/^[-\w. ]+$/.test(name)||name==='.'||name==='..'||!/^[\w.+-]+$/.test(minecraft))throw new Error('Completa un identificador y una versión de Minecraft válidos.');
-  const loaders={fabric:'net.fabricmc.fabric-loader',forge:'net.minecraftforge',neoforge:'net.neoforged',quilt:'org.quiltmc.quilt-loader'};
-  if(loader!=='vanilla'&&(!loaders[loader]||!/^[\w.+-]+$/.test(loaderVersion)))throw new Error('Indica el cargador y su versión.');
-  if(!settings.root)throw new Error('Selecciona la carpeta de instancias.');
+  if(!ids.includes(id)||!/^[-\w. ]+$/.test(name)||name==='.'||name==='..'||!/^[\w.+-]+$/.test(minecraft))throw new Error('Completa un nombre y una versión válidos.');
+  if(!['vanilla','fabric','forge'].includes(loader)||(loader!=='vanilla'&&!/^[\w.+-]+$/.test(loaderVersion)))throw new Error('Selecciona un cargador compatible y su versión.');
+  if(!settings.root)throw new Error('Selecciona una carpeta de instalaciones.');
   await fs.mkdir(settings.root,{recursive:true});
   const dir=path.join(settings.root,name);
-  await fs.mkdir(dir); // Existing instances are never overwritten.
-  const components=[{uid:'net.minecraft',version:minecraft,important:true}];
-  if(loader!=='vanilla')components.push({uid:loaders[loader],version:loaderVersion});
-  await fs.writeFile(path.join(dir,'instance.cfg'),'[General]\nConfigVersion=1.2\nInstanceType=OneSix\nname='+name+'\n');
-  await fs.writeFile(path.join(dir,'mmc-pack.json'),JSON.stringify({formatVersion:1,components},null,2));
+  await fs.mkdir(dir);
   await fs.mkdir(path.join(dir,'.minecraft'));
+  await fs.writeFile(path.join(dir,'eternal-instance.json'),JSON.stringify({minecraft,loader,loaderVersion:loaderVersion||''},null,2));
   return true;
 }
 module.exports={ids,relativePath,instanceDir,hash,preserved,plan,sync,publish,importFile,createInstance,walk};

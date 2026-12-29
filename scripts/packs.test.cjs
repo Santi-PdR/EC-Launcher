@@ -42,8 +42,9 @@ test('crea una instancia independiente sin reemplazar las existentes',async()=>{
     const settings={root:tmp};
     const options={id:'siege',name:'Siege',minecraft:'1.20.1',loader:'fabric',loaderVersion:'0.16.10'};
     await packs.createInstance(settings,options);
-    const data=JSON.parse(await fs.readFile(path.join(tmp,'Siege','mmc-pack.json'),'utf8'));
-    assert.equal(data.components[1].uid,'net.fabricmc.fabric-loader');
+    const data=JSON.parse(await fs.readFile(path.join(tmp,'Siege','eternal-instance.json'),'utf8'));
+    assert.equal(data.loader,'fabric');
+    assert.equal(data.minecraft,'1.20.1');
     await assert.rejects(packs.createInstance(settings,options));
   }finally{await fs.rm(tmp,{recursive:true,force:true})}
 });

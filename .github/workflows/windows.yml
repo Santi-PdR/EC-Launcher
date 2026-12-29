@@ -1,0 +1,23 @@
+name: Windows launcher
+on:
+  push:
+    branches: [main, 'work/**']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock
+      - run: npm test
+      - name: Verify Minecraft engine exports
+        run: node scripts/check-engine.cjs
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eternal-craft-windows
+          path: dist/*Setup*.exe
+          if-no-files-found: error

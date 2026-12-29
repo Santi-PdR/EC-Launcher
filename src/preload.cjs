@@ -1,3 +1,5 @@
 const {contextBridge,ipcRenderer}=require('electron');
-const methods=['load','save','pick','plan','sync','launch','openLauncher','shots','openShot','publish','importFile','createInstance','checkUpdate','installUpdate'];
-contextBridge.exposeInMainWorld('ecDesktop',Object.fromEntries(methods.map(name=>[name,(...args)=>ipcRenderer.invoke('ec:'+name,...args)])));
+const methods=['load','save','pick','plan','sync','launch','prepareGame','shots','openShot','publish','importFile','createInstance','checkUpdate','installUpdate'];
+const api=Object.fromEntries(methods.map(name=>[name,(...args)=>ipcRenderer.invoke('ec:'+name,...args)]));
+api.onProgress=callback=>{const listener=(_event,message)=>callback(message);ipcRenderer.on('ec:progress',listener);return ()=>ipcRenderer.removeListener('ec:progress',listener)};
+contextBridge.exposeInMainWorld('ecDesktop',api);

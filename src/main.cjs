@@ -1,14 +1,12 @@
 const {app,BrowserWindow,ipcMain,dialog,shell}=require('electron');
 const fs=require('node:fs/promises');
 const path=require('node:path');
-const {spawn}=require('node:child_process');
+const game=require('./game.cjs');
 const {pathToFileURL}=require('node:url');
 const packs=require('./packs.cjs');
 let win,settingsFile,settings,updater,updateReady=false;
 async function readSettings(){
-  const prism=path.join(app.getPath('appData'),'PrismLauncher','instances');
-  let root=path.join(app.getPath('userData'),'instances');
-  try{if((await fs.stat(prism)).isDirectory())root=prism}catch{}
+  const root=path.join(app.getPath('userData'),'instances');
   let stored={};
   try{stored=JSON.parse(await fs.readFile(settingsFile,'utf8'))}catch(e){if(e.code!=='ENOENT')console.warn('No se pudieron leer los ajustes',e.message)}
   return {root,...stored};
@@ -19,14 +17,6 @@ async function writeSettings(s){
   await fs.writeFile(settingsFile,JSON.stringify(s,null,2));
   return true;
 }
-function run(executable,args){
-  return new Promise((resolve,reject)=>{
-    const child=spawn(executable,args,{detached:true,stdio:'ignore',windowsHide:false});
-    child.once('error',reject);
-    child.once('spawn',()=>{child.unref();resolve(true)});
-  });
-}
-function requireLauncher(){if(!settings.launcher)throw new Error('Configura el ejecutable del lanzador.')}
 function getUpdater(){
   if(!app.isPackaged)throw new Error('Las actualizaciones se comprueban en la versión instalada.');
   if(!settings.updateUrl)throw new Error('Configura el servidor de actualizaciones.');
@@ -42,22 +32,10 @@ function register(){
     const options=kind==='folder'?{properties:['openDirectory','createDirectory']}:{properties:['openFile'],...(kind==='executable'?{filters:[{name:'Aplicaciones',extensions:['exe']}]}:{})};
     const r=await dialog.showOpenDialog(win,options);return r.canceled?'':r.filePaths[0];
   });
-  handle('plan',id=>packs.plan(settings,id));
+  handle('plan',async id=>({...await packs.plan(settings,id),game:await game.installationStatus(settings,id)}));
+  handle('prepareGame',id=>game.prepare(settings,id,message=>win?.webContents.send('ec:progress',message)));
   handle('sync',id=>packs.sync(settings,id));
-  handle('launch',async id=>{
-    requireLauncher();
-    const dir=packs.instanceDir(settings,id);
-    const args=JSON.parse(settings.args||'[]');
-    if(!Array.isArray(args)||!args.every(x=>typeof x==='string'))throw new Error('Argumentos de lanzamiento no válidos.');
-    const server=settings.servers?.[id]||'';
-    // The default adapter uses Prism's documented launch options.
-    if(settings.args==='["--launch","{instance}"]'){
-      if(server)args.push('--server',server);
-      if(settings.username)args.push('--profile',settings.username);
-    }
-    return run(settings.launcher,args.map(x=>x.replaceAll('{instance}',settings.instances[id]).replaceAll('{username}',settings.username||'').replaceAll('{root}',dir).replaceAll('{server}',server)));
-  });
-  handle('openLauncher',()=>{requireLauncher();return run(settings.launcher,[])});
+  handle('launch',id=>game.launchGame(settings,id));
   async function shots(){
     const result=[];
     for(const id of packs.ids){
