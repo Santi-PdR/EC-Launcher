@@ -1,3 +1,16 @@
+## Ajuste técnico del perfil y control de memoria — 29 de diciembre de 2026
+
+- Se corrigió el error de compilación del selector de skin: el lector PNG vuelve a cargar archivos con `BitmapCacheOption.OnLoad` y libera el archivo inmediatamente.
+- La consulta del perfil ahora prioriza la skin marcada como `ACTIVE` en la respuesta oficial de Minecraft, en lugar de asumir que la primera de la lista es la actual.
+- El visor 3D ahora mapea las seis caras de cabeza, torso, brazos y piernas desde el atlas UV estándar 64×64. También representa las capas externas (sombrero, chaqueta, mangas y pantalones) para que la vista sea mucho más cercana a la skin real, en vez de mostrar solo recortes frontales y colores aproximados.
+- La subida oficial valida PNG de 64×64, envía la variante clásica y el archivo al endpoint de perfiles de Minecraft. El modo offline no permite esta acción.
+- Se refinó el deslizador global de RAM: carril más grueso, control circular más visible y estados de interacción. La portada conserva el control directo y el valor en GB.
+- Las ejecuciones anteriores del commit `54a29e063260489c55f382cf2223b73cbce97a91` fallaron por la ausencia del método `LoadBitmap`. Ese error ya está corregido en el commit siguiente; validar build y capturas nuevas antes de considerar terminada la revisión.
+- Pendiente de validación con una cuenta real: confirmar que la API devuelve la skin activa, probar la subida con una skin 64×64 y comprobar el refresco visual. No se usó ni se necesita una cuenta real para los tests automáticos.
+- Rama de trabajo: `work/launcher-foundation`. `main` permanece sin cambios; no hacer merge ni publicar release sin autorización explícita.
+
+---
+
 ## Corrección de portada y skin oficial — 29 de diciembre de 2026
 
 - La portada se reconstruyó como una composición de arte a sangre completa: el fondo de la experiencia ocupa todo el panel superior, con el título y la frase superpuestos en la parte inferior sobre un degradado oscuro. La imagen usa `UniformToFill` para dejar de aparecer como una miniatura pequeña en una columna lateral.
