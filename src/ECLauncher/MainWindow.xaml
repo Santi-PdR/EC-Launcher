@@ -8,7 +8,7 @@
         FontFamily="Segoe UI Variable" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType">
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition x:Name="SidebarColumn" Width="68"/>
+            <ColumnDefinition x:Name="SidebarColumn" Width="208"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
@@ -150,39 +150,42 @@
             </DockPanel>
         </Border>
 
-        <Grid Grid.Column="1" Margin="26,18,26,16">
+        <Grid Grid.Column="1" Margin="26,18,26,18">
             <Grid.RowDefinitions>
+                <RowDefinition Height="48"/>
+                <RowDefinition Height="104"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <Grid Grid.Row="0" Margin="0,0,0,14" Height="42">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <StackPanel>
-                        <TextBlock Text="ETERNAL CRAFT" FontSize="11" FontWeight="Bold"
-                                   Foreground="{DynamicResource TextBrush}" />
-                        <TextBlock Text="EXPERIENCIAS" FontSize="8" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource MutedBrush}" Margin="0,3,0,0"/>
-                    </StackPanel>
+            <!-- Encabezado discreto, siguiendo la jerarquía de SKlauncher. -->
+            <Grid Grid.Row="0" Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="INICIO" FontSize="17" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextBrush}"/>
+                    <TextBlock Text="Eternal Craft" FontSize="10"
+                               Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0"/>
                 </StackPanel>
                 <Button x:Name="SidebarAccountButton" Grid.Column="1" Click="AccountButton_Click"
-                        Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
-                        BorderThickness="1" Padding="8,6" HorizontalContentAlignment="Stretch"
-                        VerticalAlignment="Center" ToolTip="Cuenta del jugador">
+                        Background="Transparent" BorderBrush="Transparent" Padding="7,5"
+                        HorizontalContentAlignment="Stretch" VerticalAlignment="Center"
+                        ToolTip="Cuenta del jugador">
                     <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="34"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource SelectedBrush}"
+                        <Border Width="30" Height="30" CornerRadius="15" Background="{DynamicResource SelectedBrush}"
                                 BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" ClipToBounds="True">
                             <Grid>
                                 <Image x:Name="PlayerHeadImage" Stretch="UniformToFill" Visibility="Collapsed"/>
-                                <TextBlock x:Name="PlayerHeadFallbackText" Text="S" FontSize="14" FontWeight="Bold"
+                                <TextBlock x:Name="PlayerHeadFallbackText" Text="S" FontSize="13" FontWeight="Bold"
                                            Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"
                                            VerticalAlignment="Center"/>
                             </Grid>
                         </Border>
-                        <StackPanel Grid.Column="1" Margin="9,0,3,0" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="1" Margin="8,0,3,0" VerticalAlignment="Center">
                             <TextBlock x:Name="PlayerNameText" Text="Perfil de jugador" FontSize="10"
                                        FontWeight="SemiBold" VerticalAlignment="Center"/>
                             <TextBlock x:Name="PlayerProfileStatusText" Text="Cuenta local" FontSize="9"
@@ -192,78 +195,136 @@
                 </Button>
             </Grid>
 
-            <Grid Grid.Row="1" VerticalAlignment="Center">
-                <Border x:Name="ServerHeroBorder" Height="360" MinHeight="320" MaxHeight="400"
-                        Background="{DynamicResource HeroBrush}" BorderBrush="{DynamicResource HeroBorderBrush}"
-                        BorderThickness="1" CornerRadius="18" ClipToBounds="True">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="84"/>
-                        </Grid.RowDefinitions>
-                        <Grid Grid.Row="0" ClipToBounds="True" Background="#101923">
-                            <Image x:Name="ServerHeroImage" Stretch="UniformToFill" Opacity="0.94"
-                                   RenderOptions.BitmapScalingMode="HighQuality"/>
-                            <Border>
-                                <Border.Background>
-                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                        <GradientStop Color="#080D1420" Offset="0"/>
-                                        <GradientStop Color="#15101825" Offset="0.42"/>
-                                        <GradientStop Color="#E8101722" Offset="1"/>
-                                    </LinearGradientBrush>
-                                </Border.Background>
-                            </Border>
-                            <Border Background="#22070B10"/>
-                            <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Left"
-                                        Margin="28,20,28,22" MaxWidth="680">
-                                <TextBlock x:Name="ServerHeroTitleText" Text="SIEGE" FontSize="44"
-                                           FontWeight="ExtraBold" Foreground="#FFFFFF"
-                                           Margin="0,0,0,6"/>
-                                <TextBlock x:Name="ServerHeroDescriptionText"
-                                           Text="Godspeed, Stronghold 5-5. May the gods bless you in the afterlife."
-                                           FontSize="12" Foreground="#F1F5F8" TextWrapping="Wrap"
-                                           MaxWidth="650"/>
-                            </StackPanel>
+            <!-- Acción principal compacta: experiencia actual, RAM y jugar en una sola línea. -->
+            <Border x:Name="ServerHeroBorder" Grid.Row="1" Background="{DynamicResource PanelBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                    CornerRadius="12" Padding="12,10" Margin="0,0,0,18">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="62"/>
+                        <ColumnDefinition Width="2.1*"/>
+                        <ColumnDefinition Width="2.3*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Width="58" Height="58" CornerRadius="9" Background="#101923"
+                            ClipToBounds="True" VerticalAlignment="Center">
+                        <Image x:Name="ServerHeroImage" Stretch="UniformToFill"
+                               Opacity="0.95" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,14,0">
+                        <TextBlock Text="JUEGO RÁPIDO" FontSize="8" FontWeight="Bold"
+                                   Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                        <TextBlock x:Name="ServerHeroTitleText" Text="SIEGE" FontSize="15"
+                                   FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                        <TextBlock x:Name="ServerHeroDescriptionText"
+                                   Text="Godspeed, Stronghold 5-5. May the gods bless you in the afterlife."
+                                   FontSize="9" Foreground="{DynamicResource MutedBrush}"
+                                   TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="8,0,18,0">
+                        <Grid>
+                            <TextBlock Text="MEMORIA" FontSize="8" FontWeight="Bold"
+                                       Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="HomeRamValueText" Text="6,5 GB" FontSize="11"
+                                       FontWeight="SemiBold" HorizontalAlignment="Right"/>
                         </Grid>
-                        <Border Grid.Row="1" Background="#101923" Padding="20,12">
-                            <Grid VerticalAlignment="Center">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                                    <TextBlock Text="MEMORIA" FontSize="8" FontWeight="Bold"
-                                               Foreground="{DynamicResource MutedBrush}"/>
-                                    <TextBlock x:Name="HomeRamValueText" Text="6,5 GB" FontSize="15"
-                                               FontWeight="SemiBold" Margin="0,2,0,0"/>
-                                </StackPanel>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,20,0">
-                                    <Slider x:Name="HomeRamSlider" Minimum="1024" Maximum="12288"
-                                            Value="6656" TickFrequency="512" IsSnapToTickEnabled="True"
-                                            VerticalAlignment="Center" ValueChanged="HomeRamSlider_ValueChanged"
-                                            PreviewMouseLeftButtonUp="HomeRamSlider_Commit"
-                                            KeyUp="HomeRamSlider_Commit"/>
-                                    <Grid Margin="0,1,0,0">
-                                        <TextBlock Text="1 GB" FontSize="9" Foreground="{DynamicResource MutedBrush}"/>
-                                        <TextBlock Text="12 GB" FontSize="9" Foreground="{DynamicResource MutedBrush}"
-                                                   HorizontalAlignment="Right"/>
-                                    </Grid>
-                                </StackPanel>
-                                <Button x:Name="PlayButton" Grid.Column="2" Content="JUGAR  ›"
-                                        Width="138" Height="44" FontSize="12" FontWeight="Bold"
-                                        IsEnabled="False" VerticalAlignment="Center" Click="PlayButton_Click"
-                                        ToolTip="El inicio estará disponible cuando se completen las comprobaciones."
-                                        Background="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource AccentBrush}"
-                                        Foreground="#FFFFFF"/>
-                            </Grid>
-                        </Border>
-                    </Grid>
-                </Border>
+                        <Slider x:Name="HomeRamSlider" Minimum="1024" Maximum="12288"
+                                Value="6656" TickFrequency="512" IsSnapToTickEnabled="True"
+                                VerticalAlignment="Center" Margin="0,5,0,0"
+                                ValueChanged="HomeRamSlider_ValueChanged"
+                                PreviewMouseLeftButtonUp="HomeRamSlider_Commit"
+                                KeyUp="HomeRamSlider_Commit"/>
+                        <Grid Margin="0,1,0,0">
+                            <TextBlock Text="1 GB" FontSize="8" Foreground="{DynamicResource MutedBrush}"/>
+                            <TextBlock Text="12 GB" FontSize="8" Foreground="{DynamicResource MutedBrush}"
+                                       HorizontalAlignment="Right"/>
+                        </Grid>
+                    </StackPanel>
+                    <Button x:Name="PlayButton" Grid.Column="3" Content="JUGAR  ›"
+                            Width="112" Height="38" FontSize="11" FontWeight="Bold"
+                            IsEnabled="False" VerticalAlignment="Center" Click="PlayButton_Click"
+                            ToolTip="El inicio estará disponible cuando se completen las comprobaciones."
+                            Background="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource AccentBrush}"
+                            Foreground="#FFFFFF"/>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="2" Margin="0,0,0,10">
+                <StackPanel>
+                    <TextBlock Text="Tus experiencias" FontSize="18" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextBrush}"/>
+                    <TextBlock Text="Elige dónde quieres jugar." FontSize="10"
+                               Foreground="{DynamicResource MutedBrush}" Margin="0,3,0,0"/>
+                </StackPanel>
             </Grid>
 
-            <Grid Grid.Row="2" Margin="0,8,0,0" Height="1">
-                <Border Background="{DynamicResource BorderBrush}" Opacity="0.45"/>
+            <!-- Biblioteca en tarjetas compactas, en lugar de un banner que ocupa toda la portada. -->
+            <ItemsControl x:Name="ExperienceCards" Grid.Row="3" ItemsSource="{Binding PublicServers}"
+                          VerticalAlignment="Top">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="2" Rows="2"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Click="SelectServer_Click" IsEnabled="{Binding CanSelect}"
+                                HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                                Background="Transparent" BorderBrush="Transparent" Padding="0"
+                                Margin="0,0,12,12">
+                            <Border CornerRadius="11" Background="{DynamicResource PanelBrush}"
+                                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                    Padding="13" MinHeight="126">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="48"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="40" Height="40" CornerRadius="9"
+                                            Background="{DynamicResource SelectedBrush}"
+                                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                            VerticalAlignment="Top">
+                                        <TextBlock Text="{Binding Name}" FontSize="10" FontWeight="Bold"
+                                                   Foreground="{DynamicResource AccentBrush}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,8,0">
+                                        <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextBrush}"/>
+                                        <TextBlock Text="{Binding Description}" FontSize="9"
+                                                   Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
+                                                   Margin="0,5,0,0" MaxHeight="34"/>
+                                        <TextBlock Text="{Binding SelectButtonText}" FontSize="9"
+                                                   FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
+                                                   Margin="0,9,0,0"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="›" FontSize="20"
+                                               Foreground="{DynamicResource MutedBrush}"
+                                               VerticalAlignment="Center" Margin="4,0,2,0"/>
+                                </Grid>
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                <Setter Property="Background" Value="{DynamicResource SelectedBrush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                            </Border>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Grid Visibility="Collapsed">
+                <TextBlock x:Name="ServerHeroUniverseText"/>
+                <TextBlock x:Name="ServerStatusNameText"/>
+                <TextBlock x:Name="ServerStatusDetailsText"/>
             </Grid>
         </Grid>
 
