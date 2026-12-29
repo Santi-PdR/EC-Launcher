@@ -28,7 +28,7 @@ async function prepare(settings,id,progress=()=>{}){
   const meta=list.versions.find(v=>v.id===config.minecraft);
   if(!meta)throw new Error('La versión de Minecraft no está disponible.');
   progress('Preparando Minecraft');
-  await installer.installMinecraft(meta,root);
+  await installer.installVersion(meta,root);
   let version=config.minecraft;
   if(config.loader==='fabric'){
     progress('Instalando Fabric');
@@ -39,7 +39,7 @@ async function prepare(settings,id,progress=()=>{}){
   }else if(config.loader!=='vanilla')throw new Error('Cargador no compatible.');
   progress('Descargando recursos y bibliotecas');
   const resolved=await Version.parse(root,version);
-  await installer.completeInstallation(resolved);
+  await installer.installDependencies(resolved);
   await fs.mkdir(path.join(root,'.ready'),{recursive:true});
   await fs.writeFile(path.join(root,'.ready',version),'ready');
   config.versionId=version;
