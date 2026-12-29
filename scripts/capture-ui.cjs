@@ -28,6 +28,8 @@ app.whenReady().then(async()=>{
   const wc=win.webContents;
   const evaluate=code=>wc.executeJavaScript(code);
   await waitFor(()=>evaluate("!!document.querySelector('.hero h2')"),'portada');
+  await evaluate("Promise.all(['siege.webp','siege-alternate.webp','ghouls.png','eternal.jpg','jobs.jpg'].map(name=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>img.naturalWidth?resolve(true):reject(new Error(name));img.onerror=()=>reject(new Error('Imagen no disponible: '+name));img.src=new URL('../assets/backgrounds/'+name,document.baseURI).href})))");
+
   const folder=path.join(__dirname,'..','artifacts','screenshots');
   await fsp.mkdir(folder,{recursive:true});
   async function click(selector){
@@ -56,15 +58,15 @@ app.whenReady().then(async()=>{
   await click('[data-action="motion"]');
   await waitFor(()=>evaluate("document.body.dataset.motion === 'on'"),'movimiento activado');
   await click('[data-action="scene-settings"]');
-  await waitFor(()=>evaluate("!!document.getElementById('scene-lighting')"),'ajustes de fondo');
-  await evaluate("document.getElementById('scene-lighting').value='night'");
+  await waitFor(()=>evaluate("!!document.getElementById('scene-background')"),'ajustes de fondo');
+  await evaluate("document.getElementById('scene-background').value='alternate'");
   await click('[data-action="save-scene"]');
-  await waitFor(()=>evaluate("!document.querySelector('.dialog')"),'fondo nocturno guardado');
+  await waitFor(()=>evaluate("!document.querySelector('.dialog')"),'fondo alternativo guardado');
   await click('[data-page="home"]');
-  await waitFor(()=>evaluate("!!document.querySelector('.hero h2')"),'portada nocturna');
+  await waitFor(()=>evaluate("!!document.querySelector('.hero h2')"),'portada alternativa');
   await click('[data-action="select"][data-id="siege"]');
-  await waitFor(()=>evaluate("document.querySelector('.hero-art')?.style.backgroundImage.includes('siege-night.svg')"),'SIEGE nocturno');
-  await capture('siege-nocturno');
+  await waitFor(()=>evaluate("document.querySelector('.hero-art')?.style.backgroundImage.includes('siege-alternate.webp')"),'SIEGE alternativo');
+  await capture('siege-alternativo');
   await waitFor(()=>evaluate("!!document.querySelector('.hero h2')"),'portada');
   await click('[data-action="collapse"]');
   await waitFor(()=>evaluate("!!document.querySelector('.shell.compact')"),'menú minimizado');

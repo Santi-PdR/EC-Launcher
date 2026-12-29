@@ -34,7 +34,7 @@ La versión instalada puede consultar un servidor compatible con electron-update
 
 ## Componentes
 
-El motor integrado utiliza las bibliotecas Node de [XMCL](https://xmcl.app/en/core/) para instalar y ejecutar Minecraft. Las ilustraciones de la portada se generan con `npm run art`.
+El motor integrado utiliza las bibliotecas Node de [XMCL](https://xmcl.app/en/core/) para instalar y ejecutar Minecraft. Los fondos de la portada se descargan de sus fuentes acreditadas con `npm run art` y se incluyen en el instalador.
 
 ## Capturas
 
@@ -42,4 +42,6 @@ Consulta [las capturas de la interfaz](docs/screenshots.md) en los artefactos de
 
 ## Apariencia
 
-Cada experiencia dispone de ilustraciones originales y acentos propios. En Ajustes puedes elegir iluminación cinematográfica o nocturna y desactivar las animaciones. El launcher también respeta la preferencia de movimiento reducido de Windows.
+Cada experiencia utiliza imágenes externas acreditadas y acentos propios. En Ajustes puedes elegir entre dos imágenes de DvN para SIEGE y desactivar las animaciones. El launcher también respeta la preferencia de movimiento reducido de Windows.
+
+Consulta [las fuentes de los fondos](docs/backgrounds.md).

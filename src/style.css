@@ -39,3 +39,5 @@ body[data-motion="off"] .scene-particles{display:none}
   .scene-particles{display:none}
 }
 @media(max-width:760px){.scene-label{display:none}}
+
+.card-art,.mini-art{background-size:cover;background-position:center}

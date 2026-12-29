@@ -4,3 +4,4 @@ assets/*.svg
 assets/*.ico
 *.log
 artifacts/
+/assets/backgrounds/
