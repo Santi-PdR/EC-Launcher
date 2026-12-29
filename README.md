@@ -39,3 +39,7 @@ El motor integrado utiliza las bibliotecas Node de [XMCL](https://xmcl.app/en/co
 ## Capturas
 
 Consulta [las capturas de la interfaz](docs/screenshots.md) en los artefactos de GitHub Actions.
+
+## Apariencia
+
+Cada experiencia dispone de ilustraciones originales y acentos propios. En Ajustes puedes elegir iluminación cinematográfica o nocturna y desactivar las animaciones. El launcher también respeta la preferencia de movimiento reducido de Windows.

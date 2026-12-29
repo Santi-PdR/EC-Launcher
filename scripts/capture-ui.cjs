@@ -51,7 +51,20 @@ app.whenReady().then(async()=>{
     await waitFor(()=>evaluate("document.querySelector('main h1')?.textContent === "+JSON.stringify(title)),'sección '+page);
     await capture(page);
   }
+  await click('[data-action="motion"]');
+  await waitFor(()=>evaluate("document.body.dataset.motion === 'off'"),'movimiento desactivado');
+  await click('[data-action="motion"]');
+  await waitFor(()=>evaluate("document.body.dataset.motion === 'on'"),'movimiento activado');
+  await click('[data-action="scene-settings"]');
+  await waitFor(()=>evaluate("!!document.getElementById('scene-lighting')"),'ajustes de fondo');
+  await evaluate("document.getElementById('scene-lighting').value='night'");
+  await click('[data-action="save-scene"]');
+  await waitFor(()=>evaluate("!document.querySelector('.dialog')"),'fondo nocturno guardado');
   await click('[data-page="home"]');
+  await waitFor(()=>evaluate("!!document.querySelector('.hero h2')"),'portada nocturna');
+  await click('[data-action="select"][data-id="siege"]');
+  await waitFor(()=>evaluate("document.querySelector('.hero-art')?.style.backgroundImage.includes('siege-night.svg')"),'SIEGE nocturno');
+  await capture('siege-nocturno');
   await waitFor(()=>evaluate("!!document.querySelector('.hero h2')"),'portada');
   await click('[data-action="collapse"]');
   await waitFor(()=>evaluate("!!document.querySelector('.shell.compact')"),'menú minimizado');
