@@ -237,6 +237,8 @@ internal static class Program
                     mainWindow.Dispatcher.Invoke(DispatcherPriority.Background, new Action(() => { }));
                     Thread.Sleep(100);
                 }
+                if (heroImage.Source is not BitmapSource)
+                    throw new InvalidOperationException("La portada debe cargar una imagen auténtica de Dummies vs Noobs; no puede quedarse como un rectángulo vacío.");
                 if (Require<ColumnDefinition>(mainWindow, "SidebarColumn").Width.Value != 220 ||
                     Require<StackPanel>(mainWindow, "BrandTextPanel").Visibility != Visibility.Visible ||
                     Require<TextBlock>(mainWindow, "ServersNavGlyph").Visibility != Visibility.Collapsed ||
