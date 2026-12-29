@@ -743,13 +743,13 @@ public partial class MainWindow : Window
     private void LauncherUpdateButton_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new LauncherUpdateWindow(_launcherUpdateService) { Owner = this };
-        dialog.ShowDialog();
+        ShowDialogWithTransition(dialog);
     }
 
     private void ExecutionButton_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new ExecutionSettingsWindow(_executionSettings) { Owner = this };
-        if (dialog.ShowDialog() != true)
+        if (ShowDialogWithTransition(dialog) != true)
             return;
 
         _executionSettings = dialog.SelectedSettings;
@@ -904,7 +904,7 @@ public partial class MainWindow : Window
         {
             Owner = this
         };
-        dialog.ShowDialog();
+        ShowDialogWithTransition(dialog);
     }
 
     private void UpdateRecoveryButtonReadiness()
@@ -927,7 +927,7 @@ public partial class MainWindow : Window
         {
             Owner = this
         };
-        dialog.ShowDialog();
+        ShowDialogWithTransition(dialog);
     }
 
     private void AppearanceButton_Click(object sender, RoutedEventArgs e)
@@ -982,7 +982,7 @@ public partial class MainWindow : Window
         var names = Servers.Where(server => !server.IsSecret)
             .ToDictionary(server => server.Id, server => server.Name, StringComparer.OrdinalIgnoreCase);
         var dialog = new PlayerProfileWindow(username, _playerStatistics, names) { Owner = this };
-        dialog.ShowDialog();
+        ShowDialogWithTransition(dialog);
         UpdateInstanceDetails();
     }
 
