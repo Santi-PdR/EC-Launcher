@@ -34,3 +34,6 @@ jobs:
           name: eternal-craft-windows
           path: dist/*Setup*.exe
           if-no-files-found: error
+      - name: Export screenshot previews
+        shell: pwsh
+        run: ./scripts/export-previews.ps1
