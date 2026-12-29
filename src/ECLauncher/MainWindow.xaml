@@ -327,8 +327,7 @@
                                                    Margin="0,6,0,0" MaxHeight="36"/>
                                     </StackPanel>
                                     <Border Grid.Column="3" CornerRadius="7" Padding="8,5"
-                                            VerticalAlignment="Center" Background="{DynamicResource PanelSoftBrush}"
-                                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                                            VerticalAlignment="Center" BorderThickness="1">
                                         <Border.Style>
                                             <Style TargetType="Border">
                                                 <Setter Property="Background" Value="{DynamicResource PanelSoftBrush}"/>
@@ -345,7 +344,18 @@
                                             </Style>
                                         </Border.Style>
                                         <TextBlock Text="{Binding SelectButtonText}" FontSize="8" FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                                                   VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                            <Setter Property="Foreground" Value="White"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
                                     </Border>
                                 </Grid>
                             </Border>
