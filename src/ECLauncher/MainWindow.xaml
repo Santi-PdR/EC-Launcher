@@ -257,6 +257,13 @@
                                 HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
                                 Background="Transparent" BorderBrush="Transparent" Padding="0"
                                 Width="320" Height="132" Margin="0,0,12,12" Focusable="False" IsTabStop="False" FocusVisualStyle="{x:Null}">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                      RecognizesAccessKey="True"/>
+                                </ControlTemplate>
+                            </Button.Template>
                             <Border CornerRadius="11" BorderThickness="1"
                                     Padding="12">
                                 <Border.Style>
