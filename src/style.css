@@ -163,3 +163,5 @@ body[data-motion="off"]::before{display:none}
 .workspace:not([data-page="home"])::before{background:linear-gradient(145deg,#111d30,#0b111c 65%)}
 .skin-view{height:300px}
 @media(max-width:900px){.hero[data-experience="siege"] .hero-art{background-size:cover}}
+
+.hero[data-experience="siege"] .hero-art{background-position:right 8%}
