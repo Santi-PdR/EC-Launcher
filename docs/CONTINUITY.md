@@ -1,3 +1,13 @@
+## Precisión del estado en las tarjetas de experiencias — 29 de diciembre de 2026
+
+- Se corrigió el texto del botón de la experiencia seleccionada: «En uso» daba a entender que el servidor ya estaba activo, aunque solo se había seleccionado en el launcher. Ahora muestra «Seleccionada».
+- Las experiencias no seleccionadas mantienen «Elegir» y la tarjeta reservada mantiene «Próximamente». No cambia la selección, conexión ni ningún otro comportamiento.
+- Se amplió el WPF UI smoke para comprobar los tres textos y evitar que vuelva a aparecer un estado engañoso.
+- Cambio pequeño de claridad y acabado; no se añadieron imágenes ni elementos ficticios. La rama sigue siendo `work/launcher-foundation`; `main` no se modifica y no hay merge ni release.
+- Validación de esta revisión pendiente de los cuatro workflows de Windows y de inspección de capturas nuevas.
+
+---
+
 ## Ajuste de jerarquía tipográfica y tarjetas de experiencias — 29 de diciembre de 2026
 
 - Se mejoró la legibilidad de la portada en `src/ECLauncher/MainWindow.xaml` sin añadir funciones ni cambiar los flujos: se aumentaron moderadamente los textos secundarios, el rótulo de juego rápido y memoria, y los textos de descripción y estado de las tarjetas.

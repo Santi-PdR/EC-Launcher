@@ -55,7 +55,7 @@ public sealed class ServerInfo : INotifyPropertyChanged
             OnPropertyChanged(nameof(SelectButtonText));
         }
     }
-    public string SelectButtonText => IsSecret ? "Próximamente" : IsSelected ? "En uso" : "Elegir";
+    public string SelectButtonText => IsSecret ? "Próximamente" : IsSelected ? "Seleccionada" : "Elegir";
 
     public void SetSelected(bool selected)
     {

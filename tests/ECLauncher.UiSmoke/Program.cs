@@ -338,6 +338,9 @@ internal static class Program
                     serverChoicesPanel.Width != 188 || serverChoicesPanel.Margin.Left != 0 ||
                     serverChoicesPanel.Visibility != Visibility.Collapsed ||
                     mainWindow.Servers.FirstOrDefault(server => server.Id == "siege")?.IsSelected != true ||
+                    mainWindow.Servers.FirstOrDefault(server => server.Id == "siege")?.SelectButtonText != "Seleccionada" ||
+                    mainWindow.Servers.FirstOrDefault(server => server.Id == "ghouls")?.SelectButtonText != "Elegir" ||
+                    mainWindow.Servers.FirstOrDefault(server => server.IsSecret)?.SelectButtonText != "Próximamente" ||
                     !mainWindow.PublicServers.Any(server => server.Id == "eternal-season-3" &&
                         server.Name == "ETERNAL · SEASON 3") ||
                     mainWindow.PublicServers.Count != 4 ||
