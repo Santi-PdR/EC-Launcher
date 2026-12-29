@@ -7,6 +7,8 @@ public sealed class PlayerStatisticsService
 {
     private sealed class StatisticsData
     {
+        public StatisticsData() { }
+
         public Dictionary<string, long> SecondsByExperience { get; set; } = new(StringComparer.OrdinalIgnoreCase);
         public ActivePlaySession? ActiveSession { get; set; }
     }
@@ -114,7 +116,11 @@ public sealed class PlayerStatisticsService
             if (!File.Exists(_filePath))
                 return new StatisticsData();
             string json = File.ReadAllText(_filePath);
-            return JsonSerializer.Deserialize<StatisticsData>(json) ?? new StatisticsData();
+            StatisticsData loaded = JsonSerializer.Deserialize<StatisticsData>(json) ?? new StatisticsData();
+            loaded.SecondsByExperience = new Dictionary<string, long>(
+                loaded.SecondsByExperience ?? new Dictionary<string, long>(),
+                StringComparer.OrdinalIgnoreCase);
+            return loaded;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -127,7 +133,16 @@ public sealed class PlayerStatisticsService
         string directory = Path.GetDirectoryName(_filePath)!;
         Directory.CreateDirectory(directory);
         string temporary = _filePath + ".tmp";
-        File.WriteAllText(temporary, JsonSerializer.Serialize(_data));
-        File.Move(temporary, _filePath, overwrite: true);
+        try
+        {
+            File.WriteAllText(temporary, JsonSerializer.Serialize(_data));
+            File.Move(temporary, _filePath, overwrite: true);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // Statistics are helpful but must never prevent Minecraft from launching.
+            if (File.Exists(temporary))
+                File.Delete(temporary);
+        }
     }
 }
