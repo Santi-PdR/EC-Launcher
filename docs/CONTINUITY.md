@@ -1,3 +1,15 @@
+## Ajuste de jerarquía tipográfica y tarjetas de experiencias — 29 de diciembre de 2026
+
+- Se mejoró la legibilidad de la portada en `src/ECLauncher/MainWindow.xaml` sin añadir funciones ni cambiar los flujos: se aumentaron moderadamente los textos secundarios, el rótulo de juego rápido y memoria, y los textos de descripción y estado de las tarjetas.
+- Las tarjetas pasaron de 320×132 a 320×140 px; el monograma creció de 44×44 a 48×48 px y se amplió ligeramente el espacio interior. Se mantienen las cuatro experiencias, la cuadrícula de dos columnas y el diseño general.
+- Commit de código: `cb394210d61bccb65611da62f782d933252ad906`.
+- Validación: Build Windows [52455525082](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52455525082) SUCCESS; paquete Windows [52455525093](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52455525093) SUCCESS; WPF UI smoke [52455525133](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52455525133) SUCCESS; instalación vanilla [52455525200](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52455525200) SUCCESS.
+- Se inspeccionaron las capturas nuevas del artefacto `EternalCraftLauncher-Windows-Screenshots`, ID `18117432889`. La portada muestra los títulos de experiencia más claros y tarjetas con mejor espacio; el modo compacto conserva iconos y no muestra encabezados de grupo cortados. Las imágenes mantienen el escritorio y la barra de tareas de Windows del runner.
+- Capturas publicadas: [portada](https://github.com/Santi-PdR/EC-Launcher/blob/work/launcher-foundation/docs/screenshots/launcher-main.png), [navegación compacta](https://github.com/Santi-PdR/EC-Launcher/blob/work/launcher-foundation/docs/screenshots/launcher-compact.png), [Apariencia](https://github.com/Santi-PdR/EC-Launcher/blob/work/launcher-foundation/docs/screenshots/appearance-settings.png) y [Ejecución](https://github.com/Santi-PdR/EC-Launcher/blob/work/launcher-foundation/docs/screenshots/execution-settings.png).
+- La publicación automática de capturas dejó la rama en `e68d99aaa855dcc018214bc4c1c3181507d98f66`. Este registro de continuidad se añade después. `main` permanece intacta en `3cb556ca071957e7d0b53ff1b6c980ca3b5ed0fc`; no hubo merge ni release.
+
+---
+
 ## Corrección de navegación compacta y validación visual — 29 de diciembre de 2026
 
 - La revisión de la captura anterior detectó que los encabezados de grupo «BIBLIOTECA» y «LAUNCHER» quedaban visibles/cortados cuando la barra lateral estaba contraída.
