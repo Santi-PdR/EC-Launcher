@@ -253,7 +253,7 @@ internal static class Program
                 Dispatcher.PushFrame(captureFrame);
                 if (Require<ColumnDefinition>(mainWindow, "SidebarColumn").Width.Value != 208 ||
                     Require<StackPanel>(mainWindow, "BrandTextPanel").Visibility != Visibility.Visible ||
-                    Require<TextBlock>(mainWindow, "ServersNavGlyph").Visibility != Visibility.Collapsed ||
+                    Require<TextBlock>(mainWindow, "ServersNavGlyph").Visibility != Visibility.Visible ||
                     Require<TextBlock>(mainWindow, "ServersNavLabel").Visibility != Visibility.Visible)
                     throw new InvalidOperationException("La portada debe arrancar con navegación expandida y etiquetas legibles.");
                 CaptureWindowContent(mainWindow, "launcher-main.png");

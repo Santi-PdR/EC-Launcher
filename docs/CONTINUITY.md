@@ -1,3 +1,13 @@
+## Alineación de la prueba visual con los iconos de navegación — 29 de diciembre de 2026
+
+- La revisión del workflow WPF del commit `3cbf408048d7904f44deb84df5629dfead655ae5` encontró una aserción desactualizada: la prueba esperaba que el icono de navegación se ocultara al expandir la barra, pero el diseño acordado ahora mantiene iconos y etiquetas visibles juntos.
+- Se actualizó únicamente la comprobación de `ServersNavGlyph` en `tests/ECLauncher.UiSmoke/Program.cs` para exigir que el icono permanezca visible en modo expandido. La comprobación del modo compacto sigue exigiendo icono visible y etiqueta oculta.
+- No se cambió la interfaz ni su comportamiento; se corrigió la expectativa de la prueba para que corresponda al diseño implementado.
+- Validación del nuevo commit: pendiente de los cuatro workflows y de inspeccionar nuevas capturas de portada y navegación compacta.
+- Rama `work/launcher-foundation`; `main` permanece intacta. Sin merge ni release.
+
+---
+
 ## Texto completo de la experiencia en juego rápido — 29 de diciembre de 2026
 
 - La captura de escritorio de la revisión anterior mostró que la frase de la experiencia seleccionada terminaba en puntos suspensivos aunque había espacio vertical disponible. Se cambió la descripción del bloque «Juego rápido» para permitir dos líneas en vez de recortarla en una sola.
