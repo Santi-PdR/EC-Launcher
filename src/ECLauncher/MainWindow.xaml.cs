@@ -802,7 +802,7 @@ public partial class MainWindow : Window
         PlayButton.ToolTip = reason;
         InstanceStatusText.Text = processRunning ? "Minecraft en ejecución"
             : _authenticationInProgress ? "Conectando cuenta"
-            : !serverReady ? "Experiencia en preparación"
+            : !serverReady ? "Servidor sin configurar"
             : !installationReady ? "Instalación pendiente"
             : !accountReady ? "Cuenta necesaria"
             : "Listo para jugar";
