@@ -1,32 +1,58 @@
-# Galería de Eternal Craft Launcher
+# Galería del launcher
 
-Capturas reales de la aplicación en Windows. El nombre de cuenta mostrado es de prueba. [Capturas PNG e instalador de Windows](https://github.com/Santi-PdR/EC-Launcher/actions/runs/52627621163).
+Capturas de la aplicación Electron ejecutada en Windows con un perfil de ejemplo. Selecciona una imagen para verla a tamaño completo.
+
+## Portadas
+
+[![portada eternal](screenshots/portada-eternal.png)](screenshots/portada-eternal.png)
+
+[![portada ghouls](screenshots/portada-ghouls.png)](screenshots/portada-ghouls.png)
+
+[![portada jobs](screenshots/portada-jobs.png)](screenshots/portada-jobs.png)
+
+[![portada siege](screenshots/portada-siege.png)](screenshots/portada-siege.png)
+
 
 ## SIEGE
 
-![SIEGE](screenshots/portada-siege.jpg)
+[![siege anniversary](screenshots/siege-anniversary.png)](screenshots/siege-anniversary.png)
 
-## GHOULS
+[![siege card](screenshots/siege-card.png)](screenshots/siege-card.png)
 
-![GHOULS](screenshots/portada-ghouls.jpg)
+[![siege current](screenshots/siege-current.png)](screenshots/siege-current.png)
 
-## ETERNAL · SEASON 3
-
-![ETERNAL · SEASON 3](screenshots/portada-eternal.jpg)
 
 ## JOBS
 
-![JOBS](screenshots/portada-jobs.jpg)
+[![jobs depths](screenshots/jobs-depths.png)](screenshots/jobs-depths.png)
 
-## Cuenta y Steve predeterminado
 
-![Cuenta y Steve predeterminado](screenshots/cuenta.jpg)
+## Selector y ajustes
 
-## Temporada WINTERS
+[![ajustes rotacion](screenshots/ajustes-rotacion.png)](screenshots/ajustes-rotacion.png)
 
-![Temporada WINTERS](screenshots/temporada-winter.jpg)
+[![selector favoritos](screenshots/selector-favoritos.png)](screenshots/selector-favoritos.png)
 
-## Temporada de fin de año
+[![selector jobs](screenshots/selector-jobs.png)](screenshots/selector-jobs.png)
 
-![Temporada de fin de año](screenshots/temporada-yearend.jpg)
+[![selector siege](screenshots/selector-siege.png)](screenshots/selector-siege.png)
+
+[![settings](screenshots/settings.png)](screenshots/settings.png)
+
+
+## Otras pantallas
+
+[![cuenta](screenshots/cuenta.png)](screenshots/cuenta.png)
+
+[![installs](screenshots/installs.png)](screenshots/installs.png)
+
+[![menu minimizado](screenshots/menu-minimizado.png)](screenshots/menu-minimizado.png)
+
+[![shots](screenshots/shots.png)](screenshots/shots.png)
+
+[![temporada normal](screenshots/temporada-normal.png)](screenshots/temporada-normal.png)
+
+[![temporada winter](screenshots/temporada-winter.png)](screenshots/temporada-winter.png)
+
+[![temporada yearend](screenshots/temporada-yearend.png)](screenshots/temporada-yearend.png)
 
