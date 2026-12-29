@@ -27,11 +27,25 @@ async function matches(file,info){
   try{const stat=await fs.stat(file);return stat.isFile()&&stat.size===info.size&&await fileHash(file)===info.sha1}
   catch(e){if(e.code==='ENOENT')return false;throw e}
 }
+const runtimeIndex='https://launchermeta.mojang.com/v1/products/java-runtime/2ec0cc96c44e5a76b9c8b7c39df7210883d12871/all.json';
+async function fetchMojangManifest(component,request=fetch){
+  const platform={x64:'windows-x64',ia32:'windows-x86',arm64:'windows-arm64'}[process.arch];
+  if(!platform)throw new Error('Arquitectura de Windows no compatible con Java.');
+  const indexResponse=await request(runtimeIndex);
+  if(!indexResponse.ok)throw new Error('No se pudo consultar el índice de Java ('+indexResponse.status+').');
+  const index=await indexResponse.json(),target=index[platform]?.[component]?.[0];
+  if(!target?.manifest?.url)throw new Error('No hay una distribución Java disponible para esta arquitectura.');
+  const response=await request(target.manifest.url);
+  if(!response.ok)throw new Error('No se pudo consultar la distribución Java ('+response.status+').');
+  const bytes=Buffer.from(await response.arrayBuffer());
+  if(target.manifest.sha1&&crypto.createHash('sha1').update(bytes).digest('hex')!==target.manifest.sha1)throw new Error('El manifiesto Java está incompleto.');
+  return {...JSON.parse(bytes.toString('utf8')),version:target.version};
+}
 async function installManagedJava(root,component,options={}){
   componentName(component);
   if(await managedReady(root,component))return javaExe(root,component);
   const progress=options.progress||(()=>{}),fetchFile=options.fetchFile||fetch;
-  const getManifest=options.getManifest||((target)=>require('@xmcl/installer').fetchJavaRuntimeManifest({target}));
+  const getManifest=options.getManifest||((target)=>fetchMojangManifest(target,fetchFile));
   progress('Consultando Java para Minecraft');
   const manifest=await getManifest(component);
   if(!manifest?.files||!manifest.files['bin/java.exe'])throw new Error('No hay un Java compatible para Windows.');
