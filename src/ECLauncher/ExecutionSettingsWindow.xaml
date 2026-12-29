@@ -21,7 +21,7 @@
             <StackPanel>
                 <TextBlock Text="MEMORIA PARA MINECRAFT" FontSize="10" FontWeight="Bold"
                            Foreground="{DynamicResource MutedBrush}"/>
-                <TextBlock x:Name="RamValueText" Text="6,5 GB · 6656 MB" FontSize="22"
+                <TextBlock x:Name="RamValueText" Text="6,5 GB" FontSize="22"
                            FontWeight="SemiBold" Margin="0,10,0,8"/>
                 <Slider x:Name="RamSlider" Minimum="1024" Maximum="12288" Value="6656"
                         TickFrequency="512" IsSnapToTickEnabled="True"/>
