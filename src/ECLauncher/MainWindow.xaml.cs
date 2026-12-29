@@ -419,10 +419,6 @@ public partial class MainWindow : Window
         BrandHeaderGrid.ColumnDefinitions[0].Width = new GridLength(_isSidebarCollapsed ? 38 : 48);
         BrandHeaderGrid.ColumnDefinitions[1].Width = new GridLength(_isSidebarCollapsed ? 0 : 1, GridUnitType.Star);
         BrandHeaderGrid.ColumnDefinitions[2].Width = new GridLength(28);
-        SidebarAccountButton.HorizontalContentAlignment = _isSidebarCollapsed ? HorizontalAlignment.Center : HorizontalAlignment.Stretch;
-        SidebarAccountButton.Padding = _isSidebarCollapsed ? new Thickness(5) : new Thickness(8);
-        if (SidebarAccountButton.Content is Grid accountGrid && accountGrid.ColumnDefinitions.Count > 1)
-            accountGrid.ColumnDefinitions[1].Width = new GridLength(_isSidebarCollapsed ? 0 : 1, GridUnitType.Star);
         LauncherLogoMark.Width = _isSidebarCollapsed ? 34 : 44;
         LauncherLogoMark.Height = _isSidebarCollapsed ? 34 : 44;
         BrandTextPanel.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
@@ -438,8 +434,8 @@ public partial class MainWindow : Window
         SetSidebarNavigationCollapsed(UpdateNavLabel, UpdateNavGlyph, LauncherUpdateButton);
         SetSidebarNavigationCollapsed(RecoveryNavLabel, RecoveryNavGlyph, RecoveryButton);
         SidebarVersionPanel.Visibility = Visibility.Visible;
-        PlayerNameText.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
-        PlayerProfileStatusText.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        PlayerNameText.Visibility = Visibility.Visible;
+        PlayerProfileStatusText.Visibility = Visibility.Collapsed;
         SidebarVersionLabel.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
         LauncherVersionText.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
         if (_isSidebarCollapsed)
@@ -848,7 +844,9 @@ public partial class MainWindow : Window
     private void UpdateServerHero()
     {
         ServerHeroTitleText.Text = _selectedServer?.Name ?? "Eternal Craft";
-        ServerHeroDescriptionText.Text = _selectedServer?.Description ?? "Elige una experiencia para empezar.";
+        ServerHeroDescriptionText.Text = _selectedServer?.Id == "siege"
+            ? "Godspeed, Stronghold 5-5. May the gods bless you in the afterlife."
+            : _selectedServer?.Description ?? "Elige una experiencia para empezar.";
         ServerStatusNameText.Text = _selectedServer?.Name ?? "Sin experiencia seleccionada";
         ServerStatusDetailsText.Text = _selectedServer?.Description ?? "Elige una experiencia pública de Eternal Craft.";
         ServerHeroTitleText.Foreground = (Brush)Application.Current.Resources["TextBrush"];
