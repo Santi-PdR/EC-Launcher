@@ -15,6 +15,7 @@ public sealed class PlayerProfileWindow : Window
 {
     private readonly string _username;
     private readonly HttpClient _skinHttpClient = new() { Timeout = TimeSpan.FromSeconds(6) };
+    private readonly CancellationTokenSource _skinLoadCancellation = new();
     private readonly PlayerStatisticsService _statistics;
     private readonly IReadOnlyDictionary<string, string> _experienceNames;
     private readonly Viewport3D _viewport;
@@ -138,7 +139,11 @@ public sealed class PlayerProfileWindow : Window
         LoadSavedSkin();
         BuildAvatar();
         Loaded += async (_, _) => await LoadOnlineSkinAsync();
-        Closed += (_, _) => _skinHttpClient.Dispose();
+        Closed += (_, _) =>
+        {
+            _skinLoadCancellation.Cancel();
+            _skinHttpClient.Dispose();
+        };
     }
 
     private static SolidColorBrush Brush(string color) =>
@@ -213,7 +218,8 @@ public sealed class PlayerProfileWindow : Window
         try
         {
             string url = $"https://minotar.net/skin/{Uri.EscapeDataString(_username)}";
-            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(6));
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_skinLoadCancellation.Token);
+            timeout.CancelAfter(TimeSpan.FromSeconds(6));
             byte[] bytes = await _skinHttpClient.GetByteArrayAsync(url, timeout.Token);
             using var stream = new MemoryStream(bytes);
             var bitmap = new BitmapImage();
@@ -228,7 +234,7 @@ public sealed class PlayerProfileWindow : Window
             BuildAvatar();
             _skinStatus.Text = "Skin pública de Minecraft cargada.";
         }
-        catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException or IOException or NotSupportedException)
+        catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException or IOException or NotSupportedException or ObjectDisposedException)
         {
             // The local preview remains usable when the player has no public skin or the network is unavailable.
         }
