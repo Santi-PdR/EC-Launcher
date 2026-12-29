@@ -74,4 +74,22 @@ async function launchGame(settings,id){
   await new Promise((resolve,reject)=>{if(proc.pid)resolve();else{proc.once('spawn',resolve);proc.once('error',reject)}});
   return true;
 }
-module.exports={runtime,readConfig,installationStatus,prepare,launchGame};
+let catalogCache;
+async function catalog(){
+  if(catalogCache&&Date.now()-catalogCache.time<1800000)return catalogCache.versions;
+  const response=await fetch('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json',{signal:AbortSignal.timeout(15000)});
+  if(!response.ok)throw new Error('No se pudo consultar el catálogo de Minecraft.');
+  const data=await response.json();
+  if(!Array.isArray(data.versions))throw new Error('Catálogo de Minecraft no válido.');
+  const versions=data.versions.filter(v=>v.type==='release'&&typeof v.id==='string').map(v=>v.id);
+  catalogCache={time:Date.now(),versions};return versions;
+}
+async function updateConfig(settings,id,{minecraft,loader,loaderVersion}){
+  if(typeof minecraft!=='string'||!/^[\w.+-]+$/.test(minecraft)||!['vanilla','fabric','forge'].includes(loader)||
+    (loader!=='vanilla'&&(typeof loaderVersion!=='string'||!/^[\w.+-]+$/.test(loaderVersion))))throw new Error('Versión o cargador no válidos.');
+  const current=await readConfig(settings,id);
+  if(current.minecraft===minecraft&&current.loader===loader&&(current.loaderVersion||'')===(loader==='vanilla'?'':loaderVersion))return false;
+  const config={minecraft,loader,loaderVersion:loader==='vanilla'?'':loaderVersion};
+  await fs.writeFile(configPath(settings,id),JSON.stringify(config,null,2));return true;
+}
+module.exports={runtime,readConfig,installationStatus,prepare,launchGame,catalog,updateConfig};

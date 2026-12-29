@@ -11,6 +11,10 @@ const game=require('../src/game.cjs');
     const result=await game.prepare(settings,'siege',console.log);
     const status=await game.installationStatus(settings,'siege');
     if(result.version!=='1.8.9'||!status.ready)throw new Error('La instalación de prueba no está lista.');
-    console.log('Instalación de Minecraft verificada');
+    const versions=await game.catalog();
+    if(!versions.includes('1.8.9'))throw new Error('Catálogo incompleto.');
+    await game.updateConfig(settings,'siege',{minecraft:'1.12.2',loader:'vanilla',loaderVersion:''});
+    if((await game.installationStatus(settings,'siege')).ready)throw new Error('La versión modificada debe prepararse de nuevo.');
+    console.log('Instalación y catálogo de Minecraft verificados');
   }finally{await fs.rm(root,{recursive:true,force:true})}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -96,6 +96,21 @@ async function loadShots(){try{shots=await call('shots')}catch{shots=[]}if(page=
 function field(label,id,value='',type='text',hint=''){return `<label class="field">${label}<input id="${id}" type="${type}" value="${esc(value)}">${hint?`<small>${hint}</small>`:''}</label>`}
 function value(id){return document.getElementById(id)?.value.trim()||''}
 function accountDialog(){dialog('Cuenta de Minecraft',`<p>Configura tu perfil local para servidores que admitan modo offline.</p>${field('Nombre del perfil offline','username',state.username,'text','Entre 3 y 16 letras, números o guiones bajos.')}<p class="hint">El inicio de sesión Microsoft todavía no está disponible.</p>`,btn('Guardar perfil','save-account',true))}
+function versionForm(id,config=null){
+  const editing=!!config,loader=config?.loader||'vanilla';
+  const body=(editing?'':field('Identificador de instancia','new-name',state.instances[id]||id))+
+    '<label class="field">Versión de Minecraft<input id="mc-version" list="mc-catalog" value="'+esc(config?.minecraft||'')+'" placeholder="Por ejemplo 1.20.1" autocomplete="off"><datalist id="mc-catalog"></datalist></label>'+
+    '<p class="hint" id="catalog-status">Consultando versiones oficiales…</p>'+
+    '<label class="field">Cargador<select id="loader">'+['vanilla','fabric','forge'].map(v=>'<option value="'+v+'" '+(v===loader?'selected':'')+'>'+v[0].toUpperCase()+v.slice(1)+'</option>').join('')+'</select></label>'+
+    field('Versión del cargador','loader-version',config?.loaderVersion||'','text','Déjalo vacío para Vanilla.');
+  dialog(editing?'Modificar versión':'Crear instalación',body,btn(editing?'Guardar versión':'Crear instalación',editing?'save-version':'confirm-instance',true,'data-id="'+id+'"'));
+  call('catalog').then(versions=>{
+    const list=document.getElementById('mc-catalog'),status=document.getElementById('catalog-status');
+    if(!list||!status)return;
+    list.innerHTML=versions.map(v=>'<option value="'+esc(v)+'"></option>').join('');
+    status.textContent='Selecciona una versión publicada o escribe su identificador.';
+  }).catch(()=>{const status=document.getElementById('catalog-status');if(status)status.textContent='Catálogo no disponible. Puedes escribir la versión.'});
+}
 function runtimeDialog(){dialog('Configuración de Java',
   '<label>Distribución de Java<select id="java-mode"><option value="managed" '+(state.javaMode!=='custom'?'selected':'')+'>Automática · Eternal Craft</option><option value="custom" '+(state.javaMode==='custom'?'selected':'')+'>Ejecutable personalizado</option></select></label>'+
   '<p class="hint">El modo automático descarga la versión requerida por Minecraft.</p>'+
@@ -122,10 +137,17 @@ document.addEventListener('click',async ev=>{
     if(a==='feeds'){feedsDialog();return}
     if(a==='root'){let p=await call('pick','folder');if(p){state.root=p;await save();toast('Carpeta de instancias guardada')}return}
     if(a==='save-feeds'){for(const e of experiences)state.feeds[e.id]=value('feed-'+e.id);state.preserve=value('preserve').split(',').map(x=>x.trim()).filter(Boolean);await save();closeDialog();toast('Fuentes guardadas');return}
-    if(a==='instance'){dialog('Configurar instancia',field('Carpeta de instancia','instance-name',state.instances[id]||id)+field('Servidor de Minecraft','server',state.servers[id]||'','text','Dirección y puerto opcional para conectar al jugar.'),btn('Guardar','save-instance',true,`data-id="${id}"`));return}
-    if(a==='new-instance'){dialog('Crear instalación',field('Identificador de instancia','new-name',state.instances[id]||id)+field('Versión de Minecraft','mc-version','','text','Por ejemplo 1.20.1')+
-      `<label class="field">Cargador<select id="loader"><option value="vanilla">Vanilla</option><option value="fabric">Fabric</option><option value="forge">Forge</option></select></label>`+
-      field('Versión del cargador','loader-version','','text','Déjalo vacío para Vanilla.'),btn('Crear instalación','confirm-instance',true,`data-id="${id}"`));return}
+    if(a==='instance'){dialog('Configurar instancia',field('Carpeta de instancia','instance-name',state.instances[id]||id)+field('Servidor de Minecraft','server',state.servers[id]||'','text','Dirección y puerto opcional para conectar al jugar.'),btn('Modificar versión','edit-version',false,`data-id="${id}"`)+btn('Guardar','save-instance',true,`data-id="${id}"`));return}
+    if(a==='new-instance'){versionForm(id);return}
+    if(a==='edit-version'){const config=await call('readInstance',id);versionForm(id,config);return}
+    if(a==='save-version'){
+      b.disabled=true;
+      try{
+        await call('updateInstance',id,{minecraft:value('mc-version'),loader:value('loader'),loaderVersion:value('loader-version')});
+        closeDialog();render();toast('Versión guardada');
+      }finally{b.disabled=false}
+      return
+    }
     if(a==='confirm-instance'){let name=value('new-name');b.disabled=true;try{await call('createInstance',{id,name,minecraft:value('mc-version'),loader:value('loader'),loaderVersion:value('loader-version')});state.instances[id]=name;await save();closeDialog();render();toast('Instalación creada')}finally{b.disabled=false}return}
     if(a==='save-instance'){state.instances[id]=value('instance-name');state.servers[id]=value('server');await save();closeDialog();render();return}
     if(a==='theme'){dialog('Color de acento',`<label class="field">Paleta<select id="theme"><option value="glacier">Azul glaciar</option><option value="sapphire">Azul zafiro</option><option value="indigo">Azul índigo</option></select></label>`,btn('Guardar','save-theme',true));document.getElementById('theme').value=state.theme;return}

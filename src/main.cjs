@@ -53,6 +53,9 @@ function register(){
   handle('publish',options=>packs.publish(options));
   handle('importFile',options=>packs.importFile(options));
   handle('createInstance',options=>packs.createInstance(settings,options));
+  handle('catalog',()=>game.catalog());
+  handle('readInstance',id=>game.readConfig(settings,id));
+  handle('updateInstance',(id,options)=>game.updateConfig(settings,id,options));
   handle('checkUpdate',async()=>{
     const r=await getUpdater().checkForUpdates();
     return {available:!!r&&r.isUpdateAvailable,version:r?.updateInfo?.version};
