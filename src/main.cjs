@@ -85,7 +85,7 @@ function register(){
   });
 }
 function createWindow(){
-  win=new BrowserWindow({width:1360,height:850,minWidth:720,minHeight:520,backgroundColor:'#0b111c',title:'Eternal Craft Launcher',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false}});
+  win=new BrowserWindow({width:1360,height:850,minWidth:720,minHeight:520,backgroundColor:'#0b111c',title:'Eternal Craft Launcher',icon:path.join(__dirname,'../assets/icon.ico'),webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false}});
   win.removeMenu();
   win.loadFile(path.join(__dirname,'index.html'));
 }

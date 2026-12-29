@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Launcher de escritorio de Eternal Craft",
+  "author": "Eternal Craft",
   "main": "src/main.cjs",
   "scripts": {
     "art": "node scripts/generate-art.cjs",
@@ -23,6 +24,6 @@
     "appId": "craft.eternal.launcher",
     "productName": "Eternal Craft Launcher",
     "files": ["src/**/*", "assets/**/*", "package.json"],
-    "win": { "target": "nsis" }
+    "win": { "target": "nsis", "icon": "assets/icon.ico" }
   }
 }

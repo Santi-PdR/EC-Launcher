@@ -162,3 +162,4 @@ function render(name, t) {
   fs.writeFileSync(path.join(out,name+'.svg'),s.join(''));
 }
 for(const [name,t] of Object.entries(themes))render(name,t);
+require('./generate-icon.cjs');

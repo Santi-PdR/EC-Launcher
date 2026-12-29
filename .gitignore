@@ -1,4 +1,5 @@
 node_modules/
 dist/
 assets/*.svg
+assets/*.ico
 *.log
