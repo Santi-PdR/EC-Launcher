@@ -51,7 +51,7 @@
                             <Border x:Name="SidebarActiveIndicator" Width="3" Height="23" CornerRadius="2"
                                     Background="{DynamicResource AccentBrush}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="0" Width="40" TextAlignment="Center" x:Name="ServersNavGlyph"
-                                       Text="◈" FontSize="19" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                       Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="1" Width="124" HorizontalAlignment="Left" TextWrapping="NoWrap"
                                        x:Name="ServersNavLabel" Text="Experiencias" FontSize="12"
                                        FontWeight="SemiBold" VerticalAlignment="Center" Visibility="Collapsed"/>
@@ -78,7 +78,7 @@
                         <Grid Width="40" HorizontalAlignment="Stretch">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Width="40" TextAlignment="Center" x:Name="InstallationsNavGlyph"
-                                       Text="▦" FontSize="19" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                       Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="1" Width="124" HorizontalAlignment="Left" TextWrapping="NoWrap"
                                        x:Name="InstallationsNavLabel" Text="Instalaciones" FontSize="12"
                                        VerticalAlignment="Center" Visibility="Collapsed"/>
@@ -94,7 +94,7 @@
                         <Grid Width="40" HorizontalAlignment="Stretch">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Width="40" TextAlignment="Center" x:Name="AppearanceNavGlyph"
-                                       Text="◐" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                       Text="&#xE790;" FontFamily="Segoe MDL2 Assets" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="1" Width="124" HorizontalAlignment="Left" TextWrapping="NoWrap"
                                        x:Name="AppearanceNavLabel" Text="Apariencia" FontSize="12"
                                        VerticalAlignment="Center" Visibility="Collapsed"/>
@@ -106,7 +106,7 @@
                         <Grid Width="40" HorizontalAlignment="Stretch">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Width="40" TextAlignment="Center" x:Name="ExecutionNavGlyph"
-                                       Text="⚙" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                       Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="1" Width="124" HorizontalAlignment="Left" TextWrapping="NoWrap"
                                        x:Name="ExecutionNavLabel" Text="Ejecución" FontSize="12"
                                        VerticalAlignment="Center" Visibility="Collapsed"/>
@@ -118,7 +118,7 @@
                         <Grid Width="40" HorizontalAlignment="Stretch">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Width="40" TextAlignment="Center" x:Name="UpdateNavGlyph"
-                                       Text="↻" FontSize="19" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                       Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="1" Width="124" HorizontalAlignment="Left" TextWrapping="NoWrap"
                                        x:Name="UpdateNavLabel" Text="Actualizaciones" FontSize="12"
                                        VerticalAlignment="Center" Visibility="Collapsed"/>
@@ -130,7 +130,7 @@
                         <Grid Width="40" HorizontalAlignment="Stretch">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Width="40" TextAlignment="Center" x:Name="RecoveryNavGlyph"
-                                       Text="↶" FontSize="19" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                       Text="&#xE777;" FontFamily="Segoe MDL2 Assets" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="1" Width="124" HorizontalAlignment="Left" TextWrapping="NoWrap"
                                        x:Name="RecoveryNavLabel" Text="Recuperar modpack" FontSize="11"
                                        VerticalAlignment="Center" Visibility="Collapsed"/>
@@ -159,8 +159,8 @@
 
             <Grid Grid.Row="0" Margin="0,0,0,18" Height="48">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <TextBlock Text="ETERNAL CRAFT" FontSize="10" FontWeight="Bold"
-                           Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                <TextBlock Text="EXPERIENCIAS" FontSize="10" FontWeight="Bold"
+                           Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" LetterSpacing="1"/>
                 <Button x:Name="SidebarAccountButton" Grid.Column="1" Click="AccountButton_Click"
                         Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
                         BorderThickness="1" Padding="8,6" HorizontalContentAlignment="Stretch"
@@ -187,27 +187,28 @@
             </Grid>
 
             <Grid Grid.Row="1" VerticalAlignment="Center">
-                <Border x:Name="ServerHeroBorder" Height="430" MinHeight="350" MaxHeight="480"
+                <Border x:Name="ServerHeroBorder" Height="400" MinHeight="330" MaxHeight="440"
                         Background="{DynamicResource HeroBrush}" BorderBrush="{DynamicResource HeroBorderBrush}"
                         BorderThickness="1" CornerRadius="20" ClipToBounds="True">
                     <Grid>
-                        <Image x:Name="ServerHeroImage" Stretch="UniformToFill" Opacity="0"/>
+                        <Image x:Name="ServerHeroImage" Stretch="UniformToFill" Opacity="0"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
                         <Border>
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#D9081019" Offset="0"/>
-                                    <GradientStop Color="#990A1420" Offset="0.52"/>
-                                    <GradientStop Color="#E6081019" Offset="1"/>
+                                    <GradientStop Color="#B30A1420" Offset="0"/>
+                                    <GradientStop Color="#3D0A1420" Offset="0.52"/>
+                                    <GradientStop Color="#B30A1420" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
                         </Border>
-                        <Grid Margin="38,34,38,32">
+                        <Grid Margin="34,30,34,28">
                             <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                             <StackPanel x:Name="ServerHeroCopy" VerticalAlignment="Center"
                                         HorizontalAlignment="Left" MaxWidth="650">
                                 <TextBlock Text="DUMMIES VS NOOBS" FontSize="10" FontWeight="Bold"
                                            Foreground="#B7D9F5" Margin="0,0,0,15"/>
-                                <TextBlock x:Name="ServerHeroTitleText" Text="SIEGE" FontSize="54"
+                                <TextBlock x:Name="ServerHeroTitleText" Text="SIEGE" FontSize="48"
                                            FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,12"/>
                                 <TextBlock x:Name="ServerHeroDescriptionText"
                                            Text="Godspeed, Stronghold 5-5. May the gods bless you in the afterlife."
@@ -217,8 +218,8 @@
                             <Grid Grid.Row="1">
                                 <TextBlock Text="ETERNAL CRAFT  /  SIEGE" FontSize="9" FontWeight="SemiBold"
                                            Foreground="#B8C6D3" VerticalAlignment="Center"/>
-                                <Button x:Name="PlayButton" Content="JUGAR  ›" Width="176" Height="52"
-                                        FontSize="14" FontWeight="Bold" IsEnabled="False"
+                                <Button x:Name="PlayButton" Content="JUGAR  ›" Width="160" Height="48"
+                                        FontSize="13" FontWeight="Bold" IsEnabled="False"
                                         HorizontalAlignment="Right" VerticalAlignment="Center"
                                         Click="PlayButton_Click"
                                         ToolTip="El inicio estará disponible cuando se completen las comprobaciones."
