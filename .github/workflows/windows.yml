@@ -20,6 +20,8 @@ jobs:
       - name: Verify Minecraft installation on Windows
         timeout-minutes: 15
         run: node scripts/smoke-game.cjs
+      - name: Check background sources
+        run: node scripts/check-background-sources.cjs
       - run: npm run build
       - name: Capture launcher interface
         timeout-minutes: 5
