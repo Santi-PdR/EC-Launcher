@@ -240,13 +240,55 @@ public sealed class PlayerProfileWindow : Window
         Color torso = Sample(20, 20, Color.FromRgb(50, 85, 125));
         Color arm = Sample(44, 20, torso);
         Color leg = Sample(4, 20, Color.FromRgb(45, 55, 70));
-        AddBox(-0.0, 2.05, 0, 0.52, 0.52, 0.52, head);
+        AddBox(0, 2.05, 0, 0.52, 0.52, 0.52, head);
         AddBox(0, 2.34, -0.01, 0.53, 0.12, 0.53, hair);
         AddBox(0, 1.38, 0, 0.52, 0.76, 0.28, torso);
         AddBox(-0.40, 1.39, 0, 0.23, 0.74, 0.25, arm);
         AddBox(0.40, 1.39, 0, 0.23, 0.74, 0.25, arm);
         AddBox(-0.14, 0.55, 0, 0.25, 0.82, 0.27, leg);
         AddBox(0.14, 0.55, 0, 0.25, 0.82, 0.27, leg);
+
+        if (_skin is not null)
+        {
+            AddTexturedFrontFace(0, 2.05, 0.262, 0.52, 0.52, new Rect(8, 8, 8, 8));
+            AddTexturedFrontFace(0, 1.38, 0.142, 0.52, 0.76, new Rect(20, 20, 8, 12));
+            AddTexturedFrontFace(-0.40, 1.39, 0.127, 0.23, 0.74, new Rect(44, 20, 4, 12));
+            AddTexturedFrontFace(0.40, 1.39, 0.127, 0.23, 0.74, new Rect(36, _skin.PixelHeight == 32 ? 20 : 52, 4, 12));
+            AddTexturedFrontFace(-0.14, 0.55, 0.137, 0.25, 0.82, new Rect(4, 20, 4, 12));
+            AddTexturedFrontFace(0.14, 0.55, 0.137, 0.25, 0.82, new Rect(20, _skin.PixelHeight == 32 ? 20 : 52, 4, 12));
+        }
+    }
+
+    private void AddTexturedFrontFace(double x, double y, double z, double width, double height, Rect skinRegion)
+    {
+        if (_skin is null)
+            return;
+        double x0 = x - width / 2, x1 = x + width / 2;
+        double y0 = y - height / 2, y1 = y + height / 2;
+        var mesh = new MeshGeometry3D
+        {
+            Positions = new Point3DCollection
+            {
+                new(x0, y0, z), new(x1, y0, z), new(x1, y1, z), new(x0, y1, z)
+            },
+            TextureCoordinates = new PointCollection
+            {
+                new(0, 1), new(1, 1), new(1, 0), new(0, 0)
+            },
+            TriangleIndices = new Int32Collection { 0, 1, 2, 0, 2, 3 }
+        };
+        var brush = new ImageBrush(_skin)
+        {
+            Viewbox = new Rect(
+                skinRegion.X / 64d,
+                skinRegion.Y / _skin.PixelHeight,
+                skinRegion.Width / 64d,
+                skinRegion.Height / _skin.PixelHeight),
+            ViewboxUnits = BrushMappingMode.RelativeToBoundingBox,
+            Stretch = Stretch.Fill
+        };
+        var material = new DiffuseMaterial(brush);
+        _avatar.Children.Add(new GeometryModel3D(mesh, material) { BackMaterial = material });
     }
 
     private Color Sample(int x, int y, Color fallback)
