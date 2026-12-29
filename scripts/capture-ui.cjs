@@ -28,7 +28,7 @@ app.whenReady().then(async()=>{
   const wc=win.webContents;
   const evaluate=code=>wc.executeJavaScript(code);
   await waitFor(()=>evaluate("!!document.querySelector('.hero h2')"),'portada');
-  await evaluate("Promise.all(['siege.webp','siege-alternate.webp','ghouls.png','eternal.jpg','jobs.jpg'].map(name=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>img.naturalWidth?resolve(true):reject(new Error(name));img.onerror=()=>reject(new Error('Imagen no disponible: '+name));img.src=new URL('../assets/backgrounds/'+name,document.baseURI).href})))");
+  await evaluate("Promise.all(['siege.webp','siege-alternate.webp','ghouls.webp','eternal.jpg','jobs.jpg'].map(name=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>img.naturalWidth?resolve(true):reject(new Error(name));img.onerror=()=>reject(new Error('Imagen no disponible: '+name));img.src=new URL('../assets/backgrounds/'+name,document.baseURI).href})))");
 
   const folder=path.join(__dirname,'..','artifacts','screenshots');
   await fsp.mkdir(folder,{recursive:true});

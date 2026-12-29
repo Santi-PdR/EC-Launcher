@@ -26,7 +26,7 @@ const experiences=[
   {id:'jobs',name:'JOBS',sub:'Economía y profesiones',tag:'Economía',desc:'Construye tu trayectoria en la comunidad con profesiones, recursos y una economía compartida.'}
 ];
 const navItems=[['home','Portada','home'],['installs','Instalaciones','layers'],['shots','Capturas','image'],['settings','Ajustes','settings']];
-const art=id=>`../assets/backgrounds/${id}${id==='siege'&&state.siegeBackground==='alternate'?'-alternate':''}.${({siege:'webp',ghouls:'png',eternal:'jpg',jobs:'jpg'})[id]}`;
+const art=id=>`../assets/backgrounds/${id}${id==='siege'&&state.siegeBackground==='alternate'?'-alternate':''}.${({siege:'webp',ghouls:'webp',eternal:'jpg',jobs:'jpg'})[id]}`;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const defaults={compact:false,motion:true,siegeBackground:'cover',theme:'glacier',username:'',selected:'siege',javaMode:'managed',javaPath:'java',memory:4096,root:'',updateUrl:'',instances:{},servers:{},feeds:{},preserve:['saves','screenshots','options.txt','resourcepacks','shaderpacks']};
 const desktop=window.ecDesktop;
