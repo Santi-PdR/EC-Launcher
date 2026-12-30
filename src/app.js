@@ -207,7 +207,7 @@ function settingRow(ic,title,desc,action,value,kind='button'){
  return `<div class="setting-row"><div class="setting-icon">${icon(ic,21)}</div><div class="setting-copy"><h3>${esc(title)}</h3><p>${esc(desc)}</p></div>${control}</div>`;
 }
 function settings(){
- const sections=[['appearance','Apariencia','image'],['account','Cuenta','user'],['game','Juego e instalaciones','layers'],['community','Comunidad','globe'],['advanced','Avanzado','settings']];
+ const sections=[['appearance','Apariencia','image'],['account','Cuenta','user'],['game','Juego e instalaciones','layers'],['community','Comunidad','globe']];
  const season={auto:'Automática',normal:'Normal',winter:'WINTERS',yearend:'Fin de año',christmas:'Navidad',halloween:'Halloween',easter:'Pascua'}[state.season||'auto'];
  const theme={glacier:'Azul glaciar',sapphire:'Azul zafiro',indigo:'Azul índigo'}[state.theme]||'Azul glaciar';
  const rotation=state.backgroundRotation==='off'?'Desactivada':(state.rotationSeconds||15)+' s';
