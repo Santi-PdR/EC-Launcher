@@ -11,9 +11,9 @@ Launcher independiente de Minecraft Java para Windows con motor integrado.
 - Galería, calendario, comunidad, perfiles de rendimiento y diagnóstico exportable.
 - Panel web del propietario separado del launcher de jugadores; el Worker ya está desplegado y su pantalla de acceso carga, pero falta configurar el acceso y validar la publicación.
 
-El panel local de propietario ya no se incluye en el launcher de jugadores. El panel web privado usa una contraseña configurada como secreto del proveedor y una API key DBByte que nunca llega al navegador.
+El panel local de propietario ya no se incluye en el launcher de jugadores. El Worker privado ya está desplegado y su pantalla de login carga, pero el acceso aún no funciona.
 
-DBByte tiene el bucket público `eternal-craft-packs` y una clave de alcance limitado. El portal web aún no está desplegado ni probado con packs reales. Falta configurar los secretos y la URL pública CDN; `src/distribution.json` no contiene URLs públicas. Microsoft login e integración directa con Discord siguen pendientes.
+`OWNER_PASSWORD` y `DBBYTE_API_KEY` están guardadas en Cloudflare bajo **Builds → Variables and secrets**. El runtime del Worker no tiene variables; hay que añadir también `OWNER_PASSWORD` y `DBBYTE_API_KEY` allí como Secrets, `DBBYTE_ACCESS_KEY_ID` como Variable y `DBBYTE_PUBLIC_BASE` como Variable. No copies valores secretos a GitHub ni al launcher. Aún falta probar login, primera publicación y actualización con modpacks reales. `src/distribution.json` sigue sin URLs públicas. Microsoft login e integración directa con Discord siguen pendientes.
 
 Alex confirmó que los fondos y GIF son aceptables en el launcher de los jugadores. La publicación dinámica de catálogos de fondos y GIF está pendiente. Las imágenes actuales se documentan en [cover-art.md](docs/cover-art.md).
 
