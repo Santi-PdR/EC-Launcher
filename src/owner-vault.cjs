@@ -24,7 +24,7 @@ class OwnerVault{
  logout(){this.sessionUntil=0}
  remote(){
   this.require();const r=this.data.remote||{};
-  return {endpoint:r.endpoint||'',publicBase:r.publicBase||'',username:r.username||'',configured:!!r.secret}
+  return {provider:r.provider||'webdav',endpoint:r.endpoint||'',publicBase:r.publicBase||'',username:r.username||'',accessKeyId:r.accessKeyId||'',bucket:r.bucket||'',region:r.region||'',configured:!!r.secret}
  }
  async saveRemote({provider='webdav',endpoint,publicBase,username,accessKeyId,bucket,region,password}){
   this.require();
