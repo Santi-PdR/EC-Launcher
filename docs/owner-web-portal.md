@@ -2,20 +2,18 @@
 
 El panel vive separado del launcher de jugadores en un Cloudflare Worker. Los modpacks y anuncios se guardan en DBByte; el navegador nunca recibe la clave de almacenamiento. El Worker ya está desplegado desde la rama `work/eternal-desktop-launcher` y muestra el login, pero el acceso aún no está activo.
 
-## Configuración que falta
+## Configuración actual
 
-Cloudflare tiene `OWNER_PASSWORD` y `DBBYTE_API_KEY` bajo **Builds → Variables and secrets**. Esas claves solo están disponibles para la compilación y el comando de despliegue. La tabla **Runtime variables and secrets** está vacía, así que el Worker no puede comprobar la contraseña y responde “El acceso del propietario aún no está configurado”.
+Las cuatro variables requeridas ya aparecen en **Settings → Runtime variables and secrets → Production** y Cloudflare muestra el despliegue más reciente como **Ready**:
 
-En **Workers & Pages → eternal-craft-owner → Settings → Variables and secrets** (entorno Production), agrega:
-
-| Nombre | Tipo | Contenido |
+| Nombre | Tipo | Uso |
 |---|---|---|
-| `OWNER_PASSWORD` | Secret | La contraseña de Alex, de 24 caracteres o más |
-| `DBBYTE_API_KEY` | Secret | La clave secreta DBByte |
-| `DBBYTE_ACCESS_KEY_ID` | Variable | ID de acceso DBByte limitado al bucket `eternal-craft-packs` |
-| `DBBYTE_PUBLIC_BASE` | Variable | Base CDN pública del bucket, con barra final |
+| `OWNER_PASSWORD` | Secret | Contraseña del propietario; mínimo 16 caracteres |
+| `DBBYTE_API_KEY` | Secret | Acceso privado al almacenamiento DBByte |
+| `DBBYTE_ACCESS_KEY_ID` | Variable | ID limitado al bucket `eternal-craft-packs` |
+| `DBBYTE_PUBLIC_BASE` | Variable | Base CDN pública del bucket |
 
-No pongas los valores secretos en GitHub, `wrangler.jsonc` ni en el chat. Al guardar, Cloudflare publica una nueva versión con esas variables de runtime.
+No pongas secretos en GitHub, `wrangler.jsonc` ni en el chat. El Worker devuelve un mensaje específico si falta la contraseña o no alcanza los 16 caracteres. La siguiente comprobación es iniciar sesión y validar una publicación de prueba.
 
 ## Verificar el acceso y la distribución
 
