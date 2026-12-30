@@ -231,8 +231,29 @@ body[data-season="easter"] .season-trim{background:radial-gradient(ellipse at 10
 
 .editor-workspace{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}.editor-preview .skin-view{height:250px}.editor-preview>span{display:block;text-align:center;color:var(--muted);font-size:12px;margin:5px}.editor-canvas-wrap{margin:10px 0}.editor-workspace .editor-canvas-wrap{min-height:240px}@media(max-width:650px){.editor-workspace{grid-template-columns:1fr}.editor-preview .skin-view{height:170px}}
 
-.owner-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:20px}.owner-panel-head h2{margin:5px 0 7px}.owner-panel-head p{max-width:680px}.admin-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}.admin-columns>.row{align-content:start}.owner-panel-head .eyebrow{color:#91caff}
-#owner-publish-status{min-height:22px;margin-top:10px;color:#9fc5e9}
-@media(max-width:900px){.admin-columns{grid-template-columns:1fr}.owner-panel-head{align-items:flex-start}}
 
-.owner-workspace{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:rgba(18,30,48,.58);margin:12px 0 16px}.owner-workspace>strong{font-size:14px}.owner-workspace p{margin:6px 0 12px;color:var(--muted)}.owner-workspace small{display:block;margin-top:10px;color:var(--muted);line-height:1.5}.owner-mod-list{max-height:380px;overflow:auto}.owner-mod-row,.owner-news-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:11px 12px;border-bottom:1px solid var(--line)}.owner-mod-row:last-child,.owner-news-row:last-child{border-bottom:0}.owner-mod-row>div,.owner-news-row>div{min-width:0;display:grid;gap:4px}.owner-mod-row strong{overflow-wrap:anywhere}.owner-mod-row small,.owner-news-row small{color:var(--muted)}.owner-news-row p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}.owner-news-row .eyebrow{font-size:10px;color:var(--blue)}.check-field{display:flex;align-items:center;gap:9px;margin:8px 0 14px;color:var(--text)}.check-field input{accent-color:var(--accent)}
+
+
+/* Finishing pass: clearer focus, selection, and surfaces. */
+.page-heading{position:relative;padding-left:14px}
+.page-heading::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:3px;border-radius:3px;background:linear-gradient(180deg,#80ccff,#3979c7)}
+.experience .card-art{transition:transform .48s cubic-bezier(.2,.7,.2,1),filter .3s ease;will-change:transform}
+.experience:hover .card-art{transform:scale(1.025);filter:saturate(1.08) brightness(1.04)}
+.experience.selected{border-color:#76bdff;box-shadow:0 0 0 1px #76bdff,0 9px 26px #237bd42a}
+.experience.selected::after{content:"ACTIVA";position:absolute;z-index:2;top:9px;left:9px;padding:5px 7px;border:1px solid #9bd2ff75;border-radius:5px;background:#0b1c31dc;color:#c9e9ff;font-size:9px;font-weight:750;letter-spacing:1.2px;box-shadow:0 3px 12px #0004}
+.experience.selected .card-art::before{display:none}
+.primary{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+.primary:hover{transform:translateY(-1px);box-shadow:0 7px 20px #1673e35e}
+.play:active{transform:translateY(1px)}
+.account,.notice-button{transition:border-color .18s ease,background .18s ease,transform .18s ease}
+.account:hover,.notice-button:hover{border-color:#4b7197;background:#1b2b40}
+.install-row{transition:background .18s ease,border-color .18s ease}
+.install-row:hover{background:linear-gradient(90deg,#182a40aa,transparent);border-radius:8px}
+.settings-nav button{position:relative;transition:color .18s ease,background .18s ease,border-color .18s ease}
+.settings-nav button.active::before{content:"";position:absolute;left:-1px;top:9px;bottom:9px;width:3px;border-radius:3px;background:#77c4ff;box-shadow:0 0 10px #60b6ff77}
+.setting-row{border-radius:9px;padding-left:12px;padding-right:12px;margin-left:-12px;margin-right:-12px;transition:background .18s ease}
+.setting-row:hover{background:#1a2e455e}
+.settings-heading-icon{box-shadow:inset 0 0 18px #68b6ff12,0 5px 16px #0002}
+.scene-controls{backdrop-filter:blur(12px);box-shadow:0 7px 20px #0003}
+*{scrollbar-color:#38516d #111b29;scrollbar-width:thin}
+@media(prefers-reduced-motion:reduce){.experience .card-art{transition:none;will-change:auto}.experience:hover .card-art{transform:none}.primary,.account,.notice-button,.install-row,.settings-nav button,.setting-row{transition:none}}
