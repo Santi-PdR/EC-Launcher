@@ -9,7 +9,7 @@ Launcher independiente de Minecraft Java para Windows con motor integrado.
 - Modpacks con confirmación, vista previa, notificaciones, descarga en segundo plano, mods personales y restauración.
 - Cuenta offline, modelo de skin 3D, editor de píxeles y exportación PNG.
 - Galería, calendario, comunidad, perfiles de rendimiento y diagnóstico exportable.
-- Panel web del propietario separado del launcher de jugadores; la implementación está en `admin/` y requiere terminar el despliegue.
+- Panel web del propietario separado del launcher de jugadores; el Worker ya está desplegado y su pantalla de acceso carga, pero falta configurar el acceso y validar la publicación.
 
 El panel local de propietario ya no se incluye en el launcher de jugadores. El panel web privado usa una contraseña configurada como secreto del proveedor y una API key DBByte que nunca llega al navegador.
 
