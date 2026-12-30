@@ -1,49 +1,29 @@
-# Funciones de la comunidad y publicaciones
+# Funciones y distribución
 
-## Actualizaciones
+## Modpacks
 
-El launcher consulta las publicaciones configuradas al iniciar y cada cinco minutos. Cuando detecta un manifiesto distinto, muestra una confirmación con la versión y las notas. El jugador puede revisar la lista de archivos y autorizar una descarga en segundo plano.
+El launcher comprueba los manifiestos al abrir y periódicamente. Cuando hay una publicación nueva, pide confirmación, muestra notas y archivos, y permite descargar mientras el jugador continúa navegando. La confirmación precede a la descarga. Se conserva el historial de avisos.
 
-El propietario prepara la publicación desde Herramientas del propietario. El manifiesto se escribe al terminar la preparación. Al alojar los archivos, publica primero la carpeta `files` y al final `manifest.json`. Así los jugadores reciben el aviso cuando la publicación está disponible.
+Se registran los mods oficiales instalados. Los mods desconocidos y marcados como personales no se quitan al actualizar. Si un archivo oficial cambió localmente, el launcher presenta el conflicto y detiene la sincronización. Restaurar recupera la última copia disponible de archivos oficiales.
 
-Los mods desconocidos se conservan. Los mods oficiales se identifican por el registro de archivos y su contenido. Un archivo personal en conflicto detiene la actualización hasta que el jugador lo mueva o renombre. La sección Mods personales permite añadir JAR y marcar archivos. Restaurar recupera la última copia de archivos oficiales disponible.
+## Publicación del propietario
 
-## Distribución
+El panel local se desbloquea con una frase de acceso y prepara publicaciones WebDAV. Consulta [owner-publishing.md](owner-publishing.md) para endpoints, directorios y exportación de la configuración.
 
-En Herramientas del propietario configura las fuentes y utiliza Exportar distribución. El propietario incorpora el archivo exportado como `src/distribution.json` al preparar el instalador. Las fuentes de distribución no aparecen en los ajustes normales del jugador.
+El launcher jugador usa la URL pública del manifiesto empaquetada en `src/distribution.json`. El despliegue real depende del alojamiento externo. No hay servicio de publicación remota de Eternal Craft configurado todavía.
 
-Las herramientas actuales son una sección de trabajo local. No incluyen un sistema de acceso privado mediante contraseña.
+## Comunidad y eventos
 
-## Noticias y calendario
-
-El feed de comunidad admite mensajes con `pinned: true` y una lista opcional de eventos.
-
-```json
-{
-  "channels": [{
-    "name": "Anuncios",
-    "messages": [{"title": "Temporada", "text": "Nueva temporada", "author": "Eternal Craft", "date": "2027-01-01", "pinned": true}]
-  }],
-  "events": [{"title": "Evento de comunidad", "description": "Actividad del servidor", "startsAt": "2027-01-02T20:00:00Z"}]
-}
-```
-
-El calendario muestra las fechas en la zona horaria del jugador. La publicación automática desde Discord requiere un servicio del propietario.
+La sección Comunidad lee canales, publicaciones fijadas y eventos desde un feed JSON. El dueño publica el feed desde un alojamiento accesible. La sincronización automática con Discord requiere un servicio propio.
 
 ## Estado de servidores
 
-Configura una fuente JSON por experiencia desde las herramientas del propietario. El launcher muestra el estado de la experiencia seleccionada. La fuente debe actualizar `updatedAt` al menos cada cinco minutos.
+Cada experiencia puede tener una fuente JSON independiente. El jugador ve el estado de la experiencia seleccionada. Se ignoran datos con más de cinco minutos.
 
-```json
-{"online":true,"players":12,"maxPlayers":40,"updatedAt":"2027-01-01T12:00:00Z"}
-```
+## Cuenta y skins
 
-Sin una fuente reciente se muestra Estado sin publicar.
+La cuenta actual es offline. El editor guarda skin PNG en el equipo, permite editar píxeles y verla en 3D. Microsoft login, cambio de skin oficial y despliegue de skin en servidores siguen pendientes.
 
-## Temporadas automáticas
+## Portadas
 
-Halloween se activa del 24 de octubre al 2 de noviembre. Navidad va del 15 al 25 de diciembre y fin de año del 26 de diciembre al 7 de enero. Pascua se calcula cada año y se activa durante los tres días anteriores y posteriores al domingo de Pascua. WINTERS cubre el resto de diciembre a febrero. El jugador puede elegir una temporada manualmente.
-
-## Skins
-
-El editor permite pintar caras de las partes del modelo, alternar capas, borrar, tomar colores, deshacer y exportar PNG de 64 × 64. La comparación muestra dos modelos 3D. La skin guardada se utiliza como vista local del perfil; su aparición dentro del juego depende de la integración de skins del servidor.
+La rotación puede alternar imágenes y frases. Alex confirmó que se permiten fondos y GIF para jugadores. El catálogo dinámico de fondos y GIF sigue pendiente, así que las fuentes actuales permanecen empaquetadas y acreditadas.

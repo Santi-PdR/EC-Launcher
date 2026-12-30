@@ -1,4 +1,4 @@
-const {app,BrowserWindow,ipcMain,dialog,shell,clipboard}=require('electron');
+const {app,BrowserWindow,ipcMain,dialog,shell,clipboard,safeStorage}=require('electron');
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const game=require('./game.cjs');
@@ -7,8 +7,10 @@ const packs=require('./packs.cjs');
 const library=require('./library.cjs');
 const {normalizeFeed}=require('./community-feed.js');
 const seasons=require('./seasons.js');
+const {OwnerVault}=require('./owner-vault.cjs');
+const {publishRemote}=require('./remote-publisher.cjs');
 let stats;
-let win,settingsFile,settings,updater,updateReady=false;
+let win,settingsFile,settings,updater,updateReady=false,ownerVault;
 async function readSettings(){
   const root=path.join(app.getPath('userData'),'instances');
   let stored={};
@@ -36,7 +38,27 @@ function getUpdater(){
 function handle(name,fn){ipcMain.handle('ec:'+name,async(_event,...args)=>fn(...args))}
 function register(){
   handle('load',()=>settings);
-  handle('save',s=>writeSettings(s));
+  handle('save',async s=>{
+    if(!ownerVault?.authenticated()){
+      for(const key of ['feeds','preserve','communityFeed','communityUrl','updateUrl','statusFeeds'])s[key]=settings[key];
+    }
+    return writeSettings(s);
+  });
+  handle('ownerStatus',()=>({configured:ownerVault.ready(),unlocked:ownerVault.authenticated(),encryption:safeStorage.isEncryptionAvailable()}));
+  handle('ownerSetup',password=>ownerVault.setup(password));
+  handle('ownerLogin',password=>ownerVault.login(password));
+  handle('ownerLogout',()=>{ownerVault.logout();return true});
+  handle('ownerRemote',()=>ownerVault.remote());
+  handle('ownerSaveRemote',config=>ownerVault.saveRemote(config));
+  handle('ownerPublish',async options=>{
+    ownerVault.require();
+    if(!packs.ids.includes(options.id))throw new Error('Experiencia desconocida.');
+    const config=ownerVault.remoteCredentials();
+    const result=await publishRemote({...options,...config,progress:message=>win?.webContents.send('ec:progress',{...message,instance:options.id})});
+    settings.feeds={...settings.feeds,[options.id]:result.manifestUrl};
+    await writeSettings(settings);
+    return result;
+  });
   handle('pick',async kind=>{
     const options=kind==='folder'?{properties:['openDirectory','createDirectory']}:{properties:['openFile'],...(kind==='executable'?{filters:[{name:'Aplicaciones',extensions:['exe']}]}:{})};
     const r=await dialog.showOpenDialog(win,options);return r.canceled?'':r.filePaths[0];
@@ -117,13 +139,14 @@ function register(){
     await shell.openExternal(url.href);
   });
   handle('exportDistribution',async()=>{
+    ownerVault.require();
     const r=await dialog.showSaveDialog(win,{defaultPath:'distribution.json',filters:[{name:'Configuración JSON',extensions:['json']}]});
     if(r.canceled)return false;
     const {feeds,preserve,communityFeed,communityUrl,updateUrl,statusFeeds}=settings;
     await fs.writeFile(r.filePath,JSON.stringify({feeds,preserve,communityFeed,communityUrl,updateUrl,statusFeeds},null,2));return true;
   });
-  handle('publish',options=>packs.publish(options));
-  handle('importFile',options=>packs.importFile(options));
+  handle('publish',options=>{ownerVault.require();return packs.publish(options)});
+  handle('importFile',options=>{ownerVault.require();return packs.importFile(options)});
   handle('createInstance',options=>packs.createInstance(settings,options));
   handle('catalog',()=>game.catalog());
   handle('readInstance',id=>game.readConfig(settings,id));
@@ -151,6 +174,7 @@ function createWindow(){
 app.whenReady().then(async()=>{
   settingsFile=path.join(app.getPath('userData'),'settings.json');
   stats=library.createStats(path.join(app.getPath('userData'),'play-stats.json'));
+  ownerVault=new OwnerVault({file:path.join(app.getPath('userData'),'owner-vault.json'),safeStorage});await ownerVault.init();
   settings=await readSettings();register();createWindow();
   app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow()});
 });

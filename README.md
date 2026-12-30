@@ -1,17 +1,21 @@
 # Eternal Craft Launcher
 
-Launcher de escritorio para Windows de Eternal Craft. Integra la instalación y el lanzamiento de Minecraft Java sin depender de otro launcher.
+Launcher independiente de Minecraft Java para Windows con motor integrado.
 
-## Estado actual
+## Funciones
 
-- Experiencias SIEGE, GHOULS, ETERNAL y JOBS con instancias independientes.
-- Portadas externas acreditadas, rotación automática y temporadas.
-- Modpacks oficiales con confirmación de cambios, descargas en segundo plano, conservación de mods personales y restauración.
-- Perfil offline, visor y editor de skins locales, galería y estadísticas de sesiones.
-- Comunidad con canales, noticias fijadas y calendario mediante un feed publicado.
-- Notificaciones de modpacks y del launcher, perfiles de rendimiento y exportación de diagnósticos.
+- SIEGE, GHOULS, ETERNAL y JOBS con instalaciones independientes.
+- Portadas externas acreditadas, temporadas y fondos rotatorios.
+- Modpacks con confirmación, vista previa, notificaciones, descarga en segundo plano, mods personales y restauración.
+- Cuenta offline, modelo de skin 3D, editor de píxeles y exportación PNG.
+- Galería, calendario, comunidad, perfiles de rendimiento y diagnóstico exportable.
+- Herramientas del propietario con frase de acceso local y publicación WebDAV HTTPS.
 
-El inicio de sesión Microsoft, la publicación remota del propietario y el acceso privado al panel siguen pendientes. El estado de servidores y las noticias requieren fuentes configuradas. La skin local no cambia una cuenta Microsoft.
+Las credenciales WebDAV se cifran con el almacén de Windows y quedan en el perfil local. El bloqueo del panel protege esa instalación. Los jugadores requieren builds cuya configuración pública de manifiestos esté en `src/distribution.json`.
+
+La publicación remota necesita un servidor WebDAV con PUT y una URL pública de lectura configurada por Alex. No se ha probado contra su alojamiento. Microsoft login, integración directa con Discord y panel de propietario remoto permanecen pendientes.
+
+Alex confirmó que los fondos y GIF son aceptables en el launcher de los jugadores. La publicación dinámica de catálogos de fondos y GIF está pendiente. Las imágenes actuales se documentan en [cover-art.md](docs/cover-art.md).
 
 ## Desarrollo
 
@@ -23,21 +27,16 @@ npm test
 npm start
 ```
 
-`npm run build` genera el instalador. El flujo [Windows launcher](https://github.com/Santi-PdR/EC-Launcher/actions/workflows/windows.yml) ejecuta pruebas, compila en Windows y publica capturas e instalador.
-
-## Uso y distribución
-
-En Instalaciones se crea una instancia por experiencia, con Minecraft Vanilla, Fabric o Forge. Java se administra automáticamente o se configura manualmente. El perfil offline requiere un servidor que lo admita.
-
-Las fuentes del propietario se preparan desde Ajustes → Avanzado → Herramientas del propietario. La exportación de distribución se incorpora como `src/distribution.json` al preparar el instalador. Las herramientas todavía carecen de acceso privado.
+`npm run build` genera el instalador de Windows. [GitHub Actions](https://github.com/Santi-PdR/EC-Launcher/actions/workflows/windows.yml) ejecuta pruebas, compilación y capturas.
 
 ## Documentación
 
-- [Estado del proyecto y continuidad](docs/project-handoff.md)
-- [Funciones y distribución](docs/launcher-features.md)
-- [Noticias y calendario](docs/community-feed.md)
-- [Portadas y créditos](docs/cover-art.md)
-- [Galería de capturas](docs/gallery.md)
-- [Decisiones sobre las 25 propuestas](docs/25-launcher-ideas.md)
+- [Estado y continuidad](docs/project-handoff.md)
+- [Publicación WebDAV y configuración](docs/owner-publishing.md)
+- [Funciones del launcher](docs/launcher-features.md)
+- [Canales de noticias](docs/community-feed.md)
+- [Portadas y fuentes](docs/cover-art.md)
+- [Galería](docs/gallery.md)
+- [Ideas aceptadas](docs/25-launcher-ideas.md)
 
-El motor usa las bibliotecas [XMCL](https://xmcl.app/en/core/). Las portadas externas pueden requerir permisos de redistribución.
+El juego y la instalación se integran con [XMCL](https://xmcl.app/en/core/).

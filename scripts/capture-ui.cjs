@@ -132,6 +132,16 @@ app.whenReady().then(async()=>{
   await click('[data-page="home"]');
   await click('[data-action="select"][data-id="siege"]');
   await click('[data-page="settings"]');
+  await click('[data-action="settings-section"][data-id="advanced"]');
+  await click('[data-action="go-admin"]');
+  await waitFor(()=>evaluate("!!document.getElementById('owner-confirm')"),'alta del propietario');
+  await evaluate("document.getElementById('owner-password').value='capture owner phrase';document.getElementById('owner-confirm').value='capture owner phrase'");
+  await click('[data-action="owner-authenticate"]');
+  await waitFor(()=>evaluate("document.querySelector('[data-page=admin]')===null&&document.querySelector('main h1')?.textContent==='Herramientas del propietario'"),'panel del propietario');
+  await capture('herramientas-propietario');
+  await click('[data-action="owner-lock"]');
+  await waitFor(()=>evaluate("document.querySelector('main h1')?.textContent==='Ajustes'"),'panel bloqueado');
+  await click('[data-page="settings"]');
   await click('[data-action="season-settings"]');
   for(const season of ['normal','winter','yearend']){
     await evaluate("document.getElementById('season-mode').value="+JSON.stringify(season));

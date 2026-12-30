@@ -38,7 +38,7 @@ function compareSkins(){
  window.ECSkinView.mount(document.querySelector('.compare-left'),skinPreview||defaultSkin,state.skinModel==='slim');
  window.ECSkinView.mount(document.querySelector('.compare-right'),window.compareSkin,state.skinModel==='slim');
 }
-let communityView='channels',calendarDay=0,calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+let communityView='channels',calendarDay=0,calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),ownerRemoteConfig={};
 const navItems=[['home','Portada','home'],['installs','Instalaciones','layers'],['shots','Galería','image'],['community','Comunidad','globe'],['settings','Ajustes','settings']];
 const backgroundsFor=id=>(window.EC_COVERS||[]).filter(x=>x.experience===id);
 function currentBackground(id){
@@ -233,13 +233,50 @@ function settings(){
  <section class="settings-content"><header><div class="settings-heading-icon">${icon(title[2],23)}</div><div><h2>${title[1]}</h2><p>Opciones de ${title[1].toLowerCase()}.</p></div></header>
  <div class="settings-rows">${rows[title[0]]()}</div></section></div>`;
 }
-function admin(){return heading('Herramientas del propietario','Prepara publicaciones y exporta la configuración que se incluye en la distribución.')+`<section class="panel"><h2>Publicar modpack</h2><p>Selecciona una carpeta de origen y una carpeta de publicación. Se generará un manifiesto con las versiones de cada archivo.</p><label class="field">Experiencia<select id="admin-id">${experiences.map(e=>`<option value="${e.id}">${e.name}</option>`).join('')}</select></label>
-  <label class="field">Carpeta de origen<div class="row"><input id="source" class="grow" readonly placeholder="Seleccionar carpeta"><button class="secondary" data-action="pick-source">Elegir</button></div></label>
-  <label class="field">Carpeta de publicación<div class="row"><input id="destination" class="grow" readonly placeholder="Seleccionar carpeta"><button class="secondary" data-action="pick-destination">Elegir</button></div></label>
-  <label class="field">Versión<input id="pack-version" value="1.0.0"></label>
-  <label class="field">Notas de versión<textarea id="pack-notes" maxlength="4000" placeholder="Describe los cambios de esta publicación"></textarea></label>
-  <div class="row"><button class="secondary" data-action="export-distribution">Exportar distribución</button><button class="secondary" data-action="feeds">Fuentes de modpacks</button><button class="secondary" data-action="community-settings">Fuente de noticias</button><button class="secondary" data-action="status-settings">Estado de servidores</button><button class="secondary" data-action="update-settings">Distribución del launcher</button></div>
-  <div class="row"><button class="secondary" data-action="import-file">Añadir o reemplazar archivo</button><button class="primary" data-action="publish">Generar publicación</button></div></section>`;}
+function admin(){
+ return heading('Herramientas del propietario','Publica modpacks y configura los servicios incluidos en la distribución.')+
+ `<section class="panel"><div class="owner-panel-head"><div><span class="eyebrow">ACCESO PROTEGIDO</span><h2>Publicación remota</h2><p>Sube los archivos a WebDAV y publica el manifiesto al final para avisar a los jugadores cuando esté listo.</p></div><button class="secondary" data-action="owner-lock">Bloquear</button></div>
+ <div class="admin-columns"><div>
+ <label class="field">Destino WebDAV HTTPS<input id="dav-endpoint" type="url" value="${esc(ownerRemoteConfig.endpoint||'')}" placeholder="https://servidor.example/dav/packs/"></label>
+ <label class="field">URL pública de manifiestos<input id="dav-public" type="url" value="${esc(ownerRemoteConfig.publicBase||'')}" placeholder="https://descargas.example/modpacks/"></label>
+ <label class="field">Usuario WebDAV<input id="dav-user" value="${esc(ownerRemoteConfig.username||'')}"></label>
+ <label class="field">Clave o token WebDAV<input id="dav-password" type="password" autocomplete="new-password" placeholder="${ownerRemoteConfig.configured?'Guardado de forma cifrada. Déjalo vacío para conservarlo.':'Se protege con el almacén de credenciales de Windows.'}"></label>
+ <button class="secondary" data-action="owner-save-remote">Guardar destino</button></div>
+ <div><label class="field">Experiencia<select id="admin-id">${experiences.map(e=>`<option value="${e.id}">${e.name}</option>`).join('')}</select></label>
+ <label class="field">Carpeta de modpack<div class="row"><input id="source" class="grow" readonly placeholder="Seleccionar carpeta"><button class="secondary" data-action="pick-source">Elegir</button></div></label>
+ <label class="field">Versión<input id="pack-version" value="1.0.0"></label>
+ <label class="field">Notas de versión<textarea id="pack-notes" maxlength="4000" placeholder="Resume los mods añadidos, actualizados o retirados"></textarea></label>
+ <div class="row"><button class="primary" data-action="remote-publish">Publicar en WebDAV</button><button class="secondary" data-action="publish">Preparar carpeta local</button></div>
+ <div id="owner-publish-status" class="hint" aria-live="polite"></div></div></div></section>
+ <section class="panel"><h2>Distribución y comunidad</h2><p>Estas fuentes se protegen con el acceso del propietario y se incluyen al exportar la configuración del instalador.</p>
+ <div class="row"><button class="secondary" data-action="feeds">Fuentes de modpacks</button><button class="secondary" data-action="community-settings">Noticias</button><button class="secondary" data-action="status-settings">Estado de servidores</button><button class="secondary" data-action="update-settings">Actualizaciones del launcher</button><button class="secondary" data-action="export-distribution">Exportar configuración</button></div></section>`;
+}
+
+
+function ownerAccessDialog(configured){
+ const title=configured?'Acceso del propietario':'Crear acceso del propietario';
+ const body=configured?field('Frase de acceso','owner-password','','password','La clave permanece en este equipo.')+
+ '<p class="hint">Usa una frase larga que no reutilices en otros servicios.</p>':
+ field('Nueva frase de acceso','owner-password','','password','Mínimo 12 caracteres. Se protege con el almacén de credenciales de Windows.')+
+ field('Repetir frase de acceso','owner-confirm','','password');
+ dialog(title,body,btn('Cancelar','close')+btn(configured?'Desbloquear':'Crear acceso','owner-authenticate',true));
+ document.getElementById('owner-password')?.focus();
+}
+async function enterOwner(){
+ const status=await call('ownerStatus');
+ if(!status.encryption){toast('El almacén protegido de Windows no está disponible.');return}
+ window.ownerSetupMode=!status.configured;
+ ownerAccessDialog(status.configured);
+}
+async function unlockOwner(){
+ const password=value('owner-password');
+ if(window.ownerSetupMode){
+  if(password!==value('owner-confirm'))throw new Error('Las frases de acceso no coinciden.');
+  await call('ownerSetup',password);
+ }else await call('ownerLogin',password);
+ ownerRemoteConfig=await call('ownerRemote');
+ page='admin';closeDialog();render();
+}
 async function save(){await call('save',state)}
 async function loadShots(){try{shots=await call('shots')}catch(err){toast(err.message)}if(page==='shots')render()}
 async function loadOverview(){try{overview=await call('overview')}catch{}if(page==='installs')render()}
@@ -459,7 +496,20 @@ document.addEventListener('click',async ev=>{
     if(a==='account'){accountDialog();return}
     if(a==='save-account'){if(!/^[A-Za-z0-9_]{3,16}$/.test(value('username'))){toast('Usa un nombre de 3 a 16 caracteres válidos.');return}state.username=value('username');await save();closeDialog();render();toast('Perfil guardado');return}
     if(a==='go-settings'){page='settings';render();return}
-    if(a==='go-admin'){page='admin';render();return}
+    if(a==='go-admin'){await enterOwner();return}
+    if(a==='owner-authenticate'){await unlockOwner();return}
+    if(a==='owner-lock'){await call('ownerLogout');page='settings';render();toast('Panel bloqueado');return}
+    if(a==='owner-save-remote'){
+      ownerRemoteConfig=await call('ownerSaveRemote',{endpoint:value('dav-endpoint'),publicBase:value('dav-public'),username:value('dav-user'),password:value('dav-password')});
+      const password=document.getElementById('dav-password');if(password)password.value='';render();toast('Destino WebDAV guardado');return
+    }
+    if(a==='remote-publish'){
+      const source=value('source'),id=value('admin-id'),version=value('pack-version');if(!source||!version){toast('Selecciona una carpeta y escribe la versión.');return}
+      if(!ownerRemoteConfig.configured){toast('Guarda primero el destino WebDAV.');return}
+      b.disabled=true;const status=document.getElementById('owner-publish-status');if(status)status.textContent='Subiendo archivos oficiales…';
+      try{const result=await call('ownerPublish',{source,id,version,notes:value('pack-notes')});state.feeds={...state.feeds,[id]:result.manifestUrl};await save();toast('Modpack publicado. El manifiesto ya está disponible.')}
+      finally{b.disabled=false}return
+    }
     if(a==='runtime-settings'){runtimeDialog();return}
     if(a==='pick-java'){let p=await call('pick','executable');if(p)document.getElementById('java-path').value=p;return}
     if(a==='save-runtime'){let memory=Number(value('memory'));if(!Number.isSafeInteger(memory)||memory<1024){toast('La memoria mínima es 1024 MB.');return}state.javaMode=value('java-mode')==='custom'?'custom':'managed';state.javaPath=value('java-path')||'java';state.memory=memory;await save();closeDialog();toast('Java configurado');return}
@@ -564,7 +614,7 @@ document.addEventListener('click',async ev=>{
   }catch(err){toast(err.message||'No se pudo completar la acción.')}
 });
 async function launch(id){await call('launch',id);toast('Minecraft iniciado')}
-if(desktop?.onProgress)desktop.onProgress(message=>{if(message?.instance&&packTasks.has(message.instance)){taskProgress.set(message.instance,message);drawTasks()}const el=document.getElementById('game-progress');if(el)el.textContent=typeof message==='string'?message:message.file+' · '+(message.done/1048576).toFixed(1)+' / '+(message.total/1048576).toFixed(1)+' MB'+downloadRate(message);const bar=document.querySelector('.progress i');if(bar&&message?.total)bar.style.width=Math.min(100,100*message.done/message.total)+'%'});
+if(desktop?.onProgress)desktop.onProgress(message=>{if(message?.instance&&packTasks.has(message.instance)){taskProgress.set(message.instance,message);drawTasks()}if(message?.phase==='remote-publish'){const status=document.getElementById('owner-publish-status');if(status)status.textContent=message.total?`Subiendo ${message.file} · ${Math.floor(100*message.done/message.total)}%`:`Subiendo ${message.file}…`}const el=document.getElementById('game-progress');if(el)el.textContent=typeof message==='string'?message:message.file+' · '+(message.done/1048576).toFixed(1)+' / '+(message.total/1048576).toFixed(1)+' MB'+downloadRate(message);const bar=document.querySelector('.progress i');if(bar&&message?.total)bar.style.width=Math.min(100,100*message.done/message.total)+'%'});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!busy)closeDialog()});
 function packDetails(plan){
  return `<div class="pack-summary"><strong>Versión ${esc(plan.version||'publicada')}</strong><span>${(plan.bytes/1048576).toFixed(1)} MB</span></div>
