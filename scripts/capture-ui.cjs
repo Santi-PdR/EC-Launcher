@@ -66,6 +66,11 @@ app.whenReady().then(async()=>{
   await waitFor(()=>evaluate("!!document.querySelector('.empty-community')"),'comunidad vacía');
   await evaluate("communityData={channels:[{id:'channel-0',name:'Anuncios',description:'Noticias del servidor',url:'https://discord.gg/example',messages:[{title:'Ejemplo de anuncio',text:'Publicación de muestra para la galería.',author:'Eternal Craft',date:'28 dic 2026'}]},{id:'channel-1',name:'Eventos',description:'Eventos de la comunidad',url:'',messages:[]}]};communityChannel='channel-0';render()");
   await capture('comunidad-ejemplo');
+  await evaluate("communityData.events=[{title:'Evento de ejemplo',description:'Actividad de muestra',startsAt:new Date().toISOString()}]");
+  await click('[data-action="community-view"][data-id="calendar"]');
+  await waitFor(()=>evaluate("!!document.querySelector('.calendar-grid')"),'calendario');
+  await capture('calendario-ejemplo');
+  await click('[data-action="community-view"][data-id="channels"]');
   await click('[data-action="community-channel"][data-id="channel-1"]');
   await waitFor(()=>evaluate("!!document.querySelector('.empty-community')"),'canal vacío');
   await click('[data-page="settings"]');
@@ -120,6 +125,10 @@ app.whenReady().then(async()=>{
   await click('[data-action="account-page"]');
   await waitFor(()=>evaluate("!!document.querySelector('.skin-stage')"),'modelo 3D');
   await capture('cuenta');
+  await click('[data-action="edit-skin"]');
+  await waitFor(()=>evaluate("document.querySelector('[data-status]')?.textContent.includes('Alt')"),'editor de skin');
+  await capture('editor-skin');
+  await click('[data-action="close"]');
   await click('[data-page="home"]');
   await click('[data-action="select"][data-id="siege"]');
   await click('[data-page="settings"]');

@@ -17,7 +17,7 @@ async function readSettings(){
   try{distribution=JSON.parse(await fs.readFile(path.join(__dirname,'distribution.json'),'utf8'))}catch(e){if(e.code!=='ENOENT')throw e}
   return {root,...stored,feeds:{...stored.feeds,...distribution.feeds},preserve:distribution.preserve||stored.preserve||['saves','screenshots','options.txt','resourcepacks','shaderpacks'],
     communityFeed:distribution.communityFeed||stored.communityFeed,communityUrl:distribution.communityUrl||stored.communityUrl,
-    updateUrl:distribution.updateUrl||stored.updateUrl};
+    updateUrl:distribution.updateUrl||stored.updateUrl,statusFeeds:{...stored.statusFeeds,...distribution.statusFeeds}};
 }
 async function writeSettings(s){
   settings=s;
@@ -44,6 +44,14 @@ function register(){
   handle('plan',async id=>({...await packs.plan(settings,id),game:await game.installationStatus(settings,id)}));
   handle('prepareGame',id=>game.prepare(settings,id,message=>win?.webContents.send('ec:progress',message)));
   handle('sync',(id,approved)=>packs.sync(settings,id,approved,message=>win?.webContents.send('ec:progress',{...message,instance:id})));
+  handle('serverStatus',async id=>{
+    if(!packs.ids.includes(id)||!settings.statusFeeds?.[id])return null;
+    const response=await fetch(settings.statusFeeds[id],{signal:AbortSignal.timeout(10000)});
+    if(!response.ok)return null;
+    const s=await response.json();if(typeof s.online!=='boolean')return null;
+    const time=Date.parse(s.updatedAt);if(!Number.isFinite(time)||Math.abs(Date.now()-time)>300000)return null;
+    return {online:s.online,players:Number.isSafeInteger(s.players)?s.players:null,maxPlayers:Number.isSafeInteger(s.maxPlayers)?s.maxPlayers:null};
+  });
   handle('packUpdates',()=>packs.checkUpdates(settings));
   handle('listMods',id=>packs.listMods(settings,id));
   handle('setPersonal',(id,paths)=>packs.setPersonal(settings,id,paths));
@@ -64,6 +72,22 @@ function register(){
   handle('chooseSkin',async()=>{
     const r=await dialog.showOpenDialog(win,{properties:['openFile'],filters:[{name:'Skin PNG',extensions:['png']}]});
     return r.canceled?'':library.saveSkin(app.getPath('userData'),r.filePaths[0]);
+  });
+  function skinBytes(data){
+    if(typeof data!=='string'||!data.startsWith('data:image/png;base64,')||data.length>1500000)throw new Error('Skin no válida.');
+    return library.validateSkin(Buffer.from(data.slice(22),'base64'));
+  }
+  handle('saveEditedSkin',async data=>{
+    const bytes=skinBytes(data),dir=app.getPath('userData');await fs.mkdir(dir,{recursive:true});
+    await fs.writeFile(path.join(dir,'preview-skin.png'),bytes);return library.readSkin(dir);
+  });
+  handle('exportSkin',async data=>{
+    const bytes=skinBytes(data),r=await dialog.showSaveDialog(win,{defaultPath:'eternal-skin.png',filters:[{name:'Skin PNG',extensions:['png']}]});
+    if(r.canceled)return false;await fs.writeFile(r.filePath,bytes);return true;
+  });
+  handle('pickSkinPreview',async()=>{
+    const r=await dialog.showOpenDialog(win,{properties:['openFile'],filters:[{name:'Skin PNG',extensions:['png']}]});
+    if(r.canceled)return '';return 'data:image/png;base64,'+library.validateSkin(await fs.readFile(r.filePaths[0])).toString('base64');
   });
   handle('stats',()=>stats.read(settings.username));
   handle('overview',async()=>{
@@ -90,8 +114,8 @@ function register(){
   handle('exportDistribution',async()=>{
     const r=await dialog.showSaveDialog(win,{defaultPath:'distribution.json',filters:[{name:'Configuración JSON',extensions:['json']}]});
     if(r.canceled)return false;
-    const {feeds,preserve,communityFeed,communityUrl,updateUrl}=settings;
-    await fs.writeFile(r.filePath,JSON.stringify({feeds,preserve,communityFeed,communityUrl,updateUrl},null,2));return true;
+    const {feeds,preserve,communityFeed,communityUrl,updateUrl,statusFeeds}=settings;
+    await fs.writeFile(r.filePath,JSON.stringify({feeds,preserve,communityFeed,communityUrl,updateUrl,statusFeeds},null,2));return true;
   });
   handle('publish',options=>packs.publish(options));
   handle('importFile',options=>packs.importFile(options));
@@ -110,7 +134,7 @@ function register(){
 }
 function applyIcon(){
   if(!win||win.isDestroyed())return;
-  const seasonal=seasons.current(settings?.season)!=='normal';
+  const seasonal=['winter','christmas','yearend'].includes(seasons.current(settings?.season));
   win.setIcon(path.join(__dirname,seasonal?'../assets/icon-winter.ico':'../assets/icon.ico'));
 }
 function createWindow(){

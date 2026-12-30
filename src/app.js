@@ -1,4 +1,5 @@
 const icons = {
+  bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 9h18c0-1-3-2-3-9M10 20h4"/>',
   home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
   layers:'<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',
   image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-3 5 5"/>',
@@ -18,14 +19,26 @@ const icons = {
   tool:'<path d="M14 5a6 6 0 0 0-7 8l-5 5 4 4 5-5a6 6 0 0 0 8-7l-4 4-4-4z"/>'
 };
 function icon(name,size=20){return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]||''}</svg>`}
-function brandLogo(){return `<img class="brand-mark" src="../assets/eternal-icon${seasonNow()==='normal'?'':'-winter'}.png" alt="">`}
+function brandLogo(){return `<img class="brand-mark" src="../assets/eternal-icon${['winter','christmas','yearend'].includes(seasonNow())?'-winter':''}.png" alt="">`}
 const experiences=[
   {id:'siege',name:'SIEGE',sub:'Asedio táctico',tag:'Combate por equipos',quote:'Nothing to say, after all this time?',desc:'Dummies vs Noobs'},
   {id:'ghouls',name:'GHOULS',sub:'Supervivencia cooperativa',tag:'Supervivencia',quote:'Hold steady!',desc:'Supervivencia cooperativa'},
   {id:'eternal',name:'ETERNAL · SEASON 3',sub:'Mundo de temporada',tag:'Aventura',quote:'And the universe said I love you.',desc:'Mundo de temporada'},
   {id:'jobs',name:'JOBS',sub:'Ascenso dimensional',tag:'Objetivos por dimensión',quote:'Find your way back to the Overworld.',desc:'Fuiste secuestrado y llevado a otra dimensión. Cumple objetivos para ascender hasta regresar al Overworld.'}
 ];
-const packTasks=new Map(),taskProgress=new Map(),seenPacks=new Set(),packQueue=[];let packChecking=false;
+const serverStatuses={},packTasks=new Map(),taskProgress=new Map(),seenPacks=new Set(),packQueue=[];let packChecking=false;
+function openSkinEditor(){
+ dialog('Editor de skin','<div class="skin-editor"></div>',btn('Exportar PNG','editor-export')+btn('Guardar skin','editor-save',true));
+ window.activeEditor=window.ECSkinEditor.mount(document.querySelector('.skin-editor'),skinPreview||defaultSkin,state.skinModel==='slim');
+}
+function compareSkins(){
+ window.compareSkin=skinPreview||defaultSkin;
+ dialog('Comparar skins','<div class="skin-compare"><section><h3>Actual</h3><div class="skin-view compare-left" tabindex="0"></div></section><section><h3>Alternativa</h3><div class="skin-view compare-right" tabindex="0"></div></section></div>',
+ btn('Elegir PNG','compare-pick')+btn('Usar alternativa','compare-save',true));
+ window.ECSkinView.mount(document.querySelector('.compare-left'),skinPreview||defaultSkin,state.skinModel==='slim');
+ window.ECSkinView.mount(document.querySelector('.compare-right'),window.compareSkin,state.skinModel==='slim');
+}
+let communityView='channels',calendarDay=0,calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 const navItems=[['home','Portada','home'],['installs','Instalaciones','layers'],['shots','Galería','image'],['community','Comunidad','globe'],['settings','Ajustes','settings']];
 const backgroundsFor=id=>(window.EC_COVERS||[]).filter(x=>x.experience===id);
 function currentBackground(id){
@@ -67,12 +80,14 @@ function render(){
   document.body.dataset.theme=state.theme;
   document.body.dataset.season=seasonNow();
   document.body.dataset.motion=state.motion===false?'off':'on';
+  document.body.dataset.performance=state.launcherPerformance||'balanced';
   let current=navItems.find(n=>n[0]===page)?.[1]||({account:'Cuenta',community:'Comunidad',admin:'Administración'}[page]||'Eternal Craft');
   document.querySelector('#app').innerHTML=`<div class="shell ${state.compact?'compact':''}"><aside class="sidebar"><div class="brand">${brandLogo()}<div class="brand-copy"><div class="brand-name">Eternal Craft</div><div class="brand-sub">LAUNCHER</div></div></div>
   <div class="nav-caption">NAVEGACIÓN</div><nav class="nav" aria-label="Navegación principal">${navItems.map(([id,label,ic])=>`<button data-page="${id}" title="${label}" class="${page===id?'active':''}" ${page===id?'aria-current="page"':''}>${icon(ic)}<span class="nav-label">${label}</span></button>`).join('')}</nav>
   <div class="sidebar-bottom"><div class="sidebar-version">Eternal Craft &nbsp;·&nbsp; v0.2.0</div><button class="collapse" data-action="collapse" title="Plegar o desplegar navegación">${icon('collapse')}<span>Minimizar menú</span></button></div></aside>
-  <div class="workspace" data-page="${page}" style="--ambient-art:url('${ambient(selected)}')"><header class="topbar"><div class="breadcrumb"><span>Eternal Craft</span>${icon('right',14)}<strong>${current}</strong></div><button class="account" data-action="account-page"><span class="avatar">${headPreview?`<img src="${headPreview}" alt="">`:icon('user',21)}</span><span><div class="account-name">${esc(state.username||'Invitado')}</div><div class="account-meta">${state.username?'Perfil local':'Cuenta Minecraft'}</div></span><span class="chevron">${icon('down',16)}</span></button></header>
+  <div class="workspace" data-page="${page}" style="--ambient-art:url('${ambient(selected)}')"><header class="topbar"><div class="breadcrumb"><span>Eternal Craft</span>${icon('right',14)}<strong>${current}</strong></div><div class="top-actions"><button class="notice-button" data-action="notifications" aria-label="Notificaciones">${icon('bell',20)}<span class="notice-count" hidden></span></button><button class="account" data-action="account-page"><span class="avatar">${headPreview?`<img src="${headPreview}" alt="">`:icon('user',21)}</span><span><div class="account-name">${esc(state.username||'Invitado')}</div><div class="account-meta">${state.username?'Perfil local':'Cuenta Minecraft'}</div></span><span class="chevron">${icon('down',16)}</span></button></div></header>
   <main class="content">${page==='home'?home():page==='installs'?installs():page==='shots'?captures():page==='settings'?settings():page==='account'?accountPage():page==='community'?communityPage():admin()}</main></div></div>`;
+  updateNoticeBadge();
   if(page==='account')window.ECSkinView?.mount(document.querySelector('.skin-view'),skinPreview||defaultSkin,!!skinPreview&&state.skinModel==='slim');
 }
 function home(){
@@ -81,7 +96,7 @@ function home(){
   `<section class="hero" data-experience="${e.id}" data-background="${esc(currentBackground(e.id)?.id||'')}" aria-label="Experiencia seleccionada"><div class="hero-art" style="background-image:url('${art(e.id)}')"></div><div class="hero-shade"></div><div class="season-trim" aria-hidden="true"></div>
   <div class="scene-particles" aria-hidden="true">${Array.from({length:12},(_,i)=>'<i style="--n:'+i+'"></i>').join('')}</div>
   <div class="hero-content"><div class="hero-tag">${icon('cube',15)} ${e.tag}</div><h2>${e.name}</h2><p class="hero-description">“${esc(quoteFor(e.id))}”</p>${e.id==='jobs'?`<p class="hero-lore">${esc(e.desc)}</p>`:''}
-  <div class="hero-meta"><span>${icon('globe',16)} Multijugador</span><span>${icon('layers',16)} Modpack oficial</span></div>
+  <div class="hero-meta"><span class="server-status" data-id="${e.id}">${icon('globe',16)} ${esc(statusText(e.id))}</span><span>${icon('layers',16)} Modpack oficial</span></div>
   <button class="primary play" data-action="play" data-id="${e.id}">${icon('play',19)} JUGAR</button></div><div class="hero-index">${String(index).padStart(2,'0')} / 04</div>${backgroundsFor(e.id).length>1?`<div class="scene-controls"><button data-action="cycle-background" data-id="${e.id}" data-step="-1" aria-label="Portada anterior">${icon('right',16)}</button><span>Portada ${backgroundsFor(e.id).findIndex(x=>x.id===currentBackground(e.id)?.id)+1} / ${backgroundsFor(e.id).length}</span><button data-action="cycle-background" data-id="${e.id}" data-step="1" aria-label="Portada siguiente">${icon('right',16)}</button><button data-action="open-background" data-id="${e.id}" aria-label="Abrir galería de fondos" title="Galería de fondos">${icon('grid',16)}</button></div>`:''}</section>
   <div class="section-head"><h2>Experiencias</h2><span>4 disponibles</span></div>
   <div class="experience-grid">${experiences.map(e=>`<button data-action="select" data-id="${e.id}" data-cover="${esc(currentBackground(e.id)?.id||'')}" aria-pressed="${e.id===selected}" class="experience ${e.id===selected?'selected':''}"><div class="card-art" style="background-image:url('${art(e.id)}')"><div class="cover-title"><div class="card-title">${e.name}</div><div class="card-sub">“${esc(quoteFor(e.id))}”</div></div></div></button>`).join('')}</div>`;
@@ -119,7 +134,7 @@ function accountPage(){
  <div class="account-layout account-detail"><section class="panel skin-panel"><div class="account-panel-head"><h2>Tu skin</h2><span>${state.skinModel==='slim'?'Modelo slim':'Modelo clásico'}</span></div>
  <div class="skin-view" tabindex="0" aria-label="Modelo 3D de skin. Usa las flechas para girar."></div>
  <p class="skin-hint">Arrastra el modelo o usa las flechas para girarlo.</p>
- <div class="row">${btn('Elegir skin PNG','choose-skin')}${btn('Cambiar modelo','skin-model')}</div></section>
+ <div class="row">${btn('Elegir skin PNG','choose-skin')}${btn('Cambiar modelo','skin-model')+btn('Editar skin','edit-skin')+btn('Comparar','compare-skin')}</div></section>
  <section class="panel activity-panel"><div class="account-panel-head"><h2>Actividad</h2><span>En este equipo</span></div>
  <div class="activity-summary"><div><small>Tiempo total</small><strong>${hours(total)}</strong></div><div><small>Sesiones</small><strong>${sessions}</strong></div></div>
  <div class="activity-highlight"><span>Más jugada</span><strong>${total?esc(top.e.name):'Sin sesiones'}</strong></div>
@@ -132,17 +147,58 @@ function accountPage(){
 }
 function hours(ms){return (ms/3600000).toFixed(1)+' h'}
 function downloadRate(m){const elapsed=(Date.now()-downloadStarted)/1000;if(!downloadStarted||elapsed<1||!m.done||!m.total)return '';const speed=m.done/elapsed;return ' · '+(speed/1048576).toFixed(1)+' MB/s · '+Math.ceil((m.total-m.done)/speed)+' s restantes'}
-function communityPage(){
+function communityChannelsPage(){
  const channels=communityData.channels||[],channel=channels.find(c=>c.id===communityChannel)||channels[0];
- return heading('Comunidad','Noticias y anuncios de Eternal Craft.')+
- `<div class="community-layout"><nav class="community-nav" aria-label="Canales de comunidad"><div class="eyebrow">CANALES</div>
+ return `<div class="community-layout"><nav class="community-nav" aria-label="Canales de comunidad"><div class="eyebrow">CANALES</div>
  ${channels.map(c=>`<button data-action="community-channel" data-id="${c.id}" class="${channel?.id===c.id?'active':''}" ${channel?.id===c.id?'aria-current="page"':''}><span>#</span>${esc(c.name)}</button>`).join('')}
  </nav><section class="community-content"><header class="community-head"><div><h2>${channel?'# '+esc(channel.name):'Noticias'}</h2><p>${esc(channel?.description||'Publicaciones de la comunidad')}</p></div>
  <div class="row">${btn('Actualizar','refresh-community')}${channel?.url?`<button class="secondary" data-action="open-channel" data-url="${esc(channel.url)}">Abrir en Discord</button>`:''}</div></header>
- ${channel?.messages?.length?channel.messages.map(m=>`<article class="news-card">${m.title?`<h3>${esc(m.title)}</h3>`:''}<p>${esc(m.text)}</p><footer><span>${esc(m.author)}</span><time>${esc(m.date)}</time></footer></article>`).join(''):
+ ${channel?.messages?.length?[...channel.messages].sort((a,b)=>Number(b.pinned)-Number(a.pinned)).map(m=>`<article class="news-card ${m.pinned?'pinned':''}">${m.pinned?'<span class="pin-label">Fijado</span>':''}${m.title?`<h3>${esc(m.title)}</h3>`:''}<p>${esc(m.text)}</p><footer><span>${esc(m.author)}</span><time>${esc(m.date)}</time></footer></article>`).join(''):
  `<div class="empty-community">${icon('globe',28)}<h3>Sin publicaciones</h3><p>${channel?'Este canal todavía no tiene anuncios.':'Cuando el propietario publique un canal, aparecerá aquí.'}</p>
  ${state.communityUrl?btn('Abrir Discord','open-community'):''}</div>`}
  </section></div>`;
+}
+function calendarPage(){
+ const y=calendarMonth.getFullYear(),m=calendarMonth.getMonth(),offset=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+ const events=(communityData.events||[]).filter(e=>{const d=new Date(e.startsAt);return d.getFullYear()===y&&d.getMonth()===m}).sort((a,b)=>Date.parse(a.startsAt)-Date.parse(b.startsAt));
+ const dayOf=e=>new Date(e.startsAt).getDate(),shown=calendarDay?events.filter(e=>dayOf(e)===calendarDay):events;
+ return `<section class="calendar-panel"><header class="community-head"><h2>${calendarMonth.toLocaleDateString('es',{month:'long',year:'numeric'})}</h2>
+ <div class="row">${btn('Anterior','calendar-prev')}${btn('Hoy','calendar-today')}${btn('Siguiente','calendar-next')}</div></header>
+ <div class="calendar-grid">${['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(d=>`<span class="calendar-label">${d}</span>`).join('')}
+ ${Array.from({length:offset},()=>'<span></span>').join('')}
+ ${Array.from({length:days},(_,i)=>`<button class="calendar-day ${calendarDay===i+1?'active':''}" data-action="calendar-day" data-id="${i+1}" aria-label="Día ${i+1}">${i+1}${events.some(e=>dayOf(e)===i+1)?'<i></i>':''}</button>`).join('')}</div>
+ <h3>${calendarDay?'Eventos del día '+calendarDay:'Eventos del mes'}</h3>
+ ${shown.length?shown.map(e=>`<article class="news-card"><h3>${esc(e.title)}</h3><p>${esc(e.description)}</p><footer>${new Date(e.startsAt).toLocaleString('es')}</footer></article>`).join(''):'<p class="hint">No hay eventos publicados para este período.</p>'}
+ ${calendarDay?btn('Ver todo el mes','calendar-clear'):''}</section>`;
+}
+function notificationCenter(){
+ const list=state.notifications||[];state.notifications=list.map(n=>({...n,read:true}));save().catch(()=>{});updateNoticeBadge();
+ dialog('Notificaciones',list.length?`<div class="notice-list">${list.map(n=>`<article class="news-card"><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p><footer>${esc(new Date(n.date).toLocaleString('es'))}</footer>
+ ${n.kind==='pack'?btn('Revisar modpack','review-pack',false,`data-id="${esc(n.id)}"`):n.kind==='launcher'?btn('Consultar versión','notice-launcher'):''}</article>`).join('')}</div>`:'<p>No hay notificaciones todavía.</p>',btn('Cerrar','close'));
+}
+function updateNoticeBadge(){
+ const el=document.querySelector('.notice-count');if(el){const n=(state.notifications||[]).filter(x=>!x.read).length;el.textContent=n?String(n):'';el.hidden=!n}
+}
+function recordNotice(n){
+ const list=state.notifications||[];if(list.some(x=>x.key===n.key))return;
+ state.notifications=[{...n,date:new Date().toISOString(),read:false},...list].slice(0,50);
+ save().catch(()=>{});updateNoticeBadge();
+}
+async function loadServerStatus(id){
+ if(!desktop)return;
+ try{serverStatuses[id]=await call('serverStatus',id)}catch{serverStatuses[id]=null}
+ const el=document.querySelector('.server-status[data-id="'+id+'"]');
+ if(el)el.innerHTML=icon('globe',16)+' '+esc(statusText(id));
+}
+function statusText(id){
+ const s=serverStatuses[id];if(!s)return 'Estado sin publicar';
+ if(!s.online)return 'Servidor desconectado';
+ return s.maxPlayers?`En línea · ${s.players??0}/${s.maxPlayers}`:'Servidor en línea';
+}
+function communityPage(){
+ return heading('Comunidad','Noticias y eventos de Eternal Craft.')+
+ `<div class="community-tabs">${[['channels','Canales'],['calendar','Calendario']].map(([id,l])=>`<button class="secondary ${communityView===id?'active':''}" data-action="community-view" data-id="${id}">${l}</button>`).join('')}</div>`+
+ (communityView==='calendar'?calendarPage():communityChannelsPage());
 }
 function settingRow(ic,title,desc,action,value,kind='button'){
  const toggle=kind==='toggle', on=value===true;
@@ -152,7 +208,7 @@ function settingRow(ic,title,desc,action,value,kind='button'){
 }
 function settings(){
  const sections=[['appearance','Apariencia','image'],['account','Cuenta','user'],['game','Juego e instalaciones','layers'],['community','Comunidad','globe'],['advanced','Avanzado','settings']];
- const season={auto:'Automática',normal:'Normal',winter:'WINTERS',yearend:'Fin de año'}[state.season||'auto'];
+ const season={auto:'Automática',normal:'Normal',winter:'WINTERS',yearend:'Fin de año',christmas:'Navidad',halloween:'Halloween',easter:'Pascua'}[state.season||'auto'];
  const theme={glacier:'Azul glaciar',sapphire:'Azul zafiro',indigo:'Azul índigo'}[state.theme]||'Azul glaciar';
  const rotation=state.backgroundRotation==='off'?'Desactivada':(state.rotationSeconds||15)+' s';
  const rows={
@@ -160,6 +216,7 @@ function settings(){
     settingRow('grid','Portadas','Elige imágenes y guarda tus favoritas por experiencia.','scene-settings','Elegir')+
     settingRow('refresh','Rotación de portadas','Alterna fondos y frases mientras visitas la portada.','rotation-settings',rotation)+
     settingRow('settings','Color de acento','Color de botones y elementos seleccionados.','theme',theme)+
+    settingRow('tool','Rendimiento del launcher','Ajusta los efectos visuales de la aplicación.','launcher-performance',({low:'Ligero',balanced:'Equilibrado',high:'Completo'}[state.launcherPerformance]||'Equilibrado'))+
     settingRow('layers','Animaciones','Transiciones y efectos decorativos.','motion',state.motion!==false,'toggle')+
     settingRow('collapse','Menú lateral compacto','Reduce la navegación a sus iconos.','collapse',!!state.compact,'toggle'),
   account:()=>settingRow('user','Perfil de Minecraft','Nombre y tipo de perfil utilizado para iniciar el juego.','account-page',state.username||'Abrir cuenta')+
@@ -181,7 +238,7 @@ function admin(){return heading('Herramientas del propietario','Prepara publicac
   <label class="field">Carpeta de publicación<div class="row"><input id="destination" class="grow" readonly placeholder="Seleccionar carpeta"><button class="secondary" data-action="pick-destination">Elegir</button></div></label>
   <label class="field">Versión<input id="pack-version" value="1.0.0"></label>
   <label class="field">Notas de versión<textarea id="pack-notes" maxlength="4000" placeholder="Describe los cambios de esta publicación"></textarea></label>
-  <div class="row"><button class="secondary" data-action="export-distribution">Exportar distribución</button><button class="secondary" data-action="feeds">Fuentes de modpacks</button><button class="secondary" data-action="community-settings">Fuente de noticias</button><button class="secondary" data-action="update-settings">Distribución del launcher</button></div>
+  <div class="row"><button class="secondary" data-action="export-distribution">Exportar distribución</button><button class="secondary" data-action="feeds">Fuentes de modpacks</button><button class="secondary" data-action="community-settings">Fuente de noticias</button><button class="secondary" data-action="status-settings">Estado de servidores</button><button class="secondary" data-action="update-settings">Distribución del launcher</button></div>
   <div class="row"><button class="secondary" data-action="import-file">Añadir o reemplazar archivo</button><button class="primary" data-action="publish">Generar publicación</button></div></section>`;}
 async function save(){await call('save',state)}
 async function loadShots(){try{shots=await call('shots')}catch(err){toast(err.message)}if(page==='shots')render()}
@@ -202,8 +259,9 @@ function applyPreset(p){
   if(values)['perf-memory','perf-width','perf-height'].forEach((id,i)=>document.getElementById(id).value=values[i]);
 }
 function seasonDialog(){
-  dialog('Apariencia de temporada','<label class="field">Tema<select id="season-mode">'+[['auto','Automático'],['normal','Normal'],['winter','WINTERS'],['yearend','Fin de año']].map(([v,l])=>'<option value="'+v+'" '+((state.season||'auto')===v?'selected':'')+'>'+l+'</option>').join('')+'</select></label>'+
-  '<p class="hint">El modo automático usa WINTERS en diciembre, enero y febrero. Fin de año aparece del 26 de diciembre al 7 de enero.</p>',btn('Guardar','save-season',true));
+  const choices=[['auto','Automática'],['normal','Normal'],['winter','WINTERS'],['christmas','Navidad'],['yearend','Fin de año'],['halloween','Halloween'],['easter','Pascua']];
+  dialog('Apariencia de temporada','<label class="field">Tema<select id="season-mode">'+choices.map(([v,l])=>'<option value="'+v+'" '+((state.season||'auto')===v?'selected':'')+'>'+l+'</option>').join('')+'</select></label>'+
+  '<p class="hint">Automática activa Halloween del 24 de octubre al 2 de noviembre, Navidad del 15 al 25 de diciembre, fin de año hasta el 7 de enero y Pascua alrededor del domingo correspondiente. WINTERS cubre el resto de diciembre a febrero.</p>',btn('Guardar','save-season',true));
 }
 function communityDialog(){
   dialog('Fuente de comunidad',field('URL del feed JSON publicado por el propietario','community-feed',state.communityFeed,'url')+
@@ -327,6 +385,12 @@ document.addEventListener('click',async ev=>{
   try{
     if(b.dataset.page){page=b.dataset.page;closeDialog();render();if(page==='shots')await loadShots();if(page==='installs')await loadOverview();if(page==='community')await loadCommunity();return}
     const a=b.dataset.action,id=b.dataset.id;
+    if(a==='notifications'){notificationCenter();return}
+    if(a==='community-view'){communityView=id;render();return}
+    if(a==='calendar-prev'||a==='calendar-next'){calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+(a==='calendar-next'?1:-1),1);calendarDay=0;render();return}
+    if(a==='calendar-today'){calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);calendarDay=0;render();return}
+    if(a==='calendar-day'){calendarDay=calendarDay===Number(id)?0:Number(id);render();return}
+    if(a==='calendar-clear'){calendarDay=0;render();return}
     if(a==='review-pack'){await reviewPack(id);return}
     if(a==='background-pack'){await backgroundPack(window.packReview.id);return}
     if(a==='personal-mods'){await personalMods(id);return}
@@ -339,13 +403,16 @@ document.addEventListener('click',async ev=>{
     if(a==='restore-pack'){dialog('Restaurar modpack','<p>Se recuperará la última copia de archivos oficiales. Los mods personales se conservarán.</p>',btn('Cancelar','close')+btn('Restaurar','confirm-restore',true,'data-id="'+id+'"'));return}
     if(a==='confirm-restore'){await call('restorePack',id);closeDialog();seenPacks.clear();toast('Copia restaurada');return}
     if(a==='check-packs'){await checkPackNotices(true);return}
+    if(a==='launcher-performance'){dialog('Rendimiento del launcher','<label class="field">Perfil visual<select id="launcher-perf">'+[['low','Ligero'],['balanced','Equilibrado'],['high','Completo']].map(([v,l])=>'<option value="'+v+'" '+((state.launcherPerformance||'balanced')===v?'selected':'')+'>'+l+'</option>').join('')+'</select></label><p class="hint">Ligero reduce partículas y transiciones. Los perfiles de Minecraft se configuran por instancia.</p>',btn('Guardar','save-launcher-performance',true));return}
+    if(a==='save-launcher-performance'){state.launcherPerformance=value('launcher-perf');await save();closeDialog();render();return}
+    if(a==='notice-launcher'){const r=await call('checkUpdate');if(r.available)dialog('Actualización del launcher','<p>Versión '+esc(r.version)+'</p>',btn('Más tarde','close')+btn('Descargar e instalar','install-update',true));else{closeDialog();toast('No hay actualizaciones disponibles')}return}
     if(a==='settings-section'){settingsSection=id;render();return}
     if(a==='community-channel'){communityChannel=id;render();return}
     if(a==='open-channel'){await call('openCommunity',b.dataset.url);return}
     if(a==='account-gallery'){shotFilter=id;page='shots';render();await loadShots();return}
     if(a==='close'){closeDialog();setTimeout(showPackNotice,300);return}
     if(a==='collapse'){state.compact=!state.compact;await save();render();return}
-    if(a==='select'){selected=id;state.selected=id;await save();render();return}
+    if(a==='select'){selected=id;state.selected=id;await save();render();loadServerStatus(id);return}
     if(a==='account-page'){page='account';render();await loadAccount();return}
     if(a==='community-page'){page='community';render();await loadCommunity();return}
     if(a==='performance'){performanceDialog(id);return}
@@ -356,10 +423,20 @@ document.addEventListener('click',async ev=>{
     }
     if(a==='season-settings'){seasonDialog();return}
     if(a==='save-season'){state.season=value('season-mode');await save();closeDialog();render();toast('Temporada guardada');return}
+    if(a==='status-settings'){
+      dialog('Estado de servidores',experiences.map(e=>field(e.name+' · Fuente JSON','status-'+e.id,state.statusFeeds?.[e.id]||'','url')).join('')+'<p class="hint">Cada fuente publica online, players, maxPlayers y updatedAt.</p>',btn('Guardar','save-status',true));return
+    }
+    if(a==='save-status'){state.statusFeeds=Object.fromEntries(experiences.map(e=>[e.id,value('status-'+e.id)]));await save();closeDialog();toast('Fuentes guardadas');return}
     if(a==='community-settings'){communityDialog();return}
     if(a==='save-community'){state.communityFeed=value('community-feed');state.communityUrl=value('community-url');await save();closeDialog();await loadCommunity();return}
     if(a==='refresh-community'){await loadCommunity();return}
     if(a==='open-community'){await call('openCommunity');return}
+    if(a==='edit-skin'){openSkinEditor();return}
+    if(a==='editor-export'){if(await call('exportSkin',window.activeEditor.data()))toast('PNG exportado');return}
+    if(a==='editor-save'){skinPreview=await call('saveEditedSkin',window.activeEditor.data());await updateHead();closeDialog();render();toast('Skin local guardada');return}
+    if(a==='compare-skin'){compareSkins();return}
+    if(a==='compare-pick'){const src=await call('pickSkinPreview');if(src){window.compareSkin=src;window.ECSkinView.mount(document.querySelector('.compare-right'),src,state.skinModel==='slim')}return}
+    if(a==='compare-save'){if(!window.compareSkin?.startsWith('data:')){toast('Elige una skin PNG primero.');return}skinPreview=await call('saveEditedSkin',window.compareSkin);await updateHead();closeDialog();render();toast('Skin local guardada');return}
     if(a==='choose-skin'){const src=await call('chooseSkin');if(src){skinPreview=src;await updateHead();render()}return}
     if(a==='skin-model'){state.skinModel=state.skinModel==='slim'?'classic':'slim';await save();render();return}
     if(a==='media-folders'){folderDialog(shotFilter);return}
@@ -444,7 +521,7 @@ document.addEventListener('click',async ev=>{
     if(a==='shot'){const i=Number(b.dataset.index),s=shots[i];if(!s)return;dialog(s.name,s.kind==='video'?'<video class="media-player" controls src="'+esc(s.url)+'"></video>':'<img class="media-player" src="'+esc(s.url)+'" alt="Captura">',btn('Abrir externamente','open-shot',false,'data-index="'+i+'"'));return}
     if(a==='open-shot'){await call('openShot',Number(b.dataset.index));return}
     if(a==='update-settings'){updateDialog();return}
-    if(a==='check-update'){state.updateUrl=value('update-url');await save();let r=await call('checkUpdate');closeDialog();if(r.available)dialog('Actualización disponible',`<p>Versión publicada ${esc(r.version)}.</p>`,btn('Más tarde','close')+btn('Descargar e instalar','install-update',true));else toast('El launcher está actualizado');return}
+    if(a==='check-update'){state.updateUrl=value('update-url');await save();let r=await call('checkUpdate');closeDialog();if(r.available){recordNotice({key:'launcher:'+r.version,kind:'launcher',title:'Actualización del launcher',text:'Versión '+r.version+' disponible.'});dialog('Actualización disponible',`<p>Versión publicada ${esc(r.version)}.</p>`,btn('Más tarde','close')+btn('Descargar e instalar','install-update',true))}else toast('El launcher está actualizado');return}
     if(a==='install-update'){b.disabled=true;b.textContent='Descargando…';try{await call('installUpdate')}finally{b.disabled=false}return}
     if(a==='pick-source'||a==='pick-destination'){let p=await call('pick','folder');if(p)document.getElementById(a==='pick-source'?'source':'destination').value=p;return}
     if(a==='import-file'){if(!value('source')){toast('Selecciona primero la carpeta de origen.');return}
@@ -499,7 +576,10 @@ async function checkPackNotices(manual=false){
  packChecking=true;
  try{
   const updates=await call('packUpdates');
-  for(const u of updates)if(!seenPacks.has(u.fingerprint)&&!packQueue.some(x=>x.fingerprint===u.fingerprint))packQueue.push(u);
+  for(const u of updates){
+    recordNotice({key:'pack:'+u.id+':'+u.fingerprint,kind:'pack',id:u.id,title:'Actualización de '+(experiences.find(e=>e.id===u.id)?.name||u.id),text:u.notes||'Nueva publicación del modpack.'});
+    if(!seenPacks.has(u.fingerprint)&&!packQueue.some(x=>x.fingerprint===u.fingerprint))packQueue.push(u);
+  }
   if(manual&&!updates.length)toast('No hay publicaciones nuevas disponibles.');
  }catch(e){if(manual)toast(e.message)}finally{packChecking=false}
  showPackNotice();
@@ -543,6 +623,8 @@ async function personalMods(id){
 setInterval(()=>{checkPackNotices();showPackNotice()},300000);
 setInterval(showPackNotice,12000);
 setTimeout(()=>checkPackNotices(),6000);
+setTimeout(()=>loadServerStatus(selected),2500);
+setInterval(()=>loadServerStatus(selected),60000);
 (async()=>{
   try{const saved=await call('load');state={...defaults,...saved};if(!saved?.rotationVersion){state.backgroundRotation='all';state.rotationVersion=1;try{await save()}catch{}}selected=experiences.some(e=>e.id===state.selected)?state.selected:'siege'}catch{}
   if(state.backgroundRotation&&state.backgroundRotation!=='off'&&window.ecBackgroundPreferences){
