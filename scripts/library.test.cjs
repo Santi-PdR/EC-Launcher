@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const seasons=require('../src/seasons.js');
 const library=require('../src/library.cjs');
 test('temporadas automáticas y selección manual',()=>{
-  assert.equal(seasons.current('auto',new Date(2026,11,24)),'winter');
+  assert.equal(seasons.current('auto',new Date(2026,11,24)),'christmas');
   assert.equal(seasons.current('auto',new Date(2026,11,29)),'yearend');
   assert.equal(seasons.current('auto',new Date(2027,0,8)),'winter');
   assert.equal(seasons.current('auto',new Date(2027,5,1)),'normal');
