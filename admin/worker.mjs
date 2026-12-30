@@ -12,7 +12,7 @@ const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(d
 });
 const fail = (message, status = 400) => json({ error: message }, status);
 const bytes = value => new TextEncoder().encode(value);
-const toBase64Url = data => btoa(String.fromCharCode(...new Uint8Array(data))).replace(/=/g, '').replace(/\\+/g, '-').replace(/\\//g, '_');
+const toBase64Url = data => btoa(String.fromCharCode(...new Uint8Array(data))).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
 const fromBase64Url = value => Uint8Array.from(atob(value.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - value.length % 4) % 4)), c => c.charCodeAt(0));
 
 async function mac(secret, value) {
@@ -35,9 +35,10 @@ async function sessionToken(secret) {
 }
 async function validSession(request, secret) {
   const cookie = request.headers.get('cookie') || '';
-  const match = cookie.match(new RegExp('(?:^|;\\\\s*)' + COOKIE + '=([^;]+)'));
-  if (!match) return false;
-  const [payload, signature, extra] = match[1].split('.');
+  const item = (request.headers.get('cookie') || '').split(';').map(part => part.trim()).find(part => part.startsWith(COOKIE + '='));
+  const value = item ? item.slice(COOKIE.length + 1) : '';
+  if (!value) return false;
+  const [payload, signature, extra] = value.split('.');
   if (!payload || !signature || extra) return false;
   const expected = await mac(secret, payload);
   if (!await samePassword(signature, expected)) return false;
@@ -56,10 +57,19 @@ function clientFor(env) {
   });
 }
 function validExperience(id) { return EXPERIENCE_IDS.includes(id); }
+function objectContentType(path) {
+  const name = path.toLowerCase();
+  if (name.endsWith('.jar') || name.endsWith('.zip')) return 'application/zip';
+  if (name.endsWith('.json')) return 'application/json';
+  if (['.cfg', '.properties', '.toml', '.txt'].some(ext => name.endsWith(ext))) return 'text/plain; charset=utf-8';
+  if (name.endsWith('.png')) return 'image/png';
+  if (name.endsWith('.jpg') || name.endsWith('.jpeg')) return 'image/jpeg';
+  return 'application/octet-stream';
+}
 function safePath(value) {
-  const path = String(value || '').replace(/\\\\/g, '/');
-  if (!path || path.length > 240 || path.startsWith('/') || path.includes('\\0') || path.split('/').some(p => !p || p === '.' || p === '..')) return null;
-  if (!/^[A-Za-z0-9._ -]+(?:\\/[A-Za-z0-9._ -]+)*$/.test(path)) return null;
+  const path = String(value || '').replaceAll(String.fromCharCode(92), '/');
+  if (!path || path.length > 240 || path.startsWith('/') || path.includes(String.fromCharCode(0)) || path.split('/').some(part => !part || part === '.' || part === '..')) return null;
+  if (!path.split('/').every(part => /^[A-Za-z0-9._ -]+$/.test(part))) return null;
   return path;
 }
 function publicManifestUrl(env, id) {
@@ -137,7 +147,7 @@ async function authenticatedRoute(request, env) {
       const size = Number(request.headers.get('content-length'));
       if (!path || path === 'manifest.json' || path.startsWith('manifest.json/') || path === 'pack-state.json') return fail('Ruta de archivo no válida.');
       if (!/^[a-f0-9]{64}$/.test(sha256) || !Number.isSafeInteger(size) || size < 1 || size > MAX_UPLOAD) return fail('Archivo o hash no válido. El máximo por archivo es 95 MiB.');
-      const contentType = /\\.(jar|zip)$/i.test(path) ? 'application/zip' : /\\.json$/i.test(path) ? 'application/json' : 'application/octet-stream';
+      const contentType = objectContentType(path);
       await client.send(new PutObjectCommand({
         Bucket: BUCKET, Key: 'drafts/' + id + '/files/' + path, Body: request.body, ContentLength: size,
         ContentType: contentType, Metadata: { sha256 },
@@ -176,7 +186,7 @@ async function authenticatedRoute(request, env) {
         const result = await client.send(new GetObjectCommand({ Bucket: BUCKET, Key: 'drafts/' + id + '/files/' + item.path }));
         await client.send(new PutObjectCommand({
           Bucket: BUCKET, Key: id + '/files/' + item.path, Body: result.Body.transformToWebStream(),
-          ContentLength: item.size, ContentType: /\\.(jar|zip)$/i.test(item.path) ? 'application/zip' : /\\.json$/i.test(item.path) ? 'application/json' : 'application/octet-stream',
+          ContentLength: item.size, ContentType: objectContentType(item.path),
         }));
       }
       const next = { version, notes, files };
