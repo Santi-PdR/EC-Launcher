@@ -387,7 +387,6 @@ document.addEventListener('click',async ev=>{
     if(a==='background-pack'){await backgroundPack(window.packReview.id);return}
     if(a==='personal-mods'){await personalMods(id);return}
     if(a==='add-personal'){const file=await call('pick','file');if(file){await call('addPersonal',id,file);await personalMods(id)}return}
-    if(a==='export-distribution'){if(await call('exportDistribution'))toast('Configuración exportada');return}
     if(a==='save-personal'){
       const paths=[...document.querySelectorAll('[data-mod]:checked:not(:disabled)')].map(x=>x.dataset.mod);
       await call('setPersonal',id,paths);closeDialog();toast('Selección guardada');return
@@ -516,12 +515,6 @@ document.addEventListener('click',async ev=>{
     if(a==='update-settings'){updateDialog();return}
     if(a==='check-update'){state.updateUrl=value('update-url');await save();let r=await call('checkUpdate');closeDialog();if(r.available){recordNotice({key:'launcher:'+r.version,kind:'launcher',title:'Actualización del launcher',text:'Versión '+r.version+' disponible.'});dialog('Actualización disponible',`<p>Versión publicada ${esc(r.version)}.</p>`,btn('Más tarde','close')+btn('Descargar e instalar','install-update',true))}else toast('El launcher está actualizado');return}
     if(a==='install-update'){b.disabled=true;b.textContent='Descargando…';try{await call('installUpdate')}finally{b.disabled=false}return}
-    if(a==='pick-source'||a==='pick-destination'){let p=await call('pick','folder');if(p)document.getElementById(a==='pick-source'?'source':'destination').value=p;return}
-    if(a==='import-file'){if(!value('source')){toast('Selecciona primero la carpeta de origen.');return}
-      dialog('Añadir archivo',field('Ruta relativa de destino','relative','','text','Por ejemplo mods/archivo.jar.'),btn('Elegir archivo','confirm-import',true));return}
-    if(a==='confirm-import'){let relative=value('relative');if(!relative){toast('Indica la ruta de destino.');return}let file=await call('pick','file');if(file){await call('importFile',{source:value('source'),relative,file});closeDialog();toast('Archivo incorporado')}return}
-    if(a==='publish'){if(!value('source')||!value('destination')||!value('pack-version')){toast('Completa las carpetas y la versión.');return}
-      b.disabled=true;try{let r=await call('publish',{source:value('source'),destination:value('destination'),version:value('pack-version'),notes:value('pack-notes'),id:value('admin-id')});toast(`Publicación preparada: ${r.count} archivos`)}finally{b.disabled=false}return}
     if(a==='play'){
       if(busy)return;
       if(!state.username){accountDialog();return}
