@@ -26,21 +26,32 @@ class OwnerVault{
   this.require();const r=this.data.remote||{};
   return {endpoint:r.endpoint||'',publicBase:r.publicBase||'',username:r.username||'',configured:!!r.secret}
  }
- async saveRemote({endpoint,publicBase,username,password}){
+ async saveRemote({provider='webdav',endpoint,publicBase,username,accessKeyId,bucket,region,password}){
   this.require();
-  let url;try{url=new URL(endpoint)}catch{throw new Error('Escribe una URL válida de WebDAV.')}
-  if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash)throw new Error('El destino WebDAV debe usar HTTPS y no incluir credenciales ni parámetros.');
+  if(!['webdav','s3'].includes(provider))throw new Error('Elige WebDAV o S3 compatible.');
+  let url;try{url=new URL(endpoint)}catch{throw new Error('Escribe una URL válida de destino.')}
+  if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash)throw new Error('El destino debe usar HTTPS y no incluir credenciales ni parámetros.');
   if(!url.pathname.endsWith('/'))url.pathname+='/';
   let publicUrl;try{publicUrl=new URL(publicBase)}catch{throw new Error('Escribe la URL pública de manifiestos.')}
   if(publicUrl.protocol!=='https:'||publicUrl.username||publicUrl.password||publicUrl.search||publicUrl.hash)throw new Error('La URL pública debe usar HTTPS y no incluir credenciales ni parámetros.');
   if(!publicUrl.pathname.endsWith('/'))publicUrl.pathname+='/';
-  if(typeof username!=='string'||!username||username.length>256)throw new Error('Escribe el usuario de WebDAV.');
+  let storedUser;
+  if(provider==='webdav'){
+   if(typeof username!=='string'||!username||username.length>256)throw new Error('Escribe el usuario de WebDAV.');
+   storedUser=username;
+  }else{
+   if(typeof accessKeyId!=='string'||!accessKeyId||accessKeyId.length>256)throw new Error('Escribe el ID de la clave S3.');
+   if(typeof bucket!=='string'||! /^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(bucket))throw new Error('El nombre del bucket no es válido.');
+   if(typeof region!=='string'||!region||region.length>100)throw new Error('Escribe la región S3, por ejemplo auto.');
+   storedUser=accessKeyId;
+  }
   let secret=password;
-  if(!secret&&this.data.remote?.secret)secret=this.decrypt(this.data.remote.secret);
-  if(typeof secret!=='string'||!secret)throw new Error('Escribe la clave o el token de WebDAV.');
-  this.data.remote={endpoint:url.href,publicBase:publicUrl.href,username,secret:this.encrypt(secret)};
-  await this.save();return {endpoint:url.href,publicBase:publicUrl.href,username,configured:true}
+  if(!secret&&this.data.remote?.secret&&this.data.remote.provider===provider)secret=this.decrypt(this.data.remote.secret);
+  if(typeof secret!=='string'||!secret)throw new Error('Escribe la clave o el token de almacenamiento.');
+  this.data.remote={provider,endpoint:url.href,publicBase:publicUrl.href,username:provider==='webdav'?storedUser:'',accessKeyId:provider==='s3'?storedUser:'',bucket:provider==='s3'?bucket:'',region:provider==='s3'?region:'',secret:this.encrypt(secret)};
+  await this.save();return {provider,endpoint:url.href,publicBase:publicUrl.href,username:this.data.remote.username,accessKeyId:this.data.remote.accessKeyId,bucket:this.data.remote.bucket,region:this.data.remote.region,configured:true}
  }
- remoteCredentials(){this.require();const r=this.data.remote;if(!r?.secret)throw new Error('Configura el destino WebDAV.');return {endpoint:r.endpoint,publicBase:r.publicBase,username:r.username,password:this.decrypt(r.secret)}}
+ remoteCredentials(){this.require();const r=this.data.remote;if(!r?.secret)throw new Error('Configura el destino remoto.');return {provider:r.provider||'webdav',endpoint:r.endpoint,publicBase:r.publicBase,username:r.username,accessKeyId:r.accessKeyId,bucket:r.bucket,region:r.region,password:this.decrypt(r.secret)}}
+
 }
 module.exports={OwnerVault};

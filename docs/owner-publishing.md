@@ -2,41 +2,40 @@
 
 ## Bloqueo local
 
-La primera vez que se abre Herramientas del propietario, se crea una frase de acceso de al menos 12 caracteres. El cifrado depende de Windows `safeStorage` y protege la frase y las credenciales WebDAV dentro del perfil del usuario de Windows. La sesión del panel dura 15 minutos. El botón Bloquear la cierra.
+La primera vez que se abre Herramientas del propietario, se crea una frase de acceso de al menos 12 caracteres. El cifrado depende de Windows `safeStorage` y protege la frase y las credenciales dentro del perfil del usuario de Windows. La sesión dura 15 minutos. El botón Bloquear la cierra.
 
-Es un bloqueo local para una instalación y una cuenta Windows. No autentica a Alex por internet. En equipos compartidos, cada administrador debe tener un perfil Windows propio. Si se reinstala Windows o se pierde el almacén de credenciales, volver a configurar el panel y las credenciales.
+Este bloqueo es local para una instalación y una cuenta Windows. No autentica a Alex por internet. En equipos compartidos, cada administrador debe usar un perfil Windows propio. Si se reinstala Windows o se pierde el almacén de credenciales, habrá que configurar de nuevo el acceso y las credenciales.
 
-## WebDAV
+## Destino WebDAV
 
-Configura estos tres valores en el panel:
+Configura la URL WebDAV HTTPS con permiso PUT, la URL pública HTTPS de lectura y el usuario con su clave o token. La clave se cifra con Windows y el panel no la vuelve a mostrar. Se puede dejar vacío el campo de clave para conservar la guardada.
 
-- URL WebDAV HTTPS con permiso PUT.
-- URL pública HTTPS de solo lectura que sirva el mismo árbol.
-- Usuario y clave o token de WebDAV.
+## Destino S3 compatible
 
-La clave se cifra con Windows. El panel no la muestra al volver a abrir la página. Puedes dejar el campo vacío para conservar la clave guardada.
+Elige S3 compatible y completa:
 
-Selecciona una experiencia, una carpeta de archivos, versión y notas. Publicar en WebDAV calcula los hashes, sube los archivos y al final escribe el manifiesto. Si falla un archivo, no publica el manifiesto nuevo. Los archivos parciales pueden quedar en el servidor y se reemplazarán al reintentar.
+- Endpoint HTTPS del servicio.
+- URL pública base para descargar el manifiesto y los archivos.
+- Bucket, región, ID de la clave y clave secreta.
 
-Por ejemplo, al configurar `https://dav.example/packs/` como endpoint y `https://cdn.example/packs/` como URL pública, la publicación de SIEGE deja:
+El publicador es compatible con servicios S3 como Cloudflare R2 y Backblaze B2. Para Cloudflare R2, usa el endpoint `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`, región `auto`, un bucket creado en R2 y su clave de API S3. Para B2, usa el endpoint S3 regional de tu bucket y la región indicada por Backblaze.
 
-```text
-https://dav.example/packs/siege/files/...
-https://dav.example/packs/siege/manifest.json
-https://cdn.example/packs/siege/manifest.json
-```
+La clave secreta se cifra con Windows. El acceso S3 no se guarda en la configuración de distribución ni se envía a los jugadores. Configura una clave con acceso solo al bucket de modpacks. La lectura pública se habilita por separado en el bucket y se usa como URL pública base. No actives el acceso público a la escritura.
 
-El servidor debe servir desde la URL pública tanto el manifiesto como cada ruta relativa `files/...`.
+## Publicar un modpack
 
-Tras la primera publicación, el launcher guarda la URL pública del manifiesto para esa experiencia. Exporta la configuración y coloca el JSON en `src/distribution.json` antes de compilar y distribuir el launcher. Mantén estables las URLs públicas en las publicaciones futuras.
+Elige experiencia, carpeta del modpack, versión y notas. El launcher calcula hashes, sube los archivos oficiales y publica `manifest.json` al final. Ese último paso evita avisar a los jugadores mientras aún falten archivos. Si una transferencia falla, el manifiesto nuevo no se publica y se puede reintentar.
 
-## Cambios y mods personales
+Los jugadores reciben un aviso cuando detectan una nueva versión y pueden revisar los cambios antes de aceptar. La sincronización conserva archivos fuera de la lista oficial. Los mods personales no se eliminan al actualizar.
 
-Las notas se incluyen en el manifiesto y se muestran al jugador. Los jugadores reciben un aviso al detectar una versión nueva y pueden revisar los archivos antes de aceptar. La sincronización conserva archivos ajenos al registro oficial. Los mods personales se gestionan desde Instalaciones.
+Tras la primera publicación, el launcher guarda la URL pública del manifiesto para esa experiencia. Exporta la configuración y coloca el JSON en `src/distribution.json` antes de compilar y distribuir el launcher. Mantén estables las URLs públicas de las publicaciones futuras.
+
+## Alojamiento gratuito
+
+Consulta [Opciones de alojamiento](hosting-options.md) para límites y recomendación. R2 es la primera opción para probar distribución, con 10 GB-mes, operaciones incluidas y egreso directo sin coste dentro de las condiciones publicadas por Cloudflare. El endpoint público `r2.dev` tiene límites de uso y es para desarrollo. B2 es una alternativa con 10 GB y egreso gratuito hasta tres veces el promedio almacenado. Cualquier servicio puede cobrar al superar sus cuotas.
 
 ## Limitaciones
 
-- Se requiere un servidor WebDAV HTTPS externo. Aún no hay servidor o credenciales de Eternal Craft configurados.
-- WebDAV se prueba con la compilación automatizada, pero se debe validar contra el servicio real de Alex.
-- El panel usa un bloqueo local. Un panel remoto con cuentas de propietario requiere servicio de identidad y backend.
-- Para cambiar el endpoint público incluido en una build de jugadores, exporta la configuración y prepara una nueva build.
+- Las publicaciones WebDAV y S3 se verifican con pruebas automatizadas, pero aún no se han probado con la cuenta real de Alex.
+- El panel usa una frase local. Un panel remoto con cuentas del propietario necesita identidad y backend.
+- Para distribuir URLs públicas en los jugadores, se exporta la configuración y se crea una nueva build.

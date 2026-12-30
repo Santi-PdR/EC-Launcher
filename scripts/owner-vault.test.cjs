@@ -13,7 +13,9 @@ test('guarda las credenciales remotas cifradas y nunca las devuelve al renderer'
  try{const v=new OwnerVault({file:path.join(dir,'vault.json'),safeStorage:secure()});await v.init();await v.setup('secure pass phrase');
   const result=await v.saveRemote({endpoint:'https://dav.example.com/packs',publicBase:'https://cdn.example.com/packs',username:'alex',password:'secret'});
   assert.equal(result.endpoint,'https://dav.example.com/packs/');assert.equal(result.configured,true);
-  assert.deepEqual(v.remote(),{endpoint:'https://dav.example.com/packs/',publicBase:'https://cdn.example.com/packs/',username:'alex',configured:true});
+  assert.deepEqual(v.remote(),{provider:'webdav',endpoint:'https://dav.example.com/packs/',publicBase:'https://cdn.example.com/packs/',username:'alex',accessKeyId:'',bucket:'',region:'',configured:true});
   assert.equal(v.remoteCredentials().password,'secret');await assert.rejects(v.saveRemote({endpoint:'http://dav.example.com',username:'a',password:'b'}));
+  const s3=await v.saveRemote({provider:'s3',endpoint:'https://account.r2.cloudflarestorage.com',publicBase:'https://assets.example/packs/',bucket:'eternal-modpacks',region:'auto',accessKeyId:'key-id',password:'s3-secret'});
+  assert.equal(s3.provider,'s3');assert.equal(s3.configured,true);assert.equal(v.remoteCredentials().password,'s3-secret');assert.deepEqual(v.remote(),{provider:'s3',endpoint:'https://account.r2.cloudflarestorage.com/',publicBase:'https://assets.example/packs/',username:'',accessKeyId:'key-id',bucket:'eternal-modpacks',region:'auto',configured:true});
  }finally{await fs.rm(dir,{recursive:true,force:true})}
 });

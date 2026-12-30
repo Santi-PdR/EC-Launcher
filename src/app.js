@@ -89,6 +89,7 @@ function render(){
   <main class="content">${page==='home'?home():page==='installs'?installs():page==='shots'?captures():page==='settings'?settings():page==='account'?accountPage():page==='community'?communityPage():admin()}</main></div></div>`;
   updateNoticeBadge();
   if(page==='account')window.ECSkinView?.mount(document.querySelector('.skin-view'),skinPreview||defaultSkin,!!skinPreview&&state.skinModel==='slim');
+  if(page==='admin')syncOwnerProvider();
 }
 function home(){
   const e=experiences.find(x=>x.id===selected)||experiences[0], index=experiences.indexOf(e)+1;
@@ -235,12 +236,20 @@ function settings(){
 }
 function admin(){
  return heading('Herramientas del propietario','Publica modpacks y configura los servicios incluidos en la distribución.')+
- `<section class="panel"><div class="owner-panel-head"><div><span class="eyebrow">ACCESO PROTEGIDO</span><h2>Publicación remota</h2><p>Sube los archivos a WebDAV y publica el manifiesto al final para avisar a los jugadores cuando esté listo.</p></div><button class="secondary" data-action="owner-lock">Bloquear</button></div>
+ `<section class="panel"><div class="owner-panel-head"><div><span class="eyebrow">ACCESO PROTEGIDO</span><h2>Publicación remota</h2><p>Sube los archivos oficiales y publica el manifiesto al final para avisar a los jugadores cuando esté listo.</p></div><button class="secondary" data-action="owner-lock">Bloquear</button></div>
  <div class="admin-columns"><div>
- <label class="field">Destino WebDAV HTTPS<input id="dav-endpoint" type="url" value="${esc(ownerRemoteConfig.endpoint||'')}" placeholder="https://servidor.example/dav/packs/"></label>
- <label class="field">URL pública de manifiestos<input id="dav-public" type="url" value="${esc(ownerRemoteConfig.publicBase||'')}" placeholder="https://descargas.example/modpacks/"></label>
+ <label class="field">Proveedor<select id="remote-provider"><option value="webdav" ${(ownerRemoteConfig.provider||'webdav')==='webdav'?'selected':''}>WebDAV HTTPS</option><option value="s3" ${ownerRemoteConfig.provider==='s3'?'selected':''}>S3 compatible · R2 / B2</option></select></label>
+ <label class="field">Endpoint HTTPS<input id="dav-endpoint" type="url" value="${esc(ownerRemoteConfig.endpoint||'')}" placeholder="${ownerRemoteConfig.provider==='s3'?'https://<cuenta>.r2.cloudflarestorage.com':'https://servidor.example/dav/packs/'}"></label>
+ <label class="field">URL pública base<input id="dav-public" type="url" value="${esc(ownerRemoteConfig.publicBase||'')}" placeholder="https://archivos.example/modpacks/"></label>
+ <div id="webdav-fields" ${(ownerRemoteConfig.provider||'webdav')==='webdav'?'':'hidden'}>
  <label class="field">Usuario WebDAV<input id="dav-user" value="${esc(ownerRemoteConfig.username||'')}"></label>
- <label class="field">Clave o token WebDAV<input id="dav-password" type="password" autocomplete="new-password" placeholder="${ownerRemoteConfig.configured?'Guardado de forma cifrada. Déjalo vacío para conservarlo.':'Se protege con el almacén de credenciales de Windows.'}"></label>
+ </div>
+ <div id="s3-fields" ${ownerRemoteConfig.provider==='s3'?'':'hidden'}>
+ <label class="field">Bucket<input id="s3-bucket" value="${esc(ownerRemoteConfig.bucket||'')}" placeholder="eternal-modpacks"></label>
+ <label class="field">Región S3<input id="s3-region" value="${esc(ownerRemoteConfig.region||'auto')}" placeholder="auto"></label>
+ <label class="field">Access Key ID<input id="s3-access-key" value="${esc(ownerRemoteConfig.accessKeyId||'')}"></label>
+ </div>
+ <label class="field">Clave secreta<input id="dav-password" type="password" autocomplete="new-password" placeholder="${ownerRemoteConfig.configured?'Guardada cifrada en este dispositivo. Déjala vacía para conservarla.':'Se protege con el almacén de credenciales de Windows.'}"></label>
  <button class="secondary" data-action="owner-save-remote">Guardar destino</button></div>
  <div><label class="field">Experiencia<select id="admin-id">${experiences.map(e=>`<option value="${e.id}">${e.name}</option>`).join('')}</select></label>
  <label class="field">Carpeta de modpack<div class="row"><input id="source" class="grow" readonly placeholder="Seleccionar carpeta"><button class="secondary" data-action="pick-source">Elegir</button></div></label>
@@ -277,6 +286,7 @@ async function unlockOwner(){
  ownerRemoteConfig=await call('ownerRemote');
  page='admin';closeDialog();render();
 }
+function syncOwnerProvider(){const p=document.getElementById('remote-provider')?.value||'webdav';const d=document.getElementById('webdav-fields'),s=document.getElementById('s3-fields');if(d)d.hidden=p!=='webdav';if(s)s.hidden=p!=='s3'}
 async function save(){await call('save',state)}
 async function loadShots(){try{shots=await call('shots')}catch(err){toast(err.message)}if(page==='shots')render()}
 async function loadOverview(){try{overview=await call('overview')}catch{}if(page==='installs')render()}
@@ -409,7 +419,7 @@ setInterval(()=>{
   if(state.backgroundRotation==='off'||page!=='home'||document.hidden||document.querySelector('.dialog')){lastSceneChange=Date.now();return}
   if(Date.now()-lastSceneChange>=window.ecScenes.seconds(state.rotationSeconds)*1000)advanceScene();
 },1000);
-document.addEventListener('change',ev=>{if(ev.target.id==='background-experience')backgroundDialog(ev.target.value,false);if(ev.target.id==='shot-filter'){shotFilter=ev.target.value;render()}if(ev.target.id==='perf-preset')applyPreset(ev.target.value);if(ev.target.id==='folder-instance')folderDialog(ev.target.value)});
+document.addEventListener('change',ev=>{if(ev.target.id==='remote-provider')syncOwnerProvider();if(ev.target.id==='background-experience')backgroundDialog(ev.target.value,false);if(ev.target.id==='shot-filter'){shotFilter=ev.target.value;render()}if(ev.target.id==='perf-preset')applyPreset(ev.target.value);if(ev.target.id==='folder-instance')folderDialog(ev.target.value)});
 function runtimeDialog(){dialog('Configuración de Java',
   '<label>Distribución de Java<select id="java-mode"><option value="managed" '+(state.javaMode!=='custom'?'selected':'')+'>Automática · Eternal Craft</option><option value="custom" '+(state.javaMode==='custom'?'selected':'')+'>Ejecutable personalizado</option></select></label>'+
   '<p class="hint">El modo automático descarga la versión requerida por Minecraft.</p>'+
@@ -500,7 +510,7 @@ document.addEventListener('click',async ev=>{
     if(a==='owner-authenticate'){await unlockOwner();return}
     if(a==='owner-lock'){await call('ownerLogout');page='settings';render();toast('Panel bloqueado');return}
     if(a==='owner-save-remote'){
-      ownerRemoteConfig=await call('ownerSaveRemote',{endpoint:value('dav-endpoint'),publicBase:value('dav-public'),username:value('dav-user'),password:value('dav-password')});
+      ownerRemoteConfig=await call('ownerSaveRemote',{provider:value('remote-provider'),endpoint:value('dav-endpoint'),publicBase:value('dav-public'),username:value('dav-user'),bucket:value('s3-bucket'),region:value('s3-region')||'auto',accessKeyId:value('s3-access-key'),password:value('dav-password')});
       const password=document.getElementById('dav-password');if(password)password.value='';render();toast('Destino WebDAV guardado');return
     }
     if(a==='remote-publish'){

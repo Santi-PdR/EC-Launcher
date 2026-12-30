@@ -40,3 +40,8 @@ npm start
 - [Ideas aceptadas](docs/25-launcher-ideas.md)
 
 El juego y la instalación se integran con [XMCL](https://xmcl.app/en/core/).
+
+
+## Alojamiento de modpacks
+
+El panel del propietario admite WebDAV y S3 compatible. [Opciones gratuitas y límites](docs/hosting-options.md). R2 es la primera opción recomendada para validar la publicación y Backblaze B2 es una alternativa. Ningún servicio real está configurado todavía.

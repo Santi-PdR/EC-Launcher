@@ -16,7 +16,8 @@
   "dependencies": {
     "@xmcl/core": "2.15.1",
     "@xmcl/installer": "6.1.2",
-    "electron-updater": "^6.0.0"
+    "electron-updater": "^6.0.0",
+    "@aws-sdk/client-s3": "3.1198.0"
   },
   "devDependencies": {
     "electron": "^35.0.0",

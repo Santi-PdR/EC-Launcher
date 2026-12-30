@@ -50,3 +50,8 @@ La rama se verifica mediante GitHub Actions. El flujo Windows launcher ejecuta p
 ## Decisiones de producto
 
 Revisar [25-launcher-ideas.md](25-launcher-ideas.md) para las propuestas aprobadas por el usuario. Mantener las funciones descartadas fuera del alcance.
+
+
+## Opciones de alojamiento gratuitas (revisadas 2026-12-30)
+
+Consulta [docs/hosting-options.md](hosting-options.md). Recomendación inicial: Cloudflare R2, con Backblaze B2 como alternativa. El panel admite WebDAV y S3 compatible. La integración R2/B2 está cubierta por tests de publicación y orden de manifiesto, pero no se ha conectado a credenciales de Alex. Evitar Koofr Free para mods porque bloquea compartir públicamente JAR/ZIP. R2 tiene 10 GB-mes gratuitos y egreso directo sin coste dentro de la cuota, pero habilitar R2 usa un flujo de suscripción y el endpoint `r2.dev` se limita a desarrollo. Verificar los límites y el método de pago de la cuenta antes de configurarla.

@@ -9,6 +9,7 @@ const {normalizeFeed}=require('./community-feed.js');
 const seasons=require('./seasons.js');
 const {OwnerVault}=require('./owner-vault.cjs');
 const {publishRemote}=require('./remote-publisher.cjs');
+const {publishS3}=require('./s3-publisher.cjs');
 let stats;
 let win,settingsFile,settings,updater,updateReady=false,ownerVault;
 async function readSettings(){
@@ -54,7 +55,8 @@ function register(){
     ownerVault.require();
     if(!packs.ids.includes(options.id))throw new Error('Experiencia desconocida.');
     const config=ownerVault.remoteCredentials();
-    const result=await publishRemote({...options,...config,progress:message=>win?.webContents.send('ec:progress',{...message,instance:options.id})});
+    const publisher=config.provider==='s3'?publishS3:publishRemote;
+    const result=await publisher({...options,...config,progress:message=>win?.webContents.send('ec:progress',{...message,instance:options.id})});
     settings.feeds={...settings.feeds,[options.id]:result.manifestUrl};
     await writeSettings(settings);
     return result;
