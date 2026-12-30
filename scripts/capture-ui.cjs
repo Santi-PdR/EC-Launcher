@@ -142,6 +142,7 @@ app.whenReady().then(async()=>{
   await click('[data-action="owner-lock"]');
   await waitFor(()=>evaluate("document.querySelector('main h1')?.textContent==='Ajustes'"),'panel bloqueado');
   await click('[data-page="settings"]');
+  await click('[data-action="settings-section"][data-id="appearance"]');
   await click('[data-action="season-settings"]');
   for(const season of ['normal','winter','yearend']){
     await evaluate("document.getElementById('season-mode').value="+JSON.stringify(season));
@@ -150,7 +151,7 @@ app.whenReady().then(async()=>{
     await click('[data-page="home"]');
     await sleep(4200);
     await capture('temporada-'+season);
-    if(season!=='yearend'){await click('[data-page="settings"]');await click('[data-action="season-settings"]')}
+    if(season!=='yearend'){await click('[data-page="settings"]');await click('[data-action="settings-section"][data-id="appearance"]');await click('[data-action="season-settings"]')}
   }
   await click('[data-action="collapse"]');
   await waitFor(()=>evaluate("!!document.querySelector('.shell.compact')"),'menú minimizado');
