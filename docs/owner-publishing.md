@@ -18,9 +18,9 @@ Elige S3 compatible y completa:
 - URL pública base para descargar el manifiesto y los archivos.
 - Bucket, región, ID de la clave y clave secreta.
 
-El publicador es compatible con servicios S3 como Cloudflare R2 y Backblaze B2. Para Cloudflare R2, usa el endpoint `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`, región `auto`, un bucket creado en R2 y su clave de API S3. Para B2, usa el endpoint S3 regional de tu bucket y la región indicada por Backblaze.
+El publicador es compatible con DBByte, Cloudflare R2 y Backblaze B2. Para DBByte usa `https://s3.dbbyte.com`, el bucket `eternal-craft-packs`, región `us-east-1` (como indica el ejemplo del panel S3), el ID `dbs_...` y la API key completa como secreto. Para R2 usa `https://<ACCOUNT_ID>.r2.cloudflarestorage.com` y región `auto`; para B2 usa su endpoint S3 regional.
 
-La clave secreta se cifra con Windows. El acceso S3 no se guarda en la configuración de distribución ni se envía a los jugadores. Configura una clave con acceso solo al bucket de modpacks. La lectura pública se habilita por separado en el bucket y se usa como URL pública base. No actives el acceso público a la escritura.
+La clave secreta se cifra con Windows. El acceso S3 no se guarda en la configuración de distribución ni se envía a los jugadores. Configura una clave con acceso solo al bucket de modpacks. La lectura pública se habilita por separado en el bucket y se usa como URL pública base. No actives acceso público a la escritura. En DBByte, el bucket `eternal-craft-packs` ya es público; la base sigue el formato `https://cdn.dbbyte.com/{public-token}/eternal-craft-packs/`. Obtén el token desde la URL CDN de un objeto público después de la primera publicación. El bucket está sin caché CDN para validar los primeros cambios.
 
 ## Editor de mods
 
@@ -48,6 +48,6 @@ Consulta [Opciones de alojamiento](hosting-options.md) para límites y recomenda
 
 ## Limitaciones
 
-- Las publicaciones WebDAV y S3 se verifican con pruebas automatizadas, pero aún no se han probado con la cuenta real de Alex.
+- Las publicaciones WebDAV y S3 se verifican con pruebas automatizadas. DBByte tiene el bucket y una clave dedicados, pero falta configurar la clave en el PC de Alex y probar una publicación con sus archivos reales. DBByte documenta un límite de 100 MB por objeto; validar que todos los archivos oficiales entren en ese límite.
 - El panel usa una frase local. Un panel remoto con cuentas del propietario necesita identidad y backend.
 - Para distribuir URLs públicas en los jugadores, se exporta la configuración y se crea una nueva build.
