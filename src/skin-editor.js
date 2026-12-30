@@ -15,10 +15,12 @@ window.ECSkinEditor=(function installSkinEditor(){
   <label>Capa<select data-layer><option value="base">Base</option><option value="outer">Exterior</option></select></label>
   <label>Color<input data-color type="color" value="#428bd1"></label>
   <label>Herramienta<select data-tool><option value="brush">Pincel</option><option value="erase">Borrador</option><option value="pick">Cuentagotas</option></select></label></div>
-  <div class="editor-canvas-wrap"><canvas aria-label="Píxeles de la cara seleccionada"></canvas></div>
+  <div class="editor-workspace"><div class="editor-canvas-wrap"><canvas aria-label="Píxeles de la cara seleccionada"></canvas></div><div class="editor-preview"><div class="skin-view" tabindex="0" aria-label="Vista 3D de la skin"></div><span>Vista 3D</span></div></div>
   <div class="editor-tools"><button class="secondary" data-undo>Deshacer</button><button class="secondary" data-redo>Rehacer</button><span data-status>Cargando skin…</span></div>`;
   const q=s=>host.querySelector(s),view=q('canvas'),v=view.getContext('2d'),sheet=document.createElement('canvas');sheet.width=sheet.height=64;
-  const ctx=sheet.getContext('2d',{willReadFrequently:true});let ready=false,rect=[0,0,8,8],undo=[],redo=[],drawing=false;
+  const ctx=sheet.getContext('2d',{willReadFrequently:true});
+  function preview(){if(ready)window.ECSkinView.mount(q('.editor-preview .skin-view'),sheet.toDataURL('image/png'),slim)}
+  let ready=false,rect=[0,0,8,8],undo=[],redo=[],drawing=false;
   function draw(){
    const r=faceRect(q('[data-part]').value,q('[data-face]').value,q('[data-layer]').value==='outer',slim);
    rect=r;const [x,y,w,h]=r,k=22;view.width=w*k;view.height=h*k;v.imageSmoothingEnabled=false;
@@ -53,14 +55,14 @@ window.ECSkinEditor=(function installSkinEditor(){
    paint(e);
   };
   view.onpointermove=e=>{if(drawing)paint(e)};
-  view.onpointerup=view.onpointercancel=()=>{drawing=false};
+  view.onpointerup=view.onpointercancel=()=>{drawing=false;preview()};
   for(const el of host.querySelectorAll('select'))el.onchange=draw;
-  q('[data-undo]').onclick=()=>{if(undo.length){redo.push(snap());ctx.putImageData(undo.pop(),0,0);draw()}};
-  q('[data-redo]').onclick=()=>{if(redo.length){undo.push(snap());ctx.putImageData(redo.pop(),0,0);draw()}};
+  q('[data-undo]').onclick=()=>{if(undo.length){redo.push(snap());ctx.putImageData(undo.pop(),0,0);draw();preview()}};
+  q('[data-redo]').onclick=()=>{if(redo.length){undo.push(snap());ctx.putImageData(redo.pop(),0,0);draw();preview()}};
   const image=new Image();
   image.onload=()=>{
    if(image.width!==64||image.height!==64){q('[data-status]').textContent='Para editar, importa una skin de 64 × 64.';return}
-   ctx.drawImage(image,0,0);ready=true;q('[data-status]').textContent='Alt + clic toma un color.';draw();
+   ctx.drawImage(image,0,0);ready=true;q('[data-status]').textContent='Alt + clic toma un color.';draw();preview();
   };
   image.onerror=()=>q('[data-status]').textContent='No se pudo abrir la skin.';image.src=src;
   return {data(){if(!ready)throw new Error('La skin todavía no está lista.');return sheet.toDataURL('image/png')}};

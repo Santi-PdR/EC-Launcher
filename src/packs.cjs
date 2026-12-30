@@ -116,7 +116,7 @@ async function plan(settings,id,providedManifest){
     if(present){
       const current=await hash(target);
       if(current===f.sha256&&(await fs.stat(target)).size===f.size){
-        if(isMod(f.path)&&owned[f.path]!==current)adopt.push(f.path);
+        // Un archivo existente sin registro permanece bajo control del jugador.
         continue;
       }
       if(isMod(f.path)&&owned[f.path]!==current)conflicts.push({path:f.path,sha256:current});
@@ -195,11 +195,6 @@ async function sync(settings,id,approved={},progress=()=>{}){
       if(isMod(f.path)){owned[f.path]=f.sha256;await saveInventory(root,owned)}
       completed+=f.size;progress({phase:'modpack',file:f.path,done:completed,total});
     }catch(e){await fs.rm(tmp,{force:true});throw e}
-  }
-  for(const f of manifest.files){
-    if(!isMod(f.path)||marked.has(f.path)||preserved(f.path,settings.preserve))continue;
-    const target=inside(root,f.path);
-    if(await exists(target)&&await hash(target)===f.sha256)owned[f.path]=f.sha256;
   }
   for(const r of p.removals){
     const target=inside(root,r.path);

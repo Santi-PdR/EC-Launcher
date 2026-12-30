@@ -111,3 +111,19 @@ test('avisos, selección personal y restauración conservan archivos propios',as
   assert.equal(await fs.readFile(path.join(root,'mods','personal.jar'),'utf8'),'mine');
  }finally{await fs.rm(tmp,{recursive:true,force:true})}
 });
+
+test('un mod preexistente sin registro sigue siendo personal aunque coincida con la publicación',async()=>{
+ const tmp=await fs.mkdtemp(path.join(os.tmpdir(),'ec-personal-match-'));
+ try{
+  const source=path.join(tmp,'source'),dest=path.join(tmp,'out');await fs.mkdir(path.join(source,'mods'),{recursive:true});
+  await fs.writeFile(path.join(source,'mods','same.jar'),'same');
+  const pub=await packs.publish({source,destination:dest,version:'1',id:'siege'});
+  const settings={root:path.join(tmp,'instances'),instances:{siege:'Siege'},feeds:{siege:pathToFileURL(pub.manifest).href},preserve:[]};
+  const mods=path.join(packs.instanceDir(settings,'siege'),'mods');await fs.mkdir(mods,{recursive:true});
+  await fs.writeFile(path.join(mods,'same.jar'),'same');await packs.sync(settings,'siege');
+  assert.equal((await packs.listMods(settings,'siege'))[0].official,false);
+  await fs.unlink(path.join(source,'mods','same.jar'));await packs.publish({source,destination:dest,version:'2',id:'siege'});
+  assert.equal((await packs.plan(settings,'siege')).removals.length,0);await packs.sync(settings,'siege');
+  assert.equal(await fs.readFile(path.join(mods,'same.jar'),'utf8'),'same');
+ }finally{await fs.rm(tmp,{recursive:true,force:true})}
+});
