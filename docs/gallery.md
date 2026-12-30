@@ -36,8 +36,6 @@ Capturas de la aplicación Electron ejecutada en Windows con un perfil de ejempl
 
 [![ajustes account](screenshots/ajustes-account.png)](screenshots/ajustes-account.png)
 
-[![ajustes advanced](screenshots/ajustes-advanced.png)](screenshots/ajustes-advanced.png)
-
 [![ajustes appearance](screenshots/ajustes-appearance.png)](screenshots/ajustes-appearance.png)
 
 [![ajustes community](screenshots/ajustes-community.png)](screenshots/ajustes-community.png)
@@ -73,13 +71,9 @@ Capturas de la aplicación Electron ejecutada en Windows con un perfil de ejempl
 
 [![ghouls fondo 2](screenshots/ghouls-fondo-2.png)](screenshots/ghouls-fondo-2.png)
 
-[![herramientas propietario](screenshots/herramientas-propietario.png)](screenshots/herramientas-propietario.png)
-
 [![installs](screenshots/installs.png)](screenshots/installs.png)
 
 [![menu minimizado](screenshots/menu-minimizado.png)](screenshots/menu-minimizado.png)
-
-[![redactar anuncio](screenshots/redactar-anuncio.png)](screenshots/redactar-anuncio.png)
 
 [![shots](screenshots/shots.png)](screenshots/shots.png)
 
