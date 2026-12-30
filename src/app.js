@@ -38,7 +38,7 @@ function compareSkins(){
  window.ECSkinView.mount(document.querySelector('.compare-left'),skinPreview||defaultSkin,state.skinModel==='slim');
  window.ECSkinView.mount(document.querySelector('.compare-right'),window.compareSkin,state.skinModel==='slim');
 }
-let communityView='channels',calendarDay=0,calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),ownerRemoteConfig={},ownerExperience='siege',ownerPackStatus=null,ownerAnnouncements=[];
+let communityView='channels',calendarDay=0,calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 const navItems=[['home','Portada','home'],['installs','Instalaciones','layers'],['shots','Galería','image'],['community','Comunidad','globe'],['settings','Ajustes','settings']];
 const backgroundsFor=id=>(window.EC_COVERS||[]).filter(x=>x.experience===id);
 function currentBackground(id){
@@ -81,15 +81,14 @@ function render(){
   document.body.dataset.season=seasonNow();
   document.body.dataset.motion=state.motion===false?'off':'on';
   document.body.dataset.performance=state.launcherPerformance||'balanced';
-  let current=navItems.find(n=>n[0]===page)?.[1]||({account:'Cuenta',community:'Comunidad',admin:'Administración'}[page]||'Eternal Craft');
+  let current=navItems.find(n=>n[0]===page)?.[1]||({account:'Cuenta',community:'Comunidad'}[page]||'Eternal Craft');
   document.querySelector('#app').innerHTML=`<div class="shell ${state.compact?'compact':''}"><aside class="sidebar"><div class="brand">${brandLogo()}<div class="brand-copy"><div class="brand-name">Eternal Craft</div><div class="brand-sub">LAUNCHER</div></div></div>
   <div class="nav-caption">NAVEGACIÓN</div><nav class="nav" aria-label="Navegación principal">${navItems.map(([id,label,ic])=>`<button data-page="${id}" title="${label}" class="${page===id?'active':''}" ${page===id?'aria-current="page"':''}>${icon(ic)}<span class="nav-label">${label}</span></button>`).join('')}</nav>
   <div class="sidebar-bottom"><div class="sidebar-version">Eternal Craft &nbsp;·&nbsp; v0.2.0</div><button class="collapse" data-action="collapse" title="Plegar o desplegar navegación">${icon('collapse')}<span>Minimizar menú</span></button></div></aside>
   <div class="workspace" data-page="${page}" style="--ambient-art:url('${ambient(selected)}')"><header class="topbar"><div class="breadcrumb"><span>Eternal Craft</span>${icon('right',14)}<strong>${current}</strong></div><div class="top-actions"><button class="notice-button" data-action="notifications" aria-label="Notificaciones">${icon('bell',20)}<span class="notice-count" hidden></span></button><button class="account" data-action="account-page"><span class="avatar">${headPreview?`<img src="${headPreview}" alt="">`:icon('user',21)}</span><span><div class="account-name">${esc(state.username||'Invitado')}</div><div class="account-meta">${state.username?'Perfil local':'Cuenta Minecraft'}</div></span><span class="chevron">${icon('down',16)}</span></button></div></header>
-  <main class="content">${page==='home'?home():page==='installs'?installs():page==='shots'?captures():page==='settings'?settings():page==='account'?accountPage():page==='community'?communityPage():admin()}</main></div></div>`;
+  <main class="content">${page==='home'?home():page==='installs'?installs():page==='shots'?captures():page==='settings'?settings():page==='account'?accountPage():page==='community'?communityPage():home()}</main></div></div>`;
   updateNoticeBadge();
   if(page==='account')window.ECSkinView?.mount(document.querySelector('.skin-view'),skinPreview||defaultSkin,!!skinPreview&&state.skinModel==='slim');
-  if(page==='admin')syncOwnerProvider();
 }
 function home(){
   const e=experiences.find(x=>x.id===selected)||experiences[0], index=experiences.indexOf(e)+1;
@@ -225,8 +224,6 @@ function settings(){
   game:()=>settingRow('tool','Java y memoria','Selecciona Java automático o personalizado y la memoria máxima.','runtime-settings','Configurar')+
     settingRow('folder','Carpeta de instancias','Ubicación de las instalaciones y sus archivos.','root','Elegir carpeta'),
   community:()=>settingRow('globe','Noticias y canales','Consulta las publicaciones de los canales disponibles.','community-page','Abrir comunidad'),
-  advanced:()=>settingRow('folder','Herramientas del propietario','Prepara publicaciones y configura las fuentes de distribución.','go-admin','Abrir herramientas')+
-    settingRow('refresh','Actualizaciones del launcher','Configura la dirección de distribución y comprueba nuevas versiones.','update-settings','Configurar')
  };
  const title=sections.find(x=>x[0]===settingsSection)||sections[0];
  return heading('Ajustes','Personaliza el launcher y configura tus instalaciones.')+
@@ -235,83 +232,6 @@ function settings(){
  <div class="settings-rows">${rows[title[0]]()}</div></section></div>`;
 }
 function packSize(bytes){return bytes>=1073741824?(bytes/1073741824).toFixed(2)+' GB':(bytes/1048576).toFixed(1)+' MB'}
-function admin(){
- const pack=ownerPackStatus?.id===ownerExperience?ownerPackStatus:null;
- return heading('Herramientas del propietario','Modpacks y anuncios de Eternal Craft.')+
- `<section class="panel"><div class="owner-panel-head"><div><span class="eyebrow">PUBLICACIÓN DE MODPACKS</span><h2>Editar y publicar</h2><p>Prepara una copia de trabajo, revisa los mods y publica cuando esté lista.</p></div><button class="secondary" data-action="owner-lock">Bloquear</button></div>
- <div class="admin-columns"><div>
- <label class="field">Experiencia<select id="admin-id">${experiences.map(e=>`<option value="${e.id}" ${e.id===ownerExperience?'selected':''}>${e.name}</option>`).join('')}</select></label>
- <div class="owner-workspace"><strong>Copia de trabajo</strong><p id="owner-pack-summary">${pack?.ready?`${pack.mods.length} mods · ${packSize(pack.totalBytes)} · ${pack.files} archivos`:'Carga una carpeta de modpack para empezar.'}</p>
- <div class="row"><button class="secondary" data-action="stage-source">${pack?.ready?'Reemplazar carpeta base':'Cargar carpeta base'}</button><button class="secondary" data-action="owner-pack-mods" ${pack?.ready?'':'disabled'}>Administrar mods</button></div>
- <small>Los cambios se hacen en una copia privada del launcher. La carpeta original de Alex no se toca.</small></div>
- <label class="field">Versión<input id="pack-version" value="1.0.0"></label>
- <label class="field">Notas de versión<textarea id="pack-notes" maxlength="4000" placeholder="Resume los cambios que verán los jugadores"></textarea></label>
- <div class="row"><button class="primary" data-action="remote-publish" ${pack?.ready?'':'disabled'}>Publicar modpack</button></div>
- <div id="owner-publish-status" class="hint" aria-live="polite"></div></div>
- <div><h3>Destino de publicación</h3>
- <label class="field">Proveedor<select id="remote-provider"><option value="webdav" ${(ownerRemoteConfig.provider||'webdav')==='webdav'?'selected':''}>WebDAV HTTPS</option><option value="s3" ${ownerRemoteConfig.provider==='s3'?'selected':''}>S3 compatible · DBByte / R2 / B2</option></select></label>
- <label class="field">Endpoint HTTPS<input id="dav-endpoint" type="url" value="${esc(ownerRemoteConfig.endpoint||'')}" placeholder="${ownerRemoteConfig.provider==='s3'?'https://s3.dbbyte.com':'https://servidor.example/dav/packs/'}"></label>
- <label class="field">URL pública base<input id="dav-public" type="url" value="${esc(ownerRemoteConfig.publicBase||'')}" placeholder="https://archivos.example/modpacks/"></label>
- <div id="webdav-fields" ${(ownerRemoteConfig.provider||'webdav')==='webdav'?'':'hidden'}><label class="field">Usuario WebDAV<input id="dav-user" value="${esc(ownerRemoteConfig.username||'')}"></label></div>
- <div id="s3-fields" ${ownerRemoteConfig.provider==='s3'?'':'hidden'}><label class="field">Bucket<input id="s3-bucket" value="${esc(ownerRemoteConfig.bucket||'')}" placeholder="eternal-craft-packs"></label><label class="field">Región S3<input id="s3-region" value="${esc(ownerRemoteConfig.region||'auto')}" placeholder="auto"></label><label class="field">Access Key ID<input id="s3-access-key" value="${esc(ownerRemoteConfig.accessKeyId||'')}"></label></div>
- <label class="field">Clave secreta<input id="dav-password" type="password" autocomplete="new-password" placeholder="${ownerRemoteConfig.configured?'Guardada cifrada. Vacío conserva la actual.':'Se cifra en este dispositivo.'}"></label>
- <button class="secondary" data-action="owner-save-remote">Guardar destino</button></div></div></section>
- <section class="panel"><div class="owner-panel-head"><div><span class="eyebrow">COMUNIDAD</span><h2>Anuncios del launcher</h2><p>Redacta novedades, fíjalas y publícalas para la sección Comunidad.</p></div></div>
- <div class="row"><button class="primary" data-action="owner-news-compose">Redactar anuncio</button><button class="secondary" data-action="owner-news-manage">Ver anuncios · ${ownerAnnouncements.length}</button><button class="secondary" data-action="owner-news-publish" ${ownerRemoteConfig.configured?'':'disabled'}>Publicar anuncios</button><button class="secondary" data-action="community-settings">Enlace de Discord</button></div>
- <p class="hint">El feed público se guarda como JSON en el alojamiento. Para una primera URL, expórtala en la configuración de distribución y genera una build para los jugadores.</p></section>
- <section class="panel"><h2>Configuración de distribución</h2><p>Los ajustes administrativos solo se incorporan al launcher del jugador al exportar y compilar la distribución.</p><div class="row"><button class="secondary" data-action="feeds">Fuentes de modpacks</button><button class="secondary" data-action="status-settings">Estado de servidores</button><button class="secondary" data-action="update-settings">Actualizaciones del launcher</button><button class="secondary" data-action="export-distribution">Exportar configuración</button></div></section>`;
-}
-async function stageOwnerFolder(replace){
- const source=await call('pick','folder');if(!source)return;
- ownerPackStatus={...await call('ownerPackStage',{id:ownerExperience,source,replace}),id:ownerExperience};
- closeDialog();render();toast('Copia de trabajo lista. Puedes revisar los mods.');
-}
-function ownerModsDialog(){
- const p=ownerPackStatus;
- const rows=(p?.mods||[]).map(m=>`<div class="owner-mod-row"><div><strong>${esc(m.path.slice(5))}</strong><small>${packSize(m.size)}</small></div><button class="secondary" data-action="owner-pack-remove" data-id="${ownerExperience}" data-path="${esc(m.path)}">Quitar</button></div>`).join('');
- dialog('Mods oficiales · '+(experiences.find(e=>e.id===ownerExperience)?.name||ownerExperience),
-  `<p>${p?.mods?.length||0} mods · ${packSize(p?.totalBytes||0)} en la copia de trabajo.</p><div class="owner-mod-list">${rows||'<p class="hint">No hay mods en la carpeta mods.</p>'}</div><p class="hint">Quitar un mod aquí solo lo excluye de futuras publicaciones. La carpeta original no cambia.</p>`,
-  btn('Cancelar','close')+btn('Añadir archivo .jar','owner-pack-add',true,'data-id="${ownerExperience}"'));
-}
-function ownerAnnouncementDialog(){
- dialog('Redactar anuncio',
-  field('Título','owner-news-title','','text')+
-  '<label class="field">Mensaje<textarea id="owner-news-text" maxlength="2000" rows="5"></textarea></label>'+
-  field('Autor','owner-news-author','Alex')+
-  '<label class="check-field"><input id="owner-news-pinned" type="checkbox"> Fijar en Comunidad</label>',
-  btn('Cancelar','close')+btn('Guardar borrador','owner-news-save',true));
-}
-function ownerAnnouncementsDialog(){
- const rows=ownerAnnouncements.map((m,i)=>`<div class="owner-news-row"><div><strong>${esc(m.title)}</strong>${m.pinned?'<span class="eyebrow">FIJADO</span>':''}<p>${esc(m.text)}</p><small>${esc(m.author)} · ${esc(m.date)}</small></div><button class="secondary" data-action="owner-news-remove" data-index="${i}">Quitar</button></div>`).join('');
- dialog('Anuncios preparados',rows||'<p class="hint">Todavía no hay anuncios. Redacta uno para empezar.</p>',btn('Cerrar','close')+btn('Redactar','owner-news-compose',true));
-}
-
-function ownerAccessDialog(configured){
- const title=configured?'Acceso del propietario':'Crear acceso del propietario';
- const body=configured?field('Frase de acceso','owner-password','','password','La clave permanece en este equipo.')+
- '<p class="hint">Usa una frase larga que no reutilices en otros servicios.</p>':
- field('Nueva frase de acceso','owner-password','','password','Mínimo 12 caracteres. Se protege con el almacén de credenciales de Windows.')+
- field('Repetir frase de acceso','owner-confirm','','password');
- dialog(title,body,btn('Cancelar','close')+btn(configured?'Desbloquear':'Crear acceso','owner-authenticate',true));
- document.getElementById('owner-password')?.focus();
-}
-async function enterOwner(){
- const status=await call('ownerStatus');
- if(!status.encryption){toast('El almacén protegido de Windows no está disponible.');return}
- window.ownerSetupMode=!status.configured;
- ownerAccessDialog(status.configured);
-}
-async function unlockOwner(){
- const password=value('owner-password');
- if(window.ownerSetupMode){
-  if(password!==value('owner-confirm'))throw new Error('Las frases de acceso no coinciden.');
-  await call('ownerSetup',password);
- }else await call('ownerLogin',password);
- ownerRemoteConfig=await call('ownerRemote');
- ownerExperience=selected;ownerPackStatus=await call('ownerPackStatus',ownerExperience);ownerPackStatus.id=ownerExperience;ownerAnnouncements=await call('ownerAnnouncements');
- page='admin';closeDialog();render();
-}
-function syncOwnerProvider(){const p=document.getElementById('remote-provider')?.value||'webdav';const d=document.getElementById('webdav-fields'),s=document.getElementById('s3-fields');if(d)d.hidden=p!=='webdav';if(s)s.hidden=p!=='s3'}
 async function save(){await call('save',state)}
 async function loadShots(){try{shots=await call('shots')}catch(err){toast(err.message)}if(page==='shots')render()}
 async function loadOverview(){try{overview=await call('overview')}catch{}if(page==='installs')render()}
@@ -444,7 +364,7 @@ setInterval(()=>{
   if(state.backgroundRotation==='off'||page!=='home'||document.hidden||document.querySelector('.dialog')){lastSceneChange=Date.now();return}
   if(Date.now()-lastSceneChange>=window.ecScenes.seconds(state.rotationSeconds)*1000)advanceScene();
 },1000);
-document.addEventListener('change',async ev=>{if(ev.target.id==='admin-id'){ownerExperience=ev.target.value;ownerPackStatus=await call('ownerPackStatus',ownerExperience);ownerPackStatus.id=ownerExperience;render();return}if(ev.target.id==='remote-provider')syncOwnerProvider();if(ev.target.id==='background-experience')backgroundDialog(ev.target.value,false);if(ev.target.id==='shot-filter'){shotFilter=ev.target.value;render()}if(ev.target.id==='perf-preset')applyPreset(ev.target.value);if(ev.target.id==='folder-instance')folderDialog(ev.target.value)});
+document.addEventListener('change',async ev=>{if(ev.target.id==='background-experience')backgroundDialog(ev.target.value,false);if(ev.target.id==='shot-filter'){shotFilter=ev.target.value;render()}if(ev.target.id==='perf-preset')applyPreset(ev.target.value);if(ev.target.id==='folder-instance')folderDialog(ev.target.value)});
 function runtimeDialog(){dialog('Configuración de Java',
   '<label>Distribución de Java<select id="java-mode"><option value="managed" '+(state.javaMode!=='custom'?'selected':'')+'>Automática · Eternal Craft</option><option value="custom" '+(state.javaMode==='custom'?'selected':'')+'>Ejecutable personalizado</option></select></label>'+
   '<p class="hint">El modo automático descarga la versión requerida por Minecraft.</p>'+
@@ -531,36 +451,6 @@ document.addEventListener('click',async ev=>{
     if(a==='account'){accountDialog();return}
     if(a==='save-account'){if(!/^[A-Za-z0-9_]{3,16}$/.test(value('username'))){toast('Usa un nombre de 3 a 16 caracteres válidos.');return}state.username=value('username');await save();closeDialog();render();toast('Perfil guardado');return}
     if(a==='go-settings'){page='settings';render();return}
-    if(a==='go-admin'){await enterOwner();return}
-    if(a==='owner-authenticate'){await unlockOwner();return}
-    if(a==='owner-lock'){await call('ownerLogout');page='settings';render();toast('Panel bloqueado');return}
-    if(a==='owner-save-remote'){
-      ownerRemoteConfig=await call('ownerSaveRemote',{provider:value('remote-provider'),endpoint:value('dav-endpoint'),publicBase:value('dav-public'),username:value('dav-user'),bucket:value('s3-bucket'),region:value('s3-region')||'auto',accessKeyId:value('s3-access-key'),password:value('dav-password')});
-      const password=document.getElementById('dav-password');if(password)password.value='';render();toast('Destino de publicación guardado');return
-    }
-    if(a==='stage-source'){if(ownerPackStatus?.ready){dialog('Reemplazar copia de trabajo','<p>Se reemplazará la copia del launcher con una carpeta nueva. La carpeta original no se modifica.</p>',btn('Cancelar','close')+btn('Elegir carpeta','confirm-stage-source',true));return}await stageOwnerFolder(false);return}
-    if(a==='confirm-stage-source'){await stageOwnerFolder(true);return}
-    if(a==='owner-pack-mods'){ownerModsDialog();return}
-    if(a==='owner-pack-add'){const result=await call('ownerPackAdd',id||ownerExperience);if(result){ownerPackStatus={...result,id:ownerExperience};ownerModsDialog()}return}
-    if(a==='owner-pack-remove'){ownerPackStatus={...await call('ownerPackRemove',id, b.dataset.path),id};ownerModsDialog();return}
-    if(a==='owner-news-compose'){ownerAnnouncementDialog();return}
-    if(a==='owner-news-save'){
-      ownerAnnouncements=await call('ownerAnnouncementAdd',{title:value('owner-news-title'),text:value('owner-news-text'),author:value('owner-news-author'),pinned:!!document.getElementById('owner-news-pinned')?.checked});
-      ownerAnnouncementsDialog();return
-    }
-    if(a==='owner-news-manage'){ownerAnnouncements=await call('ownerAnnouncements');ownerAnnouncementsDialog();return}
-    if(a==='owner-news-remove'){ownerAnnouncements=await call('ownerAnnouncementRemove',Number(b.dataset.index));ownerAnnouncementsDialog();return}
-    if(a==='owner-news-publish'){
-      if(!ownerRemoteConfig.configured){toast('Guarda primero el destino de publicación.');return}
-      b.disabled=true;try{const result=await call('ownerNewsPublish');state.communityFeed=result.url;toast('Anuncios publicados en el feed de Comunidad.')}finally{b.disabled=false}return
-    }
-    if(a==='remote-publish'){
-      const id=ownerExperience,version=value('pack-version');if(!ownerPackStatus?.ready||!version){toast('Carga una carpeta de modpack y escribe la versión.');return}
-      if(!ownerRemoteConfig.configured){toast('Guarda primero el destino de publicación.');return}
-      b.disabled=true;const status=document.getElementById('owner-publish-status');if(status)status.textContent='Subiendo archivos oficiales…';
-      try{const result=await call('ownerPublish',{id,version,notes:value('pack-notes')});state.feeds={...state.feeds,[id]:result.manifestUrl};await save();toast('Modpack publicado. El manifiesto ya está disponible.')}
-      finally{b.disabled=false}return
-    }
     if(a==='runtime-settings'){runtimeDialog();return}
     if(a==='pick-java'){let p=await call('pick','executable');if(p)document.getElementById('java-path').value=p;return}
     if(a==='save-runtime'){let memory=Number(value('memory'));if(!Number.isSafeInteger(memory)||memory<1024){toast('La memoria mínima es 1024 MB.');return}state.javaMode=value('java-mode')==='custom'?'custom':'managed';state.javaPath=value('java-path')||'java';state.memory=memory;await save();closeDialog();toast('Java configurado');return}
@@ -665,7 +555,7 @@ document.addEventListener('click',async ev=>{
   }catch(err){toast(err.message||'No se pudo completar la acción.')}
 });
 async function launch(id){await call('launch',id);toast('Minecraft iniciado')}
-if(desktop?.onProgress)desktop.onProgress(message=>{if(message?.instance&&packTasks.has(message.instance)){taskProgress.set(message.instance,message);drawTasks()}if(message?.phase==='remote-publish'){const status=document.getElementById('owner-publish-status');if(status)status.textContent=message.total?`Subiendo ${message.file} · ${Math.floor(100*message.done/message.total)}%`:`Subiendo ${message.file}…`}const el=document.getElementById('game-progress');if(el)el.textContent=typeof message==='string'?message:message.file+' · '+(message.done/1048576).toFixed(1)+' / '+(message.total/1048576).toFixed(1)+' MB'+downloadRate(message);const bar=document.querySelector('.progress i');if(bar&&message?.total)bar.style.width=Math.min(100,100*message.done/message.total)+'%'});
+if(desktop?.onProgress)desktop.onProgress(message=>{if(message?.instance&&packTasks.has(message.instance)){taskProgress.set(message.instance,message);drawTasks()}const el=document.getElementById('game-progress');if(el)el.textContent=typeof message==='string'?message:message.file+' · '+(message.done/1048576).toFixed(1)+' / '+(message.total/1048576).toFixed(1)+' MB'+downloadRate(message);const bar=document.querySelector('.progress i');if(bar&&message?.total)bar.style.width=Math.min(100,100*message.done/message.total)+'%'});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!busy)closeDialog()});
 function packDetails(plan){
  return `<div class="pack-summary"><strong>Versión ${esc(plan.version||'publicada')}</strong><span>${(plan.bytes/1048576).toFixed(1)} MB</span></div>
