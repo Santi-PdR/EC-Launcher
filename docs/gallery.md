@@ -57,9 +57,13 @@ Capturas de la aplicación Electron ejecutada en Windows con un perfil de ejempl
 
 ## Otras pantallas
 
+[![calendario ejemplo](screenshots/calendario-ejemplo.png)](screenshots/calendario-ejemplo.png)
+
 [![comunidad ejemplo](screenshots/comunidad-ejemplo.png)](screenshots/comunidad-ejemplo.png)
 
 [![cuenta](screenshots/cuenta.png)](screenshots/cuenta.png)
+
+[![editor skin](screenshots/editor-skin.png)](screenshots/editor-skin.png)
 
 [![eternal fondo 1](screenshots/eternal-fondo-1.png)](screenshots/eternal-fondo-1.png)
 
