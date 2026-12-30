@@ -57,7 +57,7 @@ app.whenReady().then(async()=>{
     await waitFor(()=>evaluate("document.querySelector('main h1')?.textContent === "+JSON.stringify(title)),'sección '+page);
     await capture(page);
   }
-  for(const section of ['game','community','advanced','account','appearance']){
+  for(const section of ['game','community','account','appearance']){
     await click('[data-action="settings-section"][data-id="'+section+'"]');
     await waitFor(()=>evaluate("document.querySelector('.settings-nav .active')?.dataset.id === "+JSON.stringify(section)),'ajustes '+section);
     await capture('ajustes-'+section);
@@ -129,22 +129,6 @@ app.whenReady().then(async()=>{
   await waitFor(()=>evaluate("document.querySelector('[data-status]')?.textContent.includes('Alt')"),'editor de skin');
   await capture('editor-skin');
   await click('[data-action="close"]');
-  await click('[data-page="home"]');
-  await click('[data-action="select"][data-id="siege"]');
-  await click('[data-page="settings"]');
-  await click('[data-action="settings-section"][data-id="advanced"]');
-  await click('[data-action="go-admin"]');
-  await waitFor(()=>evaluate("!!document.getElementById('owner-confirm')"),'alta del propietario');
-  await evaluate("document.getElementById('owner-password').value='capture owner phrase';document.getElementById('owner-confirm').value='capture owner phrase'");
-  await click('[data-action="owner-authenticate"]');
-  await waitFor(()=>evaluate("document.querySelector('.workspace')?.dataset.page==='admin'&&document.querySelector('main h1')?.textContent==='Herramientas del propietario'"),'panel del propietario');
-  await capture('herramientas-propietario');
-  await click('[data-action="owner-news-compose"]');
-  await waitFor(()=>evaluate("document.querySelector('.dialog h2')?.textContent==='Redactar anuncio'"),'editor de anuncios');
-  await capture('redactar-anuncio');
-  await click('[data-action="close"]');
-  await click('[data-action="owner-lock"]');
-  await waitFor(()=>evaluate("document.querySelector('main h1')?.textContent==='Ajustes'"),'panel bloqueado');
   await click('[data-page="settings"]');
   await click('[data-action="settings-section"][data-id="appearance"]');
   await click('[data-action="season-settings"]');
