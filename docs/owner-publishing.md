@@ -6,4 +6,4 @@ Alex puede preparar cambios por experiencia, subir una carpeta o archivos, quita
 
 El antiguo panel local de Windows ya no forma parte del launcher público. No pongas secretos de DBByte, contraseña del propietario ni credenciales de almacenamiento en `src/distribution.json`, `wrangler.jsonc` o GitHub.
 
-El portal está implementado en la rama de trabajo, pero el despliegue y la publicación con packs reales todavía están pendientes. Revisa [la guía del portal](owner-web-portal.md) para sus secretos, variables, pasos de despliegue y límites.
+El Worker ya está desplegado, pero el acceso todavía no funciona porque las variables y secretos se añadieron solo a **Builds**, no a **Runtime variables and secrets**. Revisa [la guía del portal](owner-web-portal.md) para cargarlos en runtime y completar la publicación de prueba.
