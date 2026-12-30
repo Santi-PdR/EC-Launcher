@@ -9,11 +9,11 @@ Launcher independiente de Minecraft Java para Windows con motor integrado.
 - Modpacks con confirmación, vista previa, notificaciones, descarga en segundo plano, mods personales y restauración.
 - Cuenta offline, modelo de skin 3D, editor de píxeles y exportación PNG.
 - Galería, calendario, comunidad, perfiles de rendimiento y diagnóstico exportable.
-- Herramientas del propietario con frase de acceso local y publicación WebDAV o S3 compatible (DBByte).
+- Panel web del propietario separado del launcher de jugadores; la implementación está en `admin/` y requiere terminar el despliegue.
 
-Las credenciales WebDAV se cifran con el almacén de Windows y quedan en el perfil local. El bloqueo del panel protege esa instalación. Los jugadores requieren builds cuya configuración pública de manifiestos esté en `src/distribution.json`.
+El panel local de propietario ya no se incluye en el launcher de jugadores. El panel web privado usa una contraseña configurada como secreto del proveedor y una API key DBByte que nunca llega al navegador.
 
-DBByte está configurado con el bucket público `eternal-craft-packs` y clave restringida para el publicador. Alex debe guardarla en el panel local y validar la publicación con sus packs oficiales; todavía no se han subido archivos y `src/distribution.json` no contiene URLs públicas. Microsoft login, integración directa con Discord y panel de propietario remoto permanecen pendientes.
+DBByte tiene el bucket público `eternal-craft-packs` y una clave de alcance limitado. El portal web aún no está desplegado ni probado con packs reales. Falta configurar los secretos y la URL pública CDN; `src/distribution.json` no contiene URLs públicas. Microsoft login e integración directa con Discord siguen pendientes.
 
 Alex confirmó que los fondos y GIF son aceptables en el launcher de los jugadores. La publicación dinámica de catálogos de fondos y GIF está pendiente. Las imágenes actuales se documentan en [cover-art.md](docs/cover-art.md).
 
@@ -44,6 +44,4 @@ El juego y la instalación se integran con [XMCL](https://xmcl.app/en/core/).
 
 ## Alojamiento de modpacks
 
-El panel del propietario admite WebDAV y S3 compatible. [Opciones gratuitas y límites](docs/hosting-options.md). R2 es la primera opción recomendada para validar la publicación y Backblaze B2 es una alternativa. DBByte tiene bucket y clave creados; falta una publicación real para generar las URLs de distribución.
-
-El panel privado incluye copia de trabajo por experiencia para añadir o quitar mods oficiales, además de redacción y publicación de anuncios para Comunidad. Consulta [la guía del propietario](docs/owner-publishing.md).
+El portal de Alex usa Cloudflare Workers para la interfaz y DBByte para los archivos de modpacks. [Opciones gratuitas y límites](docs/hosting-options.md). Consulta [la guía del portal privado](docs/owner-web-portal.md).
