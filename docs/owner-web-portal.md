@@ -1,45 +1,52 @@
 # Panel web privado de Alex
 
-El panel está separado del launcher de jugadores. Se sirve como Cloudflare Worker con una página web estática y endpoints autenticados. La contraseña habilita una sesión firmada de 15 minutos. La API key de DBByte queda en los secretos del Worker; nunca se envía al navegador.
+El panel es una web separada del launcher de jugadores, desplegada como Cloudflare Worker. Los modpacks se guardan en DBByte. La contraseña crea una sesión de 15 minutos y la clave DBByte se mantiene en Secrets de Cloudflare.
 
-## Qué puede hacer Alex
+## Crear el Worker
 
-- Cambiar entre SIEGE, GHOULS, ETERNAL · Season 3 y JOBS.
-- Revisar los archivos oficiales publicados.
-- Añadir carpetas completas o archivos sueltos al borrador.
-- Quitar archivos de la siguiente publicación.
-- Definir versión y notas, revisar el resumen y publicar.
-- Crear, fijar y eliminar anuncios de Comunidad.
-- Consultar el JSON de distribución para la siguiente build de jugadores.
+No actives R2 ni completes su checkout de facturación: este panel usa Workers y el bucket DBByte existente.
 
-Los cambios de archivo se guardan debajo de `drafts/<experiencia>/` en el bucket. Al publicar, el Worker prepara el manifiesto y lo escribe al final, de modo que los jugadores no reciben el aviso antes de que termine la carga. Los mods personales de cada jugador no se administran desde este panel y se conservan con la lógica del launcher.
+1. Entra a [Cloudflare Dashboard](https://dash.cloudflare.com/) y abre **Workers & Pages**.
+2. Pulsa **Create application → GitHub**. Autoriza Cloudflare con GitHub y, si aparece la opción, concede acceso solo a `Santi-PdR/EC-Launcher`.
+3. Importa el repo, elige `work/eternal-desktop-launcher` y pon de nombre exacto `eternal-craft-owner`.
+4. Deja el directorio raíz en `/`. El repositorio ya contiene `wrangler.jsonc`; el comando de despliegue predeterminado es `npx wrangler deploy`.
+5. Pulsa **Save and Deploy**. Copia la dirección `.workers.dev` que muestra Cloudflare.
 
-## Alojamiento
+El nombre tiene que coincidir con `name` en `wrangler.jsonc`; Cloudflare documenta este requisito para Workers conectados a GitHub. La rama elegida será la rama de producción del Worker.
 
-El proyecto usa Cloudflare Workers Free para la página y el backend, en el dominio `*.workers.dev`. El plan gratuito de Workers se puede iniciar sin tarjeta; tiene cuotas diarias, por lo que el servicio debe detenerse con errores visibles al alcanzar sus límites. El bucket y los archivos siguen alojados en DBByte.
+## Agregar variables sin publicar credenciales
 
-La configuración está en [wrangler.jsonc](../wrangler.jsonc). En Cloudflare, crea un Worker conectado a este repositorio y usa la rama `work/eternal-desktop-launcher`. El Worker debe tener estas variables:
+En el Worker abre **Settings → Variables and Secrets → Add**:
 
-- `DBBYTE_ACCESS_KEY_ID`: el ID S3 `dbs_...` de la clave limitada al bucket.
-- `DBBYTE_PUBLIC_BASE`: `https://cdn.dbbyte.com/<public-token>/eternal-craft-packs/`.
-- `DBBYTE_API_KEY`: secreto, cargado como Secret.
-- `OWNER_PASSWORD`: secreto de al menos 24 caracteres, elegido por Alex y cargado como Secret.
+| Nombre | Tipo | Valor |
+|---|---|---|
+| `DBBYTE_ACCESS_KEY_ID` | Variable | ID de clave DBByte limitada al bucket `eternal-craft-packs`. |
+| `DBBYTE_API_KEY` | Secret | Clave DBByte completa. |
+| `OWNER_PASSWORD` | Secret | Una contraseña nueva de Alex de 24 caracteres o más. Guárdala en su gestor de contraseñas. |
 
-No guardes los dos valores Secret en GitHub ni en el repositorio. El panel se habilita únicamente cuando la contraseña cumple el mínimo. Para el token público, copia una URL CDN de un objeto público del bucket y conserva la parte hasta `eternal-craft-packs/`.
+Introduce ambos Secrets directamente en Cloudflare. No los envíes por chat ni los guardes en GitHub. Guarda y vuelve a desplegar.
 
-## Flujo de uso
+### Obtener la base CDN
 
-1. Alex abre la URL `workers.dev` y entra con su contraseña.
-2. Añade archivos o una carpeta. Los cambios quedan como borrador.
-3. Escribe la versión y las notas, luego pulsa **Publicar versión** y confirma.
-4. El Worker sube archivos, calcula la URL CDN y publica el manifiesto al final.
-5. Alex abre **Ver configuración**, copia el JSON a `src/distribution.json` en la rama de trabajo y genera una build para jugadores.
-6. Los anuncios publicados actualizan `community-feed.json`; si esa URL aún no está incluida en una build, la distribución debe exportarse y compilarse otra vez.
+El bucket aún no tiene objetos; DBByte muestra el token CDN dentro de la URL de cada objeto público.
 
-## Protección
+1. Abre la URL `.workers.dev`, inicia sesión y entra en **Anuncios**.
+2. Publica un anuncio temporal.
+3. En DBByte abre el bucket y copia la URL CDN de `community-feed.json`.
+4. De una URL como `https://cdn.dbbyte.com/TOKEN/eternal-craft-packs/community-feed.json`, guarda hasta la barra tras `eternal-craft-packs/`: `https://cdn.dbbyte.com/TOKEN/eternal-craft-packs/`.
+5. Añade esa dirección como variable `DBBYTE_PUBLIC_BASE` en **Settings → Variables and Secrets** y vuelve a desplegar.
+6. Regresa al portal y elimina el anuncio temporal.
 
-Las rutas de escritura requieren contraseña y cookie firmada HttpOnly/Secure/SameSite Strict. Las mutaciones comprueban el origen de la página. La API key de DBByte se mantiene solo en el entorno del Worker. El bucket es público para descargas de Minecraft, así que los objetos que Alex publica son accesibles por CDN. El panel no debe recibir datos privados.
+El bucket es público para las descargas de Minecraft. Los archivos publicados ahí no deben contener datos privados.
 
-## Pendiente de despliegue
+## Publicar desde el portal
 
-El Worker y la UI están en el repositorio. Falta conectarlos al proyecto Cloudflare, guardar los dos Secret en su panel, añadir el token público de DBByte y probar un modpack oficial real. Los mods reales no se han proporcionado todavía; el bucket sigue vacío.
+Alex inicia sesión, elige una experiencia, sube una carpeta o archivos y revisa el borrador. Después indica la versión y notas, pulsa **Publicar versión** y confirma. El Worker publica el manifiesto después de los archivos. Los mods personales de los jugadores no se administran aquí y se conservan al sincronizar.
+
+Para la primera build de jugadores, copia el JSON de **Ver configuración** a `src/distribution.json` en GitHub y genera una build. El feed de Comunidad debe quedar incluido en esa distribución. Las publicaciones de mods siguientes se detectan con la URL estable del manifiesto.
+
+## Estado y límites
+
+Las pruebas del portal están en `scripts/owner-web.test.cjs`. La [acción de Windows](https://github.com/Santi-PdR/EC-Launcher/actions/workflows/windows.yml) verifica tests, build y capturas del launcher.
+
+El código está listo en la rama de trabajo, pero el Worker todavía no está desplegado ni probado con los modpacks reales de Alex. Cada archivo puede tener hasta 95 MiB desde el portal.
