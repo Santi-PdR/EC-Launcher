@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Panel de Alex · Eternal Craft</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/admin.js"></script>
+</head>
+<body>
+  <section id="login-view" class="login-wrap" aria-labelledby="login-title">
+    <div class="login-mark" aria-hidden="true">EC</div>
+    <p class="kicker">Eternal Craft · acceso privado</p>
+    <h1 id="login-title">Panel de Alex</h1>
+    <p class="login-copy">Publica los cambios oficiales y las novedades del launcher.</p>
+    <form id="login-form" class="login-form">
+      <label for="password">Contraseña de acceso</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button class="primary" type="submit">Entrar al panel</button>
+      <p id="login-error" class="error" role="status"></p>
+    </form>
+    <p class="privacy-note">Tu sesión dura 15 minutos. La clave de almacenamiento nunca se carga en esta página.</p>
+  </section>
+
+  <div id="app-view" class="app-shell" hidden>
+    <aside class="rail">
+      <a class="brand" href="/" aria-label="Eternal Craft, inicio"><span class="brand-mark">EC</span><span>Eternal Craft<small>OWNER DESK</small></span></a>
+      <div class="rail-group">
+        <p class="rail-label">Contenido</p>
+        <button class="nav-item active" data-tab="packs"><span class="nav-symbol">◇</span>Modpacks</button>
+        <button class="nav-item" data-tab="news"><span class="nav-symbol">✳</span>Anuncios</button>
+      </div>
+      <div class="rail-foot">
+        <span class="secure-dot"></span><span>Sesión privada</span>
+        <button id="logout" class="logout">Cerrar sesión</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><span class="crumb">Eternal Craft / Propietario</span><h1 id="page-title">Modpacks</h1></div>
+        <div class="identity"><span class="identity-avatar">A</span><span>Alex<small>Propietario</small></span></div>
+      </header>
+
+      <section id="packs-view" class="view">
+        <div class="experience-row" aria-label="Experiencias">
+          <button class="experience active" data-experience="siege"><span class="experience-glyph siege-glyph">S</span><span>SIEGE<small>Dummies vs Noobs</small></span></button>
+          <button class="experience" data-experience="ghouls"><span class="experience-glyph ghouls-glyph">G</span><span>GHOULS<small>Guts & Blackpowder</small></span></button>
+          <button class="experience" data-experience="eternal"><span class="experience-glyph eternal-glyph">E</span><span>ETERNAL<small>Season 3</small></span></button>
+          <button class="experience" data-experience="jobs"><span class="experience-glyph jobs-glyph">J</span><span>JOBS<small>Dimensiones</small></span></button>
+        </div>
+
+        <div class="workspace-head">
+          <div><p class="kicker">Publicación oficial</p><h2 id="experience-title">SIEGE</h2><p id="pack-summary">Cargando archivos del pack…</p></div>
+          <div class="release-fields">
+            <label>Versión<input id="version" maxlength="80" placeholder="3.1.0"></label>
+            <label>Notas de versión<input id="notes" maxlength="4000" placeholder="Qué cambia en esta publicación"></label>
+          </div>
+        </div>
+
+        <div class="content-grid">
+          <section class="file-panel">
+            <div class="panel-title"><div><h3>Archivos oficiales</h3><p>Los cambios quedan en borrador hasta publicar.</p></div><span id="file-count" class="count-pill">0 archivos</span></div>
+            <div id="file-list" class="file-list"><div class="empty">Cargando la lista…</div></div>
+            <div id="upload-progress" class="upload-progress" aria-live="polite"></div>
+          </section>
+          <aside class="publish-panel">
+            <div class="publish-emblem">↗</div>
+            <p class="kicker">Siguiente paso</p><h3>Revisa y publica</h3>
+            <p>El launcher avisará a los jugadores cuando esté disponible. Los mods personales se conservan en sus instalaciones.</p>
+            <label class="upload-button" for="folder-input">Añadir carpeta completa</label>
+            <input id="folder-input" type="file" webkitdirectory multiple hidden>
+            <label class="upload-button secondary-upload" for="file-input">Añadir archivos</label>
+            <input id="file-input" type="file" multiple hidden>
+            <button id="publish-pack" class="primary publish-button">Publicar versión</button>
+            <div class="publish-hint"><span class="secure-dot"></span>El manifiesto se publica al final</div>
+          </aside>
+        </div>
+        <section class="distribution-panel">
+          <div><p class="kicker">Después de publicar</p><h3>Actualizar la distribución del launcher</h3><p>Copia la configuración para incorporar las nuevas URLs a la siguiente build de jugadores.</p></div>
+          <button id="show-distribution" class="secondary">Ver configuración</button>
+        </section>
+        <pre id="distribution-output" class="distribution-output" hidden></pre>
+      </section>
+
+      <section id="news-view" class="view" hidden>
+        <div class="news-intro"><div><p class="kicker">Comunidad</p><h2>Novedades de Eternal Craft</h2><p>Publica avisos para la sección Comunidad del launcher.</p></div><span class="news-seal">EC<br><small>COMMS</small></span></div>
+        <div class="news-layout">
+          <form id="news-form" class="news-compose">
+            <h3>Redactar anuncio</h3>
+            <label>Título<input id="news-title" maxlength="120" required></label>
+            <label>Mensaje<textarea id="news-text" maxlength="2000" rows="7" required></textarea></label>
+            <label class="checkline"><input id="news-pinned" type="checkbox"> Fijar en Comunidad</label>
+            <button class="primary" type="submit">Publicar anuncio</button>
+          </form>
+          <section class="news-list-panel"><div class="panel-title"><div><h3>Publicados</h3><p>Se muestran en el launcher de los jugadores.</p></div></div><div id="news-list" class="news-list"></div></section>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
