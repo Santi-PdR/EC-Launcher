@@ -14,6 +14,10 @@ No actives R2 ni completes su checkout de facturación: este panel usa Workers y
 
 El nombre tiene que coincidir con `name` en `wrangler.jsonc`; Cloudflare documenta este requisito para Workers conectados a GitHub. La rama elegida será la rama de producción del Worker.
 
+### Si el Worker ya se creó con la rama incorrecta
+
+Entra en **Settings → Builds → Production branch**, selecciona `work/eternal-desktop-launcher` y guarda. El botón **Retry build** vuelve a intentar el commit antiguo y puede seguir mostrando la rama anterior. Para desplegar la rama elegida, Cloudflare debe iniciar un build nuevo a partir de un push en esa rama.
+
 ## Agregar variables sin publicar credenciales
 
 En el Worker abre **Settings → Variables and Secrets → Add**:
