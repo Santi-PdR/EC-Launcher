@@ -245,7 +245,8 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
-    if (!env.OWNER_PASSWORD || env.OWNER_PASSWORD.length < 24) return fail('El acceso del propietario aún no está configurado.', 503);
+    if (!env.OWNER_PASSWORD) return fail('Falta configurar la contraseña del propietario.', 503);
+    if (env.OWNER_PASSWORD.length < 16) return fail('La contraseña del propietario debe tener al menos 16 caracteres.', 503);
     if (request.method === 'POST' && url.pathname === '/api/login') {
       if (!sameOrigin(request)) return fail('Origen de solicitud no válido.', 403);
       const ip = request.headers.get('cf-connecting-ip') || 'unknown', now = Date.now(), old = attempts.get(ip) || { count: 0, until: now + 60_000 };
