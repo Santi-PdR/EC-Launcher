@@ -108,7 +108,7 @@ function installs(){
     const o=overview[e.id],configured=!!state.instances[e.id];
     const status=!configured?'Sin configurar':o?.error?o.error:o?.ready?'Lista para jugar':o?'Preparación pendiente':'Comprobando instalación…';
     return '<div class="install-row"><div class="mini-art" style="background-image:url('+art(e.id)+')"></div><div class="grow"><h3>'+e.name+'</h3><div class="hint">'+esc(state.instances[e.id]||'Instancia sin configurar')+' · '+esc(status)+'</div></div>'+
-      (configured?'<button class="secondary" data-action="performance" data-id="'+e.id+'">Rendimiento</button><button class="secondary" data-action="personal-mods" data-id="'+e.id+'">Mods personales</button><button class="secondary" data-action="restore-pack" data-id="'+e.id+'">Restaurar</button><button class="secondary" data-action="instance" data-id="'+e.id+'">Configurar</button>':'<button class="secondary" data-action="new-instance" data-id="'+e.id+'">Crear</button>')+'</div>';
+      (configured?'<button class="secondary" data-action="performance" data-id="'+e.id+'">Rendimiento</button><button class="secondary" data-action="personal-mods" data-id="'+e.id+'">Mods personales</button><button class="secondary" data-action="restore-pack" data-id="'+e.id+'">Restaurar</button><button class="secondary" data-action="diagnostics" data-id="'+e.id+'">Diagnóstico</button><button class="secondary" data-action="instance" data-id="'+e.id+'">Configurar</button>':'<button class="secondary" data-action="new-instance" data-id="'+e.id+'">Crear</button>')+'</div>';
   }).join('')+'</section><button class="secondary" data-action="go-settings">'+icon('settings',16)+' Ajustes de instalaciones</button>';
 }
 function captures(){
@@ -400,6 +400,8 @@ document.addEventListener('click',async ev=>{
       const paths=[...document.querySelectorAll('[data-mod]:checked:not(:disabled)')].map(x=>x.dataset.mod);
       await call('setPersonal',id,paths);closeDialog();toast('Selección guardada');return
     }
+    if(a==='diagnostics'){dialog('Exportar diagnóstico','<p>El archivo incluirá registros recientes de Minecraft y de la sesión. Pueden contener nombres de jugadores o mensajes. Revísalo antes de compartirlo.</p>',btn('Cancelar','close')+btn('Exportar TXT','export-diagnostics',true,'data-id="'+id+'"'));return}
+    if(a==='export-diagnostics'){if(await call('exportDiagnostics',id)){closeDialog();toast('Diagnóstico exportado')}return}
     if(a==='restore-pack'){dialog('Restaurar modpack','<p>Se recuperará la última copia de archivos oficiales. Los mods personales se conservarán.</p>',btn('Cancelar','close')+btn('Restaurar','confirm-restore',true,'data-id="'+id+'"'));return}
     if(a==='confirm-restore'){await call('restorePack',id);closeDialog();seenPacks.clear();toast('Copia restaurada');return}
     if(a==='check-packs'){await checkPackNotices(true);return}

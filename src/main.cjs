@@ -89,6 +89,11 @@ function register(){
     const r=await dialog.showOpenDialog(win,{properties:['openFile'],filters:[{name:'Skin PNG',extensions:['png']}]});
     if(r.canceled)return '';return 'data:image/png;base64,'+library.validateSkin(await fs.readFile(r.filePaths[0])).toString('base64');
   });
+  handle('exportDiagnostics',async id=>{
+    const content=await require('./diagnostics.cjs').collect(settings,id,app.getVersion());
+    const r=await dialog.showSaveDialog(win,{defaultPath:'eternal-diagnostico-'+id+'.txt',filters:[{name:'Registro de texto',extensions:['txt']}]});
+    if(r.canceled)return false;await fs.writeFile(r.filePath,content);return true;
+  });
   handle('stats',()=>stats.read(settings.username));
   handle('overview',async()=>{
     const rows={};

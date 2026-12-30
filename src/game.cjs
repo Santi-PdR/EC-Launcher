@@ -73,8 +73,9 @@ async function launchGame(settings,id){
     resolution:{width:profileSettings.width,height:profileSettings.height},
     ...(server?{quickPlayMultiplayer:server}:{})
   });
-  proc.stdout?.resume();proc.stderr?.resume();
+  
   await new Promise((resolve,reject)=>{if(proc.pid)resolve();else{proc.once('spawn',resolve);proc.once('error',reject)}});
+  try{await require('./diagnostics.cjs').attach(proc,settings,id)}catch(e){console.warn('No se pudo iniciar el registro:',e.message);proc.stdout?.resume();proc.stderr?.resume()}
   return proc;
 }
 let catalogCache;
