@@ -79,6 +79,8 @@ Capturas de la aplicación Electron ejecutada en Windows con un perfil de ejempl
 
 [![menu minimizado](screenshots/menu-minimizado.png)](screenshots/menu-minimizado.png)
 
+[![redactar anuncio](screenshots/redactar-anuncio.png)](screenshots/redactar-anuncio.png)
+
 [![shots](screenshots/shots.png)](screenshots/shots.png)
 
 [![temporada normal](screenshots/temporada-normal.png)](screenshots/temporada-normal.png)
