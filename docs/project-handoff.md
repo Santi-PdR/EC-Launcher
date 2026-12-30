@@ -16,14 +16,16 @@ Launcher independiente de Minecraft para Windows con Electron y XMCL. Conservar 
 
 ## Portal privado de Alex
 
-El panel propietario vive separado del launcher, en `admin/`, como Cloudflare Worker. Ofrece borradores de modpack, subida de carpeta/archivos, quitar mods oficiales, publicación de manifiesto y anuncios. La contraseña y la clave DBByte deben configurarse como secretos del Worker. El portal está implementado en el repositorio, pero todavía no desplegado ni validado con los archivos reales.
+El panel propietario vive separado del launcher, en `admin/`, como Cloudflare Worker. Ofrece borradores de modpack, subida de carpeta/archivos, quitar mods oficiales, publicación de manifiesto y anuncios. El Worker ya despliega desde `work/eternal-desktop-launcher` y la página de login carga.
 
-Pasos pendientes de despliegue:
-1. Conectar `wrangler.jsonc` al Worker `eternal-craft-owner` en la rama de trabajo.
-2. Configurar `OWNER_PASSWORD` (mínimo 24 caracteres) y `DBBYTE_API_KEY` como Secrets. Alex debe introducir ambos directamente en Cloudflare; no pegarlos en el chat ni guardarlos en GitHub.
-3. Definir `DBBYTE_ACCESS_KEY_ID` y `DBBYTE_PUBLIC_BASE` como variables. La base requiere el token CDN público del bucket DBByte.
-4. Abrir el Worker, comprobar login, subir un pack de prueba, publicar manifiesto y anuncio. No hay todavía packs reales en el bucket.
-5. Copiar la configuración generada al build de jugadores y validar actualización manteniendo mods personales.
+El bloqueo actual está en **Settings → Runtime variables and secrets**: la lista está vacía. `OWNER_PASSWORD` y `DBBYTE_API_KEY` están en **Builds → Variables and secrets**, que solo configura el proceso de build; el código del Worker no recibe esas variables durante las solicitudes.
+
+Pasos pendientes para activar el portal:
+1. En **Settings → Variables and secrets**, añade `OWNER_PASSWORD` como Secret (mínimo 24 caracteres) y `DBBYTE_API_KEY` como Secret. Usa los valores existentes en Cloudflare/DBByte, sin pegarlos en GitHub ni en el chat.
+2. Añade `DBBYTE_ACCESS_KEY_ID` como Variable y `DBBYTE_PUBLIC_BASE` como Variable. La base requiere el token CDN público del bucket DBByte.
+3. Guarda la configuración y deja que Cloudflare despliegue una versión nueva.
+4. Comprueba el login; publica un anuncio de prueba para obtener la URL CDN pública y configúrala como `DBBYTE_PUBLIC_BASE`.
+5. Sube un pack de prueba, publica el manifiesto y valida la distribución del launcher conservando mods personales. Aún no se ha probado con packs reales.
 
 El bucket DBByte `eternal-craft-packs` es público para descargas; sus objetos no contienen datos privados. La API key es de acceso limitado al bucket. El Worker tiene tope de carga de 95 MiB por archivo, inferior al límite reportado de 100 MB por objeto de DBByte.
 
