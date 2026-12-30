@@ -137,9 +137,7 @@ app.whenReady().then(async()=>{
   await waitFor(()=>evaluate("!!document.getElementById('owner-confirm')"),'alta del propietario');
   await evaluate("document.getElementById('owner-password').value='capture owner phrase';document.getElementById('owner-confirm').value='capture owner phrase'");
   await click('[data-action="owner-authenticate"]');
-  await sleep(1000);
-  console.log('Estado de propietario: '+await evaluate("JSON.stringify({heading:document.querySelector('main h1')?.textContent,dialog:document.querySelector('.dialog')?.textContent,toast:document.querySelector('#toast')?.textContent,admin:document.querySelector('[data-page=admin]')?.dataset.page})"));
-  await waitFor(()=>evaluate("document.querySelector('[data-page=admin]')===null&&document.querySelector('main h1')?.textContent==='Herramientas del propietario'"),'panel del propietario');
+  await waitFor(()=>evaluate("document.querySelector('.workspace')?.dataset.page==='admin'&&document.querySelector('main h1')?.textContent==='Herramientas del propietario'"),'panel del propietario');
   await capture('herramientas-propietario');
   await click('[data-action="owner-lock"]');
   await waitFor(()=>evaluate("document.querySelector('main h1')?.textContent==='Ajustes'"),'panel bloqueado');
