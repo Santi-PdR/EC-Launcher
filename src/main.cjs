@@ -1,4 +1,4 @@
-const {app,BrowserWindow,ipcMain,dialog,shell,clipboard,safeStorage}=require('electron');
+const {app,BrowserWindow,ipcMain,dialog,shell,clipboard}=require('electron');
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const game=require('./game.cjs');
@@ -36,12 +36,7 @@ function getUpdater(){
 function handle(name,fn){ipcMain.handle('ec:'+name,async(_event,...args)=>fn(...args))}
 function register(){
   handle('load',()=>settings);
-  handle('save',async s=>{
-    if(!ownerVault?.authenticated()){
-      for(const key of ['feeds','preserve','communityFeed','communityUrl','updateUrl','statusFeeds','ownerAnnouncements'])s[key]=settings[key];
-    }
-    return writeSettings(s);
-  });
+  handle('save',writeSettings);
   /* owner publishing is hosted by the private web portal, not exposed in player builds */
   handle('pick',async kind=>{
     const options=kind==='folder'?{properties:['openDirectory','createDirectory']}:{properties:['openFile'],...(kind==='executable'?{filters:[{name:'Aplicaciones',extensions:['exe']}]}:{})};
