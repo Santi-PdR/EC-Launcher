@@ -32,4 +32,13 @@ async function publishRemote({source,id,version,notes,endpoint,publicBase,userna
   return {count:prepared.count,bytes:total,manifestUrl:publicUrl.href};
  }finally{await fs.rm(temporary,{recursive:true,force:true})}
 }
-module.exports={publishRemote,remoteUrl};
+async function publishJsonRemote({endpoint,publicBase,username,password,data,filename='community-feed.json',fetchImpl=fetch}){
+ if(!/^[a-z0-9][a-z0-9._-]{0,100}$/i.test(filename))throw new Error('Nombre de feed no válido.');
+ const target=remoteUrl(endpoint,[filename]),body=Buffer.from(JSON.stringify(data,null,2));
+ const response=await fetchImpl(target,{method:'PUT',headers:{authorization:'Basic '+Buffer.from(username+':'+password).toString('base64'),'content-type':'application/json; charset=utf-8','cache-control':'no-cache'},body,redirect:'manual',signal:AbortSignal.timeout(30000)});
+ if(response.status<200||response.status>=300)throw new Error(response.status===401||response.status===403?'WebDAV rechazó las credenciales.':'No se pudo publicar el feed (HTTP '+response.status+').');
+ const root=new URL(publicBase);if(root.protocol!=='https:'||root.username||root.password||root.search||root.hash)throw new Error('La URL pública debe usar HTTPS.');
+ if(!root.pathname.endsWith('/'))root.pathname+='/';
+ return {url:new URL(filename,root).href,bytes:body.length};
+}
+module.exports={publishRemote,publishJsonRemote,remoteUrl};

@@ -139,6 +139,10 @@ app.whenReady().then(async()=>{
   await click('[data-action="owner-authenticate"]');
   await waitFor(()=>evaluate("document.querySelector('.workspace')?.dataset.page==='admin'&&document.querySelector('main h1')?.textContent==='Herramientas del propietario'"),'panel del propietario');
   await capture('herramientas-propietario');
+  await click('[data-action="owner-news-compose"]');
+  await waitFor(()=>evaluate("document.querySelector('.dialog h2')?.textContent==='Redactar anuncio'"),'editor de anuncios');
+  await capture('redactar-anuncio');
+  await click('[data-action="close"]');
   await click('[data-action="owner-lock"]');
   await waitFor(()=>evaluate("document.querySelector('main h1')?.textContent==='Ajustes'"),'panel bloqueado');
   await click('[data-page="settings"]');

@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
-const {publishS3,publicObjectUrl}=require('../src/s3-publisher.cjs');
+const {publishS3,publishJsonS3,publicObjectUrl}=require('../src/s3-publisher.cjs');
 test('sube objetos oficiales y el manifiesto como último objeto',async()=>{
  const temp=await fs.mkdtemp(path.join(os.tmpdir(),'ec-s3-test-'));
  try{
@@ -22,4 +22,9 @@ test('sube objetos oficiales y el manifiesto como último objeto',async()=>{
 test('valida endpoints y construye URL pública de manifiesto',()=>{
  assert.equal(publicObjectUrl('https://assets.example/packs','siege'),'https://assets.example/packs/siege/manifest.json');
  assert.throws(()=>publicObjectUrl('http://assets.example','siege'));
+});
+
+test('publica el feed de anuncios como JSON con URL estable',async()=>{
+ let input;const result=await publishJsonS3({endpoint:'https://account.r2.cloudflarestorage.com',publicBase:'https://assets.example/ec/',bucket:'eternal-modpacks',region:'auto',accessKeyId:'id',password:'secret',data:{channels:[]},clientFactory:()=>({send:async command=>{input=command.input},destroy(){}})});
+ assert.equal(input.Key,'community-feed.json');assert.match(input.ContentType,/application\/json/);assert.equal(result.url,'https://assets.example/ec/community-feed.json');
 });

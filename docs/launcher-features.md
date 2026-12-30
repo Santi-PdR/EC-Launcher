@@ -27,3 +27,5 @@ La cuenta actual es offline. El editor guarda skin PNG en el equipo, permite edi
 ## Portadas
 
 La rotación puede alternar imágenes y frases. Alex confirmó que se permiten fondos y GIF para jugadores. El catálogo dinámico de fondos y GIF sigue pendiente, así que las fuentes actuales permanecen empaquetadas y acreditadas.
+
+- Panel del propietario: copia de trabajo de modpacks con altas y bajas de mods oficiales, y editor/publicación de anuncios para Comunidad.

@@ -11,7 +11,7 @@ Mantener la identidad azul oscura, navegación lateral y una experiencia central
 - Electron y XMCL integran instalación, Java y lanzamiento de Minecraft. Las instancias admiten Vanilla, Fabric y Forge.
 - Modpacks con manifiestos, avisos de versión, vista previa, progreso, conservación de archivos personales y restauración.
 - Panel local del propietario con bloqueo por frase de acceso, publicado en esta etapa. Credenciales WebDAV protegidas por el almacén de Windows.
-- Publicación remota preparada para servidores WebDAV HTTPS con usuario y clave. El launcher sube los archivos primero y el manifiesto al final. El propietario necesita un alojamiento que permita PUT y una URL pública que sirva los manifiestos.
+- Panel del propietario con editor de mods por copia de trabajo y anuncios publicables para Comunidad. Publica por WebDAV o S3 compatible. Los archivos se suben antes del manifiesto.
 - Cuenta offline, modelo 3D de skin, editor PNG local y comparación de skins.
 - Galería de capturas, comunidad, calendario, noticias fijadas, estado opcional de servidores y notificaciones.
 - Ajustes por categorías, temporadas, perfiles de rendimiento y rotación automática de portadas.
@@ -55,3 +55,12 @@ Revisar [25-launcher-ideas.md](25-launcher-ideas.md) para las propuestas aprobad
 ## Opciones de alojamiento gratuitas (revisadas 2026-12-30)
 
 Consulta [docs/hosting-options.md](hosting-options.md). Recomendación inicial: Cloudflare R2, con Backblaze B2 como alternativa. El panel admite WebDAV y S3 compatible. La integración R2/B2 está cubierta por tests de publicación y orden de manifiesto, pero no se ha conectado a credenciales de Alex. Evitar Koofr Free para mods porque bloquea compartir públicamente JAR/ZIP. R2 tiene 10 GB-mes gratuitos y egreso directo sin coste dentro de la cuota, pero habilitar R2 usa un flujo de suscripción y el endpoint `r2.dev` se limita a desarrollo. Verificar los límites y el método de pago de la cuenta antes de configurarla.
+
+
+## Editor de Alex
+
+La copia de trabajo por experiencia se guarda en el perfil Windows del propietario. Quitar o añadir mods solo cambia esa copia; al publicar, el manifest oficial y la distribución del jugador quedan actualizados. Los mods personales instalados en los jugadores se conservan por la lógica del updater.
+
+El panel permite crear anuncios con título, mensaje, autor y pin, y publicar `community-feed.json` junto al alojamiento. Para que la comunidad reciba la URL por primera vez, se exporta una build con esa fuente. La actualización del contenido queda disponible de inmediato cuando la URL pública ya estaba en la distribución.
+
+La sincronización con Discord no se implementa en esta etapa. El editor crea anuncios en el feed del launcher.

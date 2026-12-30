@@ -20,3 +20,9 @@ test('rechaza destinos inseguros y codifica rutas',()=>{
  assert.throws(()=>remoteUrl('http://dav.example.org/',['a']));
  assert.equal(remoteUrl('https://dav.example.org/root/',['mods','a b.jar']).pathname,'/root/mods/a%20b.jar');
 });
+
+test('publica el feed JSON por WebDAV y devuelve su URL pública estable',async()=>{
+ let seen;
+ const result=await require('../src/remote-publisher.cjs').publishJsonRemote({endpoint:'https://dav.example/root/',publicBase:'https://cdn.example/ec/',username:'alex',password:'secret',data:{channels:[]},fetchImpl:async(url,options)=>{seen={url:String(url),options};return {status:201}}});
+ assert.equal(seen.url,'https://dav.example/root/community-feed.json');assert.deepEqual(JSON.parse(seen.options.body.toString()),{channels:[]});assert.equal(result.url,'https://cdn.example/ec/community-feed.json');
+});

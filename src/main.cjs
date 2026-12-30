@@ -8,8 +8,9 @@ const library=require('./library.cjs');
 const {normalizeFeed}=require('./community-feed.js');
 const seasons=require('./seasons.js');
 const {OwnerVault}=require('./owner-vault.cjs');
-const {publishRemote}=require('./remote-publisher.cjs');
-const {publishS3}=require('./s3-publisher.cjs');
+const {publishRemote,publishJsonRemote}=require('./remote-publisher.cjs');
+const {publishS3,publishJsonS3}=require('./s3-publisher.cjs');
+const ownerContent=require('./owner-content.cjs');
 let stats;
 let win,settingsFile,settings,updater,updateReady=false,ownerVault;
 async function readSettings(){
@@ -41,7 +42,7 @@ function register(){
   handle('load',()=>settings);
   handle('save',async s=>{
     if(!ownerVault?.authenticated()){
-      for(const key of ['feeds','preserve','communityFeed','communityUrl','updateUrl','statusFeeds'])s[key]=settings[key];
+      for(const key of ['feeds','preserve','communityFeed','communityUrl','updateUrl','statusFeeds','ownerAnnouncements'])s[key]=settings[key];
     }
     return writeSettings(s);
   });
@@ -56,10 +57,35 @@ function register(){
     if(!packs.ids.includes(options.id))throw new Error('Experiencia desconocida.');
     const config=ownerVault.remoteCredentials();
     const publisher=config.provider==='s3'?publishS3:publishRemote;
-    const result=await publisher({...options,...config,progress:message=>win?.webContents.send('ec:progress',{...message,instance:options.id})});
+    const source=ownerContent.stagePath(app.getPath('userData'),options.id);
+    const staged=await ownerContent.inspectPack(app.getPath('userData'),options.id);if(!staged.ready)throw new Error('Carga primero una carpeta de modpack en la copia de trabajo.');
+    const result=await publisher({...options,source,...config,progress:message=>win?.webContents.send('ec:progress',{...message,instance:options.id})});
     settings.feeds={...settings.feeds,[options.id]:result.manifestUrl};
     await writeSettings(settings);
     return result;
+  });
+  handle('ownerPackStatus',id=>{ownerVault.require();return ownerContent.inspectPack(app.getPath('userData'),id)});
+  handle('ownerPackStage',options=>{ownerVault.require();return ownerContent.stagePack({root:app.getPath('userData'),...options})});
+  handle('ownerPackAdd',async id=>{
+    ownerVault.require();if(!packs.ids.includes(id))throw new Error('Experiencia desconocida.');
+    const r=await dialog.showOpenDialog(win,{properties:['openFile'],filters:[{name:'Mods de Minecraft',extensions:['jar']}]});
+    return r.canceled?null:ownerContent.addMod({root:app.getPath('userData'),id,file:r.filePaths[0]});
+  });
+  handle('ownerPackRemove',(id,relative)=>{ownerVault.require();return ownerContent.removeMod({root:app.getPath('userData'),id,relative})});
+  handle('ownerAnnouncements',()=>{ownerVault.require();return settings.ownerAnnouncements||[]});
+  handle('ownerAnnouncementAdd',async announcement=>{
+    ownerVault.require();settings.ownerAnnouncements=ownerContent.addAnnouncement(settings.ownerAnnouncements,announcement);await writeSettings(settings);return settings.ownerAnnouncements;
+  });
+  handle('ownerAnnouncementRemove',async index=>{
+    ownerVault.require();if(!Number.isInteger(index)||index<0||index>=(settings.ownerAnnouncements||[]).length)throw new Error('Anuncio no encontrado.');
+    settings.ownerAnnouncements.splice(index,1);await writeSettings(settings);return settings.ownerAnnouncements;
+  });
+  handle('ownerNewsPublish',async()=>{
+    ownerVault.require();const config=ownerVault.remoteCredentials();
+    const data=normalizeFeed({channels:[{name:'Anuncios',description:'Novedades oficiales de Eternal Craft',url:settings.communityUrl||'',messages:settings.ownerAnnouncements||[]}],events:[]});
+    const publisher=config.provider==='s3'?publishJsonS3:publishJsonRemote;
+    const result=await publisher({...config,data,filename:'community-feed.json'});
+    settings.communityFeed=result.url;await writeSettings(settings);return result;
   });
   handle('pick',async kind=>{
     const options=kind==='folder'?{properties:['openDirectory','createDirectory']}:{properties:['openFile'],...(kind==='executable'?{filters:[{name:'Aplicaciones',extensions:['exe']}]}:{})};

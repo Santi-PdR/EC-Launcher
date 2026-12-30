@@ -35,4 +35,14 @@ async function publishS3({source,id,version,notes,endpoint,publicBase,bucket,reg
   await fs.rm(temporary,{recursive:true,force:true});
  }
 }
-module.exports={publishS3,publicObjectUrl};
+async function publishJsonS3({endpoint,publicBase,bucket,region,accessKeyId,password,data,clientFactory,filename='community-feed.json'}){
+ if(!/^[a-z0-9][a-z0-9._-]{0,100}$/i.test(filename))throw new Error('Nombre de feed no válido.');
+ const url=new URL(endpoint);if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash)throw new Error('El endpoint S3 debe usar HTTPS.');
+ const objectUrl=new URL(publicBase);if(!objectUrl.pathname.endsWith('/'))objectUrl.pathname+='/';
+ const publicUrl=new URL(encodeURIComponent(filename),objectUrl).href;
+ const body=Buffer.from(JSON.stringify(data,null,2));
+ const client=clientFactory?clientFactory({endpoint:url.href,region,accessKeyId,secretAccessKey:password}):new S3Client({endpoint:url.href,region,forcePathStyle:true,requestChecksumCalculation:'WHEN_REQUIRED',responseChecksumValidation:'WHEN_REQUIRED',credentials:{accessKeyId,secretAccessKey:password}});
+ try{await client.send(new PutObjectCommand({Bucket:bucket,Key:filename,Body:body,ContentLength:body.length,ContentType:'application/json; charset=utf-8',CacheControl:'no-cache'}));return {url:publicUrl,bytes:body.length}}
+ finally{if(client.destroy)client.destroy()}
+}
+module.exports={publishS3,publishJsonS3,publicObjectUrl};

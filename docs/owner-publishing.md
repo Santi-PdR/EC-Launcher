@@ -22,13 +22,25 @@ El publicador es compatible con servicios S3 como Cloudflare R2 y Backblaze B2. 
 
 La clave secreta se cifra con Windows. El acceso S3 no se guarda en la configuración de distribución ni se envía a los jugadores. Configura una clave con acceso solo al bucket de modpacks. La lectura pública se habilita por separado en el bucket y se usa como URL pública base. No actives el acceso público a la escritura.
 
+## Editor de mods
+
+Alex puede cargar una carpeta base por experiencia. El launcher crea una copia de trabajo privada dentro del perfil de Windows. Añadir o quitar mods cambia solo esa copia, nunca la carpeta original. La lista muestra los JAR de la carpeta `mods`, sus tamaños y el tamaño total preparado. Para sumar un mod, se selecciona su archivo JAR. Eliminarlo de la copia significa excluirlo de la siguiente publicación.
+
+El publicador usa esa copia de trabajo, no una ruta enviada libremente desde el renderer. Alex puede reemplazar la copia base cuando quiera refrescarla desde su carpeta oficial.
+
 ## Publicar un modpack
 
-Elige experiencia, carpeta del modpack, versión y notas. El launcher calcula hashes, sube los archivos oficiales y publica `manifest.json` al final. Ese último paso evita avisar a los jugadores mientras aún falten archivos. Si una transferencia falla, el manifiesto nuevo no se publica y se puede reintentar.
+Elige experiencia, una copia preparada, versión y notas. El launcher calcula hashes, sube los archivos oficiales y publica `manifest.json` al final. Ese último paso evita avisar a los jugadores mientras aún falten archivos. Si una transferencia falla, el manifiesto nuevo no se publica y se puede reintentar.
 
 Los jugadores reciben un aviso cuando detectan una nueva versión y pueden revisar los cambios antes de aceptar. La sincronización conserva archivos fuera de la lista oficial. Los mods personales no se eliminan al actualizar.
 
 Tras la primera publicación, el launcher guarda la URL pública del manifiesto para esa experiencia. Exporta la configuración y coloca el JSON en `src/distribution.json` antes de compilar y distribuir el launcher. Mantén estables las URLs públicas de las publicaciones futuras.
+
+## Anuncios del launcher
+
+Alex puede redactar anuncios con título, mensaje, autor y opción de fijarlos. Publicar genera `community-feed.json` en el mismo alojamiento y configura la URL pública en la distribución. Cuando los jugadores ya tienen esa URL incorporada, sus lanzadores leen las novedades desde ahí. Para incorporar una URL por primera vez, exporta la configuración y publica una build con esa URL.
+
+El editor actual publica anuncios y permite administrarlos. No publica mensajes directamente en Discord; el enlace al canal se conserva como destino para abrir Discord.
 
 ## Alojamiento gratuito
 
