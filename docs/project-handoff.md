@@ -35,7 +35,7 @@ El servidor debe permitir PUT y GET. La URL pública debe servir `<base>/<experi
 
 ## Pendientes y límites
 
-1. Verificar WebDAV con el alojamiento real de Alex. No se configuró un endpoint ni se subió una publicación real.
+1. Configurar en el PC de Alex el bucket DBByte y su clave de publicación limitada; luego subir un pack real, validar límite de 100 MB por objeto, URL CDN pública y distribución exportada. Aún no hay modpacks reales en el bucket.
 2. El panel usa una frase local de Windows. Todavía no hay identidad de propietario ni inicio de sesión remoto.
 3. El inicio de sesión Microsoft y la skin oficial están pendientes. La skin editada es local.
 4. Las noticias de Discord y el estado de servidor dependen de feeds publicados.
