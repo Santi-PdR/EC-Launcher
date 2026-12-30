@@ -35,3 +35,9 @@ Elige los números que quieras priorizar. Algunas amplían funciones existentes 
 - [SKlauncher](https://docs.skmedix.pl/) es una referencia visual para una experiencia de escritorio cuidada.
 
 Las propuestas se adaptan a Eternal Craft. Su inclusión en esta lista no implica que estén implementadas.
+
+## Decisiones del usuario
+
+Aceptadas 1, 2, 3, 5, 7, 8, 9, 10, 11, 13, 14, 15, 16, 21 y 24. El rendimiento abarca launcher y Minecraft. El comparador de skins se amplió con un editor de píxeles y vista 3D.
+
+Descartadas 4, 6, 12, 17, 18, 19, 20, 22, 23 y 25. La aceptación de una propuesta no implica que esté completa en producción. Consultar [el estado actual](project-handoff.md) para las limitaciones de integración.
